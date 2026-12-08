@@ -1,0 +1,45 @@
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+}
+
+export function duration(seconds: number): string {
+  if (!seconds) return '0m';
+  if (seconds < 60) return `${Math.round(seconds)}s`;
+  const m = Math.round(seconds / 60);
+  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
+}
+
+/** Accepts "42:33", "1:02:05" or plain minutes ("42"). Returns seconds, or null. */
+export function parseClock(raw: string): number | null {
+  const str = raw.trim();
+  if (!/^\d+(:\d{1,2}){0,2}$/.test(str)) return null;
+  const parts = str.split(':').map(Number);
+  if (parts.length === 1) return parts[0] * 60;
+  if (parts.slice(1).some((n) => n > 59)) return null;
+  return parts.reduce((n, p) => n * 60 + p, 0);
+}
+
+export const percentOf = (page: number, total: number) => (total > 0 ? Math.min(100, Math.floor((page / total) * 100)) : 0);
+
+/** A page number, or a percent when `unit` says so or the text ends in %. */
+export function parsePage(raw: string, unit: 'page' | 'percent', total: number): number | null {
+  const str = raw.trim().replace(',', '.');
+  if (!str) return null;
+  const asPercent = str.endsWith('%') || unit === 'percent';
+  const n = Number(str.replace(/%$/, ''));
+  if (!Number.isFinite(n) || n < 0) return null;
+  if (asPercent) {
+    if (!total || n > 100) return null;
+    return Math.round((n / 100) * total);
+  }
+  if (!Number.isInteger(n) || (total && n > total)) return null;
+  return n;
+}
+
+export const count = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+export const plural = (n: number, word: string) => `${count(n)} ${word}${n === 1 ? '' : 's'}`;
+export const paceText = (pace: number | null | undefined) => (pace == null ? '-' : pace.toFixed(1));

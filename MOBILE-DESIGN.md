@@ -1,0 +1,146 @@
+# MOBILE-DESIGN.md
+
+The single style authority for Marginalia. Every screen follows this. Change it here first.
+
+## App Read
+
+APP READ: private reading stopwatch and record for one reader, used one-handed in bed at
+night, calm bookish language with the feel of a native iOS app, leaning StyleSheet tokens
++ native chrome.
+platforms: iOS first-class, Android best-effort, web = marketing/privacy/support only
+posture: iOS-first, branded content on native chrome
+offline: the app is local-first; only Discover and book lookup need a network
+
+## Dials
+
+- DESIGN_EXPRESSION 6: own palette and serif display type; tab bar, headers, sheets stay native.
+- MOTION_INTENSITY 4: press feedback, lap verdict, spine lighting, recap reveal. Nothing loops except the paused/running dot.
+- VISUAL_DENSITY 4: generous on Tonight and Timer, tighter in History and shelves.
+
+## The one idea: notes in a margin
+
+The mark is a capital M with an asterisk. The asterisk is the only ornament in the app:
+it marks a record, a milestone, or a note. Nothing else is decorated. The signature
+element is the 50-spine "Reading like 2020" shelf. The signature screen is the timer.
+
+## Color (dark first, one theme at a time)
+
+Warm ink and cream from the icon. One accent. Green and red mean faster and slower only,
+and are always paired with a word or sign.
+
+| token | Night (default) | Ember (low blue) | Paper (light) |
+|---|---|---|---|
+| bg | #151310 | #000000 | #F4EFE4 |
+| surface | #1E1B17 | #0F0A06 | #FCF9F2 |
+| raised | #2A2621 | #1B120A | #EAE3D3 |
+| line | #38322B | #2E1E12 | #D8CEBA |
+| ink | #F6F0E2 | #E3B98D | #221D16 |
+| dim | #ADA392 | #A07E5D | #655C4D |
+| accent | #E9912D | #D07A24 | #8F4F00 |
+| onAccent | #1C1004 | #140800 | #FFF8EC |
+| good | #7CCF95 | #A6B95C | #17693A |
+| bad | #FF8670 | #E5654F | #AD3020 |
+
+Heat ramp (calendar, spines): accent at 0.28 / 0.5 / 0.75 / 1.0 over raised.
+
+## Type
+
+- Display and numbers: the system serif (New York on iOS, `ui-serif`). Medium weight.
+  Tabular lining figures for anything that changes.
+- Everything else: system sans (SF Pro). No custom fonts to load, no flash.
+
+| role | size/line | face |
+|---|---|---|
+| timer | 88/96 | serif, tabular, scaled down to fit past one hour |
+| display | 44/50 | serif |
+| figure | 30/36 | serif, tabular |
+| title | 22/28 | serif |
+| heading | 18/24 | serif |
+| body | 16/23 | sans |
+| label | 14/19 | sans medium, `dim` |
+| caption | 13/18 | sans, `dim` |
+
+Sentence case everywhere. No tracked all-caps eyebrows. No em dashes in any string.
+Dynamic Type: body, label, caption unbounded; display, figure, timer capped at 1.3;
+buttons and segmented controls capped at 1.4.
+
+## Space, shape, surface
+
+- 4pt grid: 4, 8, 12, 16, 24, 32, 48. Screen side padding 20.
+- Radius by role: control 12, panel 16, primary action 20, cover 4, spine 2.
+- Cards are rare. Sections are separated by space and a hairline. A filled surface means
+  "this is one tappable object" (current book, live timer bar).
+- No shadows except the book cover (one elevation token). No gradients. No blur.
+
+## Components
+
+- Primary button: accent fill, 56pt, one per screen, bottom half (thumb).
+- Secondary: raised fill, 48pt. Text button: accent text, 44pt.
+- Every touchable: 44pt minimum, scale 0.97 spring on press, accessibility role + label.
+- Segmented control: native UISegmentedControl.
+- Icons: SF Symbols through `expo-symbols` only.
+- Lists: FlashList. Rows are cover or day number, two lines, trailing value.
+- Forms: label above field, error text below, submit stays above the keyboard.
+- Sheets: native formSheet with grabber; pull down closes. Each has a Close button.
+- Confirmations: system alert, destructive actions only. Success is a state change plus a haptic.
+
+## Charts
+
+Every chart's heading says what it shows, in a sentence. Values are written on columns,
+so there are no axes to decode. Months before tracking began are marked untracked, not
+zero. With too little data the panel says what is needed instead of drawing.
+
+## Haptics
+
+Lap: medium impact. Record lap: success notification. Start, pause, stop: light impact.
+Pickers and stars: selection. Destructive confirm: warning. Never on navigation.
+
+## Motion
+
+Springs for press; 220ms fade and 8pt rise for the lap verdict and recap lines; spines
+light in sequence once when the Books view first appears. All collapse to instant under
+Reduce Motion.
+
+## Voice
+
+Plain, quiet, specific. State what is known and how it was worked out. Never invent a
+number. Empty states say what will appear and how to make it appear.
+
+## Navigation (Nav Read)
+
+NAV READ
+platforms: iOS (Android best-effort)
+tabs (5): Tonight, Books, Discover, Progress, History
+```
+app/
+  _layout                      root Stack (providers, database gate)
+  (tabs)/_layout               NativeTabs
+    (tonight)/index            Tonight        -> push book/[id], settings
+    books/                     Shelves        -> push book/[id]
+    discover/                  Discover       -> sheet found/[work]
+    progress/                  Habit | Speed | Books segments
+    history/                   Sessions | Notes segments
+  book/[id]                    push
+  settings                     push (gear on Tonight)
+  timer                        full-screen modal, Hide returns; a bar on Tonight reopens it
+  start                        sheet: book, start page, lap size
+  stop                         sheet: where did you stop
+  recap/[id]                   sheet: what this session changed
+  finished/[id]                sheet: rate it, next book
+  add                          sheet: search or by hand
+  found/[work]                 sheet: catalogue book, editions, add
+  edit-book/[id]               modal: details form
+  edition/[id]                 modal: edition and cover
+  session/[id]                 sheet: detail, edit, delete
+  log                          sheet: log pages by hand
+  note                         sheet: new or edit note/quote
+  goals, benchmark             sheets
+  year/[year]                  push: year in review
+  privacy, support             web pages (native opens the hosted URL)
+```
+entry points: settings from the gear on Tonight and on Progress
+android back: default pop; edit-book keeps unsaved changes only on Save
+max taps to any core screen: 2
+
+Five tabs is the ceiling and is justified: they are the reference app's five places, and
+each is returned to on its own. There is no center button; the timer starts from Tonight.

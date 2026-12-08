@@ -1,0 +1,186 @@
+// The long view: habit, speed and volume over time.
+import { addDays, dayOf, daysBetween, weekStart } from './dates';
+import { percentOf } from './format';
+import { isTimed, totals } from './stats';
+import type { Library, Session } from './types';
+
+/** 50 books in 2020: the default thing to measure the way back against. Editable. */
+export const BENCHMARK = { year: 2020, books: 50 };
+export const benchmarkOf = (lib: Pick<Library, 'settings'>) => lib.settings.benchmark || BENCHMARK;
+
+export const secondsPerPage = (sessions: Session[]) => {
+  const t = totals(sessions.filter(isTimed));
+  return t.pages ? t.seconds / t.pages : null;
+};
+/** How much faster (positive) or slower pace b is than pace a, as a change in pages per minute. */
+export const speedChange = (a: number | null, b: number | null) => (a && b ? (a / b - 1) * 100 : null);
+
+export const firstDay = (sessions: Session[]) => sessions.reduce((m, l) => (!m || l.date < m ? l.date : m), '');
+
+const monthShift = (key: string, n: number) => {
+  const i = Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1 + n;
+  return `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+};
+export const shiftMonth = monthShift;
+
+/** The last `n` calendar months. Months before the first session are marked untracked, not zero. */
+export function monthly(sessions: Session[], today = dayOf(), n = 6) {
+  const first = firstDay(sessions).slice(0, 7);
+  return Array.from({ length: n }, (_, i) => {
+    const key = monthShift(today.slice(0, 7), i - n + 1);
+    const mine = sessions.filter((l) => l.date.startsWith(key));
+    return {
+      key,
+      pages: totals(mine).pages,
+      nights: new Set(mine.map((l) => l.date)).size,
+      pace: secondsPerPage(mine),
+      tracked: !!first && key >= first,
+      current: key === today.slice(0, 7),
+    };
+  });
+}
+
+/** Nights read in each of the last `n` weeks (Sunday to Saturday). */
+export function weekly(sessions: Session[], today = dayOf(), n = 12) {
+  const first = firstDay(sessions);
+  const days = new Set(sessions.map((l) => l.date));
+  return Array.from({ length: n }, (_, i) => {
+    const start = addDays(weekStart(today), (i - n + 1) * 7);
+    let nights = 0;
+    for (let d = 0; d < 7; d++) if (days.has(addDays(start, d))) nights++;
+    return { start, nights, tracked: !!first && start >= weekStart(first), current: i === n - 1 };
+  });
+}
+
+/** Weeks in a row with at least one night. A week still in progress can't break it. */
+export function weekStreak(sessions: Session[], today = dayOf()) {
+  const weeks = new Set(sessions.map((l) => weekStart(l.date)));
+  let cursor = weekStart(today);
+  if (!weeks.has(cursor)) cursor = addDays(cursor, -7);
+  let current = 0;
+  while (weeks.has(cursor)) {
+    current++;
+    cursor = addDays(cursor, -7);
+  }
+  return current;
+}
+
+/** Nights out of the last 30, or out of the days since tracking began if fewer. */
+export function frequency(sessions: Session[], today = dayOf()) {
+  const first = firstDay(sessions);
+  if (!first) return { nights: 0, span: 0 };
+  const span = Math.min(30, Math.max(1, daysBetween(first, today) + 1));
+  const from = addDays(today, 1 - span);
+  return { nights: new Set(sessions.filter((l) => l.date >= from && l.date <= today).map((l) => l.date)).size, span };
+}
+
+/** Earliest timed sessions against the latest ones, never overlapping. */
+export function thenNow(sessions: Session[]) {
+  const list = sessions.filter(isTimed);
+  const k = Math.min(5, Math.floor(list.length / 2));
+  if (!k) return null;
+  const early = list.slice(0, k);
+  const late = list.slice(-k);
+  const then = secondsPerPage(early)!;
+  const now = secondsPerPage(late)!;
+  return { k, then, now, change: speedChange(then, now), thenDay: early[0].date, nowDay: late[late.length - 1].date };
+}
+
+/** Every time the best average pace was beaten, oldest first (sessions of 5+ pages, as in records). */
+export function bestProgression(sessions: Session[]) {
+  const out: { lap: Session; pace: number }[] = [];
+  for (const l of sessions) {
+    if (!isTimed(l) || l.pages < 5) continue;
+    const pace = l.seconds! / l.pages;
+    if (!out.length || pace < out[out.length - 1].pace) out.push({ lap: l, pace });
+  }
+  return out;
+}
+
+export function bookPaces(lib: Library) {
+  return lib.books
+    .map((book) => {
+      const mine = lib.sessions.filter((l) => l.book_id === book.id && isTimed(l));
+      return { book, sessions: mine.length, pace: secondsPerPage(mine)! };
+    })
+    .filter((r) => r.pace)
+    .sort((a, b) => a.pace - b.pace);
+}
+
+const finishedIn = (lib: Library, year: string | number) => lib.books.filter((b) => b.shelf === 'read' && b.finished.startsWith(String(year)));
+
+/** Years there is something true to say about: finishes on record, this year, and the benchmark. */
+export function booksByYear(lib: Library, today = dayOf()) {
+  const mark = benchmarkOf(lib);
+  const now = today.slice(0, 4);
+  const set = new Set([now, ...lib.books.filter((b) => b.shelf === 'read' && b.finished).map((b) => b.finished.slice(0, 4))]);
+  if (mark.books) set.add(String(mark.year));
+  return [...set].sort().map((year) => {
+    const logged = finishedIn(lib, year).length;
+    // The stated figure for the benchmark year stands unless the shelves show more.
+    const told = !!mark.books && year === String(mark.year) && mark.books > logged;
+    return { year, books: told ? mark.books : logged, told, current: year === now };
+  });
+}
+
+export function booksByMonth(lib: Library, year: string) {
+  const done = finishedIn(lib, year);
+  return Array.from({ length: 12 }, (_, i) => done.filter((b) => Number(b.finished.slice(5, 7)) === i + 1).length);
+}
+
+/** This year against the benchmark year, and what matching it would take on an ordinary night. */
+export function comeback(lib: Library, today = dayOf()) {
+  const year = today.slice(0, 4);
+  const mark = benchmarkOf(lib);
+  const finished = finishedIn(lib, year).sort((a, b) => a.finished.localeCompare(b.finished));
+  const reading = lib.books
+    .filter((b) => b.shelf === 'current' && b.total_pages)
+    .map((book) => ({ book, percent: percentOf(book.current_page, book.total_pages) }))
+    .sort((a, b) => b.percent - a.percent);
+  const lengths = lib.books.filter((b) => b.total_pages >= 50).map((b) => b.total_pages);
+  const length = lengths.length ? Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length) : 320;
+  const pagesNight = mark.books ? Math.ceil((mark.books * length) / 365) : 0;
+  const pace = secondsPerPage(lib.sessions);
+  const since = addDays(today, -364);
+  return {
+    year,
+    mark,
+    finished,
+    reading,
+    length,
+    pagesNight,
+    minutesNight: pace && pagesNight ? Math.round((pagesNight * pace) / 60) : null,
+    last12: lib.books.filter((b) => b.shelf === 'read' && b.finished >= since && b.finished <= today).length,
+    undated: lib.books.filter((b) => b.shelf === 'read' && !b.finished).length,
+  };
+}
+
+/** Milestones already passed, with the day each one happened. Newest first. */
+export function earned(lib: Library) {
+  const out: { date: string; text: string; run?: number }[] = [];
+  const pageMarks = [50, 100, 250, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000];
+  const hourMarks = [1, 5, 10, 24, 50, 100, 200];
+  const streakMarks = [2, 3, 7, 14, 30, 60, 100, 365];
+  let pages = 0;
+  let seconds = 0;
+  let run = 0;
+  let prev = '';
+  // Milestones follow the calendar, not the order things were typed in.
+  const ordered = [...lib.sessions].sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at));
+  for (const l of ordered) {
+    if (!out.length) out.push({ date: l.date, text: 'First session on the clock' });
+    for (const m of pageMarks) if (pages < m && pages + l.pages >= m) out.push({ date: l.date, text: `${m.toLocaleString('en-US')} pages logged` });
+    for (const h of hourMarks) if (seconds < h * 3600 && seconds + (l.seconds || 0) >= h * 3600) out.push({ date: l.date, text: `${h} hour${h === 1 ? '' : 's'} of timed reading` });
+    pages += l.pages;
+    seconds += l.seconds || 0;
+    if (l.date !== prev) {
+      run = prev && daysBetween(prev, l.date) === 1 ? run + 1 : 1;
+      prev = l.date;
+      if (streakMarks.includes(run) && !out.some((e) => e.run === run)) out.push({ date: l.date, run, text: `${run} nights in a row` });
+    }
+  }
+  for (const b of lib.books) {
+    if (b.shelf === 'read' && b.finished && lib.sessions.some((l) => l.book_id === b.id)) out.push({ date: b.finished, text: `Finished ${b.title}` });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}

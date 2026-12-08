@@ -1,0 +1,93 @@
+// The lap timer as plain data. All time comes from timestamps, so the app can be
+// backgrounded, locked or killed and the clock is still right.
+import { buildSession, records } from './stats';
+import type { Session } from './types';
+
+export const MIN_LAP_MS = 3000; // a second tap this soon is a fumble, not a lap
+
+export type Live = {
+  sessionId: string;
+  bookId: string;
+  startPage: number;
+  lapPages: number;
+  startedAt: number;
+  /** null while paused. */
+  runningSince: number | null;
+  /** Time on the current lap from before the last resume. */
+  accumMs: number;
+  splits: { pages: number; ms: number }[];
+  /** Seconds per page to beat, fixed for the whole sitting. */
+  par: number | null;
+  savedAt: number;
+};
+
+export const startLive = (x: Pick<Live, 'sessionId' | 'bookId' | 'startPage' | 'lapPages' | 'par'>, now: number): Live => ({
+  ...x,
+  startedAt: now,
+  runningSince: now,
+  accumMs: 0,
+  splits: [],
+  savedAt: now,
+});
+
+export const lapMs = (l: Live, now: number) => l.accumMs + (l.runningSince ? Math.max(0, now - l.runningSince) : 0);
+export const lappedPages = (l: Live) => l.splits.reduce((n, s) => n + s.pages, 0);
+export const lappedMs = (l: Live) => l.splits.reduce((n, s) => n + s.ms, 0);
+export const sessionMs = (l: Live, now: number) => lappedMs(l) + lapMs(l, now);
+export const currentPage = (l: Live) => l.startPage + lappedPages(l);
+
+/** Pages in the lap now running; the last lap of a book may be short. */
+export const lapTarget = (l: Live, totalPages: number) => (totalPages ? Math.max(0, Math.min(l.lapPages, totalPages - currentPage(l))) : l.lapPages);
+
+export const pause = (l: Live, now: number): Live => (l.runningSince ? { ...l, accumMs: lapMs(l, now), runningSince: null, savedAt: now } : l);
+export const resume = (l: Live, now: number): Live => (l.runningSince ? l : { ...l, runningSince: now, savedAt: now });
+
+export type Verdict = {
+  n: number;
+  pages: number;
+  seconds: number;
+  /** Seconds against the pace to beat; negative is faster. */
+  delta: number | null;
+  bestTonight: boolean;
+  /** Fastest 10 pages ever. */
+  record: boolean;
+};
+
+export function lap(l: Live, totalPages: number, history: Session[], now: number): { live: Live; verdict: Verdict } | null {
+  const pages = lapTarget(l, totalPages);
+  const ms = lapMs(l, now);
+  if (!l.runningSince || !pages || ms < MIN_LAP_MS) return null;
+  const live: Live = { ...l, splits: [...l.splits, { pages, ms }], accumMs: 0, runningSince: now, savedAt: now };
+  const seconds = ms / 1000;
+  const bestTonight = l.splits.length > 0 && l.splits.every((s) => ms / pages < s.ms / s.pages);
+  const fastest = records(history).fastest;
+  const record = pages >= 10 && !!fastest && (seconds / pages) * 10 < fastest.value && l.splits.every((s) => s.pages < 10 || ms / pages < s.ms / s.pages);
+  return { live, verdict: { n: live.splits.length, pages, seconds, delta: l.par ? seconds - l.par * pages : null, bestTonight, record } };
+}
+
+/** An accidental tap: fold the last lap back into the running one. */
+export function undoLap(l: Live, now: number): Live {
+  const last = l.splits[l.splits.length - 1];
+  return last ? { ...l, splits: l.splits.slice(0, -1), accumMs: l.accumMs + last.ms, savedAt: now } : l;
+}
+
+/** For dozing off: throw away the running lap's time and start it over. */
+export const restartLap = (l: Live, now: number): Live => ({ ...l, accumMs: 0, runningSince: l.runningSince ? now : null, savedAt: now });
+
+/** What would be logged if the session stopped at endPage. */
+export const preview = (l: Live, endPage: number, now: number) => buildSession({ startPage: l.startPage, endPage, laps: l.splits, tailMs: lapMs(l, now) });
+
+/** Likely stopping pages, offered as one-tap choices. */
+export function stopSuggestions(l: Live, totalPages: number, now: number) {
+  const lapped = currentPage(l);
+  const target = lapTarget(l, totalPages);
+  const out: { page: number; label: string }[] = [];
+  if (l.splits.length) out.push({ page: lapped, label: 'at the last lap' });
+  if (target) {
+    const next = lapped + target;
+    out.push({ page: next, label: 'finished this lap' });
+    const guess = l.par ? Math.min(next, lapped + Math.round(lapMs(l, now) / 1000 / l.par)) : 0;
+    if (guess > lapped && guess < next) out.push({ page: guess, label: 'about, by your pace' });
+  }
+  return out;
+}

@@ -1,0 +1,288 @@
+// Everything the app works out from the log: forecasts, goals, milestones, recaps.
+import { addDays, dayOf, daysBetween, shortDate } from './dates';
+import { clock, count, duration, percentOf, plural } from './format';
+import { averagePace, records, streaks, targetPlan, totals } from './stats';
+import { thenNow } from './trends';
+import type { Book, Library, Session } from './types';
+
+const sum = <T>(list: T[], f: (x: T) => number) => list.reduce((n, x) => n + f(x), 0);
+
+export function byDay(sessions: Session[]) {
+  const map = new Map<string, number>();
+  for (const l of sessions) map.set(l.date, (map.get(l.date) || 0) + l.pages);
+  return map;
+}
+
+/** Seconds per page to expect for one book: its own pace once there is enough of it. */
+export function paceFor(lib: Library, bookId?: string): number | null {
+  const mine = lib.sessions.filter((l) => l.book_id === bookId && (l.seconds ?? 0) > 0);
+  return sum(mine, (l) => l.pages) >= 10 ? averagePace(mine) : averagePace(lib.sessions);
+}
+
+export type Forecast = { left: number; seconds: number | null; date: string | null; nights: number | null; perNight: number | null; basis: 'none' | 'rhythm' | 'nightly' };
+
+/**
+ * When will this book be done? With a recent rhythm (3+ nights in two weeks) it gives a
+ * date from that rhythm. Otherwise it says how many typical nights remain, without
+ * pretending to know which nights those will be.
+ */
+export function forecast(lib: Library, book: Book, today = dayOf()): Forecast | null {
+  if (!book.total_pages || book.shelf === 'read') return null;
+  const left = book.total_pages - book.current_page;
+  if (left <= 0) return null;
+  const pace = paceFor(lib, book.id);
+  const out: Forecast = { left, seconds: pace ? left * pace : null, date: null, nights: null, perNight: null, basis: 'none' };
+  const mine = byDay(lib.sessions.filter((l) => l.book_id === book.id));
+  const every = byDay(lib.sessions);
+  const source = mine.size >= 2 ? mine : every;
+  if (!source.size) return out;
+  const recent = [...source.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-6);
+  out.perNight = sum(recent, (e) => e[1]) / recent.length;
+  out.nights = Math.ceil(left / out.perNight);
+  const from = addDays(today, -13);
+  const window = [...every.entries()].filter(([d]) => d >= from && d <= today);
+  if (window.length >= 3) {
+    const first = window.map((e) => e[0]).sort()[0];
+    const span = Math.max(7, daysBetween(first, today) + 1);
+    const perDay = sum(window, (e) => e[1]) / span;
+    out.date = addDays(today, Math.max(0, Math.ceil(left / perDay) - (every.has(today) ? 0 : 1)));
+    out.basis = 'rhythm';
+  } else {
+    out.date = addDays(today, out.nights - (every.has(today) ? 0 : 1));
+    out.basis = 'nightly';
+  }
+  return out;
+}
+
+export function forecastLine(f: Forecast | null): string {
+  if (!f || !f.nights || !f.date) return '';
+  return f.basis === 'rhythm'
+    ? `On track to finish ${shortDate(f.date)} at your recent rhythm.`
+    : `${plural(f.nights, 'more night')} like your usual ${Math.round(f.perNight!)} pages. Nightly from now, done ${shortDate(f.date)}.`;
+}
+
+const BUCKETS: [string, string, (h: number) => boolean][] = [
+  ['late', 'after midnight', (h) => h < 5],
+  ['morning', 'in the morning', (h) => h < 12],
+  ['afternoon', 'in the afternoon', (h) => h < 17],
+  ['evening', 'in the evening', (h) => h < 21],
+  ['night', 'late at night', () => true],
+];
+
+/** Speed by the time of day a timed session started. Only claims a best with enough data. */
+export function timeOfDay(sessions: Session[]) {
+  const groups = new Map<string, { key: string; label: string; sessions: number; pages: number; seconds: number }>();
+  for (const l of sessions) {
+    if (!((l.seconds ?? 0) > 0)) continue;
+    const hour = new Date(Date.parse(l.at) - l.seconds! * 1000).getHours();
+    const [key, label] = BUCKETS.find((b) => b[2](hour))!;
+    const g = groups.get(key) || { key, label, sessions: 0, pages: 0, seconds: 0 };
+    g.sessions++;
+    g.pages += l.pages;
+    g.seconds += l.seconds!;
+    groups.set(key, g);
+  }
+  const rows = BUCKETS.flatMap((b) => groups.get(b[0]) ?? []).map((g) => ({ ...g, pace: g.seconds / g.pages }));
+  const solid = rows.filter((r) => r.sessions >= 2);
+  const best = solid.length >= 2 ? solid.reduce((a, b) => (b.pace < a.pace ? b : a)) : null;
+  const usual = rows.length ? rows.reduce((a, b) => (b.sessions > a.sessions ? b : a)) : null;
+  return { rows, best, usual };
+}
+
+const PAGE_MARKS = [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000];
+const HOUR_MARKS = [1, 5, 10, 24, 50, 100, 200, 500, 1000];
+
+export type Milestone = { id: string; text: string; weight: number; bookId?: string };
+
+/** The closest things within reach, nearest first. */
+export function milestones(lib: Library, today = dayOf()): Milestone[] {
+  const out: Milestone[] = [];
+  const all = totals(lib.sessions);
+  const s = streaks(lib.sessions, today);
+  for (const b of lib.books) {
+    if (b.shelf !== 'current' || !b.total_pages) continue;
+    const pct = (b.current_page / b.total_pages) * 100;
+    const mark = [25, 50, 75, 100].find((m) => m > pct);
+    if (!mark) continue;
+    const need = Math.ceil((mark / 100) * b.total_pages) - b.current_page;
+    out.push({ id: `book-${b.id}`, bookId: b.id, weight: need / 40, text: mark === 100 ? `${plural(need, 'page')} to finish ${b.title}` : `${plural(need, 'page')} to ${mark}% of ${b.title}` });
+  }
+  const pages = PAGE_MARKS.find((m) => m > all.pages);
+  if (pages) out.push({ id: 'pages', weight: (pages - all.pages) / 40, text: `${plural(pages - all.pages, 'page')} to ${count(pages)} pages logged` });
+  const hours = HOUR_MARKS.find((m) => m * 3600 > all.seconds);
+  if (hours) out.push({ id: 'hours', weight: (hours * 3600 - all.seconds) / 2400, text: `${duration(hours * 3600 - all.seconds)} to ${plural(hours, 'hour')} on the clock` });
+  if (s.current > 0 && s.current <= s.longest) {
+    const need = s.longest + 1 - s.current;
+    out.push({ id: 'streak', weight: need, text: `${plural(need, 'more night')} for your longest streak ever (${s.longest + 1})` });
+  }
+  return out.sort((a, b) => a.weight - b.weight);
+}
+
+export function goalStatus(lib: Library, today = dayOf()) {
+  const goals = lib.settings.goals;
+  const year = today.slice(0, 4);
+  const out: {
+    books?: { goal: number; done: number; left: number; expected: number; projected: number; daysLeft: number; behind: number; year: string };
+    pages?: { goal: number; done: number; left: number; hit: number };
+  } = {};
+  if (goals.books_year) {
+    const done = lib.books.filter((b) => b.shelf === 'read' && b.finished.startsWith(year)).length;
+    const dayNo = daysBetween(`${year}-01-01`, today) + 1;
+    const length = daysBetween(`${year}-01-01`, `${year}-12-31`) + 1;
+    const expected = (goals.books_year * dayNo) / length;
+    out.books = {
+      goal: goals.books_year,
+      done,
+      left: Math.max(0, goals.books_year - done),
+      expected,
+      projected: Math.floor((done / dayNo) * length),
+      daysLeft: length - dayNo,
+      behind: Math.max(0, Math.floor(expected) - done),
+      year,
+    };
+  }
+  if (goals.pages_day) {
+    const days = byDay(lib.sessions);
+    const done = days.get(today) || 0;
+    let hit = 0;
+    for (let i = 0; i < 7; i++) if ((days.get(addDays(today, -i)) || 0) >= goals.pages_day) hit++;
+    out.pages = { goal: goals.pages_day, done, left: Math.max(0, goals.pages_day - done), hit };
+  }
+  return out;
+}
+
+export function goalLine(b: NonNullable<ReturnType<typeof goalStatus>['books']>) {
+  if (!b.left) return `${b.year} goal reached: ${b.done} of ${b.goal} books.`;
+  if (b.behind) return `${plural(b.behind, 'book')} behind your ${b.year} goal. ${b.left} to go in ${plural(b.daysLeft, 'day')}.`;
+  return `On pace for ${b.year}: ${b.done} of ${b.goal} books.`;
+}
+
+/** The next unread book of a series, from the shelves. */
+export function nextInSeries(lib: Library, book?: Book): Book | null {
+  if (!book?.series?.position) return null;
+  const { name, position } = book.series;
+  return (
+    lib.books
+      .filter((b) => b.shelf === 'want' && b.series?.name === name && (b.series.position ?? 0) > position)
+      .sort((a, b) => a.series!.position! - b.series!.position!)[0] || null
+  );
+}
+
+export type Insight = {
+  kind: string;
+  tone?: 'good' | 'bad';
+  text: string;
+  go: { to: 'book'; id: string } | { to: 'progress'; view: 'habit' | 'speed' | 'books' } | { to: 'start' };
+};
+
+/** Live lines for Tonight, each pointing at where the detail lives. */
+export function insights(lib: Library, book: Book | undefined, today = dayOf()): Insight[] {
+  const out: Insight[] = [];
+  const s = streaks(lib.sessions, today);
+  const goals = goalStatus(lib, today);
+  if (book) {
+    const f = forecast(lib, book, today);
+    const plan = targetPlan(book, today);
+    if (plan && plan.left && !plan.overdue && f?.date) {
+      const late = daysBetween(book.target_date, f.date);
+      out.push(
+        late > 0
+          ? { kind: 'Behind', tone: 'bad', text: `At this rate you finish ${plural(late, 'day')} after your ${shortDate(book.target_date)} target.`, go: { to: 'book', id: book.id } }
+          : { kind: 'On pace', tone: 'good', text: `On pace for your ${shortDate(book.target_date)} target. ${forecastLine(f)}`, go: { to: 'book', id: book.id } },
+      );
+    } else if (f?.nights) out.push({ kind: 'Finish line', text: forecastLine(f), go: { to: 'book', id: book.id } });
+  }
+  if (goals.pages) {
+    const p = goals.pages;
+    out.push({
+      kind: 'Tonight',
+      tone: p.left ? undefined : 'good',
+      text: p.left ? `${plural(p.left, 'page')} to your ${p.goal} page night. Hit ${p.hit} of the last 7.` : `${p.goal} page goal done. Hit ${p.hit} of the last 7.`,
+      go: { to: 'progress', view: 'books' },
+    });
+  }
+  if (goals.books) out.push({ kind: 'This year', tone: goals.books.behind ? 'bad' : 'good', text: goalLine(goals.books), go: { to: 'progress', view: 'books' } });
+  const tn = thenNow(lib.sessions);
+  if (tn && tn.change! >= 3) out.push({ kind: 'Speed', tone: 'good', text: `${Math.round(tn.change!)}% faster than your first sessions.`, go: { to: 'progress', view: 'speed' } });
+  const next = milestones(lib, today)[0];
+  if (next) out.push({ kind: 'Next up', text: next.text, go: next.bookId ? { to: 'book', id: next.bookId } : { to: 'progress', view: 'books' } });
+  const t = timeOfDay(lib.sessions);
+  if (t.best) out.push({ kind: 'Your hour', text: `You read fastest ${t.best.label}: ${t.best.pace.toFixed(1)} s/page.`, go: { to: 'progress', view: 'speed' } });
+  else if (t.usual && t.usual.sessions >= 3) out.push({ kind: 'Your hour', text: `Most of your timed reading starts ${t.usual.label}.`, go: { to: 'progress', view: 'speed' } });
+  if (!s.readToday && s.current >= 2) out.unshift({ kind: 'Streak', tone: 'bad', text: `${s.current} nights running. One session keeps it.`, go: { to: 'start' } });
+  return out.slice(0, 4);
+}
+
+export type RecapLine = { tone?: 'record' | 'good' | 'bad'; text: string };
+
+/** What one logged session changed, for the sheet shown right after Stop. */
+export function recap(before: Library, after: Library, sessionId: string, today = dayOf()) {
+  const session = after.sessions.find((l) => l.id === sessionId);
+  if (!session) return null;
+  const book = after.books.find((b) => b.id === session.book_id)!;
+  const old = before.books.find((b) => b.id === session.book_id) ?? book;
+  const lines: RecapLine[] = [];
+  const was = records(before.sessions);
+  const now = records(after.sessions);
+  if (now.fastest?.lap.id === sessionId && was.fastest) lines.push({ tone: 'record', text: `New fastest 10 pages: ${clock(now.fastest.value)}, was ${clock(was.fastest.value)}.` });
+  if (now.best?.lap.id === sessionId && was.best) lines.push({ tone: 'record', text: `New best average pace: ${now.best.value.toFixed(1)} s/page.` });
+  const usual = averagePace(before.sessions);
+  if (session.pace && usual) {
+    const diff = Math.round(Math.abs(usual - session.pace) * session.pages);
+    if (diff >= 1) lines.push(session.pace < usual ? { tone: 'good', text: `${clock(diff)} faster than your usual pace.` } : { tone: 'bad', text: `${clock(diff)} slower than your usual pace.` });
+  }
+  const s0 = streaks(before.sessions, today);
+  const s1 = streaks(after.sessions, today);
+  if (s1.current > s0.current || (!s0.readToday && s1.readToday))
+    lines.push({ text: s1.current > s0.longest && s0.longest > 0 ? `Longest streak yet: ${plural(s1.current, 'night')}.` : `Streak: ${plural(s1.current, 'night')}.` });
+  if (book.total_pages && book.shelf !== 'read') {
+    lines.push({ text: `${book.title}: ${percentOf(old.current_page, book.total_pages)}% to ${percentOf(book.current_page, book.total_pages)}%.` });
+    const f = forecastLine(forecast(after, book, today));
+    if (f) lines.push({ text: f });
+  }
+  const g0 = goalStatus(before, today).pages;
+  const g1 = goalStatus(after, today).pages;
+  if (g1 && !g1.left && g0?.left) lines.push({ tone: 'good', text: `Tonight's ${g1.goal} page goal is done.` });
+  const p0 = totals(before.sessions).pages;
+  const p1 = totals(after.sessions).pages;
+  const mark = PAGE_MARKS.filter((m) => p0 < m && p1 >= m).pop();
+  if (mark) lines.push({ tone: 'record', text: `You passed ${count(mark)} pages logged.` });
+  return { session, book, lines };
+}
+
+/** A year at a glance. */
+export function yearReview(lib: Library, year: string) {
+  const sessions = lib.sessions.filter((l) => l.date.startsWith(year));
+  const finished = lib.books.filter((b) => b.shelf === 'read' && b.finished.startsWith(year)).sort((a, b) => a.finished.localeCompare(b.finished));
+  const days = byDay(sessions);
+  const months = Array.from({ length: 12 }, (_, i) => sum(sessions.filter((l) => Number(l.date.slice(5, 7)) === i + 1), (l) => l.pages));
+  const perBook = new Map<Book, number>();
+  const perAuthor = new Map<string, number>();
+  for (const l of sessions) {
+    const b = lib.books.find((x) => x.id === l.book_id);
+    if (!b) continue;
+    perBook.set(b, (perBook.get(b) || 0) + l.pages);
+    if (b.author) perAuthor.set(b.author, (perAuthor.get(b.author) || 0) + l.pages);
+  }
+  const top = <K>(map: Map<K, number>) => [...map.entries()].sort((a, b) => b[1] - a[1])[0] || null;
+  return {
+    year,
+    finished,
+    months,
+    ...totals(sessions),
+    nights: days.size,
+    longestStreak: streaks(sessions).longest,
+    bigNight: top(days),
+    topBook: top(perBook),
+    topAuthor: top(perAuthor),
+    records: records(sessions),
+    hour: timeOfDay(sessions),
+    best: finished.filter((b) => b.rating >= 4).sort((a, b) => b.rating - a.rating).slice(0, 3),
+    quotes: lib.notes.filter((n) => n.kind === 'quote' && n.date.startsWith(year)).length,
+  };
+}
+
+export const years = (lib: Library, today = dayOf()) =>
+  [...new Set([today.slice(0, 4), ...lib.sessions.map((l) => l.date.slice(0, 4)), ...lib.books.filter((b) => b.finished).map((b) => b.finished.slice(0, 4))])]
+    .sort()
+    .reverse();
