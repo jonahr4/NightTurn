@@ -1,7 +1,7 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, View } from 'react-native';
-import { Segments } from '../components/controls';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { IconButton, Segments } from '../components/controls';
 import { Screen } from '../components/layout';
 import { ThumbBar } from '../components/ThumbBar';
 import { useToday } from '../hooks';
@@ -10,15 +10,14 @@ import { BooksView } from './progress/BooksView';
 import { Habit } from './progress/Habit';
 import { Speed } from './progress/Speed';
 
-export type View_ = 'habit' | 'speed' | 'books';
+export type ProgressView = 'habit' | 'speed' | 'books';
 
 export default function Progress() {
-  const params = useLocalSearchParams<{ view?: View_ }>();
+  const params = useLocalSearchParams<{ view?: ProgressView }>();
   const router = useRouter();
   const c = useColors();
   const today = useToday();
-  const [view, setView] = useState<View_>('habit');
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [view, setView] = useState<ProgressView>('habit');
 
   useEffect(() => {
     if (!params.view) return;
@@ -28,7 +27,8 @@ export default function Progress() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Screen key={view} ref={scroll}>
+      <Stack.Screen options={{ headerRight: () => <IconButton icon="gear" label="Settings" color={c.accent} onPress={() => router.push('/settings')} /> }} />
+      <Screen key={view}>
         {view === 'habit' ? <Habit today={today} /> : view === 'speed' ? <Speed today={today} /> : <BooksView today={today} />}
       </Screen>
       <ThumbBar>

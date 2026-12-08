@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import type { ComponentRef, ReactNode, Ref } from 'react';
+import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewProps, type ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
@@ -10,7 +10,7 @@ import { Press } from './Press';
 import { Text } from './Text';
 
 /** A scrolling screen under a native header or at the top of a tab. */
-export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollViewProps & { safeTop?: boolean; gap?: number; ref?: Ref<ComponentRef<typeof ScrollView>> }) {
+export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollViewProps & { safeTop?: boolean; gap?: number }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   return (
