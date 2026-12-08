@@ -1,0 +1,200 @@
+{
+  "_schema": {
+    "doc": "Source of truth for the reading app (reading-app/). Muse's nudges read this file. Keep the shape stable.",
+    "settings": "{lap_pages: default pages per lap}",
+    "books[]": "{id, title, author, total_pages, current_page, shelf: current|want|read, rating: 0-5 (0=unrated), cover: url or '', target_date: YYYY-MM-DD or '', added, finished: YYYY-MM-DD or ''}",
+    "laps[]": "{id, date: YYYY-MM-DD (America/New_York), at: ISO time, book_id, pages, seconds (null if logged by hand), pace: seconds per page or null, start_page/end_page: page range covered (timer laps logged after 2026-10-22)}",
+    "streak": "a day counts if any laps exist for that date",
+    "records": "computed by the app: fastest lap of >=10 pages (scaled to a 10-page time), best average pace, current/longest streak"
+  },
+  "settings": {
+    "lap_pages": 10,
+    "goals": {
+      "books_year": 0,
+      "pages_day": 0
+    }
+  },
+  "books": [
+    {
+      "id": "b1",
+      "title": "Red Rising",
+      "author": "Pierce Brown",
+      "total_pages": 380,
+      "current_page": 286,
+      "shelf": "current",
+      "rating": 0,
+      "cover": "/covers/ol-8407136.jpg",
+      "target_date": "2026-10-25",
+      "added": "2026-10-19",
+      "finished": "",
+      "series": {
+        "name": "Red Rising",
+        "position": 1
+      },
+      "meta": {
+        "work": "OL17076473W",
+        "edition": "OL26758016M",
+        "isbn": "9780345539793",
+        "year": 2014,
+        "description": "\"I live for the dream that my children will be born free,\" she says. \"That they will be what they like. That they will own the land their father gave them.\"\n\n\"I live for you,\" I say sadly.\n\nEo kisses my cheek. \"Then you must live for more.\"\n\nDarrow is a Red, a member of the lowest caste in the color-coded society of the future. Like his fellow Reds, he works all day, believing that he and his people are making the surface of Mars livable for future generations.\n\nYet he spends his life willingly, knowing that his blood and sweat will one day result in a better world for his children.\n\nBut Darrow and his kind have been betrayed. Soon he discovers that humanity already reached the surface generations ago. Vast cities and sprawling parks spread across the planet. Darrow—and Reds like him—are nothing more than slaves to a decadent ruling class.\n\nInspired by a longing for justice, and driven by the memory of lost love, Darrow sacrifices everything to infiltrate the legendary Institute, a proving ground for the dominant Gold caste, where the next generation of humanity's overlords struggle for power. He will be forced to compete for his life and the very future of civilization against the best and most brutal of Society's ruling class. There, he will stop at nothing to bring down his enemies... even if it means he has to become one of them to do so.",
+        "subjects": [
+          "science fiction",
+          "Fantasy",
+          "Dystopia",
+          "Young Adult",
+          "Resistance to Government",
+          "Social classes",
+          "Adventure"
+        ],
+        "author_keys": [
+          "OL7621609A"
+        ],
+        "rating": 3.93,
+        "ratings_count": 103,
+        "series_key": "OL327572L",
+        "checked": "2026-12-05"
+      }
+    },
+    {
+      "id": "b2",
+      "title": "Small Fry",
+      "author": "Lisa Brennan-Jobs",
+      "total_pages": 384,
+      "current_page": 0,
+      "shelf": "want",
+      "rating": 0,
+      "cover": "/covers/ol-8312736.jpg",
+      "target_date": "",
+      "added": "2026-10-19",
+      "finished": "",
+      "meta": {
+        "work": "OL18144320W",
+        "edition": "OL26626611M",
+        "isbn": "9780802128232",
+        "year": 2018,
+        "description": "Born on a farm and named in a field by her parents -- artist Chrisann Brennan and Steve Jobs -- Lisa Brennan-Jobs's childhood unfolded in a rapidly changing Silicon Valley. When she was young, Lisa's father was a mythical figure who was rarely present in her life. As she grew older, her father took an interest in her, ushering her into a new world of mansions, vacations, and private schools. His attention was thrilling, but he could also be cold, critical and unpredictable. When her relationship with her mother grew strained in high school, Lisa decided to move in with her father, hoping he'd become the parent she'd always wanted him to be. Part portrait of a complex family, part love letter to California in the seventies and eighties, Small Fry is the poignant story of a childhood spent between two imperfect but extraordinary homes",
+        "subjects": [
+          "Young women",
+          "Family",
+          "Children of single parents",
+          "Fathers and daughters",
+          "Mothers and daughters",
+          "Single-parent families",
+          "Social life and customs",
+          "Psychological aspects",
+          "Biography",
+          "Jobs, steve, 1955-2011",
+          "California, biography",
+          "Women, united states, biography",
+          "California, social life and customs",
+          "Families",
+          "Manners and customs",
+          "Single parent families"
+        ],
+        "author_keys": [
+          "OL7442273A"
+        ],
+        "rating": 4,
+        "ratings_count": 5,
+        "checked": "2026-12-05",
+        "pages_estimated": true
+      }
+    },
+    {
+      "id": "b3",
+      "title": "Golden Son",
+      "author": "Pierce Brown",
+      "total_pages": 464,
+      "current_page": 0,
+      "shelf": "want",
+      "rating": 0,
+      "cover": "/covers/ol-15180063.jpg",
+      "target_date": "",
+      "added": "2026-10-19",
+      "finished": "",
+      "series": {
+        "name": "Red Rising",
+        "position": 2
+      },
+      "meta": {
+        "work": "OL19340986W",
+        "edition": "OL43165581M",
+        "isbn": "9781594139192",
+        "year": 2015,
+        "description": "\"With shades of The Hunger Games, Ender's Game, and Game of Thrones, debut author Pierce Brown's genre-defying epic Red Rising hit the ground running and wasted no time becoming a sensation. Golden Son continues the stunning saga of Darrow, a rebel forged by tragedy, battling to lead his oppressed people to freedom from the overlords of a brutal elitist future built on lies. Now fully embedded among the Gold ruling class, Darrow continues his work to bring down Society from within. A life-or-death tale of vengeance with an unforgettable hero at its heart, Golden Son guarantees Pierce Brown's continuing status as one of fiction's most exciting new voices. Praise for Red Rising \"[A] spectacular adventure. one heart-pounding ride. Pierce Brown's dizzyingly good debut novel evokes The Hunger Games, Lord of the Flies, and Ender's Game. [Red Rising] has everything it needs to become meteoric.\"--Entertainment Weekly \"I don't know what Pierce Brown did before he started writing books, but whatever it was, he was wasting his time. Fast-paced, gripping, well-written--the sort of book you cannot put down. I am already on the lookout for the next one.\"--Terry Brooks, New York Times bestselling author of The Sword of Shannara \"Pierce Brown has done an astounding job at delivering a powerful piece of literature that will definitely make a mark in the minds of readers.\"--The Huffington Post \"Ender, Katniss, and now Darrow: Pierce Brown's empire-crushing debut is a sprawling vision of humanity's diaspora to the stars.\"--Scott Sigler, New York Times bestselling author of Nocturnal \"[A] great debut. The author gathers a spread of elements together in much the same way George R. R. Martin does.\"--Tor.com\"--",
+        "subjects": [
+          "science fiction",
+          "Resistance to Government",
+          "Undercover operations",
+          "Space colonies",
+          "Dystopias"
+        ],
+        "author_keys": [
+          "OL7621609A"
+        ],
+        "rating": 4.23,
+        "ratings_count": 61,
+        "series_key": "OL327572L",
+        "checked": "2026-12-05",
+        "pages_estimated": true
+      }
+    }
+  ],
+  "laps": [
+    {
+      "id": "lmvkfbfanzky",
+      "date": "2026-10-22",
+      "at": "2026-10-23T03:41:53.327Z",
+      "book_id": "b1",
+      "pages": 2,
+      "start_page": 208,
+      "end_page": 210,
+      "seconds": 270,
+      "pace": 135
+    },
+    {
+      "id": "lmvkhleojbdg",
+      "date": "2026-10-23",
+      "at": "2026-10-23T04:45:38.323Z",
+      "book_id": "b1",
+      "pages": 17,
+      "start_page": 210,
+      "end_page": 227,
+      "seconds": 1216,
+      "pace": 71.55
+    },
+    {
+      "id": "lmvosnsqxgcf",
+      "date": "2026-10-26",
+      "at": "2026-10-26T05:06:30.346Z",
+      "book_id": "b1",
+      "pages": 16,
+      "start_page": 230,
+      "end_page": 246,
+      "seconds": 1052,
+      "pace": 65.74
+    },
+    {
+      "id": "lmxa1dq0hght",
+      "date": "2026-12-05",
+      "at": "2026-12-05T06:33:28.818Z",
+      "book_id": "b1",
+      "pages": 40,
+      "start_page": 246,
+      "end_page": 286,
+      "seconds": 2553,
+      "pace": 63.82
+    }
+  ],
+  "_meta": {
+    "rev": 4,
+    "applied": [
+      "enrich-b1-1796459379108",
+      "enrich-b2-1796459380489",
+      "enrich-b3-1796459381352"
+    ]
+  },
+  "notes": [],
+  "hidden": [],
+  "version": 2
+}
