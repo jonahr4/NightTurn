@@ -1,7 +1,6 @@
 // The frame every public page shares. It draws on the tokens only, so none of the
 // app (or its database) ends up in the website.
 import { Link } from 'expo-router';
-import Head from 'expo-router/head';
 import type { ReactNode } from 'react';
 import { ScrollView, Text, View, type TextStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -40,9 +39,8 @@ export const A = ({ href, children }: { href: string; children: ReactNode }) => 
 export function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ flexGrow: 1 }}>
-      <Head>
-        <title>{title}</title>
-      </Head>
+      {/* React moves this into the document head. These pages only ever render on the web. */}
+      <title>{title}</title>
       <View style={{ width: '100%', maxWidth: 660, alignSelf: 'center', padding: space.xl, gap: space.lg, flexGrow: 1 }}>
         <View role="navigation" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.lg, paddingBottom: space.xl }}>
           <Link href="/" aria-label="Marginalia home">
