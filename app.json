@@ -1,13 +1,40 @@
 {
-  "plugins": [
-    "expo-router",
-    "expo-sqlite",
-    "expo-image",
-    "expo-sharing",
-    "expo-web-browser",
-    "expo-splash-screen",
-    "expo-status-bar",
-    "expo-build-properties",
-    "@react-native-community/datetimepicker"
-  ]
+  "expo": {
+    "name": "Marginalia",
+    "slug": "marginalia",
+    "version": "1.0.0",
+    "scheme": "marginalia",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#151310",
+    "platforms": ["ios", "web"],
+    "ios": {
+      "bundleIdentifier": "com.jonahrothman.marginalia",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults", "NSPrivacyAccessedAPITypeReasons": ["CA92.1"] },
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp", "NSPrivacyAccessedAPITypeReasons": ["C617.1"] },
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime", "NSPrivacyAccessedAPITypeReasons": ["35F9.1"] },
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace", "NSPrivacyAccessedAPITypeReasons": ["E174.1"] }
+        ]
+      }
+    },
+    "web": { "output": "static", "bundler": "metro", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-image",
+      "expo-sharing",
+      "expo-web-browser",
+      "expo-status-bar",
+      "@react-native-community/datetimepicker",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#151310" }]
+    ]
+  }
 }

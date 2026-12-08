@@ -1,0 +1,138 @@
+import { FlashList } from '@shopify/flash-list';
+import { useRouter } from 'expo-router';
+import { memo, useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { Field, IconButton, Segments } from '../components/controls';
+import { Empty, Row } from '../components/layout';
+import { NoteRow } from '../components/NoteRow';
+import { Text } from '../components/Text';
+import { ThumbBar } from '../components/ThumbBar';
+import { monthName, weekdayName } from '../lib/dates';
+import { clock, duration, paceText, percentOf, plural } from '../lib/format';
+import { useLib } from '../lib/store';
+import { averagePace, totals } from '../lib/stats';
+import type { Book, Note, Session } from '../lib/types';
+import { space, useColors } from '../theme';
+
+type Item = { type: 'month'; key: string; name: string; sum: string } | { type: 'session'; session: Session; book?: Book; hasNote: boolean };
+
+const SessionRow = memo(function SessionRow({ session: s, book, hasNote, average, onPress }: { session: Session; book?: Book; hasNote: boolean; average: number | null; onPress: (id: string) => void }) {
+  const range =
+    s.start_page != null && s.end_page != null
+      ? `p. ${s.start_page} to ${s.end_page}${book?.total_pages ? ` (${percentOf(s.start_page, book.total_pages)} to ${percentOf(s.end_page, book.total_pages)}%)` : ''}`
+      : 'Page range not recorded';
+  const summary = `${plural(s.pages, 'page')}${s.seconds ? ` in ${clock(s.seconds)}` : ', logged by hand'}${hasNote ? ', has a note' : ''}`;
+  const speed = s.pace && average ? (s.pace <= average ? 'good' : 'bad') : undefined;
+  return (
+    <Row
+      onPress={() => onPress(s.id)}
+      label={`${weekdayName(s.date)} ${monthName(s.date)} ${Number(s.date.slice(8))}. ${book?.title}. ${summary}${s.pace ? `. ${paceText(s.pace)} seconds a page, ${speed === 'good' ? 'faster' : 'slower'} than usual` : ''}`}
+      style={{ alignItems: 'flex-start' }}
+      leading={
+        <View style={{ width: 44, alignItems: 'center' }}>
+          <Text variant="figure">{Number(s.date.slice(8))}</Text>
+          <Text variant="caption">{weekdayName(s.date).slice(0, 3)}</Text>
+        </View>
+      }
+      trailing={
+        s.pace ? (
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text variant="heading" color={speed ?? 'ink'}>
+              {paceText(s.pace)}
+            </Text>
+            <Text variant="caption">s/page</Text>
+          </View>
+        ) : null
+      }
+    >
+      <Text variant="heading" numberOfLines={2}>
+        {book?.title ?? 'Unknown book'}
+      </Text>
+      <Text variant="caption">{range}</Text>
+      <Text variant="caption">{summary}</Text>
+    </Row>
+  );
+});
+
+export default function History() {
+  const lib = useLib();
+  const router = useRouter();
+  const c = useColors();
+  const [view, setView] = useState<'sessions' | 'notes'>('sessions');
+  const [query, setQuery] = useState('');
+  const average = averagePace(lib.sessions);
+
+  const items = useMemo(() => {
+    const books = new Map(lib.books.map((b) => [b.id, b]));
+    const noted = new Set(lib.notes.map((n) => n.session_id));
+    const sorted = [...lib.sessions].sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at));
+    const out: Item[] = [];
+    let month = '';
+    for (const s of sorted) {
+      const key = s.date.slice(0, 7);
+      if (key !== month) {
+        month = key;
+        const t = totals(sorted.filter((x) => x.date.startsWith(key)));
+        out.push({ type: 'month', key, name: `${monthName(s.date)} ${s.date.slice(0, 4)}`, sum: `${plural(t.pages, 'page')}, ${duration(t.seconds)}` });
+      }
+      out.push({ type: 'session', session: s, book: books.get(s.book_id), hasNote: noted.has(s.id) });
+    }
+    return out;
+  }, [lib]);
+
+  const notes = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const title = (n: Note) => lib.books.find((b) => b.id === n.book_id)?.title ?? '';
+    return [...lib.notes]
+      .reverse()
+      .map((note) => ({ note, title: title(note) }))
+      .filter((n) => !needle || `${n.note.text} ${n.title}`.toLowerCase().includes(needle));
+  }, [lib, query]);
+
+  const open = useCallback((id: string) => router.push(`/session/${id}`), [router]);
+  const add = () => router.push(view === 'notes' ? '/note' : '/log');
+  const pad = { paddingHorizontal: space.side, paddingBottom: space.xl };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      {view === 'sessions' ? (
+        <FlashList
+          data={items}
+          keyExtractor={(i) => (i.type === 'month' ? i.key : i.session.id)}
+          getItemType={(i) => i.type}
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={pad}
+          renderItem={({ item }) =>
+            item.type === 'month' ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: space.lg, paddingBottom: space.xs }}>
+                <Text variant="title" accessibilityRole="header">
+                  {item.name}
+                </Text>
+                <Text variant="caption">{item.sum}</Text>
+              </View>
+            ) : (
+              <SessionRow session={item.session} book={item.book} hasNote={item.hasNote} average={average} onPress={open} />
+            )
+          }
+          ListEmptyComponent={<Empty title="Nothing written yet" body="Your first session starts the page." />}
+        />
+      ) : (
+        <FlashList
+          data={notes}
+          keyExtractor={(n) => n.note.id}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={pad}
+          ListHeaderComponent={lib.notes.length > 5 ? <Field label="Search your notes" value={query} onChangeText={setQuery} clearButtonMode="while-editing" /> : null}
+          renderItem={({ item }) => <NoteRow note={item.note} bookTitle={item.title} />}
+          ListEmptyComponent={
+            query ? <Empty title="No note matches that" /> : <Empty title="Your margins are empty" body="Keep a line worth rereading, or what you would have scribbled beside it. The plus below, the timer and every book page can add one." />
+          }
+        />
+      )}
+      <ThumbBar action={<IconButton icon="plus" label={view === 'notes' ? 'Add a note or quote' : 'Log pages by hand'} filled color={c.accent} onPress={add} />}>
+        <Segments label="History view" options={[['sessions', `Sessions ${lib.sessions.length}`], ['notes', `Notes ${lib.notes.length}`]]} value={view} onChange={setView} />
+      </ThumbBar>
+    </View>
+  );
+}

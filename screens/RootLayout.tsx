@@ -1,0 +1,111 @@
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { Appearance, AppState, Platform, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Button } from '../components/controls';
+import { Empty } from '../components/layout';
+import { enrich } from '../lib/library';
+import { boot, setLive, useStore } from '../lib/store';
+import { palettes, serif, space, useColors } from '../theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+export const unstable_settings = { anchor: '(tabs)' };
+
+export default function RootLayout() {
+  const ready = useStore((s) => s.ready);
+  const failed = useStore((s) => s.failed);
+  const theme = useStore((s) => s.lib.settings.theme);
+  const c = useColors();
+  const paper = theme === 'paper';
+
+  useEffect(() => {
+    boot();
+  }, []);
+
+  // Native controls (tab bar, pickers, alerts) follow the appearance chosen in the app.
+  useEffect(() => {
+    if (ready && Platform.OS !== 'web') Appearance.setColorScheme(paper ? 'light' : 'dark');
+  }, [ready, paper]);
+
+  useEffect(() => {
+    if (ready || failed) SplashScreen.hideAsync().catch(() => {});
+    if (ready) enrich().catch(() => {});
+  }, [ready, failed]);
+
+  // The timer is saved on every change; save once more on the way out.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      const live = useStore.getState().live;
+      if (state === 'background' && live) setLive({ ...live, savedAt: Date.now() });
+    });
+    return () => sub.remove();
+  }, []);
+
+  if (failed) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: space.side, backgroundColor: palettes.night.bg }}>
+        <Empty title="Your library did not open" body={`Nothing has been deleted. ${failed}`}>
+          <Button
+            title="Try again"
+            onPress={() => {
+              useStore.setState({ failed: '' });
+              boot();
+            }}
+          />
+        </Empty>
+      </View>
+    );
+  }
+  if (!ready) return null;
+
+  const base = paper ? DefaultTheme : DarkTheme;
+  const sheet = { presentation: 'modal', headerShown: false, contentStyle: { backgroundColor: c.surface } } as const;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
+      <ThemeProvider value={{ ...base, colors: { ...base.colors, primary: c.accent, background: c.bg, card: c.bg, text: c.ink, border: c.line, notification: c.accent } }}>
+        <StatusBar style={paper ? 'dark' : 'light'} />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: c.bg },
+            headerTintColor: c.accent,
+            headerTitleStyle: { fontFamily: serif, color: c.ink },
+            headerShadowVisible: false,
+            headerBackButtonDisplayMode: 'minimal',
+            contentStyle: { backgroundColor: c.bg },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
+          <Stack.Screen name="book/[id]" options={{ title: '' }} />
+          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="year/[year]" options={{ title: 'Year in review' }} />
+          <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
+          <Stack.Screen name="support" options={{ title: 'Support' }} />
+          <Stack.Screen name="timer" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'slide_from_bottom' }} />
+          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'found/[work]', 'session/[id]', 'log', 'note', 'goals', 'benchmark', 'edit-book/[id]', 'edition/[id]'].map((name) => (
+            <Stack.Screen key={name} name={name} options={sheet} />
+          ))}
+        </Stack>
+        <Recovery />
+      </ThemeProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+/** A timer found on disk at launch is offered back once the navigator is up. */
+function Recovery() {
+  const recovered = useStore((s) => s.recovered);
+  const router = useRouter();
+  useEffect(() => {
+    if (!recovered) return;
+    const t = setTimeout(() => {
+      useStore.setState({ recovered: false });
+      router.push('/recover');
+    }, 50);
+    return () => clearTimeout(t);
+  }, [recovered, router]);
+  return null;
+}

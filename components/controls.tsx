@@ -1,0 +1,168 @@
+import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
+import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { haptic } from '../lib/haptics';
+import { useStore } from '../lib/store';
+import { CHROME_SCALE, radius, space, TARGET, type, useColors } from '../theme';
+import { Icon, type IconName } from './Icon';
+import { Press, type PressProps } from './Press';
+import { Text } from './Text';
+
+// The package's class types do not satisfy React 19's JSX typing; its props do.
+const Segmented = SegmentedControl as unknown as ComponentType<SegmentedControlProps>;
+
+type ButtonProps = Omit<PressProps, 'children'> & { title: string; icon?: IconName; kind?: 'primary' | 'secondary' | 'text' | 'danger'; detail?: string };
+
+export function Button({ title, icon, kind = 'secondary', detail, style, accessibilityLabel, ...rest }: ButtonProps) {
+  const c = useColors();
+  const fill = { primary: c.accent, secondary: c.raised, text: 'transparent', danger: 'transparent' }[kind];
+  const ink = { primary: c.onAccent, secondary: c.ink, text: c.accent, danger: c.bad }[kind];
+  return (
+    <Press
+      {...rest}
+      accessibilityLabel={accessibilityLabel ?? (detail ? `${title}, ${detail}` : title)}
+      style={[
+        styles.button,
+        { backgroundColor: fill },
+        kind === 'primary' && { minHeight: 56, borderRadius: radius.action },
+        kind === 'text' && { paddingHorizontal: space.sm },
+        style,
+      ]}
+    >
+      {icon ? <Icon name={icon} size={18} color={ink} weight="semibold" /> : null}
+      <View style={{ alignItems: 'center', flexShrink: 1 }}>
+        <Text maxFontSizeMultiplier={CHROME_SCALE} style={{ color: ink, textAlign: 'center' }} weight="600">
+          {title}
+        </Text>
+        {detail ? (
+          <Text variant="caption" maxFontSizeMultiplier={CHROME_SCALE} style={{ color: ink }}>
+            {detail}
+          </Text>
+        ) : null}
+      </View>
+    </Press>
+  );
+}
+
+export function IconButton({ icon, label, onPress, filled, color, size = 20, disabled }: { icon: IconName; label: string; onPress: () => void; filled?: boolean; color?: string; size?: number; disabled?: boolean }) {
+  const c = useColors();
+  return (
+    <Press accessibilityLabel={label} onPress={onPress} disabled={disabled} style={[styles.iconButton, filled && { backgroundColor: c.raised }]}>
+      <Icon name={icon} size={size} color={color} />
+    </Press>
+  );
+}
+
+export function Segments<T extends string | number>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
+  const c = useColors();
+  const theme = useStore((s) => s.lib.settings.theme);
+  return (
+    <View accessibilityLabel={label}>
+      <Segmented
+        values={options.map((o) => o[1])}
+        selectedIndex={Math.max(0, options.findIndex((o) => o[0] === value))}
+        onChange={(e) => {
+          haptic.select();
+          onChange(options[e.nativeEvent.selectedSegmentIndex][0]);
+        }}
+        appearance={theme === 'paper' ? 'light' : 'dark'}
+        backgroundColor={c.surface}
+        tintColor={c.raised}
+        fontStyle={{ color: c.dim, fontSize: 13 }}
+        activeFontStyle={{ color: c.ink, fontSize: 13, fontWeight: '600' }}
+        style={{ height: TARGET }}
+      />
+    </View>
+  );
+}
+
+/** A horizontal row of choices when there are too many for a segmented control. */
+export function Chips<T extends string>({ options, value, onChange, inset = space.side }: { options: [T, string][]; value: T | null; onChange: (v: T) => void; inset?: number }) {
+  const c = useColors();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -inset, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: inset, gap: space.sm }}>
+      {options.map(([id, label]) => {
+        const on = id === value;
+        return (
+          <Press key={id} accessibilityState={{ selected: on }} onPress={() => onChange(id)} style={[styles.chip, { borderColor: on ? c.accent : c.line }]}>
+            <Text variant="label" color={on ? 'accent' : 'ink'} maxFontSizeMultiplier={CHROME_SCALE}>
+              {label}
+            </Text>
+          </Press>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; hint?: string; error?: string; trailing?: ReactNode }>(function Field(
+  { label, hint, error, trailing, style, multiline, ...rest },
+  ref,
+) {
+  const c = useColors();
+  const theme = useStore((s) => s.lib.settings.theme);
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text variant="label">{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          placeholderTextColor={c.dim}
+          selectionColor={c.accent}
+          keyboardAppearance={theme === 'paper' ? 'light' : 'dark'}
+          multiline={multiline}
+          {...rest}
+          style={[styles.input, type.body, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}
+        />
+        {trailing}
+      </View>
+      {error ? (
+        <Text variant="caption" color="bad" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text variant="caption">{hint}</Text>
+      ) : null}
+    </View>
+  );
+});
+
+export function Stars({ rating, onChange, size = 28 }: { rating: number; onChange?: (n: number) => void; size?: number }) {
+  const c = useColors();
+  if (!onChange) {
+    if (!rating) return null;
+    return (
+      <View style={{ flexDirection: 'row', gap: 2 }} accessible accessibilityLabel={`Rated ${rating} of 5 stars`}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Icon key={n} name={n <= rating ? 'star' : 'starOutline'} size={13} color={n <= rating ? c.accent : c.dim} />
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Press
+          key={n}
+          accessibilityLabel={n === rating ? `Clear rating of ${n} stars` : `Rate ${n} star${n === 1 ? '' : 's'}`}
+          accessibilityState={{ selected: n <= rating }}
+          onPress={() => {
+            haptic.select();
+            onChange(n === rating ? 0 : n);
+          }}
+          style={{ alignItems: 'center' }}
+        >
+          <Icon name={n <= rating ? 'star' : 'starOutline'} size={size} color={n <= rating ? c.accent : c.dim} />
+        </Press>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.control },
+  iconButton: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center', justifyContent: 'center' },
+  chip: { minHeight: TARGET, paddingHorizontal: space.lg, borderRadius: radius.control, borderWidth: 1, alignItems: 'center' },
+  input: { flex: 1, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
+});

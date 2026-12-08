@@ -165,7 +165,7 @@ export function toCard(d: any): Card | null {
   const ed = d.editions?.docs?.[0];
   // A work filed under its original-language title is shown by its English edition's.
   const english = ed?.language?.includes('eng');
-  const words = (t: unknown) => String(t || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
+  const words = (t: unknown): string[] => String(t || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
   const translated = english && ed.title && !words(ed.title).some((w: string) => words(d.title).includes(w));
   const { title, series: inTitle } = splitSeries(translated ? ed.title : d.title);
   const tagged = (d.subject || []).find((s: string) => /^series:/i.test(s))?.slice(7).replaceAll('_', ' ');

@@ -1,0 +1,150 @@
+import { useRouter } from 'expo-router';
+import type { ComponentRef, ReactNode, Ref } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type ViewProps } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { radius, space, useColors } from '../theme';
+import { IconButton } from './controls';
+import { Icon } from './Icon';
+import { Press } from './Press';
+import { Text } from './Text';
+
+/** A scrolling screen under a native header or at the top of a tab. */
+export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollViewProps & { safeTop?: boolean; gap?: number; ref?: Ref<ComponentRef<typeof ScrollView>> }) {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.bg }}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      {...rest}
+      contentContainerStyle={[{ paddingHorizontal: space.side, paddingTop: safeTop ? insets.top + space.md : space.md, paddingBottom: insets.bottom + space.xxxl, gap }, styles.column, rest.contentContainerStyle]}
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
+/**
+ * The body of a sheet or modal: title, Close, scrolling content, and an optional
+ * footer that stays above the keyboard.
+ */
+export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close' }: { title: string; subtitle?: string; children?: ReactNode; footer?: ReactNode; closeLabel?: string }) {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.surface }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={[styles.sheetHead, styles.column]}>
+        <View style={{ flex: 1 }}>
+          <Text variant="title" accessibilityRole="header">
+            {title}
+          </Text>
+          {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
+        </View>
+        <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      </View>
+      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, styles.column]}>
+        {children}
+      </ScrollView>
+      {footer ? <View style={[{ paddingHorizontal: space.side, paddingTop: space.md, paddingBottom: Math.max(insets.bottom, space.md), gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }, styles.column]}>{footer}</View> : null}
+    </KeyboardAvoidingView>
+  );
+}
+
+/** A section: separated by space and a hairline, headed by a sentence saying what it shows. */
+export function Section({ title, note, action, children, first }: { title?: string; note?: string; action?: ReactNode; children?: ReactNode; first?: boolean }) {
+  const c = useColors();
+  return (
+    <View style={[{ gap: space.md }, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line, paddingTop: space.xl }]}>
+      {title ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="heading" accessibilityRole="header">
+              {title}
+            </Text>
+            {note ? <Text variant="caption">{note}</Text> : null}
+          </View>
+          {action}
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+/** Numbers side by side, each with the word that explains it. */
+export function Figures({ items }: { items: { label: string; value: string; unit?: string; tone?: 'good' | 'bad' | 'accent' }[] }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>
+      {items.map((i) => (
+        <View key={i.label} style={{ flex: 1, minWidth: 92 }} accessible accessibilityLabel={`${i.label}: ${i.value} ${i.unit ?? ''}`}>
+          <Text variant="figure" color={i.tone ?? 'ink'} numberOfLines={1} adjustsFontSizeToFit>
+            {i.value}
+            {i.unit ? <Text variant="caption"> {i.unit}</Text> : null}
+          </Text>
+          <Text variant="caption">{i.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function Row({ children, onPress, label, leading, trailing, chevron, style }: { children: ReactNode; onPress?: () => void; label?: string; leading?: ReactNode; trailing?: ReactNode; chevron?: boolean; style?: ViewProps['style'] }) {
+  const c = useColors();
+  const body = (
+    <>
+      {leading}
+      <View style={{ flex: 1, gap: 2 }}>{children}</View>
+      {trailing}
+      {chevron ? <Icon name="chevron" size={13} color={c.dim} /> : null}
+    </>
+  );
+  const base = [styles.row, style];
+  return onPress ? (
+    <Press onPress={onPress} accessibilityLabel={label} scale={0.985} style={[styles.row, style as object]}>
+      {body}
+    </Press>
+  ) : (
+    <View style={base}>{body}</View>
+  );
+}
+
+export function Empty({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
+  const c = useColors();
+  return (
+    <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xxl }}>
+      <Icon name="asterisk" size={28} color={c.accent} />
+      <Text variant="title" center>
+        {title}
+      </Text>
+      {body ? (
+        <Text color="dim" center style={{ maxWidth: 320 }}>
+          {body}
+        </Text>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+export function Meter({ value, max, label }: { value: number; max: number; label: string }) {
+  const c = useColors();
+  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }} style={{ height: 6, borderRadius: 3, backgroundColor: c.raised, overflow: 'hidden' }}>
+      <View style={{ width: `${pct}%`, height: 6, backgroundColor: c.accent }} />
+    </View>
+  );
+}
+
+export function Panel({ children, style }: ViewProps) {
+  const c = useColors();
+  return <View style={[{ backgroundColor: c.surface, borderRadius: radius.panel, padding: space.lg, gap: space.md }, style]}>{children}</View>;
+}
+
+const styles = StyleSheet.create({
+  column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
+  sheetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: space.sm },
+});

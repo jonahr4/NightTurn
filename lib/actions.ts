@@ -1,0 +1,85 @@
+// Timer actions: change the data, save it, then give feedback.
+import { AccessibilityInfo } from 'react-native';
+import { uid } from './clean';
+import { discardLive, finishLive, saveLive } from './db/live';
+import { moveBook, setLapPages, updateBook } from './db/write';
+import { clock } from './format';
+import { haptic } from './haptics';
+import { act, database, setLive, useStore } from './store';
+import { averagePace } from './stats';
+import * as T from './timer';
+
+export function startTimer(bookId: string, startPage: number, lapPages: number, totalPages: number) {
+  act((db) => {
+    const lib = useStore.getState().lib;
+    const book = lib.books.find((b) => b.id === bookId)!;
+    if (totalPages !== book.total_pages || (book.meta?.pages_estimated && totalPages)) updateBook(db, bookId, { total_pages: totalPages, confirm_pages: true });
+    if (book.shelf !== 'current') moveBook(db, bookId, 'current');
+    if (lapPages !== lib.settings.lap_pages) setLapPages(db, lapPages);
+    // The pace to beat is fixed for the whole sitting.
+    saveLive(db, T.startLive({ sessionId: uid('s'), bookId, startPage, lapPages, par: averagePace(lib.sessions) }, Date.now()));
+  });
+  useStore.setState({ verdict: null, recovered: false });
+  haptic.tap();
+}
+
+const change = (f: (l: T.Live, now: number) => T.Live) => {
+  const live = useStore.getState().live;
+  if (live) setLive(f(live, Date.now()));
+};
+
+export const pauseTimer = () => {
+  change(T.pause);
+  haptic.tap();
+};
+export const resumeTimer = () => {
+  change(T.resume);
+  haptic.tap();
+};
+export const undoLap = () => {
+  change(T.undoLap);
+  useStore.setState({ verdict: null });
+  haptic.tap();
+};
+export const restartLap = () => {
+  change(T.restartLap);
+  useStore.setState({ verdict: null });
+};
+
+export function changeLapSize(n: number) {
+  change((l, now) => ({ ...l, lapPages: n, savedAt: now }));
+  act((db) => setLapPages(db, n));
+}
+
+export const verdictWords = (delta: number | null) => (delta == null ? 'Logged' : Math.abs(delta) < 1 ? 'Dead even' : `${clock(Math.abs(delta))} ${delta < 0 ? 'faster' : 'slower'}`);
+
+export function recordLap() {
+  const { live, lib } = useStore.getState();
+  if (!live) return;
+  const book = lib.books.find((b) => b.id === live.bookId);
+  const result = T.lap(live, book?.total_pages ?? 0, lib.sessions, Date.now());
+  if (!result) return;
+  setLive(result.live);
+  useStore.setState({ verdict: result.verdict });
+  if (result.verdict.record) haptic.record();
+  else haptic.lap();
+  const v = result.verdict;
+  AccessibilityInfo.announceForAccessibility(`Lap ${v.n}, ${clock(v.seconds)}. ${verdictWords(v.delta)}.${v.record ? ' Your fastest 10 pages ever.' : ''}`);
+}
+
+/** Log the session. Returns where to go next. */
+export function stopTimer(endPage: number, secondsOverride: number | null, now: number) {
+  const { lib, live } = useStore.getState();
+  const wasRead = lib.books.find((b) => b.id === live?.bookId)?.shelf === 'read';
+  const sessionId = act((db) => finishLive(db, endPage, secondsOverride, now));
+  useStore.setState({ before: lib, verdict: null, recovered: false });
+  haptic.record();
+  const book = useStore.getState().lib.books.find((b) => b.id === live!.bookId)!;
+  return { sessionId, bookId: book.id, finished: book.shelf === 'read' && !wasRead };
+}
+
+export function discardTimer() {
+  discardLive(database());
+  act(() => {});
+  useStore.setState({ verdict: null, recovered: false });
+}
