@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ScrollViewProps, type ViewProps } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewProps, type ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { radius, space, useColors } from '../theme';
 import { IconButton } from './controls';
 import { Icon } from './Icon';
@@ -33,8 +34,9 @@ export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close' 
   const c = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const keyboard = useKeyboardHeight();
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.surface }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={{ flex: 1, backgroundColor: c.surface, paddingBottom: keyboard }}>
       <View style={[styles.sheetHead, styles.column]}>
         <View style={{ flex: 1 }}>
           <Text variant="title" accessibilityRole="header">
@@ -47,8 +49,8 @@ export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close' 
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, styles.column]}>
         {children}
       </ScrollView>
-      {footer ? <View style={[{ paddingHorizontal: space.side, paddingTop: space.md, paddingBottom: Math.max(insets.bottom, space.md), gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }, styles.column]}>{footer}</View> : null}
-    </KeyboardAvoidingView>
+      {footer ? <View style={[{ paddingHorizontal: space.side, paddingTop: space.md, paddingBottom: keyboard ? space.md : Math.max(insets.bottom, space.md), gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }, styles.column]}>{footer}</View> : null}
+    </View>
   );
 }
 
@@ -74,7 +76,7 @@ export function Section({ title, note, action, children, first }: { title?: stri
 }
 
 /** Numbers side by side, each with the word that explains it. */
-export function Figures({ items }: { items: { label: string; value: string; unit?: string; tone?: 'good' | 'bad' | 'accent' }[] }) {
+export function Figures({ items, maxScale }: { items: { label: string; value: string; unit?: string; tone?: 'good' | 'bad' | 'accent' }[]; maxScale?: number }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>
       {items.map((i) => (
@@ -83,7 +85,9 @@ export function Figures({ items }: { items: { label: string; value: string; unit
             {i.value}
             {i.unit ? <Text variant="caption"> {i.unit}</Text> : null}
           </Text>
-          <Text variant="caption">{i.label}</Text>
+          <Text variant="caption" maxFontSizeMultiplier={maxScale}>
+            {i.label}
+          </Text>
         </View>
       ))}
     </View>

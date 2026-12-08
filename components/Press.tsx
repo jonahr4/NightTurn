@@ -10,7 +10,8 @@ export type PressProps = Omit<PressableProps, 'style'> & { style?: StyleProp<Vie
 
 export function Press({ style, scale = 0.97, disabled, onPressIn, onPressOut, ...rest }: PressProps) {
   const pressed = useSharedValue(0);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * (1 - scale) }], opacity: 1 - pressed.value * 0.2 }));
+  const resting = disabled ? 0.4 : 1;
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * (1 - scale) }], opacity: resting - pressed.value * 0.2 }), [resting, scale]);
   return (
     <AnimatedPressable
       accessibilityRole="button"
@@ -24,7 +25,7 @@ export function Press({ style, scale = 0.97, disabled, onPressIn, onPressOut, ..
         pressed.value = withSpring(0, spring);
         onPressOut?.(e);
       }}
-      style={[{ minHeight: TARGET, minWidth: TARGET, justifyContent: 'center' }, style, disabled && { opacity: 0.4 }, animated]}
+      style={[{ minHeight: TARGET, minWidth: TARGET, justifyContent: 'center' }, style, animated]}
     />
   );
 }

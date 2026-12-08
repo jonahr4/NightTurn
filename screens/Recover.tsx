@@ -20,7 +20,6 @@ export default function Recover() {
   const [now] = useState(Date.now);
   if (!live) return <Sheet title="Nothing to recover" />;
   const started = new Date(live.startedAt).toISOString();
-  const settle = () => useStore.setState({ recovered: false });
 
   return (
     <Sheet
@@ -28,8 +27,8 @@ export default function Recover() {
       subtitle={`${book?.title ?? 'A book'}, started ${shortDate(dayOf(live.startedAt))} at ${timeOfClock(started)}`}
       footer={
         <>
-          <Button kind="primary" title={live.runningSince ? 'Resume the timer' : 'Back to the timer'} onPress={() => { settle(); router.replace('/timer'); }} />
-          <Button title="Save it as a session" onPress={() => { settle(); router.replace('/stop'); }} />
+          <Button kind="primary" title={live.runningSince ? 'Resume the timer' : 'Back to the timer'} onPress={() => router.replace('/timer')} />
+          <Button title="Save it as a session" onPress={() => router.replace('/stop')} />
           <Button
             kind="danger"
             title="Discard"

@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { BookRow } from '../components/BookRow';
@@ -60,7 +60,6 @@ export default function Books() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen options={{ headerRight: () => <IconButton icon="plus" label="Add a book" color={c.accent} onPress={() => router.push('/add')} /> }} />
       <FlashList
         data={items}
         keyExtractor={(i) => (i.type === 'head' ? `h:${i.name}` : i.book.id)}

@@ -12,8 +12,6 @@ import { palettes, serif, space, useColors } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-export const unstable_settings = { anchor: '(tabs)' };
-
 export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const failed = useStore((s) => s.failed);

@@ -1,5 +1,6 @@
 // The heart of the app. One thumb, half asleep: the Lap button is the biggest thing
-// on screen and says which page to tap it at.
+// on screen and says which page to tap it at. Nothing here scrolls, so text size is
+// capped before it could push that button off screen.
 import { FlashList } from '@shopify/flash-list';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
@@ -19,7 +20,7 @@ import { clock } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
 import * as T from '../lib/timer';
 import { LAP_SIZES } from '../lib/types';
-import { radius, space, useColors } from '../theme';
+import { CHROME_SCALE, radius, space, useColors } from '../theme';
 
 const spoken = (seconds: number) => {
   const s = Math.floor(seconds);
@@ -85,7 +86,7 @@ export default function Timer() {
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: Math.max(insets.top, space.md) }}>
       <View style={styles.header}>
         <IconButton icon="down" label="Hide the timer. It keeps running" onPress={close} />
-        <Text variant="heading" center numberOfLines={1} style={{ flex: 1 }}>
+        <Text maxFontSizeMultiplier={CHROME_SCALE} variant="heading" center numberOfLines={1} style={{ flex: 1 }}>
           {book?.title ?? 'Reading'}
         </Text>
         <IconButton
@@ -102,7 +103,7 @@ export default function Timer() {
       </View>
 
       <View style={[styles.stage, compact && { paddingVertical: 0 }]}>
-        <Text variant="label">
+        <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
           {lapTitle}
           {target ? `, pages ${page} to ${page + target}` : ''}
         </Text>
@@ -117,7 +118,7 @@ export default function Timer() {
         >
           {clock(seconds)}
         </Text>
-        <Text variant="label" color={marginTone}>
+        <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color={marginTone}>
           {margin}
         </Text>
         <View style={[styles.track, { backgroundColor: c.raised }]} aria-hidden>
@@ -126,17 +127,17 @@ export default function Timer() {
         {verdict ? (
           <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} exiting={FadeOut.reduceMotion(ReduceMotion.System)} style={[styles.verdict, { backgroundColor: c.raised, borderColor: verdict.record ? c.accent : c.line }]}>
             <Press accessibilityLabel="Dismiss lap result" onPress={() => useStore.setState({ verdict: null })} style={{ alignSelf: 'stretch', alignItems: 'center' }}>
-              <Text variant="label">
+              <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
                 Lap {verdict.n}, {verdict.pages} pages in {clock(verdict.seconds)}
               </Text>
               <Text variant="figure" color={verdict.delta == null || Math.abs(verdict.delta) < 1 ? 'ink' : verdict.delta < 0 ? 'good' : 'bad'}>
                 {verdictWords(verdict.delta)}
               </Text>
-              <Text variant="caption">{verdict.delta == null ? 'This sets your pace to beat.' : verdict.bestTonight && !verdict.record ? 'than your usual pace. Best lap tonight.' : 'than your usual pace'}</Text>
+              <Text maxFontSizeMultiplier={CHROME_SCALE} variant="caption">{verdict.delta == null ? 'This sets your pace to beat.' : verdict.bestTonight && !verdict.record ? 'than your usual pace. Best lap tonight.' : 'than your usual pace'}</Text>
               {verdict.record ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                   <Icon name="asterisk" size={14} color={c.accent} />
-                  <Text variant="label" color="accent">
+                  <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color="accent">
                     Your fastest 10 pages ever
                   </Text>
                 </View>
@@ -148,6 +149,7 @@ export default function Timer() {
 
       <View style={{ paddingHorizontal: space.side }}>
         <Figures
+          maxScale={CHROME_SCALE}
           items={[
             { label: 'Session', value: clock(T.sessionMs(live, now) / 1000) },
             { label: 'Seconds a page', value: pace ? (pace < 100 ? pace.toFixed(1) : String(Math.round(pace))) : '-', tone: !pace || !live.par ? undefined : pace <= live.par ? 'good' : 'bad' },
@@ -165,14 +167,14 @@ export default function Timer() {
               const delta = live.par ? item.ms / 1000 - live.par * item.pages : null;
               return (
                 <View style={[styles.split, { borderColor: c.line }]} accessible accessibilityLabel={`Lap ${item.n}, ${item.pages} pages, ${spoken(item.ms / 1000)}${delta == null ? '' : `, ${verdictWords(delta)}`}`}>
-                  <Text variant="label" style={{ width: 64 }}>
+                  <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" style={{ width: 64 }}>
                     Lap {item.n}
                   </Text>
-                  <Text variant="caption" style={{ flex: 1 }}>
+                  <Text maxFontSizeMultiplier={CHROME_SCALE} variant="caption" style={{ flex: 1 }}>
                     {item.pages} pages
                   </Text>
-                  <Text variant="heading">{clock(item.ms / 1000)}</Text>
-                  <Text variant="label" color={delta == null ? 'dim' : delta <= 0 ? 'good' : 'bad'} style={{ width: 62, textAlign: 'right' }}>
+                  <Text maxFontSizeMultiplier={CHROME_SCALE} variant="heading">{clock(item.ms / 1000)}</Text>
+                  <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color={delta == null ? 'dim' : delta <= 0 ? 'good' : 'bad'} style={{ width: 62, textAlign: 'right' }}>
                     {delta == null ? '' : `${delta <= 0 ? '-' : '+'}${clock(Math.abs(delta))}`}
                   </Text>
                 </View>
@@ -180,7 +182,7 @@ export default function Timer() {
             }}
           />
         ) : (
-          <Text variant="caption" center style={{ paddingTop: space.sm }}>
+          <Text maxFontSizeMultiplier={CHROME_SCALE} variant="caption" center style={{ paddingTop: space.sm }}>
             {live.par ? (target ? `Tap Lap when you reach page ${page + target}.` : 'Tap Stop to log it.') : 'No pace on record yet. This lap sets it.'}
           </Text>
         )}
@@ -212,7 +214,7 @@ export default function Timer() {
             {!running ? 'Resume' : target ? 'Lap' : 'Finish book'}
           </Text>
           {running && target ? (
-            <Text variant="label" color="onAccent">
+            <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color="onAccent">
               at page {page + target}
             </Text>
           ) : null}
@@ -227,7 +229,7 @@ function Tool({ icon, label, onPress, disabled }: { icon: IconName; label: strin
   return (
     <Press accessibilityLabel={label} accessibilityState={{ disabled }} onPress={onPress} disabled={disabled} style={{ alignItems: 'center', gap: 2, minWidth: 88 }}>
       <Icon name={icon} color={c.accent} />
-      <Text variant="caption">{label}</Text>
+      <Text maxFontSizeMultiplier={CHROME_SCALE} variant="caption">{label}</Text>
     </Press>
   );
 }
