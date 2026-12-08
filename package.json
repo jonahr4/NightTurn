@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "preview:app": "node scripts/preview.mjs",
-    "export:web": "expo export -p web"
+    "export:web": "expo export -p web",
+    "appstore:screenshots": "node scripts/appstore-screenshots.mjs"
   },
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",

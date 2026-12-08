@@ -69,7 +69,8 @@ and import that file into the real build later.
 | **Expo account, `eas login`, `eas init`** | waiting on Jonah |
 | **Test on a real iPhone** (list below) | waiting on Jonah |
 | **App Store Connect record**: check the name is free, category Books, age rating, description, privacy URL, support URL, App Privacy "Data Not Collected" | waiting on Jonah |
-| **Screenshots** | waiting on Jonah |
+| Screenshots and listing packet (`appstore/`, see `TO-MACKY-APPSTORE.md`) | drafted |
+| **Re-take screenshots on the phone** | waiting on Jonah |
 | **Submit** | waiting on Jonah |
 
 ### Your steps, in order
