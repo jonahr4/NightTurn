@@ -47,7 +47,7 @@ function Month({ perDay, today, first, selected, onSelect, width }: Props & { wi
         </View>
         <IconButton icon="chevron" label="Next month" disabled={month >= today.slice(0, 7)} onPress={() => setMonth(shiftMonth(month, 1))} />
       </View>
-      <View style={{ flexDirection: 'row', gap: GAP }} accessibilityElementsHidden>
+      <View style={{ flexDirection: 'row', gap: GAP }} aria-hidden>
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
           <Text key={i} variant="caption" center style={{ width: size }}>
             {d}

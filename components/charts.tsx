@@ -28,7 +28,7 @@ export function Columns({ items, label, height = 110 }: { items: Column[]; label
               ]}
             />
           </View>
-          <Text variant="caption" allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11, width: '160%', textAlign: 'center' }}>
+          <Text variant="caption" allowFontScaling={false} numberOfLines={1} style={{ fontSize: 11, width: '220%', textAlign: 'center' }}>
             {i.label}
           </Text>
         </View>
@@ -82,7 +82,7 @@ export function LineChart({ points, average, selected, onSelect, edges, label }:
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height }}>
         {width ? (
           <>
-            <Svg width={width} height={height} accessibilityElementsHidden>
+            <Svg width={width} height={height} aria-hidden>
               <Line x1={0} x2={width} y1={Y(average)} y2={Y(average)} stroke={c.dim} strokeWidth={1} strokeDasharray="3 5" />
               {points.length > 1 ? <Polyline points={points.map((p) => `${X(p.x)},${Y(p.y)}`).join(' ')} fill="none" stroke={c.accent} strokeWidth={2} /> : null}
               {points.map((p) => (

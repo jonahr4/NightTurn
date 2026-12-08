@@ -8,7 +8,7 @@ import { Text } from './Text';
 export function Mark({ size = 28 }: { size?: number }) {
   const c = useColors();
   return (
-    <Svg width={size * (853 / 560)} height={size} viewBox="125 175 853 560" accessibilityElementsHidden>
+    <Svg width={size * (853 / 560)} height={size} viewBox="125 175 853 560" aria-hidden>
       <Path d={M_PATH} fill={c.ink} />
       <Path d={STAR_PATH} fill={c.accent} />
     </Svg>

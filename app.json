@@ -13,6 +13,7 @@
       "bundleIdentifier": "com.jonahrothman.marginalia",
       "supportsTablet": false,
       "config": { "usesNonExemptEncryption": false },
+      "infoPlist": { "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true } },
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
@@ -27,7 +28,7 @@
     },
     "web": { "output": "static", "bundler": "metro", "favicon": "./assets/favicon.png" },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "sitemap": false }],
       "expo-sqlite",
       "expo-image",
       "expo-sharing",

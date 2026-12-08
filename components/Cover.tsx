@@ -15,7 +15,7 @@ export function Cover({ book, size = 'm' }: { book: { title: string; cover: stri
     <View
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
+      aria-hidden
       style={{ width, height, borderRadius: radius.cover, backgroundColor: color, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}
     >
       <View style={{ position: 'absolute', inset: 0, padding: 4, justifyContent: 'center' }}>

@@ -120,7 +120,7 @@ export default function Timer() {
         <Text variant="label" color={marginTone}>
           {margin}
         </Text>
-        <View style={[styles.track, { backgroundColor: c.raised }]} accessibilityElementsHidden>
+        <View style={[styles.track, { backgroundColor: c.raised }]} aria-hidden>
           {budget ? <View style={{ height: 4, width: `${Math.min(100, (seconds / budget) * 100)}%`, backgroundColor: behind ? c.bad : c.good }} /> : null}
         </View>
         {verdict ? (

@@ -3,26 +3,15 @@
 //  - Web: a small public site (landing, privacy, support). Every app screen and
 //    layout is swapped for a stand-in, so no app or database code is published.
 //  - Web with MARGINALIA_APP_PREVIEW=1: the real app in a browser, for checking
-//    screens on a machine without a simulator. Never deploy this one.
+//    screens on a machine without a simulator (scripts/preview.mjs). Never deploy it.
 const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 const preview = process.env.MARGINALIA_APP_PREVIEW === '1';
 
-if (preview) {
-  config.resolver.assetExts.push('wasm');
-  // expo-sqlite on the web needs SharedArrayBuffer.
-  const enhance = config.server.enhanceMiddleware;
-  config.server.enhanceMiddleware = (middleware, server) => {
-    const next = enhance ? enhance(middleware, server) : middleware;
-    return (req, res, done) => {
-      res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
-      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-      return next(req, res, done);
-    };
-  };
-}
+// expo-sqlite on the web loads a WebAssembly build of SQLite.
+if (preview) config.resolver.assetExts.push('wasm');
 
 const resolve = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {

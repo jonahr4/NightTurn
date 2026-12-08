@@ -8,7 +8,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview:app": "node scripts/preview.mjs",
+    "export:web": "expo export -p web"
   },
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",

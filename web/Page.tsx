@@ -13,7 +13,7 @@ const link: TextStyle = { color: c.accent, fontSize: 16, lineHeight: 24, textDec
 
 export function Logo({ size }: { size: number }) {
   return (
-    <Svg width={size * (853 / 560)} height={size} viewBox="125 175 853 560" accessibilityElementsHidden>
+    <Svg width={size * (853 / 560)} height={size} viewBox="125 175 853 560" aria-hidden>
       <Path d={M_PATH} fill={c.ink} />
       <Path d={STAR_PATH} fill={c.accent} />
     </Svg>
