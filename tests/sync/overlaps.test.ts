@@ -1,0 +1,45 @@
+import { describe, expect, test } from '@jest/globals';
+import { overlaps } from '../../lib/sync/overlaps';
+import type { Session } from '../../lib/types';
+
+const s = (id: string, start: number | null, end: number | null, book_id = 'b1'): Session => ({
+  id,
+  book_id,
+  date: '2026-12-09',
+  at: '2026-12-09T03:00:00Z',
+  pages: (end ?? 0) - (start ?? 0) || 1,
+  start_page: start,
+  end_page: end,
+  seconds: 600,
+  pace: null,
+});
+
+describe('overlaps', () => {
+  test('back-to-back sessions do not overlap', () => {
+    expect(overlaps([s('a', 0, 10), s('b', 10, 20)])).toEqual([]);
+  });
+
+  test('the same pages read twice are flagged, with how many pages', () => {
+    expect(overlaps([s('a', 286, 316), s('b', 300, 320)])).toEqual([expect.objectContaining({ book_id: 'b1', pages: 16 })]);
+  });
+
+  test('one session inside another', () => {
+    expect(overlaps([s('a', 0, 100), s('b', 40, 50)])[0].pages).toBe(10);
+  });
+
+  test('different books never overlap', () => {
+    expect(overlaps([s('a', 0, 10, 'b1'), s('b', 0, 10, 'b2')])).toEqual([]);
+  });
+
+  test('sessions logged without pages are left out', () => {
+    expect(overlaps([s('a', null, null), s('b', 0, 10)])).toEqual([]);
+  });
+
+  test('every overlapping pair is reported once', () => {
+    expect(overlaps([s('a', 0, 30), s('b', 10, 40), s('c', 20, 50)])).toHaveLength(3);
+  });
+
+  test('no sessions, no overlaps', () => {
+    expect(overlaps([])).toEqual([]);
+  });
+});
