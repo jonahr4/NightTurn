@@ -1,10 +1,11 @@
 import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chips, Field, IconButton, Segments } from '../components/controls';
 import { FoundRow } from '../components/FoundRow';
+import { Icon } from '../components/Icon';
 import { Empty } from '../components/layout';
 import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
@@ -17,7 +18,9 @@ import { act, useLib, useStore } from '../lib/store';
 import { space, useColors } from '../theme';
 
 type Mode = { kind: 'picks' } | { kind: 'search'; q: string } | { kind: 'genre'; subject: string; name: string } | { kind: 'author'; key: string; name: string };
-type Item = { type: 'head'; title: string; why: string } | { type: 'card'; card: Shown; hideable: boolean };
+const KIND: Record<PickSection['kind'], string> = { series: 'Series', author: 'Author', subject: 'Similar' };
+
+type Item = { type: 'head'; title: string; why: string; kind: PickSection['kind']; first: boolean } | { type: 'card'; card: Shown; hideable: boolean };
 
 // Picks only change when the shelves do, so keep the last answer for this visit.
 let picksCache: { sig: string; data: { sections: PickSection[]; partial: boolean } } | null = null;
@@ -74,7 +77,7 @@ export default function Discover() {
     for (const s of result.data?.sections ?? []) {
       const list = s.cards.filter((x) => !hidden.has(x.work)).slice(0, s.kind === 'series' ? 3 : 4);
       if (!list.length) continue;
-      items.push({ type: 'head', title: s.title, why: s.why });
+      items.push({ type: 'head', title: s.title, why: s.why, kind: s.kind, first: !items.length });
       for (const card of list) items.push({ type: 'card', card, hideable: true });
     }
   } else {
@@ -150,7 +153,13 @@ export default function Discover() {
         }
         renderItem={({ item }) =>
           item.type === 'head' ? (
-            <View style={{ paddingTop: space.xl, paddingBottom: space.sm }}>
+            <View style={[{ paddingTop: space.xl, paddingBottom: space.sm, gap: 2 }, !item.first && { marginTop: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }]}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Icon name="asterisk" size={11} color={c.accent} />
+                <Text variant="label" color="accent">
+                  {KIND[item.kind]}
+                </Text>
+              </View>
               <Text variant="title" accessibilityRole="header">
                 {item.title}
               </Text>

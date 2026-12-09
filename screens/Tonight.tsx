@@ -157,7 +157,7 @@ export default function Tonight() {
 
         {lines.length ? (
           <Section title="Right now">
-            <View>
+            <Panel style={{ paddingVertical: space.xs, gap: 0 }}>
               {lines.map((i) => (
                 <Row key={i.kind + i.text} onPress={() => open(i.go)} label={`${i.kind}: ${i.text}`} chevron>
                   <Text variant="label" color={i.tone ?? 'dim'}>
@@ -166,7 +166,7 @@ export default function Tonight() {
                   <Text>{i.text}</Text>
                 </Row>
               ))}
-            </View>
+            </Panel>
           </Section>
         ) : null}
 
@@ -177,12 +177,22 @@ export default function Tonight() {
         ) : null}
 
         {note && book ? (
-          <Section title={note.page === null ? `Your last ${note.kind}` : `Your last ${note.kind}, page ${note.page}`}>
-            <Row onPress={() => router.push({ pathname: '/note', params: { id: note.id } })} label={`Edit ${note.kind}: ${note.text}`}>
-              <Text variant="heading" numberOfLines={4}>
-                {note.text}
-              </Text>
-            </Row>
+          <Section title={note.kind === 'quote' ? 'From your quotes' : 'From your notes'}>
+            <Press onPress={() => router.push({ pathname: '/note', params: { id: note.id } })} accessibilityLabel={`Edit ${note.kind}: ${note.text}`}>
+              <Panel style={{ borderLeftWidth: 3, borderLeftColor: c.accent, borderTopLeftRadius: 4, borderBottomLeftRadius: 4 }}>
+                {note.kind === 'quote' ? (
+                  <Text variant="display" color="accent" style={{ lineHeight: 36, height: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+                    {'\u201C'}
+                  </Text>
+                ) : null}
+                <Text variant="heading" numberOfLines={6} style={note.kind === 'quote' ? { fontStyle: 'italic' } : undefined}>
+                  {note.text}
+                </Text>
+                <Text variant="caption">
+                  {note.page === null ? book.title : `${book.title}, page ${note.page}`}
+                </Text>
+              </Panel>
+            </Press>
           </Section>
         ) : null}
       </Screen>
