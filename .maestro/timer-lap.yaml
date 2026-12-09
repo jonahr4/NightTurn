@@ -21,7 +21,9 @@ appId: com.jonahrothman.marginalia
 - assertVisible: "Lap 1, 10 pages.*"
 - tapOn: "Stop and log"
 - assertVisible: "Where did you stop?"
-- runFlow: stop-at-lap.yaml
+# The stopping page field has focus when the sheet opens.
+- inputText: "296"
+- runFlow: log-stop.yaml
 - extendedWaitUntil:
     visible: "Logged"
     timeout: 10000

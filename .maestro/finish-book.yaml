@@ -34,7 +34,9 @@ appId: com.jonahrothman.marginalia
 - tapOn: "Lap\\. Tap when you reach page.*|Finish the book"
 - tapOn: "Stop and log"
 - assertVisible: "Where did you stop?"
-- runFlow: stop-at-lap.yaml
+# The stopping page field has focus when the sheet opens.
+- inputText: "10"
+- runFlow: log-stop.yaml
 - extendedWaitUntil:
     visible: "You finished it"
     timeout: 10000
