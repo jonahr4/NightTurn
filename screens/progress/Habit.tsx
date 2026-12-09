@@ -1,24 +1,30 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Calendar, type CalendarMode } from '../../components/Calendar';
+import { Calendar } from '../../components/Calendar';
 import { Columns } from '../../components/charts';
 import { Segments } from '../../components/controls';
 import { Figures, Row, Section } from '../../components/layout';
+import { Icon } from '../../components/Icon';
+import { Pager } from '../../components/Pager';
 import { Text } from '../../components/Text';
 import { longDate, monthName, monthShort, shortDate, weekdayName } from '../../lib/dates';
 import { duration, plural } from '../../lib/format';
 import { byDay } from '../../lib/insights';
 import { useLib } from '../../lib/store';
 import { streaks, totals } from '../../lib/stats';
-import { firstDay, frequency, monthly, weekly, weekStreak } from '../../lib/trends';
+import { earliestPage, habitHighlights, monthsPage, type Lens } from '../../lib/habit';
+import { firstDay, frequency, weekly, weekStreak } from '../../lib/trends';
+import { space, useColors } from '../../theme';
 
 export function Habit({ today }: { today: string }) {
   const lib = useLib();
   const router = useRouter();
-  const [mode, setMode] = useState<CalendarMode>('weeks');
+  const c = useColors();
   const [day, setDay] = useState<string | null>(null);
-  const [measure, setMeasure] = useState<'pages' | 'nights'>('pages');
+  // One lens for the whole view: what the calendar shades and the months count.
+  const [measure, setMeasure] = useState<Lens>('pages');
+  const [page, setPage] = useState(0);
   const s = streaks(lib.sessions, today);
   const first = firstDay(lib.sessions);
   const perDay = byDay(lib.sessions);
@@ -39,23 +45,35 @@ export function Habit({ today }: { today: string }) {
   const daySessions = day ? lib.sessions.filter((l) => l.date === day) : [];
   const dayTotal = totals(daySessions);
 
-  const months = monthly(lib.sessions, today, 6);
+  const months = monthsPage(lib.sessions, today, page);
+  const lastPage = earliestPage(first, today);
+  const highlights = habitHighlights(lib.sessions, today, measure);
+  const range = `${monthShort(`${months[0].key}-01`)} to ${monthShort(`${months[5].key}-01`)} ${months[5].key.slice(0, 4)}`;
   const tracked = months.filter((m) => m.tracked);
   const now = months[months.length - 1];
   const prev = months[months.length - 2];
   const word = measure === 'pages' ? 'page' : 'night';
   const name = (key: string) => monthName(`${key}-01`);
   const best = tracked.length ? tracked.reduce((a, b) => (b[measure] > a[measure] ? b : a)) : now;
-  const monthHead =
-    tracked.length < 2
+  const pageTotal = months.reduce((n, m) => n + m[measure], 0);
+  const monthHead = page
+    ? tracked.length
+      ? `${plural(pageTotal, word)} from ${range}`
+      : `Nothing tracked from ${range}`
+    : tracked.length < 2
       ? `${plural(now[measure], word)} so far in ${name(now.key)}`
       : best === now
         ? `${name(now.key)} is your best month yet`
         : now[measure] > prev[measure]
           ? `${name(now.key)} has already passed ${name(prev.key)}`
           : `Best month: ${name(best.key)}, ${plural(best[measure], word)}`;
-  const monthNote =
-    best !== now && best[measure] > now[measure]
+  const monthNote = page
+    ? tracked.length && tracked.length < months.length
+      ? `Tracking began in ${name(tracked[0].key)}.`
+      : tracked.length
+        ? undefined
+        : 'Months before your first session are left empty, not counted as zero.'
+    : best !== now && best[measure] > now[measure]
       ? `${plural(best[measure] - now[measure], word)} more this month takes the top spot.`
       : tracked.length && tracked.length < months.length
         ? `Tracking began in ${name(tracked[0].key)}.`
@@ -90,9 +108,23 @@ export function Habit({ today }: { today: string }) {
         ]}
       />
 
+      <Segments label="Measure in" options={[['pages', 'Pages'], ['nights', 'Nights']]} value={measure} onChange={setMeasure} />
+
+      {highlights.length ? (
+        <View style={{ gap: space.sm }} accessibilityLabel={`Highlights. ${highlights.join(' ')}`}>
+          {highlights.map((h) => (
+            <View key={h} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
+              <View style={{ paddingTop: 3 }}>
+                <Icon name="asterisk" size={13} color={c.accent} />
+              </View>
+              <Text style={{ flex: 1 }}>{h}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
       <Section title={first ? `${plural(perDay.size, 'night')} of reading since ${shortDate(first)}` : 'Every night you read lights a square'}>
-        <Segments label="Calendar range" options={[['month', 'Month'], ['weeks', '17 weeks'], ['year', 'Year']]} value={mode} onChange={setMode} />
-        <Calendar mode={mode} perDay={perDay} today={today} first={first} selected={day} onSelect={(d) => setDay(d === day ? null : d)} />
+        <Calendar lens={measure} perDay={perDay} today={today} first={first} selected={day} onSelect={(d) => setDay(d === day ? null : d)} />
         {day ? (
           <View>
             <Text variant="heading">{`${weekdayName(day)}, ${longDate(day)}`}</Text>
@@ -109,7 +141,7 @@ export function Habit({ today }: { today: string }) {
           </View>
         ) : (
           <Text variant="caption" center>
-            Tap {mode === 'month' ? 'a day' : 'a week, then a day,'} to see what you read.
+            Tap a day to see what you read. Swipe or use the arrows for other months.
           </Text>
         )}
       </Section>
@@ -117,14 +149,24 @@ export function Habit({ today }: { today: string }) {
       {first ? (
         <>
           <Section title={monthHead} note={monthNote}>
-            <Segments label="Show by month" options={[['pages', 'Pages'], ['nights', 'Nights']]} value={measure} onChange={setMeasure} />
-            <Columns
-              label={`${measure} per month`}
-              items={months.map((m) => ({
-                value: m[measure], text: String(m[measure]), label: monthShort(`${m.key}-01`), now: m.current, untracked: !m.tracked,
-                title: m.tracked ? `${name(m.key)}: ${plural(m.pages, 'page')} on ${plural(m.nights, 'night')}` : `${name(m.key)}: before tracking began`,
-              }))}
-            />
+            <Pager
+              title={range}
+              pageKey={String(page)}
+              canBack={page < lastPage}
+              canForward={page > 0}
+              onBack={() => setPage(page + 1)}
+              onForward={() => setPage(page - 1)}
+              backLabel="Six months earlier"
+              forwardLabel="Six months later"
+            >
+              <Columns
+                label={`${measure} per month`}
+                items={months.map((m) => ({
+                  value: m[measure], text: String(m[measure]), label: monthShort(`${m.key}-01`), now: m.current, untracked: !m.tracked,
+                  title: m.tracked ? `${name(m.key)}: ${plural(m.pages, 'page')} on ${plural(m.nights, 'night')}` : `${name(m.key)}: before tracking began`,
+                }))}
+              />
+            </Pager>
           </Section>
           <Section title={weekHead} note={`Nights read each week. ${weeks[11].nights >= 3 ? 'Three or more this week: that is a habit.' : `${plural(3 - weeks[11].nights, 'more night')} this week makes three.`}`}>
             <Columns
