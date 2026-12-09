@@ -128,9 +128,28 @@ Step 4 done (2026-12-08):
   entitlement. **Not yet built as an app:** Expo SDK 58 needs Xcode 26.4+, this Mac has
   26.2, so the full build waits for an Xcode update or EAS (whose SDK 58 image is 27.1).
 
-Next, in order:
+Step 5 done (2026-12-09, Claude Code overnight):
 
-5. Settings: iCloud status, last synced, flagged overlaps (`overlaps()`).
+- Settings has an "iCloud sync" section (`components/SyncPanel.tsx`). Wording for every
+  state lives in `lib/sync/status.ts` (`describeSync`, tested): off in a build without the
+  module, checking, synced with "last synced N minutes ago" (from `synced_at` in
+  `sync_state`, so it survives relaunching), waiting changes, offline, noAccount, restricted,
+  accountChanged. The store gains `cloud`, set when `startCloudSync` finds the module.
+- Overlaps are listed under it with both sessions. Tapping one opens the session sheet,
+  where deleting it rolls the bookmark back as usual. "Keep both" stores the pair in a new
+  setting, `overlaps_ok` (ids sorted, `a|b`), which syncs like any setting, so the other
+  device stops flagging it too. Pairs whose sessions are gone are dropped when the next is kept.
+- Until resolved, both sessions still count toward totals. The screen says so. Excluding
+  flagged pairs from stats was not built.
+- The data and About notes in Settings now say the library also goes to the reader's own
+  iCloud, but only in a build that has the module.
+- There is no on/off switch: the design is on by default with no prompt, and turning
+  iCloud off for the app in iOS Settings shows as noAccount.
+- **Still blocking a real build:** this Mac mini has no Xcode at all, and the Swift files
+  of `modules/marginalia-sync/ios/` are not in git (the old unanchored `ios/` ignore rule;
+  see the PR that fixes it).
+
+Next, in order:
 6. Two simulators, then the phone and iPad; CloudKit schema deployed to production.
 7. App Store packet.
 8. **Maestro end-to-end tests** on the Android emulator (nightly or on demand in CI): start a
