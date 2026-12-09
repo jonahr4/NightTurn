@@ -1,7 +1,7 @@
 // The Speed view says exactly which sessions it compares, and a tapped session says more
 // than its rate: how it compares with your usual, where it ranks, and its best lap.
 import { describe, expect, test } from '@jest/globals';
-import { countWord, sessionDetail, thenNowTitle } from '../lib/speedWords';
+import { countWord, ordinal, sessionDetail, thenNowTitle } from '../lib/speedWords';
 import type { Session } from '../lib/types';
 
 const s = (id: string, pages: number, seconds: number | null, splits?: { pages: number; seconds: number }[]): Session => ({
@@ -69,4 +69,17 @@ describe('sessionDetail', () => {
     expect(d.laps).toBe(0);
     expect(d.bestLap).toBeNull();
   });
+});
+
+describe('ordinal', () => {
+  test('happy path', () => {
+    expect([1, 2, 3, 4].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th']);
+  });
+  test('the teens are all th', () => {
+    expect([11, 12, 13].map(ordinal)).toEqual(['11th', '12th', '13th']);
+  });
+  test('past twenty the endings come back', () => {
+    expect([21, 22, 23, 101, 111].map(ordinal)).toEqual(['21st', '22nd', '23rd', '101st', '111th']);
+  });
+  test('zero', () => expect(ordinal(0)).toBe('0th'));
 });
