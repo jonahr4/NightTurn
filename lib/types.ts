@@ -5,8 +5,12 @@ export const LAP_SIZES = [5, 10, 20];
 
 export type Series = { name: string; position: number | null };
 
-/** Catalogue facts about a book. Every field is optional. */
+/** The reader's record of a book from before the app: dates, days taken, scores. Kept exactly as imported. */
+export type BookHistory = { [key: string]: unknown };
+
+/** Catalogue facts about a book, plus its pre-app history. Every field is optional. */
 export type BookMeta = {
+  history?: BookHistory;
   work?: string;
   edition?: string;
   isbn?: string;

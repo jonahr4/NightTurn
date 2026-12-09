@@ -228,11 +228,18 @@ export function deleteBook(db: Db, id: string) {
 
 export type Found = { meta?: BookMeta; cover?: string; total_pages?: number; series?: Series | null; author?: string };
 
+/** Catalogue facts only: history belongs to the reader, never to a lookup. */
+const catalogMeta = (m: BookMeta | undefined) => {
+  const clean = cleanMeta(m);
+  if (clean) delete clean.history;
+  return clean;
+};
+
 /** Catalogue lookups fill gaps. They never overwrite anything already recorded. */
 export function enrichBook(db: Db, id: string, found: Found) {
   transaction(db, () => {
     const book = getBook(db, id);
-    const merged = cleanMeta({ ...cleanMeta(found.meta), ...book.meta, checked: found.meta?.checked ?? book.meta?.checked });
+    const merged = cleanMeta({ ...catalogMeta(found.meta), ...book.meta, checked: found.meta?.checked ?? book.meta?.checked });
     if (found.cover && !book.cover) book.cover = cleanCover(found.cover);
     if (found.total_pages && !book.total_pages && isInt(found.total_pages, 1) && found.total_pages >= book.current_page) {
       book.total_pages = found.total_pages;
@@ -249,8 +256,9 @@ export function enrichBook(db: Db, id: string, found: Found) {
 export function setEdition(db: Db, id: string, chosen: Found) {
   transaction(db, () => {
     const book = getBook(db, id);
-    let next: BookMeta = cleanMeta(chosen.meta) || {};
+    let next: BookMeta = catalogMeta(chosen.meta) || {};
     if (next.work && book.meta?.work === next.work) next = { ...book.meta, ...next };
+    if (book.meta?.history) next.history = book.meta.history;
     delete next.pages_estimated;
     if (chosen.cover) book.cover = cleanCover(chosen.cover) || book.cover;
     if (chosen.total_pages) {

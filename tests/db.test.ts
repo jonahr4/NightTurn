@@ -220,6 +220,76 @@ describe('import and export', () => {
     expect(() => goodreadsBooks('a,b\n1,2', [])).toThrow(/Goodreads/);
   });
 
+  describe('pre-app history in meta.history', () => {
+    // A made-up book; the shape is deliberately mixed to prove values are kept as given.
+    const history = { started: '2020-01-03', finished: '2020-01-19', days: 16, score: 8.5, rescore: null, notes: { source: 'sheet' } };
+    const withHistory = (over: Record<string, unknown> = {}) => {
+      const file = seed();
+      file.books.push({ id: 'h1', title: 'A Test Book', author: 'Some Author', total_pages: 300, current_page: 300, shelf: 'read', finished: '2020-01-19', meta: { work: 'OL1W', history }, ...over });
+      return file;
+    };
+    const h1 = (db: ReturnType<typeof memoryDb>) => book(db, 'h1');
+
+    test('an imported book keeps its history exactly', () => {
+      const db = loaded();
+      expect(importLibrary(db, withHistory()).books).toBe(1);
+      expect(h1(db).meta).toEqual({ work: 'OL1W', history });
+    });
+
+    test('history survives export and import into an empty app', () => {
+      const db = loaded();
+      importLibrary(db, withHistory());
+      const lib = readLibrary(db);
+      const empty = memoryDb();
+      importLibrary(empty, JSON.parse(JSON.stringify(exportLibrary(lib))));
+      expect(h1(empty).meta?.history).toEqual(history);
+      expect(readLibrary(empty)).toEqual(lib);
+    });
+
+    test('a book with only history, no catalogue facts, keeps it', () => {
+      const db = loaded();
+      importLibrary(db, withHistory({ meta: { history } }));
+      expect(h1(db).meta).toEqual({ history });
+    });
+
+    test('a book already here gains missing history, and keeps history it has', () => {
+      const db = loaded();
+      importLibrary(db, withHistory({ meta: { work: 'OL1W' } }));
+      expect(h1(db).meta?.history).toBeUndefined();
+      expect(importLibrary(db, withHistory()).books).toBe(0);
+      expect(h1(db).meta?.history).toEqual(history);
+      importLibrary(db, withHistory({ meta: { history: { score: 1 } } }));
+      expect(h1(db).meta?.history).toEqual(history);
+    });
+
+    test('history that is not an object is dropped, and the book still imports', () => {
+      for (const bad of [[1, 2], 'loved it', 9, null, {}]) {
+        const db = loaded();
+        expect(importLibrary(db, withHistory({ meta: { work: 'OL1W', history: bad } })).books).toBe(1);
+        expect(h1(db).meta).toEqual({ work: 'OL1W' });
+      }
+    });
+
+    test('editing, changing edition and catalogue lookups keep history', () => {
+      const db = loaded();
+      importLibrary(db, withHistory());
+      W.updateBook(db, 'h1', { rating: 4, title: 'A Test Book, Revised' });
+      expect(h1(db).meta?.history).toEqual(history);
+      W.setEdition(db, 'h1', { meta: { work: 'OL2W', edition: 'OL2M', history: { score: 0 } }, total_pages: 320 });
+      expect(h1(db).meta).toMatchObject({ work: 'OL2W', edition: 'OL2M', history });
+      W.enrichBook(db, 'h1', { meta: { publisher: 'Somebody', history: { score: 0 } } });
+      expect(h1(db).meta).toMatchObject({ publisher: 'Somebody', history });
+    });
+
+    test('a catalogue lookup cannot add history to a book without it', () => {
+      const db = loaded();
+      W.enrichBook(db, 'b2', { meta: { history: { score: 10 } } });
+      W.setEdition(db, 'b3', { meta: { work: 'OL9W', history: { score: 10 } } });
+      expect(book(db, 'b2').meta?.history).toBeUndefined();
+      expect(book(db, 'b3').meta?.history).toBeUndefined();
+    });
+  });
+
   test('CSV and Markdown exports', () => {
     const db = loaded();
     W.addNote(db, { id: 'n1', book_id: 'b1', kind: 'quote', text: '=1+1', page: 12, at: '2026-12-06T02:10:00Z' });

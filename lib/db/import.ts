@@ -1,6 +1,6 @@
 // Bringing data in: the web app's library.json, this app's own JSON backups, and
 // Goodreads CSV. Running any import twice adds nothing the second time.
-import { cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, round2, text, uid } from '../clean';
+import { cleanCover, cleanHistory, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, round2, text, uid } from '../clean';
 import { bookKey, goodreadsBooks } from '../csv';
 import { dayOf, isDay } from '../dates';
 import { LAP_SIZES, SHELVES, type Book, type Library } from '../types';
@@ -30,6 +30,12 @@ export function importLibrary(db: Db, data: any, saveCover?: (name: string, base
       }
       const found = byId.get(raw.id) ?? byKey.get(bookKey(title, text(raw.author)));
       if (found) {
+        // A book already here gains history it lacks; history it has is never replaced.
+        const history = cleanHistory(raw.meta?.history);
+        if (history && !found.meta?.history) {
+          found.meta = { ...found.meta, history };
+          run(db, 'UPDATE books SET meta = ? WHERE id = ?', [JSON.stringify(found.meta), found.id]);
+        }
         ids.set(raw.id, found.id);
         incoming.set(found.id, raw);
         continue;

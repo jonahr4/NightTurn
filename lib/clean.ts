@@ -1,6 +1,6 @@
 // Validation and normalisation shared by every way data gets in.
 import { isDay } from './dates';
-import type { BookMeta, Series, Split } from './types';
+import type { BookHistory, BookMeta, Series, Split } from './types';
 
 export function need(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Error(message);
@@ -13,13 +13,26 @@ export const uid = (prefix: string) => prefix + Date.now().toString(36) + Math.r
 const list = (v: unknown, n: number, max: number) => (Array.isArray(v) ? v.map((x) => text(x, max)).filter(Boolean).slice(0, n) : []);
 export const olKey = (v: unknown, letter: 'W' | 'M' | 'A' | 'L') => (typeof v === 'string' && new RegExp(`^OL\\d+${letter}$`).test(v) ? v : '');
 
-/** Catalogue facts about a book, reduced to known fields of sane size. */
+/** Pre-app history is the reader's own record, so it is kept as given, never reshaped. */
+export function cleanHistory(h: unknown): BookHistory | undefined {
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return undefined;
+  let copy: unknown;
+  try {
+    copy = JSON.parse(JSON.stringify(h));
+  } catch {
+    return undefined;
+  }
+  return copy && typeof copy === 'object' && Object.keys(copy).length ? (copy as BookHistory) : undefined;
+}
+
+/** Catalogue facts about a book, reduced to known fields of sane size, plus its history. */
 export function cleanMeta(m: any): BookMeta | undefined {
   if (!m || typeof m !== 'object') return undefined;
   const out: Record<string, unknown> = {};
   const put = (k: string, v: unknown) => {
     if (v && (!Array.isArray(v) || v.length)) out[k] = v;
   };
+  put('history', cleanHistory(m.history));
   put('work', olKey(m.work, 'W'));
   put('edition', olKey(m.edition, 'M'));
   put('isbn', /^(\d{9}[\dX]|\d{13})$/.test(m.isbn || '') ? m.isbn : '');
