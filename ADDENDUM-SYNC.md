@@ -10,8 +10,8 @@ These lines in `BRIEF.md` are superseded, and only these:
 - "No sync engine, no server": there is now a sync engine. There is still no server of ours.
 - "nothing leaves the phone except Open Library lookups": the library also goes to the
   reader's own private iCloud database, which we cannot read.
-- "No background modes of any kind": one is allowed, `remote-notification`, for silent
-  CloudKit change pushes. No other background mode.
+- "No background modes of any kind": still true as built. One, `remote-notification`, would
+  be allowed later for silent CloudKit change pushes, and no other (see Status).
 
 Everything else stands: no accounts, no sign-in screen, no analytics, no ads, no crash SDKs,
 no server of ours, and the app works fully offline and with iCloud off. App Privacy stays
@@ -20,14 +20,17 @@ reasoning in `appstore/PRIVACY.md`).
 
 ## The approach
 
-Apple's `CKSyncEngine` (iOS 17+) over the CloudKit **private** database, in one custom zone.
-SQLite on each device stays the source of truth; sync runs underneath it.
+The CloudKit **private** database, in one custom zone (`Library`), through plain CloudKit
+operations: fetch changes since a change token, and save only over the server copy a record
+was based on. (Planned as `CKSyncEngine`; see Status for why not.) SQLite on each device
+stays the source of truth; sync runs underneath it.
 
 - **On by default.** No prompt. If the device has no iCloud account, or iCloud is off for
   the app, the app stays local and Settings says so.
 - **Native side:** a local Expo module, `modules/marginalia-sync/` (Swift, Expo Modules API),
-  that wraps `CKSyncEngine`. It knows nothing about books: it sends records, applies fetched
-  records through JS, persists the engine's state, and reports account changes.
+  that implements `Transport` (`account`, `fetch`, `save`). It knows nothing about books:
+  fields travel as JSON text, and the change token and each record's change tag come back
+  to JS as opaque strings, stored in SQLite.
 - **JS side:** `lib/sync/`, pure TypeScript: local change tracking, row/record mapping and
   merge rules. All of it unit tested on Linux.
 - **Change tracking in SQLite.** Migration 2 adds `updated_at` to books, sessions, notes and
@@ -53,7 +56,8 @@ SQLite on each device stays the source of truth; sync runs underneath it.
 ## Setup only Jonah can do
 
 - Apple Developer portal: enable iCloud (CloudKit) with container
-  `iCloud.com.jonahrothman.marginalia`, and Push Notifications, on the App ID.
+  `iCloud.com.jonahrothman.marginalia` on the App ID. (Push Notifications only if silent
+  pushes are added later.)
 - Before release, deploy the CloudKit schema from development to production in the
   CloudKit dashboard. TestFlight and App Store builds use production; without this, sync
   silently does nothing for real installs. Add it to `appstore/CHECKLIST.md`.
@@ -71,10 +75,10 @@ SQLite on each device stays the source of truth; sync runs underneath it.
    Prerequisite: sync would otherwise copy the loss to every device.
 2. Migration 2: `updated_at`, tombstones, outbox triggers, engine state.
 3. `lib/sync/`: mapping, merge rules, two-device simulation.
-4. The Swift module, entitlements via app config, iOS deployment target 17.
+4. The Swift module, entitlements via app config.
 5. Settings: iCloud status, last synced, flagged overlaps.
 6. Simulators, then devices, then the CloudKit schema deploy.
-7. App Store packet: privacy reasoning, the background mode in review notes, checklist.
+7. App Store packet: privacy reasoning, iCloud in review notes, checklist.
 
 ## Status (2026-12-08)
 
@@ -99,12 +103,33 @@ Decided while building, beyond the brief:
 - **The same book added separately on two devices** (different ids) is kept twice; offering
   to merge them is a follow-up.
 
+Step 4 done (2026-12-08):
+
+- `act()` stamps every write's version at the moment of the edit and tells the runner
+  (`lib/sync/run.ts`: one round at a time, bursts folded into one, 2 s after the last edit).
+- `lib/sync/live.ts` starts it after launch: on changes, on foreground, every minute while
+  open, and once on the way to the background. Does nothing on web, in Expo Go, or in a
+  build without the iCloud key (`lib/sync/native.ts` finds no module).
+- `modules/marginalia-sync/`: Swift, `Cloud.swift` (an actor over CloudKit) and the Expo
+  module. `app.plugin.js` sets the iCloud entitlement and the Info.plist key the module
+  checks, together, so a build never has one without the other.
+- **Why not `CKSyncEngine`:** it wants to own the sync loop (its own state, its own pending
+  changes, delegate callbacks). The JS engine already does that work and is tested against
+  the fake; plain fetch-by-token and save-if-unchanged map one to one onto `Transport` and
+  onto the fake. It also drops the iOS 17 requirement (the floor stays Expo's 16.4).
+- **No silent pushes yet**, so no background mode and no push entitlement. Changes from the
+  other device arrive on launch, on foreground, or within a minute while open. Pushes can
+  come later if that feels slow.
+- **iCloud losing the zone** (data reset, or deleted in Settings): every device sends its
+  whole library again at each row's last version (`resetSync`), so the merge still agrees.
+  Local data is never touched.
+- **Verified:** 418 Jest tests; the Swift type-checks against the iOS 26.2 SDK (Swift 5 and
+  6 modes, Expo types stubbed); autolinking finds the module; prebuild writes the
+  entitlement. **Not yet built as an app:** Expo SDK 58 needs Xcode 26.4+, this Mac has
+  26.2, so the full build waits for an Xcode update or EAS (whose SDK 58 image is 27.1).
+
 Next, in order:
 
-4. Call `stampChanges(db, Date.now())` after every write in `lib/store.ts` `act()`, so
-   versions are edit times rather than sync times. Then the Swift `CKSyncEngine` module
-   implementing `Transport` (`lib/sync/types.ts`), entitlements, iOS 17 target, and calling
-   `syncOnce` on launch, on foreground and after each logged session.
 5. Settings: iCloud status, last synced, flagged overlaps (`overlaps()`).
 6. Two simulators, then the phone and iPad; CloudKit schema deployed to production.
 7. App Store packet.

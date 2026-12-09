@@ -1,5 +1,5 @@
 // The shapes shared by the sync engine and whatever carries records to iCloud: the
-// CKSyncEngine module on the phone, a fake cloud in tests.
+// native CloudKit module on the phone (`modules/marginalia-sync`), a fake cloud in tests.
 
 export type Kind = 'book' | 'session' | 'note' | 'setting' | 'hidden';
 export const KINDS: Kind[] = ['book', 'session', 'note', 'setting', 'hidden'];
