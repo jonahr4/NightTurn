@@ -79,6 +79,8 @@ export type Settings = {
   goals: { books_year: number; pages_day: number };
   benchmark?: { year: number; books: number };
   theme: ThemeName;
+  /** Sessions the reader checked and said are right, so the outlier check leaves them be. */
+  outliers_ok?: string[];
 };
 
 export type ThemeName = 'night' | 'ember' | 'paper';
