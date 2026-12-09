@@ -133,6 +133,182 @@ def night_cover():
     return [(move(p, 0, -44), c) for p, c in shapes]
 
 
+# ---- round 2 (Dec 9 feedback on #21): the moonrise book with a moon, M* refinements, N and NT.
+
+TALL_BOOK = dict(top=534, bottom=772, half=312, gap=26, sag=26, lift=40)
+
+
+def tall_book(dy=0, rim=True):
+    """Variant 2's taller, fuller book, with the dark rim that lifts it off anything behind."""
+    b = TALL_BOOK
+    shapes = []
+    if rim:
+        shapes += [(page(512, b["top"] - 28, b["bottom"] + 22, 512 - b["half"] - 30, b["sag"] + 4, b["lift"] + 4), BG),
+                   (page(512, b["top"] - 28, b["bottom"] + 22, 512 + b["half"] + 30, b["sag"] + 4, b["lift"] + 4), BG)]
+    shapes += open_book(512, b["top"], b["bottom"], b["half"], b["gap"], b["sag"], b["lift"], INK)
+    return [(move(p, 0, dy), c) for p, c in shapes]
+
+
+def svg_polygon(d):
+    """Points of an SVG path made of M/H/V/L/Z only (the outlines in lib/mark.ts)."""
+    import re
+    points, x, y = [], 0.0, 0.0
+    for cmd, args in re.findall(r"([MHVLZ])([^MHVLZ]*)", d):
+        n = [float(v) for v in args.split()]
+        if cmd in "ML":
+            x, y = n
+        elif cmd == "H":
+            x = n[0]
+        elif cmd == "V":
+            y = n[0]
+        else:
+            continue
+        points.append((x, y))
+    return points
+
+
+def mark_paths():
+    import re
+    src = (ROOT / "lib" / "mark.ts").read_text()
+    found = dict(re.findall(r"(M_PATH|STAR_PATH) =\s*'([^']+)'", src))
+    return poly(*svg_polygon(found["M_PATH"])), poly(*svg_polygon(found["STAR_PATH"]))
+
+
+def scale(path, k, ox=0, oy=0):
+    """Scale about (ox, oy)."""
+    return [(seg[0],) + tuple((ox + (x - ox) * k, oy + (y - oy) * k) for x, y in seg[1:]) for seg in path]
+
+
+def asterisk(cx, cy, size):
+    """The orange asterisk from lib/mark.ts, centred on (cx, cy), `size` tall."""
+    _, star = mark_paths()
+    x0, y0, x1, y1 = bounds([(star, ACCENT)])
+    k = size / (y1 - y0)
+    return move(scale(star, k), cx - (x0 + x1) / 2 * k, cy - (y0 + y1) / 2 * k)
+
+
+def fit(shapes, width, cx=512, cy=512):
+    """Scale a group so its bounds are `width` wide, centred on (cx, cy)."""
+    x0, y0, x1, y1 = bounds(shapes)
+    k = width / (x1 - x0)
+    return [(move(scale(p, k), cx - (x0 + x1) / 2 * k, cy - (y0 + y1) / 2 * k), c) for p, c in shapes]
+
+
+# Serif letters in the M's hand: cap height 268 to 735, 38-high slab serifs, thin 44 hairline
+# stems and a thick 120 stroke where the pen would press (the diagonal of N, the stem of T).
+CAP, BASE, SERIF = 268, 735, 38
+
+
+def rect(x0, y0, x1, y1):
+    return poly((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+
+
+def letter_n(x=0):
+    parts = [
+        rect(184, CAP, 228, BASE),                     # left hairline
+        rect(125, BASE - SERIF, 287, BASE),            # its foot
+        rect(125, CAP, 320, CAP + SERIF),              # top-left serif, runs into the diagonal
+        poly((184, CAP), (318, CAP), (648, BASE), (514, BASE)),  # thick diagonal
+        rect(604, CAP, 648, BASE),                     # right hairline
+        rect(545, CAP, 707, CAP + SERIF),              # top-right serif
+    ]
+    return [move(p, x, 0) for p in parts]
+
+
+def letter_t(x=0, left_beak=True):
+    bar = 52
+    parts = [
+        rect(0, CAP, 560, CAP + bar),                  # crossbar
+    ] + ([rect(0, CAP, 40, CAP + 118)] if left_beak else []) + [  # left beak
+        rect(520, CAP, 560, CAP + 118),                # right beak
+        rect(220, CAP, 340, BASE),                     # thick stem
+        rect(160, BASE - SERIF, 400, BASE),            # foot
+    ]
+    return [move(p, x, 0) for p in parts]
+
+
+def ink(paths):
+    return [(p, INK) for p in paths]
+
+
+# Set A: the moonrise book, with a moon in place of the sun.
+
+def tall_crescent():
+    # The direct swap: variant 2's book, an orange crescent above it.
+    shapes = [(crescent(512, 300, 150, 70, -52, 130), ACCENT)]
+    return shapes + tall_book(dy=6)
+
+
+def crescent_rising():
+    # A big crescent rising behind the pages, where the sun was; the horns point up and right.
+    shapes = [(crescent(478, 420, 196, 110, -40, 172), ACCENT)]
+    return [(move(p, 0, -6), c) for p, c in shapes + tall_book(dy=0)]
+
+
+def full_moon():
+    # A whole moon clear of the book, with three shallow craters so it can't be a sun.
+    deep = "#C47621"  # the accent, a step darker: craters only
+    shapes = [(circle(512, 300, 148), ACCENT),
+              (circle(462, 262, 34), deep), (circle(566, 330, 24), deep), (circle(480, 360, 16), deep)]
+    return shapes + tall_book(dy=6)
+
+
+def crescent_star():
+    # Crescent plus the asterisk as a star: ties the night to the app's reading mark.
+    shapes = [(crescent(452, 300, 138, 64, -48, 120), ACCENT), (asterisk(690, 236, 96), ACCENT)]
+    return shapes + tall_book(dy=6)
+
+
+# Set B: the M and asterisk, refined.
+
+def m_star():
+    # The old mark, rebalanced: larger, the pair centred as one, the asterisk pulled in.
+    m, _ = mark_paths()
+    return fit([(m, INK), (asterisk(830, 300, 150), ACCENT)], 660, cy=520)
+
+
+def m_star_notch():
+    # The asterisk drops into the M's notch, above the point where the diagonals meet.
+    m, _ = mark_paths()
+    return fit([(m, INK), (asterisk(450, 186, 130), ACCENT)], 640, cy=500)
+
+
+def m_moon():
+    # The M with a small crescent where the asterisk was.
+    m, _ = mark_paths()
+    return fit([(m, INK), (crescent(860, 300, 82, 40, -30, 70), ACCENT)], 660, cy=520)
+
+
+# Set C: N and NT for NightTurn, same serif hand.
+
+def n_star():
+    return fit(ink(letter_n()) + [(asterisk(800, 300, 150), ACCENT)], 620, cy=520)
+
+
+def n_moon():
+    return fit(ink(letter_n()) + [(crescent(820, 300, 84, 40, -30, 72), ACCENT)], 620, cy=520)
+
+
+def nt_star():
+    # N and T sharing the top serif, so the pair reads as one mark.
+    shapes = ink(letter_n()) + ink(letter_t(x=545, left_beak=False)) + [(asterisk(1185, 230, 130), ACCENT)]
+    return fit(shapes, 760, cy=520)
+
+
+ROUND2 = {
+    "tall-crescent": ("A1 Tall book, crescent", "Variant 2's book with an orange crescent above it in place of the sun.", tall_crescent),
+    "crescent-rising": ("A2 Crescent rising", "A large crescent rising behind the pages, where the sun was.", crescent_rising),
+    "full-moon": ("A3 Full moon", "A whole moon clear of the book, with shallow craters so it can't read as a sun.", full_moon),
+    "crescent-star": ("A4 Crescent and star", "Crescent plus the asterisk as a star, tying the night to the reading mark.", crescent_star),
+    "m-star": ("B1 M*", "The old mark rebalanced: larger, centred as a pair, asterisk pulled in.", m_star),
+    "m-star-notch": ("B2 M, asterisk in the notch", "The asterisk sits in the M's notch, over the meeting point.", m_star_notch),
+    "m-moon": ("B3 M with crescent", "The M with a small crescent where the asterisk was.", m_moon),
+    "n-star": ("C1 N*", "An N in the same serif hand, with the asterisk.", n_star),
+    "n-moon": ("C2 N with crescent", "The N with a small crescent.", n_moon),
+    "nt-star": ("C3 NT*", "N and T sharing a top line, with the asterisk.", nt_star),
+}
+
+
 VARIANTS = {
     "moon-over-book": ("Moon over the book", "An open book with an orange crescent above it. The most literal: reading, at night.", moon_over_book),
     "moonrise": ("Moonrise", "Book and light: a full orange moon, or a reading lamp, rising behind the open pages.", moonrise),
@@ -226,6 +402,37 @@ def sheet(path):
     out.save(path)
 
 
+def gallery(path):
+    """Round 2 next to variant 2 for reference: one labelled row per set, large and home-screen size."""
+    from PIL import ImageFont
+    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia.ttf", 22)
+    head = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", 26)
+    rows = [
+        ("Reference: variant 2 (Moonrise)", [("moonrise", "2 Moonrise", moonrise)]),
+        ("A. Variant 2's book, with a moon", [(n, *ROUND2[n][0:1], ROUND2[n][2]) for n in ("tall-crescent", "crescent-rising", "full-moon", "crescent-star")]),
+        ("B. M with asterisk", [(n, ROUND2[n][0], ROUND2[n][2]) for n in ("m-star", "m-star-notch", "m-moon")]),
+        ("C. N and NT", [(n, ROUND2[n][0], ROUND2[n][2]) for n in ("n-star", "n-moon", "nt-star")]),
+    ]
+    big, small, pad, label, title = 240, 60, 36, 40, 48
+    cols = max(len(r[1]) for r in rows)
+    W = pad + cols * (big + small + pad * 2)
+    row_h = title + big + label + pad
+    out = Image.new("RGB", (W, pad + len(rows) * row_h), rgb("#E8E2D4"))
+    d = ImageDraw.Draw(out)
+    for r, (heading, items) in enumerate(rows):
+        y = pad + r * row_h
+        d.text((pad, y), heading, font=head, fill=rgb(BG))
+        for i, (_, name, build) in enumerate(items):
+            x = pad + i * (big + small + pad * 2)
+            icon = render(build(), 1024, 1024, BG)
+            b = mask(icon.resize((big, big), Image.LANCZOS), big * 0.225)
+            out.paste(b, (x, y + title), b)
+            sm = mask(icon.resize((small, small), Image.LANCZOS), small * 0.225)
+            out.paste(sm, (x + big + pad // 2, y + title + big - small), sm)
+            d.text((x, y + title + big + 8), name, font=font, fill=rgb("#3A342C"))
+    out.save(path)
+
+
 def main():
     out = ROOT / "assets"
     variants = ROOT / "appstore" / "icon"
@@ -235,8 +442,13 @@ def main():
         render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
         (variants / f"{name}.svg").write_text(svg(art))
     sheet(variants / "sheet.png")
+    for name, (_, _, build) in ROUND2.items():
+        art = build()
+        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
+        (variants / f"{name}.svg").write_text(svg(art))
+    gallery(variants / "gallery-round2.png")
 
-    art = VARIANTS[CHOSEN][2]()
+    art = {**VARIANTS, **ROUND2}[CHOSEN][2]()
     render(art, 1024, 1024, BG).convert("RGB").save(out / "icon.png")
     render(art, 1024, 672, None, scale=1.0, centre=True).save(out / "splash-icon.png")
     render(art, 96, 96, BG).convert("RGB").save(out / "favicon.png")
