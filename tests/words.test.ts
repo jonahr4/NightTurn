@@ -1,4 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanWords, countPage, countWords, estimate, judgePage, median, scanText, type OcrLine } from '../lib/words';
 
 const box = (y: number, x = 0.1, w = 0.8) => ({ x, y, w, h: 0.025 });
@@ -107,7 +109,7 @@ describe('countPage', () => {
 });
 
 describe('judgePage', () => {
-  const page = (words: number, confidence: number | null = 1, spread = false) => ({ words, confidence, spread, dropped: [], lines: 30 });
+  const page = (words: number, confidence: number | null = 1, spread = false) => ({ words, confidence, spread, dropped: [], lines: 30, shaky: 0, ragged: false });
 
   test('a full, sharp page is accepted', () => {
     expect(judgePage(page(280), [])).toEqual({ ok: true });
@@ -120,6 +122,14 @@ describe('judgePage', () => {
 
   test('low confidence reads as blurry, no override', () => {
     expect(judgePage(page(250, 0.3), [])).toMatchObject({ ok: false, problem: 'blurry', override: false });
+  });
+
+  test('many unsure lines, or unsure and ragged, reads as blurry even when the mean looks fine', () => {
+    expect(judgePage({ ...page(250, 0.9), shaky: 0.3 }, [])).toMatchObject({ ok: false, problem: 'blurry' });
+    expect(judgePage({ ...page(250, 0.9), shaky: 0.15, ragged: true }, [])).toMatchObject({ ok: false, problem: 'blurry' });
+    expect(judgePage({ ...page(250, 0.95), shaky: 0.08 }, [])).toEqual({ ok: true });
+    // Poetry: ragged but read cleanly.
+    expect(judgePage({ ...page(120), ragged: true }, [])).toEqual({ ok: true });
   });
 
   test('a spread asks for one page at a time', () => {
@@ -182,5 +192,34 @@ describe('scanText', () => {
   test('says it is approximate and how many pages it came from', () => {
     expect(scanText({ per_page: 285, samples: [280, 285, 300], at: '2026-12-09' })).toBe('~285 words a page, from 3 pages');
     expect(scanText({ per_page: 1200, samples: [1200], at: '2026-12-09' })).toBe('~1,200 words a page, from 1 page');
+  });
+});
+
+// Real Apple Vision output for rendered book pages with known word counts (see tests/fixtures/ocr).
+describe('real recogniser output', () => {
+  const fixture = (name: string) => JSON.parse(readFileSync(join(__dirname, 'fixtures/ocr', `${name}.json`), 'utf8')) as { truth: number; lines: OcrLine[] };
+  const book = { title: 'Pride and Prejudice', author: 'Jane Austen' };
+
+  test.each(['paperback', 'dense', 'photo-tilted'])('%s: exact count, running head left out, accepted', (name) => {
+    const f = fixture(name);
+    const c = countPage(f.lines, book);
+    expect(c.words).toBe(f.truth);
+    expect(judgePage(c, [])).toEqual({ ok: true });
+  });
+
+  test('a soft but readable photo is within 1% and accepted', () => {
+    const f = fixture('photo-soft');
+    const c = countPage(f.lines, book);
+    expect(Math.abs(c.words - f.truth) / f.truth).toBeLessThan(0.01);
+    expect(judgePage(c, [])).toEqual({ ok: true });
+  });
+
+  test('a blurred photo that still yields fragments is refused as blurry, not offered as a light page', () => {
+    expect(judgePage(countPage(fixture('blur5').lines, book), [])).toMatchObject({ ok: false, problem: 'blurry', override: false });
+  });
+
+  test('a chapter opening is light; a spread is caught', () => {
+    expect(judgePage(countPage(fixture('chapter').lines, book), [])).toMatchObject({ problem: 'light' });
+    expect(judgePage(countPage(fixture('spread').lines, book), [])).toMatchObject({ problem: 'spread' });
   });
 });

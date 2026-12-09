@@ -1,0 +1,246 @@
+{
+"source": "Apple Vision (VNRecognizeTextRequest, accurate) on a rendered page, macOS 26",
+"truth": 290,
+"lines": [
+{
+"text": "PRIDE",
+"confidence": 1,
+"box": {
+"x": 0.3807,
+"h": 0.0087,
+"y": 0.0509,
+"w": 0.0642
+}
+},
+{
+"text": "ID PREFERICE",
+"confidence": 0.5,
+"box": {
+"x": 0.4725,
+"y": 0.0494,
+"h": 0.0131,
+"w": 0.1445
+}
+},
+{
+"text": "It is a truth universally acknowledged, that a single man in possession",
+"confidence": 1,
+"box": {
+"x": 0.1193,
+"y": 0.0901,
+"w": 0.7959,
+"h": 0.0205
+}
+},
+{
+"text": "of a good fortune, must be in want of a wife. However little known the",
+"confidence": 1,
+"box": {
+"y": 0.1134,
+"x": 0.0803,
+"w": 0.8349,
+"h": 0.0218
+}
+},
+{
+"text": "feelings or views of such a man may be on his first entering a neighbour-",
+"confidence": 1,
+"box": {
+"y": 0.1381,
+"h": 0.0218,
+"x": 0.0803,
+"w": 0.8372
+}
+},
+{
+"text": "hood, this truth is so well fixed in the minds of the surrounding familles,",
+"confidence": 1,
+"box": {
+"w": 0.8394,
+"x": 0.0803,
+"y": 0.1597,
+"h": 0.0263
+}
+},
+{
+"text": "that he is considered the rightful property of some one or other of their",
+"confidence": 1,
+"box": {
+"y": 0.1846,
+"h": 0.0262,
+"w": 0.8417,
+"x": 0.078
+}
+},
+{
+"text": "daughtens",
+"confidence": 0.3,
+"box": {
+"y": 0.2105,
+"h": 0.0194,
+"w": 0.1195,
+"x": 0.0848
+}
+},
+{
+"text": "\"My dear Mr. Bennet,\" said his lady to him one day. Tave you heard",
+"confidence": 1,
+"box": {
+"w": 0.8028,
+"y": 0.2326,
+"x": 0.1147,
+"h": 0.0247
+}
+},
+{
+"text": "that Netherfield Park is let at last?\" Mr. Bennet replied that he had not.",
+"confidence": 1,
+"box": {
+"h": 0.0233,
+"w": 0.8349,
+"y": 0.2572,
+"x": 0.0803
+}
+},
+{
+"text": "\"But it is, \" returned she; \"or Mrs. Long has just been here, and she told",
+"confidence": 1,
+"box": {
+"h": 0.022,
+"x": 0.0826,
+"w": 0.8326,
+"y": 0.2818
+}
+},
+{
+"text": "me all about it.\" Mr. Bennet made no answer. \"Do you not want to know",
+"confidence": 1,
+"box": {
+"h": 0.0218,
+"x": 0.0849,
+"y": 0.3067,
+"w": 0.8257
+}
+},
+{
+"text": "who has takem it?\" cried his wife impatiently. You want to tell",
+"confidence": 1,
+"box": {
+"y": 0.3299,
+"h": 0.0247,
+"w": 0.7064,
+"x": 0.078
+}
+},
+{
+"text": "me, and I have no objection to hearing it.\" This was invitation enough.",
+"confidence": 1,
+"box": {
+"w": 0.7913,
+"y": 0.3532,
+"x": 0.1216,
+"h": 0.0218
+}
+},
+{
+"text": "\"Why, my dear, you must know, Mrs. Long sys that Netherfield is taken",
+"confidence": 1,
+"box": {
+"w": 0.8303,
+"h": 0.022,
+"y": 0.3792,
+"x": 0.0849
+}
+},
+{
+"text": "by a young man of large fortune from the north of England; that he came",
+"confidence": 1,
+"box": {
+"x": 0.0803,
+"w": 0.8326,
+"y": 0.4025,
+"h": 0.0233
+}
+},
+{
+"text": "down on Monday in a chaise and four to see the place, and was so much",
+"confidence": 1,
+"box": {
+"y": 0.4271,
+"w": 0.8349,
+"x": 0.0826,
+"h": 0.022
+}
+},
+{
+"text": "delighted with it, that he agreed with Mr. Morris immediately; that he is",
+"confidence": 1,
+"box": {
+"y": 0.452,
+"h": 0.0218,
+"x": 0.0826,
+"w": 0.8119
+}
+},
+{
+"text": "to take possession before Michaelmas, and some of his servants are to",
+"confidence": 1,
+"box": {
+"h": 0.0263,
+"y": 0.4724,
+"w": 0.8073,
+"x": 0.1147
+}
+},
+{
+"text": "be in the house by the end of nest wack. \"\"What is his name?\" \"Bingley.\"",
+"confidence": 1,
+"box": {
+"w": 0.844,
+"h": 0.0263,
+"y": 0.497,
+"x": 0.0803
+}
+},
+{
+"text": "\"Is he married or single?\" \"Ob! Single, my dear, to be sure! A single man",
+"confidence": 1,
+"box": {
+"w": 0.8326,
+"x": 0.0826,
+"h": 0.0218,
+"y": 0.5233
+}
+},
+{
+"text": "of large fortune; four or five thousand a year. What a fine thing for our",
+"confidence": 1,
+"box": {
+"h": 0.0263,
+"y": 0.5449,
+"x": 0.078,
+"w": 0.8417
+}
+},
+{
+"text": "girl!\" \"How so? How can it affect them?\" \"My dear Mr. Bennet,\" replied",
+"confidence": 1,
+"box": {
+"h": 0.0233,
+"y": 0.5712,
+"w": 0.8119,
+"x": 0.0803
+}
+},
+{
+"text": "his wile, \"Tow can you be so tiresome! You must",
+"confidence": 1,
+"box": {
+"x": 0.117,
+"w": 0.5459,
+"y": 0.5958,
+"h": 0.022
+}
+}
+]
+}
