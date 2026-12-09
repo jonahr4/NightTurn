@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { bookStatus, seriesText } from '../components/BookRow';
 import { LineChart } from '../components/charts';
+import { Beta } from '../components/Beta';
 import { Button, Chips, Segments, Stars } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { DateField } from '../components/DateField';
@@ -18,9 +19,12 @@ import { deleteBook, moveBook, updateBook } from '../lib/db/write';
 import { confirmDestructive } from '../lib/confirm';
 import { clock, duration, paceText, percentOf, plural } from '../lib/format';
 import { forecast, forecastLine, paceFor } from '../lib/insights';
+import { canMeasure } from '../lib/reader';
 import { act, useLib, useLive } from '../lib/store';
 import { averagePace, targetPlan, totals } from '../lib/stats';
 import { SHELF_NAMES, SHELVES, type Shelf } from '../lib/types';
+import { scanText } from '../lib/words';
+import { wordStats, wordsLeft } from '../lib/wpm';
 import { space } from '../theme';
 
 export default function BookScreen() {
@@ -55,6 +59,10 @@ export default function BookScreen() {
     .filter((x) => x.id !== book.id && ((book.series && x.series?.name === book.series.name) || (book.author && bookKey(x.author, '') === bookKey(book.author, ''))))
     .sort((a, b) => (a.series?.position || 99) - (b.series?.position || 99));
   const left = book.total_pages ? Math.max(0, book.total_pages - book.current_page) : null;
+  // Words: only for a scanned book, always labelled, never mixed silently with pages.
+  const scan = meta.words;
+  const byWords = wordsLeft(lib, book);
+  const bookWpm = scan ? wordStats({ books: [book], sessions: mine }).overall : null;
 
   let trend: { words: string; tone: 'good' | 'bad' | 'dim' } | null = null;
   if (timed.length >= 2) {
@@ -120,13 +128,23 @@ export default function BookScreen() {
             items={[
               { label: 'Time read', value: t.seconds ? duration(t.seconds) : '-' },
               { label: 'Seconds a page', value: paceText(pace) },
-              { label: 'Time to finish', value: book.finished || left === 0 ? 'Done' : pace && left ? duration(left * pace) : '-' },
+              { label: byWords ? 'To finish, by words' : 'Time to finish', value: book.finished || left === 0 ? 'Done' : byWords ? duration(byWords.seconds) : pace && left ? duration(left * pace) : '-' },
             ]}
           />
+          {bookWpm ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <Text variant="caption" style={{ flexShrink: 1 }}>
+                About {Math.round(bookWpm)} words a minute in this book.
+              </Text>
+              <Beta />
+            </View>
+          ) : null}
           <Text variant="caption">
             {book.finished
               ? `Finished ${longDate(book.finished)}.`
-              : pace && left
+              : byWords
+                ? `${plural(byWords.words, 'word')} left at ${Math.round(byWords.wpm)} words a minute.`
+                : pace && left
                 ? `${plural(left, 'page')} left at your pace in this book.`
                 : !book.total_pages
                   ? 'Add the page count for an estimate.'
@@ -137,9 +155,23 @@ export default function BookScreen() {
 
       {f ? (
         <Section title="Finish line">
-          <Text>
-            {plural(f.left, 'page')} left{f.seconds ? `, about ${duration(f.seconds)} at ${paceFor(lib, book.id)!.toFixed(1)} s/page` : ''}.
-          </Text>
+          {byWords ? (
+            <View style={{ gap: space.xs }}>
+              <Text>
+                {plural(f.left, 'page')} left, about {duration(byWords.seconds)} at {Math.round(byWords.wpm)} words a minute.
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <Text variant="caption" style={{ flexShrink: 1 }}>
+                  Worked out in words, from {scanText(scan!).replace('~', 'about ')}.
+                </Text>
+                <Beta />
+              </View>
+            </View>
+          ) : (
+            <Text>
+              {plural(f.left, 'page')} left{f.seconds ? `, about ${duration(f.seconds)} at ${paceFor(lib, book.id)!.toFixed(1)} s/page` : ''}.
+            </Text>
+          )}
           {f.nights && book.shelf === 'current' ? <Text color="dim">{forecastLine(f)}</Text> : null}
           {!f.nights ? <Text color="dim">A finish date appears after your first session.</Text> : null}
           {book.target_date ? (
@@ -227,6 +259,15 @@ export default function BookScreen() {
 
       <Section>
         {meta.author_keys?.[0] ? <Button icon="search" title={`Find more by ${author}`} onPress={() => router.push({ pathname: '/discover', params: { author: meta.author_keys![0], name: author } })} /> : null}
+        {scan ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Text variant="caption" style={{ flexShrink: 1 }}>
+              {scanText(scan)}, measured {shortDate(scan.at)}.
+            </Text>
+            <Beta />
+          </View>
+        ) : null}
+        {canMeasure() ? <Button icon="text" title={scan ? 'Measure again' : 'Scan pages to measure this book'} onPress={() => router.push(`/measure/${book.id}`)} /> : null}
         <Button title="Edit details" onPress={() => router.push(`/edit-book/${book.id}`)} />
         <Button title={meta.work ? 'Change edition and cover' : 'Find cover and details'} onPress={() => router.push(`/edition/${book.id}`)} />
         {!mine.length ? (
