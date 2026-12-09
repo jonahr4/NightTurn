@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from '@jest/globals';
 import { createCatalog, type CatalogCache } from '../lib/catalog';
 import { importLibrary } from '../lib/db/import';
 import { readLibrary } from '../lib/db/read';

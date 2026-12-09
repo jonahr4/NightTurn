@@ -1,10 +1,10 @@
 // node:sqlite wearing the same interface expo-sqlite does.
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import path from 'node:path';
 import type { Db } from '../lib/db/driver';
 import { migrate } from '../lib/db/migrations';
 
-const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
+const { DatabaseSync } = require('node:sqlite');
 
 export function memoryDb(path = ':memory:'): Db & { close(): void } {
   const raw = new DatabaseSync(path);
@@ -28,4 +28,4 @@ export function memoryDb(path = ':memory:'): Db & { close(): void } {
   return db;
 }
 
-export const seed = () => JSON.parse(fs.readFileSync(new URL('../seed/library.json', import.meta.url), 'utf8'));
+export const seed = () => JSON.parse(fs.readFileSync(path.join(__dirname, '../seed/library.json'), 'utf8'));

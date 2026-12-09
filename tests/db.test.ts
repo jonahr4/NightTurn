@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from '@jest/globals';
 import { bookKey, goodreadsBooks, libraryCSV, notesMarkdown, sessionsCSV } from '../lib/csv';
 import { one } from '../lib/db/driver';
 import { exportLibrary, importGoodreads, importLibrary } from '../lib/db/import';

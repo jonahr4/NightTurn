@@ -5,7 +5,7 @@ Overnight run, 2026-12-08. Built with Claude Sonnet 5.5.
 ## Stack
 
 Expo SDK 58 (no fallback to 57 was needed), React Native 0.88, TypeScript 6, Expo Router with
-NativeTabs, expo-sqlite, FlashList, Zustand, Reanimated, Vitest. No analytics, crash or ad SDKs.
+NativeTabs, expo-sqlite, FlashList, Zustand, Reanimated, Jest. No analytics, crash or ad SDKs.
 
 ## Order of work
 
