@@ -58,13 +58,21 @@ describe('the real data, matched against the web app', () => {
     expect(m.map((x) => x.pages)).toEqual([0, 0, 0, 35, 0, 40]);
   });
 
-  test('reading like 2020', () => {
+  test('no benchmark unless one is set: the seed library sets none', () => {
     const c = comeback(lib, '2026-12-08');
+    expect(c.mark).toBeNull();
+    expect(c.pagesNight).toBe(0);
+    expect(booksByYear(lib, '2026-12-08')).toEqual([{ year: '2026', books: 0, told: false, current: true }]);
+  });
+
+  test('reading like 2020, once the reader sets it', () => {
+    const set = { ...lib, settings: { ...lib.settings, benchmark: { year: 2020, books: 50 } } };
+    const c = comeback(set, '2026-12-08');
     expect(c.mark).toEqual({ year: 2020, books: 50 });
     expect(c.finished).toHaveLength(0);
     expect(c.length).toBe(Math.round((380 + 384 + 464) / 3));
     expect(c.pagesNight).toBe(Math.ceil((50 * c.length) / 365));
-    expect(booksByYear(lib, '2026-12-08')).toEqual([
+    expect(booksByYear(set, '2026-12-08')).toEqual([
       { year: '2020', books: 50, told: true, current: false },
       { year: '2026', books: 0, told: false, current: true },
     ]);
