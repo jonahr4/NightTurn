@@ -1,0 +1,39 @@
+# A 10-page book read in one lap: the lap finishes it and the finished sheet appears.
+appId: com.jonahrothman.marginalia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000
+- tapOn: "Books"
+- tapOn: "Add a book"
+- tapOn: "By hand"
+- tapOn: "Title"
+- inputText: "Short Maestro Book"
+- tapOn: "Author"
+- inputText: "Test Author"
+- tapOn: "Total pages.*"
+- inputText: "10"
+- hideKeyboard
+- tapOn: "Reading"
+- tapOn: "Add book"
+- extendedWaitUntil:
+    visible: "Short Maestro Book"
+    timeout: 10000
+- tapOn: "Short Maestro Book.*"
+- tapOn: "Start reading"
+- tapOn: "Short Maestro Book.*"
+- tapOn: "Start the clock"
+- assertVisible: "Stop and log"
+- swipe:
+    direction: DOWN
+    duration: 4000
+- tapOn:
+    text: "Lap.*"
+- tapOn: "Stop and log"
+- tapOn: "Log session"
+- extendedWaitUntil:
+    visible: "You finished it"
+    timeout: 10000
+- tapOn: "Done"

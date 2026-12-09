@@ -1,0 +1,26 @@
+# Start the timer on the current book, record a lap, stop and log it.
+appId: com.jonahrothman.marginalia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000
+- tapOn: "Start reading"
+- tapOn: "Start the clock"
+- assertVisible: "Stop and log"
+# A lap shorter than 3 seconds is treated as a fumble, so wait a little.
+- waitForAnimationToEnd
+- swipe:
+    direction: DOWN
+    duration: 4000
+- tapOn:
+    text: "Lap.*"
+- assertVisible: "Lap 1.*"
+- tapOn: "Stop and log"
+- assertVisible: "Where did you stop?"
+- tapOn: "Log session"
+- extendedWaitUntil:
+    visible: "Logged"
+    timeout: 10000
+- tapOn: "Done"
