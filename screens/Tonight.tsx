@@ -10,10 +10,14 @@ import { Wordmark } from '../components/Mark';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useNow, useToday } from '../hooks';
+import { backupLine, backupName, backupStatus, markBackedUp, snoozeBackup } from '../lib/backup';
+import { readCoverData } from '../lib/covers';
+import { exportLibrary } from '../lib/db/import';
+import { shareText } from '../lib/files';
 import { addDays, shortDate, weekdayName } from '../lib/dates';
 import { clock, duration, percentOf, plural } from '../lib/format';
 import { insights, type Insight } from '../lib/insights';
-import { useLib, useLive } from '../lib/store';
+import { act, useLib, useLive, useStore } from '../lib/store';
 import { averagePace, currentBooks, dayTotals, streaks, targetPlan } from '../lib/stats';
 import { sessionMs } from '../lib/timer';
 import { space, TARGET, useColors } from '../theme';
@@ -37,6 +41,16 @@ export default function Tonight() {
   const left = book ? Math.max(0, book.total_pages - book.current_page) : 0;
   const size = lib.settings.lap_pages;
   const waiting = lib.books.filter((b) => b.shelf === 'want').slice(0, 3);
+  const backup = backupStatus(lib.sessions, lib.settings.backup, today);
+
+  const backUp = async () => {
+    try {
+      await shareText(backupName(today), JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json');
+      act((db) => markBackedUp(db));
+    } catch {
+      router.push('/settings');
+    }
+  };
 
   const open = (go: Insight['go']) => {
     if (go.to === 'book') router.push(`/book/${go.id}`);
@@ -174,6 +188,20 @@ export default function Tonight() {
           <Text variant="caption" center>
             Your usual {size} pages take {clock(pace * size)}.
           </Text>
+        ) : null}
+
+        {backup.remind ? (
+          <Section title="Keep a copy of your reading">
+            <Text color="dim">{backupLine(backup)} A backup is one file, kept wherever you choose.</Text>
+            <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <View style={{ flex: 1 }}>
+                <Button icon="share" title="Back up now" onPress={backUp} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button kind="text" title="Not now" onPress={() => act((db) => snoozeBackup(db, today))} />
+              </View>
+            </View>
+          </Section>
         ) : null}
 
         {note && book ? (
