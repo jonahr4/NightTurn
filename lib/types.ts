@@ -78,6 +78,8 @@ export type Settings = {
   lap_pages: number;
   goals: { books_year: number; pages_day: number };
   benchmark?: { year: number; books: number };
+  /** Overlapping session pairs the reader looked at and kept as both ("a|b", ids sorted). */
+  overlaps_ok?: string[];
   theme: ThemeName;
 };
 

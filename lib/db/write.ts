@@ -4,7 +4,7 @@ import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSpli
 import { dayOf, isDay } from '../dates';
 import { LAP_SIZES, SHELVES, type Book, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
-import { toBook } from './read';
+import { readSettings, toBook } from './read';
 
 export function getBook(db: Db, id: string): Book {
   const row = one<any>(db, 'SELECT * FROM books WHERE id = ?', [id]);
@@ -342,3 +342,16 @@ export function hideRec(db: Db, work: string) {
 }
 
 export const unhideAll = (db: Db) => run(db, 'DELETE FROM hidden');
+
+/**
+ * The reader looked at two overlapping sessions and both are real (a reread, say). Remember
+ * it so they are not flagged again. Pairs whose sessions are gone are dropped as it saves.
+ */
+export function keepOverlap(db: Db, a: string, b: string) {
+  need(a !== b, 'Pick two different sessions.');
+  const exists = (id: string) => !!one(db, 'SELECT 1 AS x FROM sessions WHERE id = ?', [id]);
+  need(exists(a) && exists(b), 'One of those sessions is gone.');
+  const key = [a, b].sort().join('|');
+  const kept = (readSettings(db).overlaps_ok ?? []).filter((k) => k !== key && k.split('|').every(exists));
+  setSetting(db, 'overlaps_ok', [...kept, key]);
+}
