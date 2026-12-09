@@ -15,6 +15,8 @@ type State = {
   failed: string;
   lib: Library;
   live: Live | null;
+  /** This build can sync with iCloud (an iOS build with the iCloud module). */
+  cloud: boolean;
   /** A timer found on disk at launch, waiting for a decision. */
   recovered: boolean;
   /** The lap just recorded, shown briefly on the timer. */
@@ -27,7 +29,7 @@ type State = {
 
 const empty: Library = { books: [], sessions: [], notes: [], hidden: [], settings: DEFAULT_SETTINGS };
 
-export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null }));
+export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null, cloud: false }));
 
 let db: Db | null = null;
 export function database(): Db {
