@@ -5,6 +5,8 @@ import type { Db } from './db/driver';
 import { readLive, saveLive } from './db/live';
 import { openLibraryDb } from './db/open';
 import { readLibrary } from './db/read';
+import { stampChanges } from './sync/clock';
+import type { SyncReport } from './sync/types';
 import type { Live, Verdict } from './timer';
 import { DEFAULT_SETTINGS, type Library } from './types';
 
@@ -19,11 +21,13 @@ type State = {
   verdict: Verdict | null;
   /** The library as it was before the last logged session, for its recap. */
   before: Library | null;
+  /** How the last iCloud sync went. Null where there is no iCloud (web, Expo Go) or before the first. */
+  sync: SyncReport | null;
 };
 
 const empty: Library = { books: [], sessions: [], notes: [], hidden: [], settings: DEFAULT_SETTINGS };
 
-export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null }));
+export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null }));
 
 let db: Db | null = null;
 export function database(): Db {
@@ -46,11 +50,25 @@ export function boot() {
   return booting;
 }
 
+let written = () => {};
+/** Called after every change, so sync can send it. */
+export function whenWritten(fn: () => void) {
+  written = fn;
+}
+
 /** Apply a change to the database and re-read it. Throws, changing nothing, if invalid. */
 export function act<T>(change: (db: Db) => T): T {
   const out = change(database());
-  useStore.setState({ lib: readLibrary(database()), live: readLive(database()) });
+  // The edit's sync version is its moment, not whenever sync next runs.
+  stampChanges(database(), Date.now());
+  refresh();
+  written();
   return out;
+}
+
+/** Read the library again, after a change made here or one arriving from another device. */
+export function refresh() {
+  useStore.setState({ lib: readLibrary(database()), live: readLive(database()) });
 }
 
 /** Timer changes touch only the live row, so a lap never re-reads the library. */

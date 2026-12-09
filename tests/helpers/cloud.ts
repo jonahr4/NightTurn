@@ -11,8 +11,16 @@ type Stored = SyncRecord & { tag: string; seq: number };
 export class FakeCloud {
   records = new Map<string, Stored>();
   seq = 0;
+  /** Bumped when the zone is wiped; tokens from before it are refused. */
+  epoch = 0;
   pageSize = 1000;
   calls = { account: 0, fetch: 0, save: 0 };
+
+  /** What resetting iCloud data does: every record gone, every change token stale. */
+  wipe() {
+    this.records.clear();
+    this.epoch++;
+  }
 
   connect(user = 'user-1') {
     const link = { online: true, status: 'available' as AccountStatus, user, failSave: new Set<string>(), failFetchAfter: Infinity };
@@ -27,11 +35,12 @@ export class FakeCloud {
         cloud.calls.fetch++;
         if (!link.online) throw new Error('offline');
         if (link.failFetchAfter-- <= 0) throw new Error('connection lost');
-        const since = Number(token ?? 0);
+        const [epoch, since] = token ? token.split(':').map(Number) : [cloud.epoch, 0];
+        if (epoch !== cloud.epoch) throw Object.assign(new Error('the zone was reset'), { code: 'ZONE_RESET' });
         const changed = [...cloud.records.values()].filter((r) => r.seq > since).sort((a, b) => a.seq - b.seq);
         const page = changed.slice(0, cloud.pageSize);
         const last = page.length ? page[page.length - 1].seq : since;
-        return { records: page.map(({ seq, ...r }) => structuredClone(r)), token: String(last), more: changed.length > page.length };
+        return { records: page.map(({ seq, ...r }) => structuredClone(r)), token: `${cloud.epoch}:${last}`, more: changed.length > page.length };
       },
       async save(records) {
         cloud.calls.save++;

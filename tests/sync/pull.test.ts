@@ -36,7 +36,7 @@ describe('pullChanges', () => {
     await phone.sync(T + 1000);
     expect(await pullChanges(ipad.db, ipad.transport, T + 2000)).toBe(1);
     expect(readLibrary(ipad.db).settings.goals).toEqual({ books_year: 50, pages_day: 20 });
-    expect(getState(ipad.db, 'token')).toBe(String(cloud.seq));
+    expect(getState(ipad.db, 'token')).toBe(`0:${cloud.seq}`);
   });
 
   test('pulled changes are not sent back up', async () => {

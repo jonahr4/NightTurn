@@ -1,8 +1,8 @@
 // One round of sync: check the account, pull what changed elsewhere, push what changed here.
 // SQLite stays the truth on every device; nothing here is needed for the app to work.
 import { uid } from '../clean';
-import { one, run, type Db } from '../db/driver';
-import { getState, nextVersion, observe, setState, stampChanges } from './clock';
+import { one, run, transaction, type Db } from '../db/driver';
+import { clearState, getState, nextVersion, observe, setState, stampChanges } from './clock';
 import { applyRecord, readRecord } from './records';
 import { isNewer, resolve } from './resolve';
 import type { Kind, SyncRecord, SyncReport, Transport } from './types';
@@ -176,18 +176,59 @@ export async function pushChanges(db: Db, transport: Transport, wall: number, ro
 const waiting = (db: Db) =>
   one<{ n: number }>(db, 'SELECT (SELECT COUNT(*) FROM sync_outbox) + (SELECT COUNT(*) FROM sync_inbox) AS n')!.n;
 
+const TRACKED: [Kind, string][] = [
+  ['book', 'SELECT id FROM books'],
+  ['session', 'SELECT id FROM sessions'],
+  ['note', 'SELECT id FROM notes'],
+  ['hidden', 'SELECT work AS id FROM hidden'],
+  ['setting', "SELECT key AS id FROM settings WHERE key != 'seeded'"],
+];
+
+/**
+ * iCloud no longer has this library (its data was reset, or the zone deleted). Send all of it
+ * again, each row at the version it last had, so devices doing the same still agree on which
+ * edit won. Changes not yet sent keep their own versions.
+ */
+export function resetSync(db: Db) {
+  transaction(db, () => {
+    clearState(db, 'token');
+    run(db, 'UPDATE sync_meta SET tag = NULL');
+    const queue = (kind: Kind, id: string, deleted: number) =>
+      run(
+        db,
+        `INSERT INTO sync_outbox (kind, id, deleted, changed_at)
+         VALUES (?, ?, ?, COALESCE((SELECT version FROM sync_meta WHERE kind = ? AND id = ?), 0))
+         ON CONFLICT (kind, id) DO NOTHING`,
+        [kind, id, deleted, kind, id],
+      );
+    for (const [kind, sql] of TRACKED) for (const { id } of db.getAllSync<{ id: string }>(sql, [])) queue(kind, id, 0);
+    for (const t of db.getAllSync<{ kind: Kind; id: string }>('SELECT kind, id FROM sync_meta WHERE deleted = 1', [])) queue(t.kind, t.id, 1);
+  });
+}
+
+/** Thrown by a transport when iCloud has lost the zone this device was syncing with. */
+export const ZONE_RESET = 'ZONE_RESET';
+const isZoneReset = (e: unknown) => typeof e === 'object' && e !== null && (e as { code?: unknown }).code === ZONE_RESET;
+
 /** One full round. Never throws: a network failure leaves everything queued for next time. */
 export async function syncOnce(db: Db, transport: Transport, wall: number, device?: string): Promise<SyncReport> {
   const report: SyncReport = { state: 'synced', pulled: 0, pushed: 0, waiting: 0 };
   const blocked = await startSync(db, transport, device);
   stampChanges(db, wall);
   if (blocked) return { ...report, state: blocked, waiting: waiting(db) };
-  try {
-    report.pulled = await pullChanges(db, transport, wall);
-    const out = await pushChanges(db, transport, wall);
-    report.pushed = out.pushed;
-  } catch {
-    return { ...report, state: 'offline', waiting: waiting(db) };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      report.pulled += await pullChanges(db, transport, wall);
+      const out = await pushChanges(db, transport, wall);
+      report.pushed = out.pushed;
+      break;
+    } catch (e) {
+      if (attempt === 0 && isZoneReset(e)) {
+        resetSync(db);
+        continue;
+      }
+      return { ...report, state: 'offline', waiting: waiting(db) };
+    }
   }
   report.waiting = waiting(db);
   if (report.waiting) report.state = 'partial';
