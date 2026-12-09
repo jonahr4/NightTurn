@@ -44,7 +44,7 @@ describe('yearPace', () => {
   test('behind: names the pages a night that gets there and what it has been lately', () => {
     const p = yearPace(lib({ goal: 30, books: finished(15), sessions: nightly('2026-07-02', 10) }), '2026-07-02')!;
     expect(p.status).toBe('behind');
-    expect(p.words).toBe('About 25 pages a night gets you there. Lately it has been 10.');
+    expect(p.words).toBe('About 25 pages a night gets you there. Lately it has been 10 a night.');
   });
 
   test('pages already read in the books in hand count toward what is left', () => {

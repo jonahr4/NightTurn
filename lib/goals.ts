@@ -73,7 +73,7 @@ export function yearPace(lib: Library, today: string): YearPace | null {
     words = "You're right on track.";
   } else {
     status = 'behind';
-    words = `About ${pagesNight} pages a night gets you there. Lately it has been ${Math.round(recent)}.`;
+    words = `About ${pagesNight} pages a night gets you there. Lately it has been ${Math.round(recent)} a night.`;
   }
   return { year, goal, done, left, nightsLeft, pagesLeft, pagesNight, recent, expected, status, words };
 }
