@@ -74,6 +74,8 @@ jobs:
           ram-size: 4096M
           disk-size: 4G
           disable-spellchecker: true
+          # The first run timed out at the default 600 s (on a full disk); give a slow runner room.
+          emulator-boot-timeout: 900
           script: bash .maestro/run.sh ${{ runner.temp }}/app.apk
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

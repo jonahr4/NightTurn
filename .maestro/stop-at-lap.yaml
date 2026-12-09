@@ -1,0 +1,10 @@
+# Shared by the timer flows: on the stop sheet, take the page the last lap finished on,
+# put the keyboard away (it covers the button, and a tap there types into the field),
+# then log the session.
+appId: com.jonahrothman.marginalia
+---
+- tapOn: "p\\. \\d+, finished this lap"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Log session"
+- tapOn: "Log session"
