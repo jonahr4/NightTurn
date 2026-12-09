@@ -24,6 +24,7 @@ const ICONS = {
   external: ['arrow.up.right', 'north_east'],
   asterisk: ['asterisk', 'emergency'],
   timer: ['stopwatch', 'timer'],
+  barcode: ['barcode.viewfinder', 'barcode_scanner'],
 } as const;
 
 export type IconName = keyof typeof ICONS;
