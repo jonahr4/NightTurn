@@ -99,6 +99,8 @@ export type Settings = {
   custom?: CustomLook;
   /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
   backup?: { last: string; snoozed: string };
+  /** Sessions the reader checked and said are right, so the outlier check leaves them be. */
+  outliers_ok?: string[];
 };
 
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
