@@ -1,4 +1,6 @@
-# Marginalia
+# NightTurn
+
+The app is called NightTurn. The repo, directories, bundle ID (`com.jonahrothman.marginalia`), iCloud container and internal identifiers keep the old name Marginalia on purpose.
 
 A private reading stopwatch for iPhone. Expo and React Native, SQLite on the device.
 

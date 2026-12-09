@@ -4,7 +4,7 @@ import { Link } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, Text, View, type TextStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { M_PATH, STAR_PATH } from '../lib/mark';
+import { STAR_BOX, STAR_PATH } from '../lib/mark';
 import { palettes, serif, space } from '../theme/tokens';
 
 export const c = palettes.night;
@@ -12,8 +12,7 @@ const link: TextStyle = { color: c.accent, fontSize: 16, lineHeight: 24, textDec
 
 export function Logo({ size }: { size: number }) {
   return (
-    <Svg width={size * (853 / 560)} height={size} viewBox="125 175 853 560" aria-hidden>
-      <Path d={M_PATH} fill={c.ink} />
+    <Svg width={size} height={size} viewBox={STAR_BOX} aria-hidden>
       <Path d={STAR_PATH} fill={c.accent} />
     </Svg>
   );
@@ -43,10 +42,10 @@ export function Page({ title, children }: { title: string; children: ReactNode }
       <title>{title}</title>
       <View style={{ width: '100%', maxWidth: 660, alignSelf: 'center', padding: space.xl, gap: space.lg, flexGrow: 1 }}>
         <View role="navigation" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.lg, paddingBottom: space.xl }}>
-          <Link href="/" aria-label="Marginalia home">
+          <Link href="/" aria-label="NightTurn home">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Logo size={20} />
-              <Text style={{ color: c.ink, fontFamily: serif, fontSize: 18 }}>Marginalia</Text>
+              <Text style={{ color: c.ink, fontFamily: serif, fontSize: 18 }}>NightTurn</Text>
             </View>
           </Link>
           <View style={{ flexDirection: 'row', gap: space.xl }}>
