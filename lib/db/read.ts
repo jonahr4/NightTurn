@@ -3,6 +3,7 @@
 import { cleanMeta, round2 } from '../clean';
 import { DEFAULT_SETTINGS, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
 import type { Db } from './driver';
+import { DEFAULT_LOOK, isLook } from '../../theme/custom';
 
 type BookRow = Omit<Book, 'series' | 'meta'> & { series_name: string | null; series_position: number | null; meta: string | null };
 
@@ -31,6 +32,8 @@ export function readSettings(db: Db): Settings {
     theme: map.theme ?? DEFAULT_SETTINGS.theme,
   };
   if (map.benchmark) out.benchmark = map.benchmark;
+  if (isLook(map.custom)) out.custom = map.custom;
+  if (out.theme === 'custom' && !out.custom) out.custom = { ...DEFAULT_LOOK };
   return out;
 }
 

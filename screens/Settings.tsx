@@ -19,6 +19,8 @@ import { SITE_URL } from '../lib/site';
 import { act, useLib, useStore } from '../lib/store';
 import { benchmarkOf } from '../lib/trends';
 import { LAP_SIZES, type ThemeName } from '../lib/types';
+import { CustomLook } from '../components/CustomLook';
+import { DEFAULT_LOOK } from '../theme/custom';
 import { space } from '../theme';
 
 type Notice = { text: string; bad?: boolean } | null;
@@ -71,8 +73,16 @@ export default function Settings() {
 
   return (
     <Screen>
-      <Section title="Appearance" note="Ember is true black with little blue light, for a dark room." first>
-        <Segments<ThemeName> label="Appearance" options={[['night', 'Night'], ['ember', 'Ember'], ['paper', 'Paper']]} value={lib.settings.theme} onChange={(theme) => act((db) => setSetting(db, 'theme', theme))} />
+      <Section title="Appearance" note={lib.settings.theme === 'custom' ? 'Start from a base, then pick the accent and how bright the text is.' : 'Ember is true black with little blue light, for a dark room.'} first>
+        <Segments<ThemeName> label="Appearance" options={[['night', 'Night'], ['ember', 'Ember'], ['paper', 'Paper'], ['custom', 'Custom']]} value={lib.settings.theme} onChange={(theme) =>
+            act((db) => {
+              // The first time, Custom starts from the base you were on.
+              if (theme === 'custom' && !lib.settings.custom && lib.settings.theme !== 'custom') setSetting(db, 'custom', { ...DEFAULT_LOOK, base: lib.settings.theme });
+              setSetting(db, 'theme', theme);
+            })
+          }
+        />
+        {lib.settings.theme === 'custom' ? <CustomLook look={lib.settings.custom ?? DEFAULT_LOOK} /> : null}
       </Section>
 
       <Section title="Reading">

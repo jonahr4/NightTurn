@@ -1,13 +1,13 @@
 // All colour, type, spacing and shape values. See MOBILE-DESIGN.md.
 import { Platform, type TextStyle } from 'react-native';
-import type { ThemeName } from '../lib/types';
+import type { BaseTheme } from '../lib/types';
 
 export type Colors = {
   bg: string; surface: string; raised: string; line: string; ink: string; dim: string;
   accent: string; onAccent: string; good: string; bad: string;
 };
 
-export const palettes: Record<ThemeName, Colors> = {
+export const palettes: Record<BaseTheme, Colors> = {
   night: { bg: '#151310', surface: '#1E1B17', raised: '#2A2621', line: '#38322B', ink: '#F6F0E2', dim: '#ADA392', accent: '#E9912D', onAccent: '#1C1004', good: '#7CCF95', bad: '#FF8670' },
   ember: { bg: '#000000', surface: '#0F0A06', raised: '#1B120A', line: '#2E1E12', ink: '#E3B98D', dim: '#A07E5D', accent: '#D07A24', onAccent: '#140800', good: '#A6B95C', bad: '#E5654F' },
   paper: { bg: '#F4EFE4', surface: '#FCF9F2', raised: '#EAE3D3', line: '#D8CEBA', ink: '#221D16', dim: '#655C4D', accent: '#8F4F00', onAccent: '#FFF8EC', good: '#17693A', bad: '#AD3020' },

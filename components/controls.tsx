@@ -2,8 +2,7 @@ import SegmentedControl, { type SegmentedControlProps } from '@react-native-segm
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { haptic } from '../lib/haptics';
-import { useStore } from '../lib/store';
-import { CHROME_SCALE, radius, space, TARGET, type, useColors } from '../theme';
+import { CHROME_SCALE, radius, space, TARGET, type, useColors, useLight } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Press, type PressProps } from './Press';
 import { Text } from './Text';
@@ -55,7 +54,7 @@ export function IconButton({ icon, label, onPress, filled, color, size = 20, dis
 
 export function Segments<T extends string | number>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
   const c = useColors();
-  const theme = useStore((s) => s.lib.settings.theme);
+  const light = useLight();
   return (
     <View accessibilityLabel={label}>
       <Segmented
@@ -65,7 +64,7 @@ export function Segments<T extends string | number>({ options, value, onChange, 
           haptic.select();
           onChange(options[e.nativeEvent.selectedSegmentIndex][0]);
         }}
-        appearance={theme === 'paper' ? 'light' : 'dark'}
+        appearance={light ? 'light' : 'dark'}
         backgroundColor={c.surface}
         tintColor={c.raised}
         fontStyle={{ color: c.dim, fontSize: 13 }}
@@ -100,7 +99,7 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
   ref,
 ) {
   const c = useColors();
-  const theme = useStore((s) => s.lib.settings.theme);
+  const light = useLight();
   return (
     <View style={{ gap: space.xs }}>
       <Text variant="label">{label}</Text>
@@ -110,7 +109,7 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
           accessibilityLabel={label}
           placeholderTextColor={c.dim}
           selectionColor={c.accent}
-          keyboardAppearance={theme === 'paper' ? 'light' : 'dark'}
+          keyboardAppearance={light ? 'light' : 'dark'}
           multiline={multiline}
           {...rest}
           style={[styles.input, type.body, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}

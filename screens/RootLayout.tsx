@@ -9,16 +9,15 @@ import { Empty } from '../components/layout';
 import { enrich } from '../lib/library';
 import { boot, setLive, useStore } from '../lib/store';
 import { startCloudSync } from '../lib/sync/live';
-import { palettes, serif, space, useColors } from '../theme';
+import { palettes, serif, space, useColors, useLight } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const failed = useStore((s) => s.failed);
-  const theme = useStore((s) => s.lib.settings.theme);
   const c = useColors();
-  const paper = theme === 'paper';
+  const paper = useLight();
 
   useEffect(() => {
     boot();

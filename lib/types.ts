@@ -79,9 +79,15 @@ export type Settings = {
   goals: { books_year: number; pages_day: number };
   benchmark?: { year: number; books: number };
   theme: ThemeName;
+  /** Only used when theme is 'custom'. */
+  custom?: CustomLook;
 };
 
-export type ThemeName = 'night' | 'ember' | 'paper';
+export type BaseTheme = 'night' | 'ember' | 'paper';
+export type ThemeName = BaseTheme | 'custom';
+export type AccentName = 'orange' | 'amber' | 'rose' | 'sage' | 'blue' | 'violet';
+export type TextStrength = 'soft' | 'standard' | 'bright';
+export type CustomLook = { base: BaseTheme; accent: AccentName; text: TextStrength };
 
 export type Library = {
   books: Book[];
