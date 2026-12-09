@@ -2,6 +2,19 @@
 // Never edit a shipped step; add a new one to the end.
 import { one, transaction, type Db } from './driver';
 
+// Changes made while a fetched record is being applied are not sent back.
+const quiet = "NOT EXISTS (SELECT 1 FROM sync_state WHERE key = 'applying')";
+const mark = (kind: string, id: string, deleted: string) =>
+  `INSERT INTO sync_outbox (kind, id, deleted, changed_at) VALUES ('${kind}', ${id}, ${deleted}, NULL) ON CONFLICT (kind, id) DO UPDATE SET deleted = excluded.deleted, changed_at = NULL;`;
+/** Synced tables: [table, record kind, key column, optional row filter]. `seeded` is per device. */
+const tracked: [string, string, string, ((row: string) => string)?][] = [
+  ['books', 'book', 'id'],
+  ['sessions', 'session', 'id'],
+  ['notes', 'note', 'id'],
+  ['hidden', 'hidden', 'work'],
+  ['settings', 'setting', 'key', (row) => `${row}.key <> 'seeded'`],
+];
+
 export const MIGRATIONS: string[] = [
   // 1: the first schema
   `
@@ -80,6 +93,47 @@ export const MIGRATIONS: string[] = [
 
   -- Open Library answers, so discovery degrades gracefully offline.
   CREATE TABLE catalog_cache (url TEXT PRIMARY KEY NOT NULL, body TEXT NOT NULL, at INTEGER NOT NULL);
+  `,
+  // 2: iCloud sync (ADDENDUM-SYNC.md)
+  `
+  CREATE TABLE sync_state (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;
+
+  -- Local changes not yet in iCloud. changed_at is stamped from the sync clock after the write.
+  CREATE TABLE sync_outbox (
+    kind TEXT NOT NULL,
+    id TEXT NOT NULL,
+    deleted INTEGER NOT NULL,
+    changed_at INTEGER,
+    PRIMARY KEY (kind, id)
+  ) WITHOUT ROWID;
+
+  -- Every record's version as last agreed, deletions included, so a stale copy can't come back.
+  CREATE TABLE sync_meta (
+    kind TEXT NOT NULL,
+    id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    device TEXT NOT NULL,
+    deleted INTEGER NOT NULL,
+    tag TEXT,
+    PRIMARY KEY (kind, id)
+  ) WITHOUT ROWID;
+
+  -- Fetched records that could not be applied yet, such as a session whose book has not arrived.
+  CREATE TABLE sync_inbox (kind TEXT NOT NULL, id TEXT NOT NULL, record TEXT NOT NULL, error TEXT NOT NULL, PRIMARY KEY (kind, id)) WITHOUT ROWID;
+
+  ${tracked
+    .map(
+      ([table, kind, key, only]) => `
+  CREATE TRIGGER sync_${table}_insert AFTER INSERT ON ${table} WHEN ${quiet}${only ? ` AND ${only('NEW')}` : ''} BEGIN ${mark(kind, `NEW.${key}`, '0')} END;
+  CREATE TRIGGER sync_${table}_update AFTER UPDATE ON ${table} WHEN ${quiet}${only ? ` AND ${only('NEW')}` : ''} BEGIN ${mark(kind, `NEW.${key}`, '0')} END;
+  CREATE TRIGGER sync_${table}_delete AFTER DELETE ON ${table} WHEN ${quiet}${only ? ` AND ${only('OLD')}` : ''} BEGIN ${mark(kind, `OLD.${key}`, '1')} END;
+  INSERT INTO sync_outbox (kind, id, deleted, changed_at) SELECT '${kind}', ${key}, 0, 0 FROM ${table}${only ? ` WHERE ${only(table)}` : ''};`,
+    )
+    .join('')}
+
+  -- Laps travel inside their session's record.
+  CREATE TRIGGER sync_laps_insert AFTER INSERT ON laps WHEN ${quiet} BEGIN ${mark('session', 'NEW.session_id', 'NOT EXISTS (SELECT 1 FROM sessions WHERE id = NEW.session_id)')} END;
+  CREATE TRIGGER sync_laps_delete AFTER DELETE ON laps WHEN ${quiet} BEGIN ${mark('session', 'OLD.session_id', 'NOT EXISTS (SELECT 1 FROM sessions WHERE id = OLD.session_id)')} END;
   `,
 ];
 

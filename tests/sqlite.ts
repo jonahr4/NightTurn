@@ -7,6 +7,13 @@ import { migrate } from '../lib/db/migrations';
 const { DatabaseSync } = require('node:sqlite');
 
 export function memoryDb(path = ':memory:'): Db & { close(): void } {
+  const db = rawDb(path);
+  migrate(db);
+  return db;
+}
+
+/** An empty database with no schema, for testing upgrades. */
+export function rawDb(path = ':memory:'): Db & { close(): void } {
   const raw = new DatabaseSync(path);
   const db = {
     execSync: (sql: string) => raw.exec(sql),
@@ -24,7 +31,6 @@ export function memoryDb(path = ':memory:'): Db & { close(): void } {
     },
     close: () => raw.close(),
   };
-  migrate(db);
   return db;
 }
 
