@@ -3,16 +3,20 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Bars, Columns, LineChart } from '../../components/charts';
 import { Chips } from '../../components/controls';
+import { Icon } from '../../components/Icon';
 import { Figures, Row, Section } from '../../components/layout';
+import { Press } from '../../components/Press';
 import { SessionPoint } from '../../components/SessionPoint';
 import { Text } from '../../components/Text';
 import { monthName, monthShort, shortDate } from '../../lib/dates';
 import { clock, duration, paceText, plural } from '../../lib/format';
 import { timeOfDay } from '../../lib/insights';
+import { countWord, thenNowTitle } from '../../lib/speedWords';
 import { useLib } from '../../lib/store';
 import { averagePace, records, type Record_ } from '../../lib/stats';
 import { bestProgression, bookPaces, comeback, monthly, secondsPerPage, speedChange, thenNow } from '../../lib/trends';
 import type { Session } from '../../lib/types';
+import { useColors } from '../../theme';
 
 const per10 = (pace: number) => clock(pace * 10);
 const rate = (list: Session[]) => 60 / secondsPerPage(list)!;
@@ -21,6 +25,7 @@ const point = (l: Session, x: number) => ({ id: l.id, x, y: 60 / l.pace!, label:
 export function Speed({ today }: { today: string }) {
   const lib = useLib();
   const router = useRouter();
+  const c = useColors();
   const [pickAll, setPickAll] = useState<string | null>(null);
   const [pickBook, setPickBook] = useState<string | null>(null);
   const [chartBook, setChartBook] = useState<string | null>(null);
@@ -39,11 +44,7 @@ export function Speed({ today }: { today: string }) {
     ? timed.length
       ? 'One timed session in. The next one starts the story.'
       : 'Your speed story starts with a lap'
-    : change >= 2
-      ? `You read ${Math.round(change)}% faster than when you started`
-      : change <= -2
-        ? `Lately ${Math.round(-change)}% slower than when you started`
-        : 'Holding the pace you started with';
+    : thenNowTitle({ k: tn.k, change });
 
   const latest = timed[timed.length - 1];
   const steps = bestProgression(lib.sessions);
@@ -82,8 +83,8 @@ export function Speed({ today }: { today: string }) {
           <>
             <Bars
               rows={[
-                { label: 'Then', sub: `first ${plural(tn.k, 'session')}`, width: (Math.min(tn.then, tn.now) / tn.then) * 100, value: `${per10(tn.then)} for 10 pages`, muted: true },
-                { label: 'Now', sub: `latest ${plural(tn.k, 'session')}`, width: (Math.min(tn.then, tn.now) / tn.now) * 100, value: `${per10(tn.now)} for 10 pages` },
+                { label: 'Then', sub: tn.k === 1 ? 'first session' : `first ${countWord(tn.k)} sessions`, width: (Math.min(tn.then, tn.now) / tn.then) * 100, value: `${per10(tn.then)} for 10 pages`, muted: true },
+                { label: 'Now', sub: tn.k === 1 ? 'last session' : `last ${countWord(tn.k)} sessions`, width: (Math.min(tn.then, tn.now) / tn.now) * 100, value: `${per10(tn.now)} for 10 pages` },
               ]}
             />
             <Text variant="caption">
@@ -98,17 +99,32 @@ export function Speed({ today }: { today: string }) {
       </View>
 
       <Section title="Records">
-        <View accessible accessibilityLabel={`Fastest 10 pages: ${r.fastest ? clock(r.fastest.value) : 'not set'}. ${when(r.fastest)}`}>
-          <Text variant="display" color="accent">
-            {r.fastest ? clock(r.fastest.value) : '-'}
-          </Text>
-          <Text variant="label" color="ink">
-            Fastest 10 pages
-          </Text>
-          <Text variant="caption">{when(r.fastest)}</Text>
-        </View>
-        <Figures items={[{ label: 'Best average pace', value: paceText(r.best?.value), unit: 's/page' }, { label: 'Usual pace', value: paceText(usual), unit: 's/page' }]} />
-        {r.best ? <Text variant="caption">Best pace set {when(r.best)}.</Text> : null}
+        <Press
+          accessibilityLabel={`Fastest 10 pages: ${r.fastest ? clock(r.fastest.value) : 'not set'}. ${when(r.fastest)}${r.fastest ? '. Opens the session' : ''}`}
+          onPress={r.fastest ? () => router.push(`/session/${r.fastest!.lap.id}`) : undefined}
+          scale={0.985}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        >
+          <View style={{ flex: 1 }}>
+            <Text variant="display" color="accent">
+              {r.fastest ? clock(r.fastest.value) : '-'}
+            </Text>
+            <Text variant="label" color="ink">
+              Fastest 10 pages
+            </Text>
+            <Text variant="caption">{r.fastest ? `In one lap, ${when(r.fastest)}` : when(r.fastest)}</Text>
+          </View>
+          {r.fastest ? <Icon name="chevron" size={13} color={c.dim} /> : null}
+        </Press>
+        <Figures items={[{ label: 'Best session pace', value: paceText(r.best?.value), unit: 's/page' }, { label: 'Usual pace', value: paceText(usual), unit: 's/page' }]} />
+        {r.best ? (
+          <Row onPress={() => router.push(`/session/${r.best!.lap.id}`)} label={`Best session: ${paceText(r.best.value)} seconds a page, ${when(r.best)}. Opens the session`} chevron>
+            <Text>Best session</Text>
+            <Text variant="caption">
+              {when(r.best)}, {plural(r.best.lap.pages, 'page')} in {clock(r.best.lap.seconds!)}
+            </Text>
+          </Row>
+        ) : null}
       </Section>
 
       {timed.length ? (
@@ -124,7 +140,7 @@ export function Speed({ today }: { today: string }) {
             edges={timed.length > 1 ? [shortDate(timed[0].date), shortDate(latest.date)] : [shortDate(latest.date)]}
             label="Speed across all sessions"
           />
-          <SessionPoint id={pickAll} />
+          <SessionPoint id={pickAll ?? latest.id} />
         </Section>
       ) : null}
 
@@ -135,8 +151,10 @@ export function Speed({ today }: { today: string }) {
               .reverse()
               .slice(0, 5)
               .map((s, i) => (
-                <Row key={s.lap.id} onPress={() => router.push(`/session/${s.lap.id}`)} label={`${shortDate(s.lap.date)}: ${paceText(s.pace)} seconds a page`} trailing={<Text variant="title" color={i === 0 ? 'accent' : 'ink'}>{paceText(s.pace)}</Text>} chevron>
-                  <Text>{shortDate(s.lap.date)}</Text>
+                <Row key={s.lap.id} onPress={() => router.push(`/session/${s.lap.id}`)} label={`${shortDate(s.lap.date)}, ${title(s.lap.book_id)}: ${paceText(s.pace)} seconds a page`} trailing={<Text variant="title" color={i === 0 ? 'accent' : 'ink'}>{paceText(s.pace)}</Text>} chevron>
+                  <Text>
+                    {shortDate(s.lap.date)}, {title(s.lap.book_id)}
+                  </Text>
                   <Text variant="caption">{i === 0 ? 'Standing best' : s === steps[0] ? 'First mark' : 'New best'}</Text>
                 </Row>
               ))}
