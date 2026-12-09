@@ -15,7 +15,8 @@ export function pageReader(): PageReader | null {
     require('../tests/fixtures/ocr/photo-tilted.json'),
   ];
   let next = 0;
-  return { read: async () => pages[next++ % pages.length].lines };
+  // About as long as Vision takes on a phone photo, so the scanning bar is seen as on a device.
+  return { read: async () => (await new Promise((ok) => setTimeout(ok, 2500)), pages[next++ % pages.length].lines) };
 }
 
 export function removePhoto() {}

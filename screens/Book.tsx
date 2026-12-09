@@ -131,25 +131,27 @@ export default function BookScreen() {
               { label: byWords ? 'To finish, by words' : 'Time to finish', value: book.finished || left === 0 ? 'Done' : byWords ? duration(byWords.seconds) : pace && left ? duration(left * pace) : '-' },
             ]}
           />
-          {bookWpm ? (
+          {bookWpm || byWords ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Text variant="caption" style={{ flexShrink: 1 }}>
-                About {Math.round(bookWpm)} words a minute in this book.
+                {byWords
+                  ? `${plural(byWords.words, 'word')} left at about ${Math.round(byWords.wpm)} words a minute.`
+                  : `About ${Math.round(bookWpm!)} words a minute in this book.`}
               </Text>
               <Beta />
             </View>
           ) : null}
-          <Text variant="caption">
-            {book.finished
-              ? `Finished ${longDate(book.finished)}.`
-              : byWords
-                ? `${plural(byWords.words, 'word')} left at ${Math.round(byWords.wpm)} words a minute.`
+          {byWords ? null : (
+            <Text variant="caption">
+              {book.finished
+                ? `Finished ${longDate(book.finished)}.`
                 : pace && left
-                ? `${plural(left, 'page')} left at your pace in this book.`
-                : !book.total_pages
-                  ? 'Add the page count for an estimate.'
-                  : 'A timed session unlocks the estimate.'}
-          </Text>
+                  ? `${plural(left, 'page')} left at your pace in this book.`
+                  : !book.total_pages
+                    ? 'Add the page count for an estimate.'
+                    : 'A timed session unlocks the estimate.'}
+            </Text>
+          )}
         </Section>
       ) : null}
 
