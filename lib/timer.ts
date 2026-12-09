@@ -42,6 +42,11 @@ export const lapTarget = (l: Live, totalPages: number) => (totalPages ? Math.max
 export const pause = (l: Live, now: number): Live => (l.runningSince ? { ...l, accumMs: lapMs(l, now), runningSince: null, savedAt: now } : l);
 export const resume = (l: Live, now: number): Live => (l.runningSince ? l : { ...l, runningSince: now, savedAt: now });
 
+/** Writing a note is not reading: hold the clock while the note sheet is open. */
+export const holdForNote = (l: Live, now: number) => ({ live: pause(l, now), held: !!l.runningSince });
+/** Pick up again after the note, only if the note was what paused it. */
+export const releaseAfterNote = (l: Live, held: boolean, now: number): Live => (held && !l.runningSince ? resume(l, now) : l);
+
 export type Verdict = {
   n: number;
   pages: number;
