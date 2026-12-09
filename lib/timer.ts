@@ -36,6 +36,15 @@ export const lappedMs = (l: Live) => l.splits.reduce((n, s) => n + s.ms, 0);
 export const sessionMs = (l: Live, now: number) => lappedMs(l) + lapMs(l, now);
 export const currentPage = (l: Live) => l.startPage + lappedPages(l);
 
+/**
+ * Seconds a page so far tonight, from finished laps only. The running lap has no pages
+ * read yet as far as the timer knows, so it never counts. null before the first lap.
+ */
+export const livePace = (l: Live) => {
+  const pages = lappedPages(l);
+  return pages > 0 ? lappedMs(l) / 1000 / pages : null;
+};
+
 /** Pages in the lap now running; the last lap of a book may be short. */
 export const lapTarget = (l: Live, totalPages: number) => (totalPages ? Math.max(0, Math.min(l.lapPages, totalPages - currentPage(l))) : l.lapPages);
 

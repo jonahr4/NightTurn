@@ -68,7 +68,7 @@ export default function Timer() {
   const page = T.currentPage(live);
   const seconds = T.lapMs(live, now) / 1000;
   const budget = live.par && target ? live.par * target : null;
-  const pace = target && seconds >= 1 ? seconds / target : null;
+  const pace = T.livePace(live);
   const behind = !!budget && seconds > budget;
 
   let margin = target ? `${target} pages this lap` : 'You reached the last page.';
