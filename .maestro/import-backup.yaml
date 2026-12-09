@@ -11,6 +11,7 @@ appId: com.jonahrothman.marginalia
 - scrollUntilVisible:
     element: "Import a .*backup.*"
 - tapOn: "Import a .*backup.*"
+- runFlow: open-downloads.yaml
 - extendedWaitUntil:
     visible: "maestro-backup.json"
     timeout: 15000
@@ -26,6 +27,7 @@ appId: com.jonahrothman.marginalia
     timeout: 15000
 # The same file again adds nothing.
 - tapOn: "Import a .*backup.*"
+- runFlow: open-downloads.yaml
 - extendedWaitUntil:
     visible: "maestro-backup.json"
     timeout: 15000

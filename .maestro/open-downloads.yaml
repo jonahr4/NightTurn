@@ -1,0 +1,13 @@
+# The Android picker sometimes opens on an empty Recent list. Go to Downloads, where
+# run.sh put the file.
+appId: com.jonahrothman.marginalia
+---
+- extendedWaitUntil:
+    visible: "Recent|Downloads|maestro-backup.json"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "No items"
+    commands:
+      - tapOn: "Show roots"
+      - tapOn: "Downloads"
