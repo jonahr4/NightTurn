@@ -8,6 +8,7 @@ import { Button } from '../components/controls';
 import { Empty } from '../components/layout';
 import { enrich } from '../lib/library';
 import { boot, setLive, useStore } from '../lib/store';
+import { startCloudSync } from '../lib/sync/live';
 import { palettes, serif, space, useColors } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -30,7 +31,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (ready || failed) SplashScreen.hideAsync().catch(() => {});
-    if (ready) enrich().catch(() => {});
+    if (!ready) return;
+    enrich().catch(() => {});
+    startCloudSync();
   }, [ready, failed]);
 
   // The timer is saved on every change; save once more on the way out.
