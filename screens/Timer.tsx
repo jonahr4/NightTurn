@@ -14,7 +14,7 @@ import { Empty, Figures } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
-import { changeLapSize, discardTimer, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
+import { changeLapSize, discardTimer, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
 import { clock } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
@@ -191,7 +191,15 @@ export default function Timer() {
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
           <Tool icon="undo" label="Undo lap" disabled={!live.splits.length} onPress={undoLap} />
-          <Tool icon="note" label="Note" onPress={() => router.push({ pathname: '/note', params: { book: live.bookId, session: live.sessionId, page: String(page) } })} />
+          <Tool
+            icon="note"
+            label="Note"
+            onPress={() => {
+              // The clock holds while writing and picks up again when the note closes.
+              const held = pauseForNote();
+              router.push({ pathname: '/note', params: { book: live.bookId, session: live.sessionId, page: String(page), held: held ? '1' : '' } });
+            }}
+          />
           <Tool
             icon="restart"
             label="Restart lap"
