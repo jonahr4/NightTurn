@@ -100,9 +100,16 @@ export default function BookScreen() {
       {book.total_pages ? (
         <View style={{ gap: space.xs }}>
           <Meter value={book.current_page} max={book.total_pages} label={`${book.title} progress`} />
-          <Text variant="caption">{percentOf(book.current_page, book.total_pages)}% read</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text variant="caption">
+              {percentOf(book.current_page, book.total_pages)}% read, page {book.current_page} of {book.total_pages}
+            </Text>
+            <Button kind="text" title="Edit pages" accessibilityLabel="Edit the page count and current page" onPress={() => router.push(`/edit-book/${book.id}`)} />
+          </View>
         </View>
-      ) : null}
+      ) : (
+        <Button kind="text" title="Add the page count" onPress={() => router.push(`/edit-book/${book.id}`)} style={{ alignSelf: 'flex-start' }} />
+      )}
 
       <View style={{ gap: space.md }}>
         <Stars rating={book.rating} onChange={(rating) => act((db) => updateBook(db, book.id, { rating }))} />
