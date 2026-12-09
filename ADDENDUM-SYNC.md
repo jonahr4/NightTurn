@@ -76,6 +76,43 @@ SQLite on each device stays the source of truth; sync runs underneath it.
 6. Simulators, then devices, then the CloudKit schema deploy.
 7. App Store packet: privacy reasoning, the background mode in review notes, checklist.
 
+## Status (2026-12-08)
+
+Done, test-first, in Jest (`tests/sync/`): steps 1 to 3. Migration 2, `lib/sync/` (clock,
+records, resolve, engine, overlaps) and a fake CloudKit (`tests/helpers/cloud.ts`). Nothing
+in the app calls it yet.
+
+Decided while building, beyond the brief:
+
+- **No `updated_at` columns on the domain tables.** Versions live in `sync_outbox` (pending)
+  and `sync_meta` (last agreed, deletions included), so the reading tables are unchanged.
+- **Clock skew:** versions come from a hybrid clock (wall time, never behind anything already
+  seen). An edit made after seeing another device's change always wins, whatever the clocks
+  say; a device whose clock is years ahead can't make its edits permanent.
+- **Applying never deletes and re-adds a row** (that would cascade away a book's notes).
+- **A book deleted on one device while read on the other is kept**, with its sessions.
+- **Records that can't apply yet** (a session before its book) wait in `sync_inbox` and are
+  retried; one broken record never blocks a pull.
+- **A different iCloud account on the device stops sync** (`accountChanged`) and mixes nothing.
+- **Known trade-off:** in a true conflict the bookmark takes the further page, so an
+  intentional move back made at the same moment as an edit elsewhere is lost.
+- **The same book added separately on two devices** (different ids) is kept twice; offering
+  to merge them is a follow-up.
+
+Next, in order:
+
+4. Call `stampChanges(db, Date.now())` after every write in `lib/store.ts` `act()`, so
+   versions are edit times rather than sync times. Then the Swift `CKSyncEngine` module
+   implementing `Transport` (`lib/sync/types.ts`), entitlements, iOS 17 target, and calling
+   `syncOnce` on launch, on foreground and after each logged session.
+5. Settings: iCloud status, last synced, flagged overlaps (`overlaps()`).
+6. Two simulators, then the phone and iPad; CloudKit schema deployed to production.
+7. App Store packet.
+8. **Maestro end-to-end tests** on the Android emulator (nightly or on demand in CI): start a
+   timer, lap, stop and log, edit and delete a session, import and export. Not started. The
+   app has no Android target yet (`app.json` lists ios and web), so this begins by adding one
+   with sync turned off.
+
 ## Not in scope
 
 - iPad layouts. `supportsTablet` stays `false`; the iPad runs the iPhone layout for now.

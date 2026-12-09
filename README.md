@@ -3,7 +3,7 @@
 A private reading stopwatch for iPhone. Expo and React Native, SQLite on the device.
 
     npm install
-    npm test                 # reading logic and database
+    npm test                 # Jest: reading logic, database, sync, catalogue
     npm run typecheck
     npx expo start --go      # on an iPhone with Expo Go
     npm run preview:app      # the app in a browser, for development only
