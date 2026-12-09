@@ -13,3 +13,21 @@ switch the shipped icon; it rewrites `assets/icon.png`, `assets/splash-icon.png`
 All three stay in the app's palette: warm dark ink `#151310`, cream `#F6F0E2`, one orange
 accent `#E9912D`. `sheet.png` shows them at large and home-screen sizes with the iOS mask.
 The `.svg` files are the same geometry, for any later vector work (Icon Composer, the website).
+
+## Round 2 (Dec 9, after feedback on #21)
+
+`gallery-round2.png` shows these next to `moonrise` for reference. Any of them can be shipped by
+setting `CHOSEN` to its name.
+
+| Set | Variant | Idea |
+|---|---|---|
+| A: variant 2's book, with a moon | `tall-crescent` | The direct swap: the taller book, an orange crescent above it. |
+| | `crescent-rising` | A large crescent rising behind the pages, where the sun was. |
+| | `full-moon` | A whole moon clear of the book, with shallow craters (the accent a step darker) so it can't read as a sun. |
+| | `crescent-star` | Crescent plus the asterisk as a star. |
+| B: M with asterisk | `m-star` | The old mark rebalanced: larger, centred as a pair. |
+| | `m-star-notch` | The asterisk in the M's notch. |
+| | `m-moon` | The M with a small crescent in place of the asterisk. |
+| C: N and NT | `n-star` | An N drawn in the M's serif hand, with the asterisk. |
+| | `n-moon` | The N with a small crescent. |
+| | `nt-star` | N and T sharing a top line, with the asterisk. |
