@@ -135,7 +135,7 @@ export function Speed({ today }: { today: string }) {
           <LineChart
             points={timed.map((l, i) => point(l, timed.length === 1 ? 0.5 : i / (timed.length - 1)))}
             average={rate(timed)}
-            selected={pickAll}
+            selected={pickAll ?? latest.id}
             onSelect={setPickAll}
             edges={timed.length > 1 ? [shortDate(timed[0].date), shortDate(latest.date)] : [shortDate(latest.date)]}
             label="Speed across all sessions"
