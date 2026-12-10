@@ -31,3 +31,18 @@ setting `CHOSEN` to its name.
 | C: N and NT | `n-star` | An N drawn in the M's serif hand, with the asterisk. |
 | | `n-moon` | The N with a small crescent. |
 | | `nt-star` | N and T sharing a top line, with the asterisk. |
+
+## Round 3 (Dec 10, after feedback on #21)
+
+Variant 2's book with A2's crescent rising behind the pages, in a series of moon sizes. Every
+moon is bigger and fuller than A2's and keeps a real bite, so none of them turns back into
+variant 2's half disc. `gallery-round3.png` shows them beside `moonrise` and `crescent-rising`.
+
+| Variant | Moon |
+|---|---|
+| `crescent-d1` | A touch bigger and fuller than A2. |
+| `crescent-d2` | Bigger again, a little thicker. |
+| `crescent-d3` | Half the disc showing, a clear deep bite. |
+| `crescent-d4` | Fuller: more moon than bite. |
+| `crescent-d5` | Near the limit: at 60 px the bite starts to read as a notch. |
+| `crescent-d6` | Past the limit at 60 px: reads as a lump, not a crescent. Kept to show where the line is. |
