@@ -5,6 +5,7 @@ import { Columns } from '../../components/charts';
 import { Button } from '../../components/controls';
 import { Icon } from '../../components/Icon';
 import { Meter, Panel, Section } from '../../components/layout';
+import { Reach } from '../../components/Reach';
 import { Spines } from '../../components/Spines';
 import { Text } from '../../components/Text';
 import { MONTHS, shortDate } from '../../lib/dates';
@@ -126,12 +127,11 @@ export function BooksView({ today }: { today: string }) {
       </Section>
 
       {reach.length || passed.length ? (
-        <Section title={reach.length ? reach[0].text : `${passed.length} milestones passed`}>
-          {reach.length > 1 ? (
+        <Section title={reach.length ? 'Within reach' : `${passed.length} milestones passed`} note={reach.length ? 'The next marks, nearest first. Bars run from the last mark you passed.' : undefined}>
+          {reach.length ? (
             <View style={{ gap: space.sm }}>
-              <Text variant="label">Also within reach</Text>
-              {reach.slice(1).map((m) => (
-                <Text key={m.id}>{m.text}</Text>
+              {reach.map((m) => (
+                <Reach key={m.id} m={m} />
               ))}
             </View>
           ) : null}

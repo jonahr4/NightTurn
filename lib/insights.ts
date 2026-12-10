@@ -92,7 +92,21 @@ export function timeOfDay(sessions: Session[]) {
 const PAGE_MARKS = [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000];
 const HOUR_MARKS = [1, 5, 10, 24, 50, 100, 200, 500, 1000];
 
-export type Milestone = { id: string; text: string; weight: number; bookId?: string };
+export type Milestone = {
+  id: string;
+  text: string;
+  weight: number;
+  bookId?: string;
+  kind: 'book' | 'pages' | 'hours' | 'streak';
+  /** How much is left, in words ("38 pages"). */
+  need: string;
+  /** What it gets you ("50% of Dune"). */
+  goal: string;
+  /** Progress from the last mark passed to this one. */
+  from: number;
+  at: number;
+  to: number;
+};
 
 /** The closest things within reach, nearest first. */
 export function milestones(lib: Library, today = dayOf()): Milestone[] {
@@ -104,16 +118,44 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const pct = (b.current_page / b.total_pages) * 100;
     const mark = [25, 50, 75, 100].find((m) => m > pct);
     if (!mark) continue;
-    const need = Math.ceil((mark / 100) * b.total_pages) - b.current_page;
-    out.push({ id: `book-${b.id}`, bookId: b.id, weight: need / 40, text: mark === 100 ? `${plural(need, 'page')} to finish ${b.title}` : `${plural(need, 'page')} to ${mark}% of ${b.title}` });
+    const to = Math.ceil((mark / 100) * b.total_pages);
+    const need = to - b.current_page;
+    const goal = mark === 100 ? `Finish ${b.title}` : `${mark}% of ${b.title}`;
+    out.push({
+      id: `book-${b.id}`, bookId: b.id, kind: 'book', weight: need / 40,
+      text: mark === 100 ? `${plural(need, 'page')} to finish ${b.title}` : `${plural(need, 'page')} to ${mark}% of ${b.title}`,
+      need: plural(need, 'page'), goal,
+      from: Math.ceil(((mark - 25) / 100) * b.total_pages), at: b.current_page, to,
+    });
   }
-  const pages = PAGE_MARKS.find((m) => m > all.pages);
-  if (pages) out.push({ id: 'pages', weight: (pages - all.pages) / 40, text: `${plural(pages - all.pages, 'page')} to ${count(pages)} pages logged` });
-  const hours = HOUR_MARKS.find((m) => m * 3600 > all.seconds);
-  if (hours) out.push({ id: 'hours', weight: (hours * 3600 - all.seconds) / 2400, text: `${duration(hours * 3600 - all.seconds)} to ${plural(hours, 'hour')} on the clock` });
+  const pi = PAGE_MARKS.findIndex((m) => m > all.pages);
+  if (pi >= 0) {
+    const pages = PAGE_MARKS[pi];
+    out.push({
+      id: 'pages', kind: 'pages', weight: (pages - all.pages) / 40,
+      text: `${plural(pages - all.pages, 'page')} to ${count(pages)} pages logged`,
+      need: plural(pages - all.pages, 'page'), goal: `${count(pages)} pages logged`,
+      from: pi ? PAGE_MARKS[pi - 1] : 0, at: all.pages, to: pages,
+    });
+  }
+  const hi = HOUR_MARKS.findIndex((m) => m * 3600 > all.seconds);
+  if (hi >= 0) {
+    const hours = HOUR_MARKS[hi];
+    out.push({
+      id: 'hours', kind: 'hours', weight: (hours * 3600 - all.seconds) / 2400,
+      text: `${duration(hours * 3600 - all.seconds)} to ${plural(hours, 'hour')} on the clock`,
+      need: duration(hours * 3600 - all.seconds), goal: `${plural(hours, 'hour')} on the clock`,
+      from: hi ? HOUR_MARKS[hi - 1] * 3600 : 0, at: all.seconds, to: hours * 3600,
+    });
+  }
   if (s.current > 0 && s.current <= s.longest) {
     const need = s.longest + 1 - s.current;
-    out.push({ id: 'streak', weight: need, text: `${plural(need, 'more night')} for your longest streak ever (${s.longest + 1})` });
+    out.push({
+      id: 'streak', kind: 'streak', weight: need,
+      text: `${plural(need, 'more night')} for your longest streak ever (${s.longest + 1})`,
+      need: plural(need, 'more night'), goal: `Longest streak ever (${s.longest + 1} nights)`,
+      from: 0, at: s.current, to: s.longest + 1,
+    });
   }
   return out.sort((a, b) => a.weight - b.weight);
 }
