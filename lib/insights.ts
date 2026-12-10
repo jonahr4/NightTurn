@@ -92,7 +92,14 @@ export function timeOfDay(sessions: Session[]) {
 const PAGE_MARKS = [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000];
 const HOUR_MARKS = [1, 5, 10, 24, 50, 100, 200, 500, 1000];
 
-export type Milestone = { id: string; text: string; weight: number; bookId?: string };
+/**
+ * Something close to reached. `current` and `target` share a unit, so a bar of current/target is honest.
+ * `title` names the mark itself, `of` says where you are against it, `left` what remains.
+ * `text` is the one-line form for Tonight.
+ */
+export type Milestone = { id: string; title: string; current: number; target: number; of: string; left: string; text: string; weight: number; bookId?: string };
+
+const QUARTERS: Record<number, string> = { 25: 'A quarter of', 50: 'Halfway through', 75: 'Three quarters of', 100: 'Finish' };
 
 /** The closest things within reach, nearest first. */
 export function milestones(lib: Library, today = dayOf()): Milestone[] {
@@ -104,16 +111,60 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const pct = (b.current_page / b.total_pages) * 100;
     const mark = [25, 50, 75, 100].find((m) => m > pct);
     if (!mark) continue;
-    const need = Math.ceil((mark / 100) * b.total_pages) - b.current_page;
-    out.push({ id: `book-${b.id}`, bookId: b.id, weight: need / 40, text: mark === 100 ? `${plural(need, 'page')} to finish ${b.title}` : `${plural(need, 'page')} to ${mark}% of ${b.title}` });
+    const page = Math.ceil((mark / 100) * b.total_pages);
+    const need = page - b.current_page;
+    out.push({
+      id: `book-${b.id}`,
+      bookId: b.id,
+      weight: need / 40,
+      title: `${QUARTERS[mark]} ${b.title}`,
+      current: b.current_page,
+      target: page,
+      of: mark === 100 ? `Page ${count(b.current_page)} of ${count(page)}` : `Page ${count(b.current_page)} of ${count(page)}, the ${mark}% page`,
+      left: `${plural(need, 'page')} to go`,
+      text: mark === 100 ? `${plural(need, 'page')} to finish ${b.title}` : `${plural(need, 'page')} to ${mark}% of ${b.title}`,
+    });
   }
   const pages = PAGE_MARKS.find((m) => m > all.pages);
-  if (pages) out.push({ id: 'pages', weight: (pages - all.pages) / 40, text: `${plural(pages - all.pages, 'page')} to ${count(pages)} pages logged` });
+  if (pages) {
+    const need = pages - all.pages;
+    out.push({
+      id: 'pages',
+      weight: need / 40,
+      title: `${count(pages)} pages logged`,
+      current: all.pages,
+      target: pages,
+      of: `${count(all.pages)} of ${count(pages)} pages so far`,
+      left: `${count(need)} to go`,
+      text: `${count(need)} more ${need === 1 ? 'page' : 'pages'} until ${count(pages)} pages logged`,
+    });
+  }
   const hours = HOUR_MARKS.find((m) => m * 3600 > all.seconds);
-  if (hours) out.push({ id: 'hours', weight: (hours * 3600 - all.seconds) / 2400, text: `${duration(hours * 3600 - all.seconds)} to ${plural(hours, 'hour')} on the clock` });
+  if (hours) {
+    const need = hours * 3600 - all.seconds;
+    out.push({
+      id: 'hours',
+      weight: need / 2400,
+      title: `${plural(hours, 'hour')} on the clock`,
+      current: all.seconds,
+      target: hours * 3600,
+      of: `${duration(all.seconds)} of ${plural(hours, 'hour')} timed so far`,
+      left: `${duration(need)} to go`,
+      text: `${duration(need)} more timed reading until ${plural(hours, 'hour')} on the clock`,
+    });
+  }
   if (s.current > 0 && s.current <= s.longest) {
     const need = s.longest + 1 - s.current;
-    out.push({ id: 'streak', weight: need, text: `${plural(need, 'more night')} for your longest streak ever (${s.longest + 1})` });
+    out.push({
+      id: 'streak',
+      weight: need,
+      title: `Longest streak ever: ${s.longest + 1} nights`,
+      current: s.current,
+      target: s.longest + 1,
+      of: `${s.current} of ${s.longest + 1} nights in a row`,
+      left: `${plural(need, 'night')} to go`,
+      text: `${plural(need, 'more night')} for your longest streak ever (${s.longest + 1})`,
+    });
   }
   return out.sort((a, b) => a.weight - b.weight);
 }

@@ -1,5 +1,5 @@
-// "Reading like 2020": one spine per book of the benchmark year. Finished books
-// light up; the ones in hand are filling. This is the signature of the app.
+// The year's shelf: one spine per book of the yearly goal (or of the benchmark year, if one is
+// set). Finished books light up; the ones in hand are filling. The signature of the app.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -12,18 +12,18 @@ const PER_ROW = 17;
 // Heights and thicknesses vary like a real shelf, but are fixed by position.
 const HEIGHTS = [52, 58, 48, 60, 54, 46, 56, 50, 59, 47, 55, 52, 60, 49, 57, 53, 51];
 
-export function Spines({ data }: { data: ReturnType<typeof comeback> }) {
+export function Spines({ data, slots: wanted }: { data: ReturnType<typeof comeback>; slots: number }) {
   const c = useColors();
   const router = useRouter();
   const [width, setWidth] = useState(0);
-  const slots = Math.max(Math.min(100, data.mark.books), data.finished.length);
+  const slots = Math.max(Math.min(100, wanted), data.finished.length);
   const gap = 4;
   const spine = Math.floor((width - gap * (PER_ROW - 1)) / PER_ROW);
   const reading = data.reading.slice(0, Math.max(0, slots - data.finished.length));
   const rows = Math.ceil(slots / PER_ROW);
 
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: space.sm }} accessibilityLabel={`${data.finished.length} of ${data.mark.books} books finished in ${data.year}`}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: space.sm }} accessibilityLabel={`${data.finished.length} of ${wanted} books finished in ${data.year}`}>
       {width
         ? Array.from({ length: rows }, (_, r) => (
             <View key={r} style={{ flexDirection: 'row', alignItems: 'flex-end', gap, height: 62, borderBottomWidth: 2, borderColor: c.line }}>

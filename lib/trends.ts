@@ -1,12 +1,10 @@
 // The long view: habit, speed and volume over time.
+import { benchmarkOf, matchingNight } from './benchmark';
 import { addDays, dayOf, daysBetween, weekStart } from './dates';
 import { percentOf } from './format';
+import { typicalLength } from './goals';
 import { isTimed, totals } from './stats';
 import type { Library, Session } from './types';
-
-/** 50 books in 2020: the default thing to measure the way back against. Editable. */
-export const BENCHMARK = { year: 2020, books: 50 };
-export const benchmarkOf = (lib: Pick<Library, 'settings'>) => lib.settings.benchmark || BENCHMARK;
 
 export const secondsPerPage = (sessions: Session[]) => {
   const t = totals(sessions.filter(isTimed));
@@ -124,12 +122,12 @@ export function booksByYear(lib: Library, today = dayOf()) {
   const mark = benchmarkOf(lib);
   const now = today.slice(0, 4);
   const set = new Set([now, ...lib.books.filter((b) => b.shelf === 'read' && b.finished).map((b) => b.finished.slice(0, 4))]);
-  if (mark.books) set.add(String(mark.year));
+  if (mark) set.add(String(mark.year));
   return [...set].sort().map((year) => {
     const logged = finishedIn(lib, year).length;
     // The stated figure for the benchmark year stands unless the shelves show more.
-    const told = !!mark.books && year === String(mark.year) && mark.books > logged;
-    return { year, books: told ? mark.books : logged, told, current: year === now };
+    const told = !!mark && year === String(mark.year) && mark.books > logged;
+    return { year, books: told ? mark!.books : logged, told, current: year === now };
   });
 }
 
@@ -138,7 +136,7 @@ export function booksByMonth(lib: Library, year: string) {
   return Array.from({ length: 12 }, (_, i) => done.filter((b) => Number(b.finished.slice(5, 7)) === i + 1).length);
 }
 
-/** This year against the benchmark year, and what matching it would take on an ordinary night. */
+/** This year's shelf, and against the benchmark year if the reader set one. */
 export function comeback(lib: Library, today = dayOf()) {
   const year = today.slice(0, 4);
   const mark = benchmarkOf(lib);
@@ -147,10 +145,9 @@ export function comeback(lib: Library, today = dayOf()) {
     .filter((b) => b.shelf === 'current' && b.total_pages)
     .map((book) => ({ book, percent: percentOf(book.current_page, book.total_pages) }))
     .sort((a, b) => b.percent - a.percent);
-  const lengths = lib.books.filter((b) => b.total_pages >= 50).map((b) => b.total_pages);
-  const length = lengths.length ? Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length) : 320;
-  const pagesNight = mark.books ? Math.ceil((mark.books * length) / 365) : 0;
+  const length = typicalLength(lib);
   const pace = secondsPerPage(lib.sessions);
+  const matching = matchingNight(mark, length, pace);
   const since = addDays(today, -364);
   return {
     year,
@@ -158,8 +155,9 @@ export function comeback(lib: Library, today = dayOf()) {
     finished,
     reading,
     length,
-    pagesNight,
-    minutesNight: pace && pagesNight ? Math.round((pagesNight * pace) / 60) : null,
+    /** Pages a night that would match the benchmark year; 0 without one. */
+    pagesNight: matching?.pages ?? 0,
+    minutesNight: matching?.minutes ?? null,
     last12: lib.books.filter((b) => b.shelf === 'read' && b.finished >= since && b.finished <= today).length,
     undated: lib.books.filter((b) => b.shelf === 'read' && !b.finished).length,
   };

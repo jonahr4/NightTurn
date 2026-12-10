@@ -18,7 +18,7 @@ import { haptic } from '../lib/haptics';
 import { enrich } from '../lib/library';
 import { SITE_URL } from '../lib/site';
 import { act, useLib, useStore } from '../lib/store';
-import { benchmarkOf } from '../lib/trends';
+import { benchmarkOf } from '../lib/benchmark';
 import { LAP_SIZES, type ThemeName } from '../lib/types';
 import { space } from '../theme';
 
@@ -82,7 +82,7 @@ export default function Settings() {
         <Text variant="label">Default pages per lap</Text>
         <Segments label="Default pages per lap" options={LAP_SIZES.map((n) => [n, String(n)])} value={lib.settings.lap_pages} onChange={(n) => act((db) => setLapPages(db, n))} />
         <View>
-          <Row onPress={() => router.push('/goals')} label="Reading goals" chevron>
+          <Row onPress={() => router.push('/goals?edit=1')} label="Reading goals" chevron>
             <Text>Goals</Text>
             <Text variant="caption">
               {goals.books_year || goals.pages_day
@@ -92,7 +92,7 @@ export default function Settings() {
           </Row>
           <Row onPress={() => router.push('/benchmark')} label="Benchmark year" chevron>
             <Text>Benchmark</Text>
-            <Text variant="caption">{mark.books ? `${plural(mark.books, 'book')} in ${mark.year}` : 'No comparison'}</Text>
+            <Text variant="caption">{mark ? `${plural(mark.books, 'book')} in ${mark.year}` : 'Off'}</Text>
           </Row>
         </View>
         {lib.hidden.length ? <Button kind="text" title={`Bring back ${lib.hidden.length} hidden picks`} onPress={() => act(unhideAll)} /> : null}

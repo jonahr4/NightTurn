@@ -3,14 +3,17 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Columns } from '../../components/charts';
 import { Button } from '../../components/controls';
+import { Press } from '../../components/Press';
 import { Icon } from '../../components/Icon';
-import { Meter, Panel, Section } from '../../components/layout';
+import { Panel, Section } from '../../components/layout';
 import { Spines } from '../../components/Spines';
 import { Text } from '../../components/Text';
 import { MONTHS, shortDate } from '../../lib/dates';
 import { count, duration, plural } from '../../lib/format';
-import { goalLine, goalStatus, milestones } from '../../lib/insights';
+import { milestones } from '../../lib/insights';
+import { yearPace, type YearPace } from '../../lib/goals';
 import { useLib } from '../../lib/store';
+import { PaceBar, Reach, toneOf } from './GoalParts';
 import { totals } from '../../lib/stats';
 import { booksByMonth, booksByYear, comeback, earned } from '../../lib/trends';
 import { space, useColors } from '../../theme';
@@ -25,23 +28,24 @@ export function BooksView({ today }: { today: string }) {
   const near = data.reading[0];
   const { mark, year } = data;
 
-  const headline = !mark.books
-    ? done
+  const pace = yearPace(lib, today);
+  // The shelf has a spine for each book of the goal, else of the benchmark year, else a dozen.
+  const slots = pace?.goal ?? mark?.books ?? Math.max(12, done + data.reading.length);
+
+  const headline = pace
+    ? pace.status === 'done'
+      ? `Goal reached: ${done} books in ${year}`
+      : `${done} of ${pace.goal} books in ${year}`
+    : done
       ? `${plural(done, 'book')} finished in ${year}`
-      : 'Nothing finished yet this year'
-    : done >= mark.books
-      ? `You matched ${mark.year}. ${done} books.`
-      : done
-        ? `${plural(done, 'book')} of ${mark.books} on the ${year} shelf`
-        : near
-          ? `${near.book.title} will be first on the ${year} shelf`
-          : `The ${year} shelf is waiting for its first book`;
+      : near
+        ? `${near.book.title} will be first on the ${year} shelf`
+        : `The ${year} shelf is waiting for its first book`;
 
   const years = booksByYear(lib, today);
   const best = years.reduce((a, b) => (b.books > a.books ? b : a));
   const thisYear = years.find((y) => y.current)!;
   const months = booksByMonth(lib, year).slice(0, Number(today.slice(5, 7)));
-  const goals = goalStatus(lib, today);
   const reach = milestones(lib, today).slice(0, 4);
   const passed = earned(lib);
   const all = totals(lib.sessions);
@@ -51,38 +55,18 @@ export function BooksView({ today }: { today: string }) {
       <View style={{ gap: space.lg }}>
         <View>
           <Text variant="label" color="accent">
-            {mark.books ? `Reading like ${mark.year}` : `${year} shelf`}
+            {year} shelf
           </Text>
           <Text variant="title" accessibilityRole="header">
             {headline}
           </Text>
         </View>
-        {mark.books ? (
-          <>
-            <Spines data={data} />
-            <Text variant="caption">
-              {mark.books} spines, one for each book you read in {mark.year}. Finished books light up{near ? `; ${near.book.title} is ${near.percent}% filled` : ''}.
-            </Text>
-          </>
-        ) : null}
-        {mark.books && data.pagesNight && done < mark.books ? (
-          <Panel>
-            <Text>
-              Matching {mark.year} takes about <Text weight="700">{data.pagesNight} pages</Text>
-              {data.minutesNight ? (
-                <>
-                  , or <Text weight="700">{data.minutesNight} minutes</Text>,
-                </>
-              ) : null}{' '}
-              a night.
-              {mark.books > 12 ? ` One book a month is a good first rung: about ${Math.ceil((12 * data.length) / 365)} pages.` : ''}
-            </Text>
-            <Text variant="caption">
-              Estimated from {data.length}-page books{data.minutesNight ? ' at your usual pace' : ''}.
-            </Text>
-          </Panel>
-        ) : null}
-        <Button kind="text" title={mark.books ? 'Change what you are measuring against' : 'Compare with a past year'} onPress={() => router.push('/benchmark')} />
+        <Spines data={data} slots={slots} />
+        <Text variant="caption">
+          {pace ? `${pace.goal} spines, one for each book of your ${year} goal.` : mark ? `${mark.books} spines, one for each book you read in ${mark.year}.` : `A spine for each book you finish in ${year}.`} Finished books light up
+          {near ? `; ${near.book.title} is ${near.percent}% filled` : ''}.
+        </Text>
+        <GoalStrip pace={pace} year={year} mark={mark ? mark.year : null} />
       </View>
 
       {years.length > 1 ? (
@@ -100,38 +84,12 @@ export function BooksView({ today }: { today: string }) {
         </Section>
       ) : null}
 
-      <Section title="Goals" action={<Button kind="text" title={goals.books || goals.pages ? 'Edit' : 'Set a goal'} onPress={() => router.push('/goals')} />}>
-        {goals.books ? (
-          <View style={{ gap: space.sm }}>
-            <Text variant="heading">
-              {goals.books.done} of {goals.books.goal} books in {goals.books.year}
-            </Text>
-            <Meter value={goals.books.done} max={goals.books.goal} label="Books goal" />
-            <Text variant="caption">
-              {goalLine(goals.books)}
-              {goals.books.done ? ` At this rate: ${goals.books.projected} by Dec 31.` : ''}
-            </Text>
-          </View>
-        ) : null}
-        {goals.pages ? (
-          <View style={{ gap: space.sm }}>
-            <Text variant="heading">
-              {goals.pages.done} of {goals.pages.goal} pages tonight
-            </Text>
-            <Meter value={goals.pages.done} max={goals.pages.goal} label="Pages a night goal" />
-            <Text variant="caption">Reached on {goals.pages.hit} of the last 7 nights.</Text>
-          </View>
-        ) : null}
-        {!goals.books && !goals.pages ? <Text color="dim">A books a year or pages a night target, with where you are heading.</Text> : null}
-      </Section>
-
       {reach.length || passed.length ? (
-        <Section title={reach.length ? reach[0].text : `${passed.length} milestones passed`}>
-          {reach.length > 1 ? (
-            <View style={{ gap: space.sm }}>
-              <Text variant="label">Also within reach</Text>
-              {reach.slice(1).map((m) => (
-                <Text key={m.id}>{m.text}</Text>
+        <Section title={reach.length ? 'Within reach' : `${passed.length} milestones passed`} note={reach.length ? 'The nearest marks, closest first. Each bar fills toward its mark.' : undefined}>
+          {reach.length ? (
+            <View style={{ gap: space.lg }}>
+              {reach.map((m) => (
+                <Reach key={m.id} m={m} />
               ))}
             </View>
           ) : null}
@@ -158,5 +116,27 @@ export function BooksView({ today }: { today: string }) {
         </Text>
       </Section>
     </>
+  );
+}
+
+/** The yearly goal at a glance: the bar and the verdict. The full detail is in the Goals sheet, one tap away. */
+function GoalStrip({ pace, year, mark }: { pace: YearPace | null; year: string; mark: number | null }) {
+  const router = useRouter();
+  const c = useColors();
+  return (
+    <Press accessibilityRole="button" accessibilityLabel={pace ? `${year} goal. ${pace.words} Opens Goals.` : `Set a ${year} goal. Opens Goals.`} onPress={() => router.push('/goals')}>
+      <Panel style={{ gap: space.sm }}>
+        {pace ? <PaceBar pace={pace} /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: pace ? space.xs : 0 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text weight="600" color={pace ? toneOf(pace) : 'ink'}>
+              {pace ? pace.words : `Set a goal for ${year}`}
+            </Text>
+            <Text variant="caption">{pace ? (pace.status === 'done' ? `${pace.done} of ${pace.goal} books.` : `${plural(pace.left, 'book')} to go in ${plural(pace.nightsLeft, 'night')}.`) : 'A books a year or pages a night target, with where you are heading.'}{mark ? ` Comparing with ${mark}.` : ''}</Text>
+          </View>
+          <Icon name="chevron" size={14} color={c.dim} />
+        </View>
+      </Panel>
+    </Press>
   );
 }
