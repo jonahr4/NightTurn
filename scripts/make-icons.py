@@ -8,9 +8,9 @@ geometry can be written out as SVG. Writes:
   assets/icon.png         1024 x 1024, opaque, square corners (iOS applies its own mask)
   assets/splash-icon.png  the mark alone on transparent, for the splash screen
   assets/favicon.png      96 x 96
-  appstore/icon/<variant>.png and .svg   each variant, so the choice can be revisited
-  appstore/icon/sheet.png                all variants side by side, at large and home-screen sizes
-  appstore/icon/gallery-round2.png, -round3.png, -round4.png, -final.png   the later rounds, labelled
+  appstore/icon/crescent-final.png and .svg, gallery-final.png   the shipped icon, beside D5 and E10
+  appstore/icon/archive/round1..round4/   the earlier attempts (<variant>.png and .svg), kept so the
+      choice can be revisited: round1/sheet.png and round2..4/gallery-roundN.png show each round labelled
 
 The shipped icon is CHOSEN below (locked Dec 10 to crescent-final). To switch, change CHOSEN and run again.
 """
@@ -604,38 +604,28 @@ def gallery_final(path):
 def main():
     out = ROOT / "assets"
     variants = ROOT / "appstore" / "icon"
-    variants.mkdir(parents=True, exist_ok=True)
-    for name, (_, _, build) in VARIANTS.items():
-        art = build()
-        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
-        (variants / f"{name}.svg").write_text(svg(art))
-    sheet(variants / "sheet.png")
-    for name, (_, _, build) in ROUND2.items():
-        art = build()
-        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
-        (variants / f"{name}.svg").write_text(svg(art))
-    gallery(variants / "gallery-round2.png")
-    for name, (_, _, build) in ROUND3.items():
-        art = build()
-        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
-        (variants / f"{name}.svg").write_text(svg(art))
-    gallery_round3(variants / "gallery-round3.png")
-    for name, (_, _, build) in ROUND4.items():
-        art = build()
-        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
-        (variants / f"{name}.svg").write_text(svg(art))
-    gallery_round4(variants / "gallery-round4.png")
-    for name, (_, _, build) in FINAL.items():
-        art = build()
-        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
-        (variants / f"{name}.svg").write_text(svg(art))
-    gallery_final(variants / "gallery-final.png")
+    archive = variants / "archive"  # the earlier rounds, put away once crescent-final was locked
+    rounds = [
+        (VARIANTS, archive / "round1", sheet, "sheet.png"),
+        (ROUND2, archive / "round2", gallery, "gallery-round2.png"),
+        (ROUND3, archive / "round3", gallery_round3, "gallery-round3.png"),
+        (ROUND4, archive / "round4", gallery_round4, "gallery-round4.png"),
+        (FINAL, variants, gallery_final, "gallery-final.png"),
+    ]
+    for group, folder, draw_gallery, gallery_name in rounds:
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, (_, _, build) in group.items():
+            art = build()
+            render(art, 1024, 1024, BG).convert("RGB").save(folder / f"{name}.png")
+            (folder / f"{name}.svg").write_text(svg(art))
+        draw_gallery(folder / gallery_name)
 
     art = {**VARIANTS, **ROUND2, **ROUND3, **ROUND4, **FINAL}[CHOSEN][2]()
     render(art, 1024, 1024, BG).convert("RGB").save(out / "icon.png")
     render(art, 1024, 672, None, scale=1.0, centre=True).save(out / "splash-icon.png")
     render(art, 96, 96, BG).convert("RGB").save(out / "favicon.png")
-    print("wrote assets/icon.png, splash-icon.png, favicon.png and", len(VARIANTS) + len(ROUND2) + len(ROUND3) + len(ROUND4) + len(FINAL), "variants in appstore/icon/")
+    print("wrote assets/icon.png, splash-icon.png, favicon.png,", len(FINAL), "final variant in appstore/icon/ and",
+          len(VARIANTS) + len(ROUND2) + len(ROUND3) + len(ROUND4), "earlier variants in appstore/icon/archive/")
 
 
 if __name__ == "__main__":
