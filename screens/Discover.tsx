@@ -2,7 +2,6 @@ import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chips, Field, IconButton, Segments } from '../components/controls';
 import { FoundRow } from '../components/FoundRow';
 import { Empty } from '../components/layout';
@@ -106,7 +105,7 @@ export default function Discover() {
   const canMore = mode.kind !== 'picks' && page < 8 && (result.data?.books?.length ?? 0) >= 8;
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       <FlashList
         data={result.loading || result.error ? [] : items}
         keyExtractor={(i, n) => (i.type === 'head' ? `h:${i.title}` : `${i.card.work}:${n}`)}
@@ -182,6 +181,6 @@ export default function Discover() {
           )
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
