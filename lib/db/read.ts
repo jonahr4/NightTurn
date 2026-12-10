@@ -30,6 +30,7 @@ export function readSettings(db: Db): Settings {
     goals: map.goals ?? { ...DEFAULT_SETTINGS.goals },
     theme: map.theme ?? DEFAULT_SETTINGS.theme,
   };
+  if (Array.isArray(map.outliers_ok) && map.outliers_ok.every((k: unknown) => typeof k === 'string')) out.outliers_ok = map.outliers_ok;
   if (map.benchmark) out.benchmark = map.benchmark;
   return out;
 }

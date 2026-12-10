@@ -2,13 +2,14 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Field, IconButton, Segments } from '../components/controls';
-import { Empty, Row } from '../components/layout';
+import { Button, Field, IconButton, Segments } from '../components/controls';
+import { Empty, Panel, Row } from '../components/layout';
 import { NoteRow } from '../components/NoteRow';
 import { Text } from '../components/Text';
 import { ThumbBar } from '../components/ThumbBar';
 import { monthName, weekdayName } from '../lib/dates';
 import { clock, duration, paceText, percentOf, plural } from '../lib/format';
+import { outliers } from '../lib/outliers';
 import { useLib } from '../lib/store';
 import { averagePace, totals } from '../lib/stats';
 import type { Book, Note, Session } from '../lib/types';
@@ -61,6 +62,7 @@ export default function History() {
   const [view, setView] = useState<'sessions' | 'notes'>('sessions');
   const [query, setQuery] = useState('');
   const average = averagePace(lib.sessions);
+  const odd = useMemo(() => outliers(lib.sessions, lib.settings.outliers_ok), [lib]);
 
   const items = useMemo(() => {
     const books = new Map(lib.books.map((b) => [b.id, b]));
@@ -113,6 +115,15 @@ export default function History() {
             ) : (
               <SessionRow session={item.session} book={item.book} hasNote={item.hasNote} average={average} onPress={open} />
             )
+          }
+          ListHeaderComponent={
+            odd.length ? (
+              <Panel style={{ marginTop: space.md }}>
+                <Text variant="heading">{odd.length === 1 ? 'One session looks off' : `${odd.length} sessions look off`}</Text>
+                <Text variant="caption">Far from your usual pace or length, or a lap tapped twice. Worth a look so your numbers stay true.</Text>
+                <Button title={odd.length === 1 ? 'Check it' : 'Check them'} onPress={() => router.push('/audit')} />
+              </Panel>
+            ) : null
           }
           ListEmptyComponent={<Empty title="Nothing written yet" body="Your first session starts the page." />}
         />
