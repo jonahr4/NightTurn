@@ -10,9 +10,9 @@ geometry can be written out as SVG. Writes:
   assets/favicon.png      96 x 96
   appstore/icon/<variant>.png and .svg   each variant, so the choice can be revisited
   appstore/icon/sheet.png                all variants side by side, at large and home-screen sizes
-  appstore/icon/gallery-round2.png, -round3.png, -round4.png   the later rounds, labelled
+  appstore/icon/gallery-round2.png, -round3.png, -round4.png, -final.png   the later rounds, labelled
 
-The shipped icon is CHOSEN below. To switch, change CHOSEN and run again.
+The shipped icon is CHOSEN below (locked Dec 10 to crescent-final). To switch, change CHOSEN and run again.
 """
 import math
 from pathlib import Path
@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 BG, RAISED, INK, DIM, ACCENT = "#151310", "#2A2621", "#F6F0E2", "#ADA392", "#E9912D"
 SS = 4  # supersampling, for clean edges
-CHOSEN = "moon-over-book"
+CHOSEN = "crescent-final"  # locked Dec 10: D5's moon turned 10 degrees clockwise
 
 
 def rgb(h):
@@ -353,8 +353,12 @@ def rotate(path, degrees, ox, oy):
 
 
 def d4_turned(degrees):
+    return turned(236, 0.55, 440, degrees)  # D4
+
+
+def turned(r, fullness, cy, degrees):
+    """rising_moon(r, fullness, cy) over the tall book, turned clockwise about the disc's centre."""
     def build():
-        r, fullness, cy = 236, 0.55, 440  # D4
         moon = rising_moon(r, fullness, cy)
         # rising_moon draws the disc centred on (0, cy), then slides it sideways; undo the slide
         # to find the disc's centre
@@ -370,6 +374,14 @@ def d4_turned(degrees):
 ROUND4 = {
     f"crescent-e{deg}": (f"E {deg}\u00b0", f"D4 with the crescent turned {deg}\u00b0 clockwise.", d4_turned(deg))
     for deg in (10, 20, 30, 45, 60)
+}
+
+
+# ---- final (Dec 10, the lock on #21): D5's moon size, turned 10 degrees clockwise like E10.
+# Same book, palette and rotation about the disc's own centre as round 4.
+
+FINAL = {
+    "crescent-final": ("FINAL", "D5's moon turned 10\u00b0 clockwise. The locked pick.", turned(246, 0.60, 444, 10)),
 }
 
 
@@ -558,6 +570,37 @@ def gallery_round4(path):
     out.save(path)
 
 
+def gallery_final(path):
+    """The locked pick beside D5 (its size) and E10 (its turn)."""
+    from PIL import ImageFont
+    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia.ttf", 22)
+    head = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", 26)
+    rows = [
+        ("FINAL (locked): D5's moon turned 10\u00b0, beside D5 and E10",
+         [("FINAL  (locked pick)", FINAL["crescent-final"][2]),
+          ("D5  0\u00b0", ROUND3["crescent-d5"][2]),
+          ("E10  (D4 at 10\u00b0)", ROUND4["crescent-e10"][2])]),
+    ]
+    big, small, pad, label, title = 240, 60, 36, 40, 48
+    cols = max(len(r[1]) for r in rows)
+    W = pad + cols * (big + small + pad * 2)
+    row_h = title + big + label + pad
+    out = Image.new("RGB", (W, pad + len(rows) * row_h), rgb("#E8E2D4"))
+    d = ImageDraw.Draw(out)
+    for r, (heading, items) in enumerate(rows):
+        y = pad + r * row_h
+        d.text((pad, y), heading, font=head, fill=rgb(BG))
+        for i, (name, build) in enumerate(items):
+            x = pad + i * (big + small + pad * 2)
+            icon = render(build(), 1024, 1024, BG)
+            b = mask(icon.resize((big, big), Image.LANCZOS), big * 0.225)
+            out.paste(b, (x, y + title), b)
+            sm = mask(icon.resize((small, small), Image.LANCZOS), small * 0.225)
+            out.paste(sm, (x + big + pad // 2, y + title + big - small), sm)
+            d.text((x, y + title + big + 8), name, font=font, fill=rgb("#3A342C"))
+    out.save(path)
+
+
 def main():
     out = ROOT / "assets"
     variants = ROOT / "appstore" / "icon"
@@ -582,12 +625,17 @@ def main():
         render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
         (variants / f"{name}.svg").write_text(svg(art))
     gallery_round4(variants / "gallery-round4.png")
+    for name, (_, _, build) in FINAL.items():
+        art = build()
+        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
+        (variants / f"{name}.svg").write_text(svg(art))
+    gallery_final(variants / "gallery-final.png")
 
-    art = {**VARIANTS, **ROUND2, **ROUND3, **ROUND4}[CHOSEN][2]()
+    art = {**VARIANTS, **ROUND2, **ROUND3, **ROUND4, **FINAL}[CHOSEN][2]()
     render(art, 1024, 1024, BG).convert("RGB").save(out / "icon.png")
     render(art, 1024, 672, None, scale=1.0, centre=True).save(out / "splash-icon.png")
     render(art, 96, 96, BG).convert("RGB").save(out / "favicon.png")
-    print("wrote assets/icon.png, splash-icon.png, favicon.png and", len(VARIANTS) + len(ROUND2) + len(ROUND3) + len(ROUND4), "variants in appstore/icon/")
+    print("wrote assets/icon.png, splash-icon.png, favicon.png and", len(VARIANTS) + len(ROUND2) + len(ROUND3) + len(ROUND4) + len(FINAL), "variants in appstore/icon/")
 
 
 if __name__ == "__main__":
