@@ -5,3 +5,19 @@ export const M_PATH =
 export const STAR_BOX = '820 173 163 163';
 export const STAR_PATH =
   'M885.300 176H918.700V224.600L961 200.400L977.500 229.400L935.300 253.700L977.500 279.600L961 308.600L918.700 284.400V333H885.300V284.400L842 308.600L825.500 279.600L868 253.700L825.500 229.400L842 200.400L885.300 224.600Z';
+
+// The NightTurn mark from the final app icon (#21, appstore/icon/crescent-final.svg, 1024 square):
+// a crescent moon rising behind an open book. Drawn in order: moon, the book's dark outline
+// (it cuts the moon where the pages overlap), then the two pages.
+/** A square box around the moon and the pages. */
+export const MOON_BOX = '192 178 640 640';
+export const MOON_PATH =
+  'M725.3 567.5C661.0 678.2 522.7 721.1 407.1 666.3C291.5 611.4 237.2 477.1 282.3 357.4C327.4 237.6 456.7 172.4 579.8 207.4C537.2 272.1 529.1 353.7 558.2 425.6C587.2 497.4 649.7 550.5 725.3 567.5Z';
+export const BOOK_OUTLINE_PATHS = [
+  'M512.0 536.0C392.3 497.2 272.6 462.0 170.0 462.0L170.0 750.0C272.6 750.0 392.3 785.2 512.0 824.0Z',
+  'M512.0 536.0C631.7 497.2 751.4 462.0 854.0 462.0L854.0 750.0C751.4 750.0 631.7 785.2 512.0 824.0Z',
+];
+export const PAGE_PATHS = [
+  'M499.0 560.0C394.4 526.0 289.7 494.0 200.0 494.0L200.0 732.0C289.7 732.0 394.4 764.0 499.0 798.0Z',
+  'M525.0 560.0C629.6 526.0 734.3 494.0 824.0 494.0L824.0 732.0C734.3 732.0 629.6 764.0 525.0 798.0Z',
+];

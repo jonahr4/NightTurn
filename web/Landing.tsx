@@ -5,7 +5,7 @@ import { A, c, H1, H2, Logo, P, Page } from './Page';
 export default function Landing() {
   return (
     <Page title="NightTurn: a private reading stopwatch">
-      <Logo size={96} />
+      <Logo size={96} tile />
       <H1>A reading stopwatch for one person.</H1>
       <P>Start it when you open the book. Tap Lap every ten pages. NightTurn keeps your pace, your streak and your notes, and tells you honestly when you will finish.</P>
       <P dim>Made for iPhone, for reading in bed with one thumb. It is not on the App Store yet.</P>
