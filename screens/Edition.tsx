@@ -11,6 +11,7 @@ import { useClose } from '../hooks';
 import { useAsync } from '../hooks/useAsync';
 import type { Card, Edition } from '../lib/catalog';
 import { pickCover } from '../lib/covers';
+import { cardOf } from '../lib/editions';
 import { updateBook } from '../lib/db/write';
 import { search } from '../lib/discover';
 import { haptic } from '../lib/haptics';
@@ -31,11 +32,7 @@ function Picker({ book }: { book: Book }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
   const work = matched?.work ?? (searching ? undefined : book.meta?.work);
-  const card: Card = matched ?? {
-    work: book.meta?.work ?? '', title: book.title, author: book.author, series: book.series ?? null, subjects: book.meta?.subjects ?? [],
-    author_keys: book.meta?.author_keys ?? [], year: book.meta?.year ?? 0, pages: 0, rating: book.meta?.rating ?? 0, ratings_count: book.meta?.ratings_count ?? 0,
-    readers: 0, editions: 0, coverId: null, edition: '', isbn: '', languages: [], foreign: false, series_key: book.meta?.series_key ?? '',
-  };
+  const card: Card = matched ?? cardOf(book);
 
   const editions = useAsync(work ? () => catalog.editions(work) : null, work ?? '');
   const results = useAsync(work ? null : () => search(catalog, useStore.getState().lib, `${book.title.split(':')[0]} ${book.author.split(',')[0]}`), work ? 'off' : 'search');

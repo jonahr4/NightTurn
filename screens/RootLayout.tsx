@@ -89,6 +89,7 @@ export default function RootLayout() {
           {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'found/[work]', 'session/[id]', 'log', 'note', 'goals', 'benchmark', 'edit-book/[id]', 'edition/[id]'].map((name) => (
             <Stack.Screen key={name} name={name} options={sheet} />
           ))}
+          <Stack.Screen name="pages/[id]" options={sheet} />
         </Stack>
         <Recovery />
       </ThemeProvider>
