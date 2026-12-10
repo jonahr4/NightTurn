@@ -1,16 +1,16 @@
 # Maestro flows on an Android emulator: the core journeys driven through the real UI.
-# On every pull request (except ones that only touch docs or App Store material), nightly,
-# and on demand. Linux with KVM, so it stays free, but it is the expensive job: about 35
-# minutes a run against the 2,000 included minutes a month. A new push to a PR cancels the
-# run already going for it.
-# Android is a test target only. The iCloud module is Apple-only, so sync is off here.
+# Nightly and on demand (Actions tab, End to end, Run workflow). Per-PR runs are OFF for now
+# to save minutes: see the `if:` line on the job below. Linux with KVM, about 29 billed
+# minutes a run against the 2,000 included minutes a month.
+# Android is only the test harness here (the app is iOS only): the APK is built for the
+# emulator and thrown away, not kept as an artifact. The iCloud module is Apple-only, so
+# sync is off on Android.
 #
 # What each run leaves behind:
 #   Summary page   every flow with pass/fail, time, and each step (failed step and message
-#                  shown), plus links to the artifacts below
+#                  shown), plus a link to the report below
 #   e2e-report     the results page (index.html), a video and screenshots of every flow,
 #                  Maestro's logs and the device log. Download, unzip, open index.html.
-#   app-android    the APK this run built and tested (x86_64: emulators, not phones)
 name: End to end
 
 on:
@@ -32,6 +32,9 @@ concurrency:
 
 jobs:
   maestro:
+    # Per-PR E2E is off for now (about 29 minutes per push). To turn it back on, delete this line.
+    # PRs that only touch .md files, appstore/ or docs/ skip E2E either way (paths-ignore above).
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -71,14 +74,6 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
           rm -rf android/app/build android/build node_modules
           df -h /
-      # Uploaded before the emulator starts, so the build is there even if the flows fail.
-      - name: Upload the app build
-        id: apk
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: app-android
-          path: ${{ runner.temp }}/app.apk
-          retention-days: 30
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -109,16 +104,14 @@ jobs:
           path: e2e-results/
           if-no-files-found: ignore
           retention-days: 30
-      - name: Link the artifacts in the summary
+      - name: Link the report in the summary
         if: ${{ !cancelled() }}
         env:
           REPORT_URL: ${{ steps.report.outputs.artifact-url }}
-          APK_URL: ${{ steps.apk.outputs.artifact-url }}
         run: |
           {
             echo
             echo "### Artifacts"
             [ -n "$REPORT_URL" ] && echo "- [e2e-report]($REPORT_URL): results page (index.html), videos, screenshots, logs. Unzip and open index.html."
-            [ -n "$APK_URL" ] && echo "- [app-android]($APK_URL): the APK this run built and tested (x86_64, for an emulator)."
             true
           } >> "$GITHUB_STEP_SUMMARY"
