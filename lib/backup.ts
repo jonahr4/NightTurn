@@ -39,5 +39,5 @@ export function snoozeBackup(db: Db, today = dayOf()) {
   setSetting(db, 'backup', { last, snoozed: addDays(today, REMIND_AFTER) });
 }
 
-/** The file name a full backup gets, e.g. marginalia-backup-2026-12-09.json. */
-export const backupName = (today = dayOf()) => `marginalia-backup-${today}.json`;
+/** The file name a full backup gets, e.g. nightturn-backup-2026-12-09.json. */
+export const backupName = (today = dayOf()) => `nightturn-backup-${today}.json`;

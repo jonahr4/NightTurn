@@ -69,5 +69,5 @@ describe('saving the backup state', () => {
 });
 
 describe('backupName', () => {
-  test('dated by the local day', () => expect(backupName('2026-12-09')).toBe('marginalia-backup-2026-12-09.json'));
+  test('dated by the local day', () => expect(backupName('2026-12-09')).toBe('nightturn-backup-2026-12-09.json'));
 });
