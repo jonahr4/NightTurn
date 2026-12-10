@@ -10,6 +10,7 @@ geometry can be written out as SVG. Writes:
   assets/favicon.png      96 x 96
   appstore/icon/<variant>.png and .svg   each variant, so the choice can be revisited
   appstore/icon/sheet.png                all variants side by side, at large and home-screen sizes
+  appstore/icon/gallery-round2.png, gallery-round3.png   the later rounds, labelled
 
 The shipped icon is CHOSEN below. To switch, change CHOSEN and run again.
 """
@@ -309,6 +310,36 @@ ROUND2 = {
 }
 
 
+# ---- round 3 (Dec 10 feedback on #21): variant 2's book and A2's rising crescent, in a series
+# of moon sizes. Each moon is bigger and fuller than A2's, and every one keeps a real bite so it
+# stays a crescent rather than variant 2's half disc. The bite is nearly as big as the moon (96%)
+# so the horns stay sharp as it fills out.
+
+def rising_moon(r, fullness, cy, cx=505):
+    """A crescent of radius r whose widest point is `fullness` of the diameter (0.5 = half the
+    disc showing), bitten from the upper right, its visible body centred on cx."""
+    r2 = r * 0.96
+    d = fullness * 2 * r - r + r2
+    a = math.radians(-32)
+    path = crescent(0, cy, r, d * math.cos(a), d * math.sin(a), r2)
+    x0, _, x1, _ = bounds([(path, ACCENT)])
+    return move(path, cx - (x0 + x1) / 2, 0)
+
+
+def moon_size(r, fullness, cy):
+    return lambda: [(rising_moon(r, fullness, cy), ACCENT)] + tall_book()
+
+
+ROUND3 = {
+    "crescent-d1": ("D1", "A touch bigger and fuller than A2.", moon_size(206, 0.40, 428)),
+    "crescent-d2": ("D2", "Bigger again; the crescent a little thicker.", moon_size(216, 0.45, 432)),
+    "crescent-d3": ("D3", "Half the disc showing, a clear deep bite.", moon_size(226, 0.50, 436)),
+    "crescent-d4": ("D4", "Fuller: more moon than bite.", moon_size(236, 0.55, 440)),
+    "crescent-d5": ("D5", "Near the limit: the bite starts to read as a notch.", moon_size(246, 0.60, 444)),
+    "crescent-d6": ("D6", "Past the limit at 60 px: reads as a lump, not a crescent.", moon_size(256, 0.65, 448)),
+}
+
+
 VARIANTS = {
     "moon-over-book": ("Moon over the book", "An open book with an orange crescent above it. The most literal: reading, at night.", moon_over_book),
     "moonrise": ("Moonrise", "Book and light: a full orange moon, or a reading lamp, rising behind the open pages.", moonrise),
@@ -433,6 +464,37 @@ def gallery(path):
     out.save(path)
 
 
+def gallery_round3(path):
+    """Set D beside variant 2 and A2, for scale."""
+    from PIL import ImageFont
+    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia.ttf", 22)
+    head = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", 26)
+    rows = [
+        ("Reference: variant 2 (Moonrise) and A2 (Crescent rising)",
+         [("2 Moonrise", moonrise), ("A2 Crescent rising", crescent_rising)]),
+        ("D. Moon sizes, smallest to largest", [(ROUND3[n][0], ROUND3[n][2]) for n in list(ROUND3)[:3]]),
+        ("", [(ROUND3[n][0], ROUND3[n][2]) for n in list(ROUND3)[3:]]),
+    ]
+    big, small, pad, label, title = 240, 60, 36, 40, 48
+    cols = max(len(r[1]) for r in rows)
+    W = pad + cols * (big + small + pad * 2)
+    row_h = title + big + label + pad
+    out = Image.new("RGB", (W, pad + len(rows) * row_h), rgb("#E8E2D4"))
+    d = ImageDraw.Draw(out)
+    for r, (heading, items) in enumerate(rows):
+        y = pad + r * row_h
+        d.text((pad, y), heading, font=head, fill=rgb(BG))
+        for i, (name, build) in enumerate(items):
+            x = pad + i * (big + small + pad * 2)
+            icon = render(build(), 1024, 1024, BG)
+            b = mask(icon.resize((big, big), Image.LANCZOS), big * 0.225)
+            out.paste(b, (x, y + title), b)
+            sm = mask(icon.resize((small, small), Image.LANCZOS), small * 0.225)
+            out.paste(sm, (x + big + pad // 2, y + title + big - small), sm)
+            d.text((x, y + title + big + 8), name, font=font, fill=rgb("#3A342C"))
+    out.save(path)
+
+
 def main():
     out = ROOT / "assets"
     variants = ROOT / "appstore" / "icon"
@@ -447,12 +509,17 @@ def main():
         render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
         (variants / f"{name}.svg").write_text(svg(art))
     gallery(variants / "gallery-round2.png")
+    for name, (_, _, build) in ROUND3.items():
+        art = build()
+        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
+        (variants / f"{name}.svg").write_text(svg(art))
+    gallery_round3(variants / "gallery-round3.png")
 
-    art = {**VARIANTS, **ROUND2}[CHOSEN][2]()
+    art = {**VARIANTS, **ROUND2, **ROUND3}[CHOSEN][2]()
     render(art, 1024, 1024, BG).convert("RGB").save(out / "icon.png")
     render(art, 1024, 672, None, scale=1.0, centre=True).save(out / "splash-icon.png")
     render(art, 96, 96, BG).convert("RGB").save(out / "favicon.png")
-    print("wrote assets/icon.png, splash-icon.png, favicon.png and", len(VARIANTS), "variants in appstore/icon/")
+    print("wrote assets/icon.png, splash-icon.png, favicon.png and", len(VARIANTS) + len(ROUND2) + len(ROUND3), "variants in appstore/icon/")
 
 
 if __name__ == "__main__":
