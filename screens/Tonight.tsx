@@ -4,8 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chips, IconButton } from '../components/controls';
 import { Cover } from '../components/Cover';
+import { PageEdge } from '../components/PageEdge';
 import { Icon } from '../components/Icon';
-import { Empty, Figures, Meter, Panel, Row, Screen, Section } from '../components/layout';
+import { Empty, Figures, Panel, Row, Screen, Section } from '../components/layout';
 import { Wordmark } from '../components/Mark';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -87,10 +88,13 @@ export default function Tonight() {
                   )}
                 </View>
               </View>
-              {book.total_pages ? <Meter value={book.current_page} max={book.total_pages} label={`${book.title} progress`} /> : null}
+              {book.total_pages ? <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} /> : null}
               <View style={styles.between}>
                 <Text variant="caption">
-                  Page {book.current_page}
+                  Page{' '}
+                  <Text variant="label" color="ink" weight="700">
+                    {book.current_page}
+                  </Text>
                   {book.total_pages ? ` of ${book.total_pages}` : ''}
                 </Text>
                 {book.total_pages && left ? (
