@@ -4,7 +4,8 @@
 import { describe, expect, test } from '@jest/globals';
 import { bookTrendNote, bookTrendTitle, breakWords, comparedLine } from '../lib/speedWords';
 import { bookTrend, chronological, thenNow } from '../lib/trends';
-import type { Session } from '../lib/types';
+import { insights } from '../lib/insights';
+import { DEFAULT_SETTINGS, type Library, type Session } from '../lib/types';
 
 let n = 0;
 /** A session on `date`, `pages` read in `seconds`. `at` defaults to that evening. */
@@ -212,4 +213,21 @@ describe('words for the comparisons', () => {
     const t = thenNow([s('2026-11-01', 10, 600, 'gone'), s('2026-11-02', 10, 300, 'b1')])!;
     expect(comparedLine(t, title)).toBe('First: Nov 1. Last: Nov 2, Red Rising. Some books read faster than others, so part of this may be the books.');
   });
+});
+
+describe('the Speed card on Tonight', () => {
+  const lib = (sessions: Session[]): Library => ({ books: [], sessions, notes: [], hidden: [], settings: DEFAULT_SETTINGS });
+  const card = (sessions: Session[]) => insights(lib(sessions), undefined, '2026-12-10').find((x) => x.kind === 'Speed');
+  test('happy path: two a side and faster, named like the Speed view', () => {
+    expect(card([s('2026-11-01', 10, 600), s('2026-11-02', 10, 600), s('2026-11-20', 10, 300), s('2026-11-21', 10, 300)])?.text).toBe('Your last two sessions are 100% faster than your first two.');
+  });
+  test('one session a side is too thin for Tonight, however big the change', () => {
+    expect(card([s('2026-11-01', 10, 900), s('2026-11-02', 10, 300)])).toBeUndefined();
+    expect(card([s('2026-11-01', 10, 900), s('2026-11-02', 10, 600), s('2026-11-03', 10, 300)])).toBeUndefined();
+  });
+  test('slower or under 3% faster: no card', () => {
+    expect(card([s('2026-11-01', 10, 300), s('2026-11-02', 10, 300), s('2026-11-20', 10, 600), s('2026-11-21', 10, 600)])).toBeUndefined();
+    expect(card([s('2026-11-01', 10, 600), s('2026-11-02', 10, 600), s('2026-11-20', 10, 590), s('2026-11-21', 10, 590)])).toBeUndefined();
+  });
+  test('no sessions: no card', () => expect(card([])).toBeUndefined());
 });

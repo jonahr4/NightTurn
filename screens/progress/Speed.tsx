@@ -11,10 +11,10 @@ import { Text } from '../../components/Text';
 import { monthName, monthShort, shortDate } from '../../lib/dates';
 import { clock, duration, paceText, plural } from '../../lib/format';
 import { timeOfDay } from '../../lib/insights';
-import { countWord, thenNowTitle } from '../../lib/speedWords';
+import { bookTrendNote, bookTrendTitle, comparedLine, countWord, thenNowTitle } from '../../lib/speedWords';
 import { useLib } from '../../lib/store';
 import { averagePace, records, type Record_ } from '../../lib/stats';
-import { bestProgression, bookPaces, comeback, monthly, secondsPerPage, speedChange, thenNow } from '../../lib/trends';
+import { bestProgression, bookPaces, bookTrend, chronological, comeback, monthly, secondsPerPage, speedChange, thenNow } from '../../lib/trends';
 import type { Session } from '../../lib/types';
 import { useColors } from '../../theme';
 
@@ -31,7 +31,7 @@ export function Speed({ today }: { today: string }) {
   const [chartBook, setChartBook] = useState<string | null>(null);
 
   const r = records(lib.sessions);
-  const timed = lib.sessions.filter((l) => l.pace);
+  const timed = chronological(lib.sessions).filter((l) => l.pace);
   const title = (id: string) => lib.books.find((b) => b.id === id)?.title ?? '';
   const when = (rec: Record_ | null) => (rec ? `${shortDate(rec.lap.date)}, ${title(rec.lap.book_id)}` : 'Not set yet');
   const usual = averagePace(lib.sessions);
@@ -61,11 +61,9 @@ export function Speed({ today }: { today: string }) {
     const total = book.total_pages || Math.max(1, ...mine.map((l) => l.end_page || 0));
     let run = 0;
     const points = mine.map((l) => point(l, Math.min(1, (l.end_page ?? (run += l.pages)) / total))).sort((a, b) => a.x - b.x);
-    const half = Math.floor(mine.length / 2);
-    const diff = half ? (rate(mine.slice(half)) / rate(mine.slice(0, half)) - 1) * 100 : null;
-    const head = diff === null ? `One session into ${book.title}` : Math.abs(diff) < 2 ? `Holding steady through ${book.title}` : `${Math.abs(diff).toFixed(0)}% ${diff > 0 ? 'faster' : 'slower'} as ${book.title} went on`;
+    const trend = bookTrend(lib.sessions, book.id)!;
     through = (
-      <Section title={head} note="Pages a minute, by how far in you were.">
+      <Section title={bookTrendTitle(trend, book.title)} note={bookTrendNote(trend)}>
         {withData.length > 1 ? <Chips options={withData.map((b) => [b.id, b.title])} value={book.id} onChange={(id) => { setChartBook(id); setPickBook(null); }} /> : null}
         <LineChart points={points} average={rate(mine)} selected={pickBook} onSelect={setPickBook} edges={['Start', 'Halfway', 'End']} label={`Speed through ${book.title}`} />
         <SessionPoint id={mine.some((l) => l.id === pickBook) ? pickBook : null} />
@@ -88,7 +86,7 @@ export function Speed({ today }: { today: string }) {
               ]}
             />
             <Text variant="caption">
-              Longer bars are faster.
+              {comparedLine(tn, title)} Longer bars are faster.
               {change >= 2 && saved >= 60 ? ` On a ${length}-page book that saves about ${duration(saved)}.` : ''}
               {tn.k < 3 ? ' Early days, so expect this to move.' : ''}
             </Text>

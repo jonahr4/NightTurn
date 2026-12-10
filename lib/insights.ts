@@ -3,6 +3,7 @@ import { addDays, dayOf, daysBetween, shortDate } from './dates';
 import { clock, count, duration, percentOf, plural } from './format';
 import { averagePace, records, streaks, targetPlan, totals } from './stats';
 import { thenNow } from './trends';
+import { thenNowTitle } from './speedWords';
 import type { Book, Library, Session } from './types';
 
 const sum = <T>(list: T[], f: (x: T) => number) => list.reduce((n, x) => n + f(x), 0);
@@ -203,7 +204,8 @@ export function insights(lib: Library, book: Book | undefined, today = dayOf()):
   }
   if (goals.books) out.push({ kind: 'This year', tone: goals.books.behind ? 'bad' : 'good', text: goalLine(goals.books), go: { to: 'progress', view: 'books' } });
   const tn = thenNow(lib.sessions);
-  if (tn && tn.change! >= 3) out.push({ kind: 'Speed', tone: 'good', text: `${Math.round(tn.change!)}% faster than your first sessions.`, go: { to: 'progress', view: 'speed' } });
+  // One session a side is too thin to put on Tonight; the Speed view still shows it, marked early days.
+  if (tn && tn.k >= 2 && tn.change! >= 3) out.push({ kind: 'Speed', tone: 'good', text: `${thenNowTitle({ k: tn.k, change: tn.change! })}.`, go: { to: 'progress', view: 'speed' } });
   const next = milestones(lib, today)[0];
   if (next) out.push({ kind: 'Next up', text: next.text, go: next.bookId ? { to: 'book', id: next.bookId } : { to: 'progress', view: 'books' } });
   const t = timeOfDay(lib.sessions);
