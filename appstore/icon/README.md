@@ -46,3 +46,17 @@ variant 2's half disc. `gallery-round3.png` shows them beside `moonrise` and `cr
 | `crescent-d4` | Fuller: more moon than bite. |
 | `crescent-d5` | Near the limit: at 60 px the bite starts to read as a notch. |
 | `crescent-d6` | Past the limit at 60 px: reads as a lump, not a crescent. Kept to show where the line is. |
+
+## Round 4 (Dec 10, after feedback on #21)
+
+D4 exactly as it is, with only the crescent turned clockwise about the centre of its own disc, so
+the moon stays in the same place behind the book and only the bite moves round. `gallery-round4.png`
+shows them beside D4 at 0°.
+
+| Variant | Turn | At 60 px |
+|---|---|---|
+| `crescent-e10` | 10° clockwise | Clear crescent. |
+| `crescent-e20` | 20° | Clear crescent; leans up and to the right. |
+| `crescent-e30` | 30° | Still a crescent, but the lower horn starts to tuck behind the right page. |
+| `crescent-e45` | 45° | Borderline: the lower horn is hidden, it reads more as a dome with a scoop. |
+| `crescent-e60` | 60° | Past the line: a half disc with a notch. Kept to show where it stops working. |
