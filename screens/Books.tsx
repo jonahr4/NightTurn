@@ -82,6 +82,10 @@ export default function Books() {
         keyExtractor={(i) => (i.type === 'head' ? `h:${i.name}` : i.type === 'row' ? `r:${i.members[0].book.id}` : i.book.id)}
         getItemType={(i) => i.type}
         contentInsetAdjustmentBehavior="automatic"
+        // FlashList keeps the first visible book in place when the data changes. Switching to
+        // By author or By series puts a heading above that book, so the list scrolled down and
+        // hid the controls under the header. Regrouping should leave the list where it is.
+        maintainVisibleContentPosition={{ disabled: true }}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: space.side, paddingBottom: space.xl }}
         extraData={lib.sessions}
