@@ -12,6 +12,7 @@ appId: com.jonahrothman.marginalia
     element: "Import a .*backup.*"
 - tapOn: "Import a .*backup.*"
 - runFlow: open-downloads.yaml
+- takeScreenshot: 01-file-picker
 - extendedWaitUntil:
     visible: "maestro-backup.json"
     timeout: 15000
@@ -25,6 +26,7 @@ appId: com.jonahrothman.marginalia
 - extendedWaitUntil:
     visible: "Added 1 book, 1 session and 0 notes.*"
     timeout: 15000
+- takeScreenshot: 02-imported
 # The same file again adds nothing.
 - tapOn: "Import a .*backup.*"
 - runFlow: open-downloads.yaml
@@ -41,3 +43,4 @@ appId: com.jonahrothman.marginalia
 - extendedWaitUntil:
     visible: "Nothing new in that file.*"
     timeout: 15000
+- takeScreenshot: 03-nothing-new
