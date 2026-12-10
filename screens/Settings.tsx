@@ -6,6 +6,7 @@ import { Button, Segments } from '../components/controls';
 import { Row, Screen, Section } from '../components/layout';
 import { Wordmark } from '../components/Mark';
 import { Text } from '../components/Text';
+import { backupLine, backupStatus, markBackedUp } from '../lib/backup';
 import { readCoverData, saveCoverData } from '../lib/covers';
 import { libraryCSV, notesMarkdown, sessionsCSV } from '../lib/csv';
 import { dayOf } from '../lib/dates';
@@ -32,10 +33,12 @@ export default function Settings() {
   const mark = benchmarkOf(lib);
   const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
 
-  const share = async (file: string, content: () => string, mime: string, uti: string) => {
+  const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
+  const share = async (file: string, content: () => string, mime: string, uti: string, full = false) => {
     setExported(null);
     try {
       await shareText(file, content(), mime, uti);
+      if (full) act((db) => markBackedUp(db));
     } catch (e) {
       setExported({ text: e instanceof Error ? e.message : String(e), bad: true });
     }
@@ -100,8 +103,11 @@ export default function Settings() {
           kind="primary"
           icon="share"
           title="Export everything (JSON)"
-          onPress={() => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json')}
+          onPress={() => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json', true)}
         />
+        <Text variant="caption" color={backup.remind ? 'accent' : 'dim'}>
+          {backupLine(backup)}
+        </Text>
         <Button title="Sessions as CSV" onPress={() => share(name('sessions', 'csv'), () => sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')} />
         <Button title="Library as CSV" onPress={() => share(name('library', 'csv'), () => libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')} />
         <Button title="Notes and quotes as Markdown" onPress={() => share(name('notes', 'md'), () => notesMarkdown(useStore.getState().lib), 'text/markdown', 'net.daringfireball.markdown')} />
