@@ -39,18 +39,22 @@ export function DurationField(props: DurationProps) {
         </View>
       </Press>
       {open ? (
-        <DateTimePicker
-          accessibilityLabel={`${label}, hours and minutes`}
-          value={toWheel(seconds)}
-          mode="countdown"
-          display="spinner"
-          minuteInterval={1}
-          themeVariant={theme === 'paper' ? 'light' : 'dark'}
-          textColor={c.ink}
-          onValueChange={(_, date) => date && onChange(fromWheel(date, seconds))}
-        />
+        // The native wheel sizes itself (about 310pt wide), so on its own it sits at the left edge
+        // of the column. Center it, and its "Make it untimed", on any screen width.
+        <View style={{ alignItems: 'center' }}>
+          <DateTimePicker
+            accessibilityLabel={`${label}, hours and minutes`}
+            value={toWheel(seconds)}
+            mode="countdown"
+            display="spinner"
+            minuteInterval={1}
+            themeVariant={theme === 'paper' ? 'light' : 'dark'}
+            textColor={c.ink}
+            onValueChange={(_, date) => date && onChange(fromWheel(date, seconds))}
+          />
+          {seconds != null ? <Button kind="text" title="Make it untimed" onPress={() => onChange(null)} /> : null}
+        </View>
       ) : null}
-      {seconds != null && open ? <Button kind="text" title="Make it untimed" onPress={() => onChange(null)} style={{ alignSelf: 'flex-start' }} /> : null}
       {hint ? <Text variant="caption">{hint}</Text> : null}
     </View>
   );
