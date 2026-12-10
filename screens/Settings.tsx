@@ -79,7 +79,7 @@ export default function Settings() {
         <Text variant="label">Default pages per lap</Text>
         <Segments label="Default pages per lap" options={LAP_SIZES.map((n) => [n, String(n)])} value={lib.settings.lap_pages} onChange={(n) => act((db) => setLapPages(db, n))} />
         <View>
-          <Row onPress={() => router.push('/goals')} label="Reading goals" chevron>
+          <Row onPress={() => router.push('/goals?edit=1')} label="Reading goals" chevron>
             <Text>Goals</Text>
             <Text variant="caption">
               {goals.books_year || goals.pages_day
