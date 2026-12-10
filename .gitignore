@@ -7,3 +7,9 @@ expo-env.d.ts
 *.log
 .DS_Store
 .preview/
+
+# CI reports (written by .github/scripts and .maestro/run.sh)
+e2e-results/
+checks-report/
+typecheck.txt
+jest-results.json
