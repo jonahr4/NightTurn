@@ -10,7 +10,7 @@ geometry can be written out as SVG. Writes:
   assets/favicon.png      96 x 96
   appstore/icon/<variant>.png and .svg   each variant, so the choice can be revisited
   appstore/icon/sheet.png                all variants side by side, at large and home-screen sizes
-  appstore/icon/gallery-round2.png, gallery-round3.png   the later rounds, labelled
+  appstore/icon/gallery-round2.png, -round3.png, -round4.png   the later rounds, labelled
 
 The shipped icon is CHOSEN below. To switch, change CHOSEN and run again.
 """
@@ -340,6 +340,39 @@ ROUND3 = {
 }
 
 
+# ---- round 4 (Dec 10 feedback on #21): D4 exactly, with its crescent turned clockwise in steps.
+# The moon turns about its own centre (the centre of the full disc), so it stays in the same
+# place behind the book; only the bite moves round. Book, size and colours are D4's.
+
+def rotate(path, degrees, ox, oy):
+    """Rotate about (ox, oy); positive is clockwise on screen (y runs down)."""
+    a = math.radians(degrees)
+    c, s = math.cos(a), math.sin(a)
+    return [(seg[0],) + tuple((ox + (x - ox) * c - (y - oy) * s, oy + (x - ox) * s + (y - oy) * c)
+                              for x, y in seg[1:]) for seg in path]
+
+
+def d4_turned(degrees):
+    def build():
+        r, fullness, cy = 236, 0.55, 440  # D4
+        moon = rising_moon(r, fullness, cy)
+        # rising_moon draws the disc centred on (0, cy), then slides it sideways; undo the slide
+        # to find the disc's centre
+        r2 = r * 0.96
+        d = fullness * 2 * r - r + r2
+        a = math.radians(-32)
+        x0, _, x1, _ = bounds([(crescent(0, cy, r, d * math.cos(a), d * math.sin(a), r2), ACCENT)])
+        ox = 505 - (x0 + x1) / 2
+        return [(rotate(moon, degrees, ox, cy), ACCENT)] + tall_book()
+    return build
+
+
+ROUND4 = {
+    f"crescent-e{deg}": (f"E {deg}\u00b0", f"D4 with the crescent turned {deg}\u00b0 clockwise.", d4_turned(deg))
+    for deg in (10, 20, 30, 45, 60)
+}
+
+
 VARIANTS = {
     "moon-over-book": ("Moon over the book", "An open book with an orange crescent above it. The most literal: reading, at night.", moon_over_book),
     "moonrise": ("Moonrise", "Book and light: a full orange moon, or a reading lamp, rising behind the open pages.", moonrise),
@@ -495,6 +528,36 @@ def gallery_round3(path):
     out.save(path)
 
 
+def gallery_round4(path):
+    """Set E beside D4 at 0 degrees."""
+    from PIL import ImageFont
+    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia.ttf", 22)
+    head = ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", 26)
+    e = [(ROUND4[n][0], ROUND4[n][2]) for n in ROUND4]
+    rows = [
+        ("Reference: D4 (0\u00b0)  |  E. D4's crescent turned clockwise", [("D4  0\u00b0", ROUND3["crescent-d4"][2])] + e[:2]),
+        ("", e[2:]),
+    ]
+    big, small, pad, label, title = 240, 60, 36, 40, 48
+    cols = max(len(r[1]) for r in rows)
+    W = pad + cols * (big + small + pad * 2)
+    row_h = title + big + label + pad
+    out = Image.new("RGB", (W, pad + len(rows) * row_h), rgb("#E8E2D4"))
+    d = ImageDraw.Draw(out)
+    for r, (heading, items) in enumerate(rows):
+        y = pad + r * row_h
+        d.text((pad, y), heading, font=head, fill=rgb(BG))
+        for i, (name, build) in enumerate(items):
+            x = pad + i * (big + small + pad * 2)
+            icon = render(build(), 1024, 1024, BG)
+            b = mask(icon.resize((big, big), Image.LANCZOS), big * 0.225)
+            out.paste(b, (x, y + title), b)
+            sm = mask(icon.resize((small, small), Image.LANCZOS), small * 0.225)
+            out.paste(sm, (x + big + pad // 2, y + title + big - small), sm)
+            d.text((x, y + title + big + 8), name, font=font, fill=rgb("#3A342C"))
+    out.save(path)
+
+
 def main():
     out = ROOT / "assets"
     variants = ROOT / "appstore" / "icon"
@@ -514,12 +577,17 @@ def main():
         render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
         (variants / f"{name}.svg").write_text(svg(art))
     gallery_round3(variants / "gallery-round3.png")
+    for name, (_, _, build) in ROUND4.items():
+        art = build()
+        render(art, 1024, 1024, BG).convert("RGB").save(variants / f"{name}.png")
+        (variants / f"{name}.svg").write_text(svg(art))
+    gallery_round4(variants / "gallery-round4.png")
 
-    art = {**VARIANTS, **ROUND2, **ROUND3}[CHOSEN][2]()
+    art = {**VARIANTS, **ROUND2, **ROUND3, **ROUND4}[CHOSEN][2]()
     render(art, 1024, 1024, BG).convert("RGB").save(out / "icon.png")
     render(art, 1024, 672, None, scale=1.0, centre=True).save(out / "splash-icon.png")
     render(art, 96, 96, BG).convert("RGB").save(out / "favicon.png")
-    print("wrote assets/icon.png, splash-icon.png, favicon.png and", len(VARIANTS) + len(ROUND2) + len(ROUND3), "variants in appstore/icon/")
+    print("wrote assets/icon.png, splash-icon.png, favicon.png and", len(VARIANTS) + len(ROUND2) + len(ROUND3) + len(ROUND4), "variants in appstore/icon/")
 
 
 if __name__ == "__main__":
