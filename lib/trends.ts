@@ -74,16 +74,72 @@ export function frequency(sessions: Session[], today = dayOf()) {
   return { nights: new Set(sessions.filter((l) => l.date >= from && l.date <= today).map((l) => l.date)).size, span };
 }
 
-/** Earliest timed sessions against the latest ones, never overlapping. */
+/** Oldest first by the day read; sessions on the same day in the order they were logged. A copy. */
+export const chronological = (sessions: Session[]) =>
+  [...sessions].sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+
+/** Book ids in the order they first appear. */
+const booksIn = (list: Session[]) => [...new Set(list.map((l) => l.book_id))];
+
+/**
+ * The earliest timed sessions against the latest ones, across every book, never overlapping:
+ * k is half the timed sessions, rounded down, capped at five. With an odd count the middle
+ * one sits out. Each side's pace is its total seconds over its total pages.
+ */
 export function thenNow(sessions: Session[]) {
-  const list = sessions.filter(isTimed);
+  const list = chronological(sessions.filter(isTimed));
   const k = Math.min(5, Math.floor(list.length / 2));
   if (!k) return null;
   const early = list.slice(0, k);
   const late = list.slice(-k);
   const then = secondsPerPage(early)!;
   const now = secondsPerPage(late)!;
-  return { k, then, now, change: speedChange(then, now), thenDay: early[0].date, nowDay: late[late.length - 1].date };
+  const thenBooks = booksIn(early);
+  const nowBooks = booksIn(late);
+  const sameBooks = thenBooks.length === nowBooks.length && thenBooks.every((b) => nowBooks.includes(b));
+  return {
+    k,
+    then,
+    now,
+    change: speedChange(then, now),
+    early,
+    late,
+    thenDay: early[0].date,
+    thenEnd: early[k - 1].date,
+    nowStart: late[0].date,
+    nowDay: late[k - 1].date,
+    thenBooks,
+    nowBooks,
+    sameBooks,
+  };
+}
+
+export type BookTrend = {
+  /** Timed sessions in this book. */
+  sessions: number;
+  /** Sessions on each side; 0 when there is only one. */
+  k: number;
+  then: number | null;
+  now: number | null;
+  change: number | null;
+  /** The most days between two sessions of this book in a row, timed or not. */
+  longestBreak: number;
+};
+
+/**
+ * One book's own timed sessions, its first half against its second half by the day read (the
+ * middle one sits out on an odd count). Other books read at the same time never mix in.
+ */
+export function bookTrend(sessions: Session[], bookId: string): BookTrend | null {
+  const all = chronological(sessions.filter((l) => l.book_id === bookId));
+  const mine = all.filter(isTimed);
+  if (!mine.length) return null;
+  const k = Math.floor(mine.length / 2);
+  const then = k ? secondsPerPage(mine.slice(0, k)) : null;
+  const now = k ? secondsPerPage(mine.slice(-k)) : null;
+  let longestBreak = 0;
+  for (let i = 1; i < all.length; i++) longestBreak = Math.max(longestBreak, daysBetween(all[i - 1].date, all[i].date));
+  return { sessions: mine.length, k, then, now, change: speedChange(then, now), longestBreak };
 }
 
 /** Every time the best average pace was beaten, oldest first (sessions of 5+ pages, as in records). */
