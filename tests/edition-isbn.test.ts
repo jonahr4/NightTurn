@@ -20,7 +20,7 @@ describe('readTypedIsbn', () => {
   });
 
   test('an ISBN-10 becomes its ISBN-13', () => {
-    expect(readTypedIsbn('0-345-53978-0')).toBe('9780345539786');
+    expect(readTypedIsbn('0-345-53978-8')).toBe('9780345539786');
   });
 
   test('a typo in the check digit is refused in plain words', () => {

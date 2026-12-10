@@ -135,7 +135,15 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     return { ...c, isbn, edition: ed?.key || c.edition, pages: ed?.pages || c.pages, coverId: ed?.coverId || c.coverId, publisher: ed?.publisher || '' };
   }
 
-  return { query, detail, editions, byIsbn };
+  /** One printed edition by its ISBN, and the work it belongs to. */
+  async function editionByIsbn(isbn: string): Promise<{ work: string; edition: Edition } | null> {
+    const raw = await json(`${OL}/isbn/${isbn}.json`, 720 * HOUR);
+    const edition = toEdition(raw);
+    if (!edition) return null;
+    return { work: /OL\d+W/.exec(raw.works?.[0]?.key || '')?.[0] || '', edition: { ...edition, isbn: edition.isbn || isbn } };
+  }
+
+  return { query, detail, editions, byIsbn, editionByIsbn };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;
