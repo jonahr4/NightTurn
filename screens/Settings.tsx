@@ -6,6 +6,7 @@ import { Button, Segments } from '../components/controls';
 import { Row, Screen, Section } from '../components/layout';
 import { Wordmark } from '../components/Mark';
 import { Text } from '../components/Text';
+import { backupLine, backupStatus, markBackedUp } from '../lib/backup';
 import { readCoverData, saveCoverData } from '../lib/covers';
 import { libraryCSV, notesMarkdown, sessionsCSV } from '../lib/csv';
 import { dayOf } from '../lib/dates';
@@ -32,12 +33,14 @@ export default function Settings() {
   const [imported, setImported] = useState<Notice>(null);
   const { goals } = lib.settings;
   const mark = benchmarkOf(lib);
-  const name = (kind: string, ext: string) => `marginalia-${kind}-${dayOf()}.${ext}`;
+  const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
 
-  const share = async (file: string, content: () => string, mime: string, uti: string) => {
+  const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
+  const share = async (file: string, content: () => string, mime: string, uti: string, full = false) => {
     setExported(null);
     try {
       await shareText(file, content(), mime, uti);
+      if (full) act((db) => markBackedUp(db));
     } catch (e) {
       setExported({ text: e instanceof Error ? e.message : String(e), bad: true });
     }
@@ -110,8 +113,11 @@ export default function Settings() {
           kind="primary"
           icon="share"
           title="Export everything (JSON)"
-          onPress={() => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json')}
+          onPress={() => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json', true)}
         />
+        <Text variant="caption" color={backup.remind ? 'accent' : 'dim'}>
+          {backupLine(backup)}
+        </Text>
         <Button title="Sessions as CSV" onPress={() => share(name('sessions', 'csv'), () => sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')} />
         <Button title="Library as CSV" onPress={() => share(name('library', 'csv'), () => libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')} />
         <Button title="Notes and quotes as Markdown" onPress={() => share(name('notes', 'md'), () => notesMarkdown(useStore.getState().lib), 'text/markdown', 'net.daringfireball.markdown')} />
@@ -119,7 +125,7 @@ export default function Settings() {
       </Section>
 
       <Section title="Bring data in" note="Importing the same file twice adds nothing the second time.">
-        <Button icon="import" title="Import a Marginalia backup (JSON)" onPress={fromBackup} />
+        <Button icon="import" title="Import a backup (JSON)" onPress={fromBackup} />
         <Button icon="import" title="Import from Goodreads (CSV)" onPress={fromGoodreads} />
         <Text variant="caption">In Goodreads: My Books, Import and export, Export library. Books you already have are left as they are. Reviews become notes.</Text>
         {imported ? (
@@ -143,7 +149,7 @@ export default function Settings() {
         </View>
         <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.lg }}>
           <Wordmark />
-          <Text variant="caption">Notes from the edge of the page.</Text>
+          <Text variant="caption">For the pages you turn at night.</Text>
         </View>
       </Section>
     </Screen>

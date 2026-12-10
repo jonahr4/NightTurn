@@ -74,7 +74,7 @@ use the preview build from step 5.
 | Name | `LISTING.md`, App name |
 | Primary language | English (U.S.) |
 | Bundle ID | `com.jonahrothman.marginalia` |
-| SKU | `marginalia-ios` |
+| SKU | `marginalia-ios` (never shown to customers; keeping the old name is fine, and it cannot be changed after the app record exists) |
 
 If `eas submit` already created it, check these instead.
 

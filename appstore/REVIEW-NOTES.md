@@ -13,7 +13,7 @@ First name, last name, phone and email: yours. They go to Apple only and are not
 Limit 4000 bytes. Draft: **1733**. Paste into App Review Information, Notes.
 
 ```
-Marginalia is a private reading timer and book log. No sign-in, account, demo credentials, purchases or ads. All data is stored on the device. A new install starts empty.
+NightTurn is a private reading timer and book log. No sign-in, account, demo credentials, purchases or ads. All data is stored on the device. A new install starts empty.
 
 Core loop, about two minutes, works offline:
 

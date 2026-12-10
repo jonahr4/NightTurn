@@ -7,7 +7,7 @@ export default function SiteScreen() {
   const path = usePathname();
   if (path === '/') return <Landing />;
   return (
-    <Page title="Marginalia for iPhone">
+    <Page title="NightTurn for iPhone">
       <H1>That part lives in the iPhone app.</H1>
       <P>Your library is kept on your phone, so there is nothing to show here.</P>
       <P>

@@ -81,6 +81,8 @@ export type Settings = {
   theme: ThemeName;
   /** Only used when theme is 'custom'. */
   custom?: CustomLook;
+  /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
+  backup?: { last: string; snoozed: string };
 };
 
 export type BaseTheme = 'night' | 'ember' | 'paper';
