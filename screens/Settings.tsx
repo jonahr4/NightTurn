@@ -30,7 +30,7 @@ export default function Settings() {
   const [imported, setImported] = useState<Notice>(null);
   const { goals } = lib.settings;
   const mark = benchmarkOf(lib);
-  const name = (kind: string, ext: string) => `marginalia-${kind}-${dayOf()}.${ext}`;
+  const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
 
   const share = async (file: string, content: () => string, mime: string, uti: string) => {
     setExported(null);
@@ -109,7 +109,7 @@ export default function Settings() {
       </Section>
 
       <Section title="Bring data in" note="Importing the same file twice adds nothing the second time.">
-        <Button icon="import" title="Import a Marginalia backup (JSON)" onPress={fromBackup} />
+        <Button icon="import" title="Import a backup (JSON)" onPress={fromBackup} />
         <Button icon="import" title="Import from Goodreads (CSV)" onPress={fromGoodreads} />
         <Text variant="caption">In Goodreads: My Books, Import and export, Export library. Books you already have are left as they are. Reviews become notes.</Text>
         {imported ? (
@@ -133,7 +133,7 @@ export default function Settings() {
         </View>
         <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.lg }}>
           <Wordmark />
-          <Text variant="caption">Notes from the edge of the page.</Text>
+          <Text variant="caption">For the pages you turn at night.</Text>
         </View>
       </Section>
     </Screen>
