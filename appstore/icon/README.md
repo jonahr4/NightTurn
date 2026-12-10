@@ -1,12 +1,14 @@
 # App icon
 
+**Shipped: `crescent-final`** (locked Dec 10, see the end of this file).
+
 Drawn by `scripts/make-icons.py` (Pillow only). Change `CHOSEN` there and run it again to
 switch the shipped icon; it rewrites `assets/icon.png`, `assets/splash-icon.png` and
 `assets/favicon.png`.
 
 | Variant | Idea |
 |---|---|
-| `moon-over-book` (shipped) | An open book with an orange crescent above it. The most literal: reading, at night. Holds up at home-screen size. |
+| `moon-over-book` (shipped until Dec 10) | An open book with an orange crescent above it. The most literal: reading, at night. Holds up at home-screen size. |
 | `moonrise` | Book and light: a full orange moon, or a lamp, rising behind the open pages. Warmer, but the half disc can read as a sunrise. |
 | `night-cover` | A book face on with a crescent cut into the cover and an orange ribbon bookmark. Distinctive, but can read as a journal or notes app. |
 
@@ -60,3 +62,10 @@ shows them beside D4 at 0°.
 | `crescent-e30` | 30° | Still a crescent, but the lower horn starts to tuck behind the right page. |
 | `crescent-e45` | 45° | Borderline: the lower horn is hidden, it reads more as a dome with a scoop. |
 | `crescent-e60` | 60° | Past the line: a half disc with a notch. Kept to show where it stops working. |
+
+## Final (Dec 10, locked on #21)
+
+`crescent-final` is the shipped icon: D5's moon size, turned 10° clockwise about the centre of its
+own disc (the same turn as E10), on variant 2's book, same palette. `CHOSEN` is set to it, so
+`assets/icon.png`, `assets/splash-icon.png` and `assets/favicon.png` are drawn from it.
+`gallery-final.png` shows it beside D5 (its size) and E10 (its turn).
