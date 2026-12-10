@@ -2,15 +2,19 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Button, Field, Segments } from '../components/controls';
 import { BookPicker, PageField, pageValue, readPage } from '../components/forms';
-import { Empty, Sheet } from '../components/layout';
+import { View } from 'react-native';
+import { Cover } from '../components/Cover';
+import { Empty, Figures, Meter, Section, Sheet } from '../components/layout';
+import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useAttempt } from '../hooks';
 import { startTimer } from '../lib/actions';
-import { clock } from '../lib/format';
+import { clock, parsePage, plural } from '../lib/format';
 import { readTotal } from '../lib/pages';
 import { useLib, useLive } from '../lib/store';
 import { averagePace, currentBooks } from '../lib/stats';
 import { LAP_SIZES, type Book } from '../lib/types';
+import { radius, space, useColors } from '../theme';
 
 export default function Start() {
   const lib = useLib();
@@ -63,10 +67,12 @@ function StartForm({ book, choices, onChoose, fixed }: { book: Book; choices: Bo
       router.replace('/timer');
     });
 
+  const fromPage = parsePage(from.text, from.unit, totalNumber);
+  const left = totalNumber && fromPage !== null ? Math.max(0, totalNumber - fromPage) : null;
+
   return (
     <Sheet
       title="Start reading"
-      subtitle={picking ? undefined : `${book.title}${book.author ? ` by ${book.author}` : ''}`}
       footer={
         <>
           {error ? (
@@ -78,22 +84,76 @@ function StartForm({ book, choices, onChoose, fixed }: { book: Book; choices: Bo
         </>
       }
     >
-      {picking ? (
-        <BookPicker books={choices} value={book.id} onChange={onChoose} />
-      ) : choices.length > 1 ? (
-        <Button kind="text" title="Read a different book" onPress={() => setPicking(true)} style={{ alignSelf: 'flex-start' }} />
-      ) : null}
-      <Field
-        label={estimated ? 'Pages in your copy' : book.total_pages ? 'Pages in your copy' : 'How many pages is it? (optional)'}
-        value={total}
-        onChangeText={setTotal}
-        keyboardType="number-pad"
-        hint={estimated ? 'The catalogue guessed this. Check it against your book.' : book.total_pages ? 'Change it if your edition is longer or shorter.' : 'Used for progress and finish estimates.'}
-      />
-      <PageField label="Starting from" value={from} onChange={setFrom} total={totalNumber} />
-      <Text variant="label">Pages per lap</Text>
-      <Segments label="Pages per lap" options={LAP_SIZES.map((n) => [n, String(n)])} value={size} onChange={setSize} />
-      <Text color="dim">{pace ? `Time to beat per lap: ${clock(pace * size)}.` : 'This session sets your first pace.'}</Text>
+      {picking ? <BookPicker books={choices} value={book.id} onChange={onChoose} /> : null}
+      <Tonight book={book} onChange={!picking && choices.length > 1 ? () => setPicking(true) : undefined} />
+
+      <Section title="Where you are" first>
+        <PageField label="Starting from" value={from} onChange={setFrom} total={totalNumber} />
+        <Field
+          label={book.total_pages || estimated ? 'Pages in your copy' : 'How many pages is it? (optional)'}
+          value={total}
+          onChangeText={setTotal}
+          keyboardType="number-pad"
+          hint={estimated ? 'The catalogue guessed this. Check it against your book.' : book.total_pages ? 'Change it if your edition is longer or shorter.' : 'Used for progress and finish estimates.'}
+        />
+      </Section>
+
+      <Section title="Laps" note="The timer marks each one as you read.">
+        <Segments label="Pages per lap" options={LAP_SIZES.map((n) => [n, `${n} pages`])} value={size} onChange={setSize} />
+        {pace ? (
+          <Figures
+            items={[
+              { label: 'Time to beat each lap', value: clock(pace * size) },
+              ...(left ? [{ label: 'To the last page', value: plural(Math.ceil(left / size), 'lap') }] : []),
+            ]}
+          />
+        ) : (
+          <Text color="dim">This session sets your first pace. After it, each lap has a time to beat.</Text>
+        )}
+      </Section>
     </Sheet>
+  );
+}
+
+/** The book you're about to read, as the object it is. */
+function Tonight({ book, onChange }: { book: Book; onChange?: () => void }) {
+  const c = useColors();
+  const body = (
+    <>
+      <Cover book={book} size="m" />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="heading" numberOfLines={2}>
+          {book.title}
+        </Text>
+        {book.author ? (
+          <Text variant="caption" numberOfLines={1}>
+            {book.author}
+          </Text>
+        ) : null}
+        {book.total_pages ? (
+          <View style={{ gap: space.xs, marginTop: space.xs }}>
+            <Meter value={book.current_page} max={book.total_pages} label={`${book.title} progress`} track={c.line} />
+            <Text variant="caption">{book.current_page ? `Bookmark at page ${book.current_page} of ${book.total_pages}` : `${book.total_pages} pages, not started`}</Text>
+          </View>
+        ) : book.current_page ? (
+          <Text variant="caption">Bookmark at page {book.current_page}</Text>
+        ) : null}
+      </View>
+      {onChange ? (
+        <Text variant="label" color="accent">
+          Change
+        </Text>
+      ) : null}
+    </>
+  );
+  const style = { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.panel, backgroundColor: c.raised } as const;
+  return onChange ? (
+    <Press onPress={onChange} scale={0.985} accessibilityLabel={`${book.title}. Read a different book`} style={style}>
+      {body}
+    </Press>
+  ) : (
+    <View style={style} accessible accessibilityLabel={`${book.title}${book.author ? ` by ${book.author}` : ''}`}>
+      {body}
+    </View>
   );
 }
