@@ -12,7 +12,8 @@
     "preview:app": "node scripts/preview.mjs",
     "export:web": "expo export -p web",
     "appstore:screenshots": "node scripts/appstore-screenshots.mjs",
-    "appstore:mockups": "node scripts/appstore-mockups.mjs"
+    "appstore:mockups": "node scripts/appstore-mockups.mjs",
+    "appstore:package": "node scripts/appstore-package.mjs"
   },
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",

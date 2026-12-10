@@ -7,3 +7,4 @@ expo-env.d.ts
 *.log
 .DS_Store
 .preview/
+appstore/package/raw/video/
