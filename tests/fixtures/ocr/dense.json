@@ -1,0 +1,256 @@
+{
+"source": "Apple Vision (VNRecognizeTextRequest, accurate) on a rendered page, macOS 26",
+"truth": 410,
+"lines": [
+{
+"text": "JANE AUSTEN",
+"confidence": 1,
+"box": {
+"x": 0.4348,
+"y": 0.0494,
+"h": 0.0103,
+"w": 0.1284
+}
+},
+{
+"text": "know that I am thinking of his marrying one of them.\" 'Is that his design in settling here?\" \"De-",
+"confidence": 1,
+"box": {
+"y": 0.0856,
+"x": 0.1014,
+"w": 0.824,
+"h": 0.0178
+}
+},
+{
+"text": "sign! Nonsense, how can you talk so! But it is very likely that he may fall in love with one of them,",
+"confidence": 1,
+"box": {
+"y": 0.1059,
+"w": 0.8489,
+"h": 0.0162,
+"x": 0.0745
+}
+},
+{
+"text": "and therefore you must visit him as soon as he comes.\" \"I see no occasion for that. You and the girls",
+"confidence": 1,
+"box": {
+"h": 0.016,
+"w": 0.8489,
+"x": 0.0745,
+"y": 0.1235
+}
+},
+{
+"text": "may go, or you may send them by themselves, which perhaps will be still better, for as you are as",
+"confidence": 1,
+"box": {
+"w": 0.8489,
+"h": 0.0175,
+"x": 0.0745,
+"y": 0.1424
+}
+},
+{
+"text": "handsome as any of them, Mr. Bingley may like",
+"confidence": 1,
+"box": {
+"w": 0.4079,
+"h": 0.016,
+"x": 0.0745,
+"y": 0.1613
+}
+},
+{
+"text": "you the best of the party.\" \"My dear, you flatter me. I certainly have had my share of beauty, but",
+"confidence": 1,
+"box": {
+"w": 0.824,
+"h": 0.0174,
+"y": 0.1788,
+"x": 0.0994
+}
+},
+{
+"text": "I do not pretend to be anything extraordinary now. When a woman has five grown-up daughters,",
+"confidence": 1,
+"box": {
+"w": 0.8489,
+"x": 0.0745,
+"y": 0.1977,
+"h": 0.0176
+}
+},
+{
+"text": "she ought to give over thinking of her own beauty.\" 'In such cases, a woman has not often much",
+"confidence": 1,
+"box": {
+"w": 0.849,
+"h": 0.0209,
+"y": 0.2124,
+"x": 0.0745
+}
+},
+{
+"text": "beauty to think of.\" \"But, my dear, you must indeed go and see Mr. Bingley when he comes into the",
+"confidence": 1,
+"box": {
+"h": 0.0174,
+"x": 0.0745,
+"y": 0.2326,
+"w": 0.8489
+}
+},
+{
+"text": "neighbourhood.\" \"It is more than I engage for, I assure you.\" \"But consider your daughters.",
+"confidence": 1,
+"box": {
+"x": 0.0745,
+"y": 0.25,
+"h": 0.0191,
+"w": 0.7785
+}
+},
+{
+"text": "Only think what an establishment it would be for one of them. Sir William and Lady Lucas are",
+"confidence": 1,
+"box": {
+"w": 0.8219,
+"x": 0.1014,
+"y": 0.2703,
+"h": 0.0161
+}
+},
+{
+"text": "determined to go, merely on that account, for in general, you know, they visit no newcomers.",
+"confidence": 1,
+"box": {
+"y": 0.2877,
+"h": 0.0161,
+"x": 0.0766,
+"w": 0.8489
+}
+},
+{
+"text": "Indeed you must go, for it will be impossible for us to visit him if you do not.\" \"You are over-",
+"confidence": 1,
+"box": {
+"w": 0.8489,
+"x": 0.0745,
+"y": 0.3067,
+"h": 0.0175
+}
+},
+{
+"text": "scrupulous, surely. I dare say Mr. Bingley will be very glad to see you; and I will send a few lines by",
+"confidence": 1,
+"box": {
+"x": 0.0745,
+"y": 0.3241,
+"w": 0.8489,
+"h": 0.0174
+}
+},
+{
+"text": "you to assure him of my hearty consent to his marrying whichever he chooses",
+"confidence": 1,
+"box": {
+"w": 0.6605,
+"h": 0.016,
+"y": 0.343,
+"x": 0.0745
+}
+},
+{
+"text": "of the girls; though I must throw in a good word for my little Lizzy.\" \"I desire you will do no",
+"confidence": 1,
+"box": {
+"h": 0.0175,
+"w": 0.8219,
+"x": 0.1014,
+"y": 0.3605
+}
+},
+{
+"text": "such thing. Lizzy is not a bit better than the others; and I am sure she is not half so handsome as",
+"confidence": 1,
+"box": {
+"y": 0.3808,
+"w": 0.8489,
+"x": 0.0745,
+"h": 0.016
+}
+},
+{
+"text": "Jane, nor half so good-humoured as Lydia. But you are always giving her the preference.\" \"They",
+"confidence": 1,
+"box": {
+"h": 0.0174,
+"x": 0.0745,
+"y": 0.3983,
+"w": 0.8489
+}
+},
+{
+"text": "have none of them much to recommend them,\" replied he; \"they are all silly and ignorant like other",
+"confidence": 1,
+"box": {
+"w": 0.8489,
+"y": 0.4157,
+"x": 0.0745,
+"h": 0.0175
+}
+},
+{
+"text": "girls; but Lizzy has something more of quickness than her sisters.\" \"Mr. Bennet,",
+"confidence": 1,
+"box": {
+"w": 0.6812,
+"x": 0.0745,
+"h": 0.016,
+"y": 0.4346
+}
+},
+{
+"text": "how can you abuse your own children in such a way? You take delight in vexing me. You have no",
+"confidence": 1,
+"box": {
+"y": 0.4534,
+"h": 0.0161,
+"w": 0.8219,
+"x": 0.1014
+}
+},
+{
+"text": "compassion for my poor nerves.\" \"You mistake me, my dear. I have a high respect for your nerves.",
+"confidence": 1,
+"box": {
+"w": 0.8468,
+"y": 0.4708,
+"h": 0.0162,
+"x": 0.0766
+}
+},
+{
+"text": "They are my old friends. I have heard you mention them with",
+"confidence": 1,
+"box": {
+"x": 0.0745,
+"w": 0.5238,
+"h": 0.0161,
+"y": 0.4898
+}
+},
+{
+"text": "8",
+"confidence": 1,
+"box": {
+"y": 0.5262,
+"x": 0.4948,
+"w": 0.0104,
+"h": 0.0102
+}
+}
+]
+}

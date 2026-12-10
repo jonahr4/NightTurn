@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Bars, Columns, LineChart } from '../../components/charts';
-import { Chips } from '../../components/controls';
+import { Chips, Segments } from '../../components/controls';
 import { Figures, Row, Section } from '../../components/layout';
 import { SessionPoint } from '../../components/SessionPoint';
 import { Text } from '../../components/Text';
@@ -13,12 +13,24 @@ import { useLib } from '../../lib/store';
 import { averagePace, records, type Record_ } from '../../lib/stats';
 import { bestProgression, bookPaces, comeback, monthly, secondsPerPage, speedChange, thenNow } from '../../lib/trends';
 import type { Session } from '../../lib/types';
+import { Words } from './Words';
 
 const per10 = (pace: number) => clock(pace * 10);
 const rate = (list: Session[]) => 60 / secondsPerPage(list)!;
 const point = (l: Session, x: number) => ({ id: l.id, x, y: 60 / l.pace!, label: `${shortDate(l.date)}, ${(60 / l.pace!).toFixed(2)} pages a minute` });
 
+/** Pace in pages (as always), or in words a minute for measured books (Beta). */
 export function Speed({ today }: { today: string }) {
+  const [unit, setUnit] = useState<'pages' | 'words'>('pages');
+  return (
+    <>
+      <Segments label="Speed in" options={[['pages', 'Pages'], ['words', 'Words · Beta']]} value={unit} onChange={setUnit} />
+      {unit === 'pages' ? <PagesSpeed today={today} /> : <Words />}
+    </>
+  );
+}
+
+function PagesSpeed({ today }: { today: string }) {
   const lib = useLib();
   const router = useRouter();
   const [pickAll, setPickAll] = useState<string | null>(null);

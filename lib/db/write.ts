@@ -3,6 +3,7 @@
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
 import { LAP_SIZES, SHELVES, type Book, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { cleanWords, type WordsScan } from '../words';
 import { one, run, transaction, type Db } from './driver';
 import { toBook } from './read';
 
@@ -228,10 +229,13 @@ export function deleteBook(db: Db, id: string) {
 
 export type Found = { meta?: BookMeta; cover?: string; total_pages?: number; series?: Series | null; author?: string };
 
-/** Catalogue facts only: history belongs to the reader, never to a lookup. */
+/** Catalogue facts only: history and a words scan belong to the reader, never to a lookup. */
 const catalogMeta = (m: BookMeta | undefined) => {
   const clean = cleanMeta(m);
-  if (clean) delete clean.history;
+  if (clean) {
+    delete clean.history;
+    delete clean.words;
+  }
   return clean;
 };
 
@@ -259,6 +263,8 @@ export function setEdition(db: Db, id: string, chosen: Found) {
     let next: BookMeta = catalogMeta(chosen.meta) || {};
     if (next.work && book.meta?.work === next.work) next = { ...book.meta, ...next };
     if (book.meta?.history) next.history = book.meta.history;
+    // Measured from the reader's own copy, so it stays with the book whatever edition is chosen.
+    if (book.meta?.words) next.words = book.meta.words;
     delete next.pages_estimated;
     if (chosen.cover) book.cover = cleanCover(chosen.cover) || book.cover;
     if (chosen.total_pages) {
@@ -272,6 +278,20 @@ export function setEdition(db: Db, id: string, chosen: Found) {
     } else if (book.meta?.pages_estimated) next.pages_estimated = true;
     book.series = cleanSeries(chosen.series) ?? book.series;
     if (Object.keys(next).length) book.meta = next;
+    saveBook(db, book);
+  });
+}
+
+/** Save a book's words-a-page scan, replacing any before it. null removes it. */
+export function setWords(db: Db, id: string, scan: WordsScan | null) {
+  transaction(db, () => {
+    const book = getBook(db, id);
+    const words = scan ? cleanWords(scan) : undefined;
+    need(!scan || words, 'That scan has no usable pages.');
+    const meta: BookMeta = { ...book.meta };
+    if (words) meta.words = words;
+    else delete meta.words;
+    book.meta = Object.keys(meta).length ? meta : undefined;
     saveBook(db, book);
   });
 }

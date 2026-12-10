@@ -1,5 +1,6 @@
 // Validation and normalisation shared by every way data gets in.
 import { isDay } from './dates';
+import { cleanWords } from './words';
 import type { BookHistory, BookMeta, Series, Split } from './types';
 
 export function need(ok: unknown, message: string): asserts ok {
@@ -46,6 +47,7 @@ export function cleanMeta(m: any): BookMeta | undefined {
   put('series_key', olKey(m.series_key, 'L'));
   put('pages_estimated', m.pages_estimated === true);
   put('checked', isDay(m.checked) ? m.checked : '');
+  put('words', cleanWords(m.words));
   return Object.keys(out).length ? (out as BookMeta) : undefined;
 }
 
