@@ -1,8 +1,9 @@
 // The pages of your copy: type them, or take them from your edition by ISBN or from the list.
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Platform, View } from 'react-native';
 import { Button, Field, IconButton } from '../components/controls';
+import { Cover } from '../components/Cover';
 import { Editions } from '../components/Editions';
 import { PageField, pageValue, readPage, readWhole } from '../components/forms';
 import { Row, Section, Sheet } from '../components/layout';
@@ -12,6 +13,7 @@ import { useAttempt, useClose } from '../hooks';
 import type { Edition } from '../lib/catalog';
 import { updateBook } from '../lib/db/write';
 import { cardOf, readTypedIsbn } from '../lib/editions';
+import { takeScanned } from '../lib/scanned';
 import { haptic } from '../lib/haptics';
 import { applyEdition, catalog } from '../lib/library';
 import { act, useBook, useStore } from '../lib/store';
@@ -48,10 +50,10 @@ function Form({ book }: { book: Book }) {
       close();
     });
 
-  const find = async () => {
+  const find = async (typed = isbn) => {
     let digits: string;
     try {
-      digits = readTypedIsbn(isbn);
+      digits = readTypedIsbn(typed);
     } catch (e) {
       setLookup({ state: 'problem', message: (e as Error).message });
       return;
@@ -64,6 +66,18 @@ function Form({ book }: { book: Book }) {
       setLookup({ state: 'problem', message: (e as Error).message });
     }
   };
+
+  // Back from the barcode scanner: put the ISBN in the field and look that edition up.
+  useFocusEffect(
+    useCallback(() => {
+      const scanned = takeScanned();
+      if (scanned) {
+        setIsbn(scanned);
+        void find(scanned);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
 
   const use = async (work: string, edition: Edition) => {
     setLookup({ state: 'busy' });
@@ -101,7 +115,6 @@ function Form({ book }: { book: Book }) {
       <PageField label="Current page" value={current} onChange={setCurrent} total={Number(total) || 0} />
 
       <Section title="Your edition" note="Take the page count from the printing you own.">
-        {/* The camera scan from PR #19 fills this field once that lands. */}
         <Field
           label="ISBN"
           value={isbn}
@@ -109,14 +122,15 @@ function Form({ book }: { book: Book }) {
             setIsbn(t);
             if (lookup.state !== 'busy') setLookup({ state: 'idle' });
           }}
-          onSubmitEditing={find}
+          onSubmitEditing={() => find()}
           returnKeyType="search"
           keyboardType="numbers-and-punctuation"
           autoCorrect={false}
           placeholder="978..."
           hint="By the barcode on the back, or on the copyright page."
-          trailing={<IconButton icon="search" label="Find this edition" filled onPress={find} />}
+          trailing={<IconButton icon="search" label="Find this edition" filled onPress={() => find()} />}
         />
+        {Platform.OS !== 'web' ? <Button icon="barcode" title="Scan the barcode" onPress={() => router.push('/scan')} /> : null}
         {lookup.state === 'busy' ? <Loading label="Looking up that edition" /> : null}
         {lookup.state === 'problem' ? (
           <Text color="bad" accessibilityLiveRegion="polite">
@@ -130,6 +144,12 @@ function Form({ book }: { book: Book }) {
             <Editions list={[lookup.edition]} picked={book.meta?.edition} onPick={(e) => use(lookup.work, e)} />
           </View>
         ) : null}
+        <Row onPress={() => router.push(`/covers/${book.id}`)} label="Change the cover" chevron leading={<Cover book={book} size="s" />}>
+          <Text variant="label" color="ink">
+            Change cover
+          </Text>
+          <Text variant="caption">Pick from the book's official covers</Text>
+        </Row>
         <Row onPress={() => router.push(`/edition/${book.id}`)} label="Browse the editions of this book" chevron>
           <Text variant="label" color="ink">
             Browse the editions

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '../components/controls';
@@ -27,6 +27,7 @@ export default function EditionScreen() {
 
 function Picker({ book }: { book: Book }) {
   const close = useClose();
+  const router = useRouter();
   const [matched, setMatched] = useState<Card | null>(null);
   const [searching, setSearching] = useState(!book.meta?.work);
   const [busy, setBusy] = useState(false);
@@ -66,7 +67,8 @@ function Picker({ book }: { book: Book }) {
     <Sheet title="Edition and cover" subtitle={book.title}>
       {failed ? <Text color="bad">{failed}</Text> : null}
       <View style={{ gap: 8 }}>
-        <Button title="Use an image from Files" onPress={fromFiles} />
+        {book.meta?.work ? <Button title="Change cover" onPress={() => router.replace(`/covers/${book.id}`)} /> : null}
+        <Button kind="text" title="Use an image from Files" onPress={fromFiles} />
         {book.cover ? <Button kind="text" title="Remove the cover" onPress={() => act((db) => updateBook(db, book.id, { cover: '' }))} /> : null}
       </View>
       {busy ? <Loading label="Saving that edition" /> : null}

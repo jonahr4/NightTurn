@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Button, Field, Segments } from '../components/controls';
-import { BookPicker, PageField, pageValue, readPage } from '../components/forms';
-import { View } from 'react-native';
+import { PageField, pageValue, readPage } from '../components/forms';
+import { ScrollView, View } from 'react-native';
 import { Cover } from '../components/Cover';
 import { Empty, Figures, Meter, Section, Sheet } from '../components/layout';
 import { Press } from '../components/Press';
@@ -11,6 +11,7 @@ import { useAttempt } from '../hooks';
 import { startTimer } from '../lib/actions';
 import { clock, parsePage, plural } from '../lib/format';
 import { readTotal } from '../lib/pages';
+import { startChoices } from '../lib/start';
 import { useLib, useLive } from '../lib/store';
 import { averagePace, currentBooks } from '../lib/stats';
 import { LAP_SIZES, type Book } from '../lib/types';
@@ -23,7 +24,7 @@ export default function Start() {
   const params = useLocalSearchParams<{ book?: string }>();
   const [chosen, setChosen] = useState(params.book);
   const book = lib.books.find((b) => b.id === chosen) ?? currentBooks(lib)[0] ?? lib.books[0];
-  const choices = lib.books.filter((b) => b.shelf !== 'read' || b.id === book?.id);
+  const choices = startChoices(lib.books, book?.id);
 
   if (live) {
     return (
@@ -41,19 +42,19 @@ export default function Start() {
       </Sheet>
     );
   }
-  // Keyed by book, so each one starts from its own bookmark. Opened from a book, it is that
-  // book: the picker only appears from a general Start reading, or when asked for.
-  return <StartForm key={book.id} book={book} choices={choices} onChoose={setChosen} fixed={!!params.book && book.id === params.book} />;
+  // Keyed by book, so each one starts from its own bookmark, and every book gets this same layout:
+  // the book card, with Change to pick another from their covers.
+  return <StartForm key={book.id} book={book} choices={choices} onChoose={setChosen} />;
 }
 
-function StartForm({ book, choices, onChoose, fixed }: { book: Book; choices: Book[]; onChoose: (id: string) => void; fixed: boolean }) {
+function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; onChoose: (id: string) => void }) {
   const lib = useLib();
   const router = useRouter();
   const estimated = !!book.meta?.pages_estimated;
   const [total, setTotal] = useState(book.total_pages ? String(book.total_pages) : '');
   const [from, setFrom] = useState(pageValue(book.total_pages && book.current_page >= book.total_pages ? 0 : book.current_page));
   const [size, setSize] = useState(lib.settings.lap_pages);
-  const [picking, setPicking] = useState(!fixed);
+  const [picking, setPicking] = useState(false);
   const { error, attempt } = useAttempt();
   const pace = averagePace(lib.sessions);
   const totalNumber = Number(total) || 0;
@@ -84,8 +85,7 @@ function StartForm({ book, choices, onChoose, fixed }: { book: Book; choices: Bo
         </>
       }
     >
-      {picking ? <BookPicker books={choices} value={book.id} onChange={onChoose} /> : null}
-      <Tonight book={book} onChange={!picking && choices.length > 1 ? () => setPicking(true) : undefined} />
+      {picking ? <CoverPicker books={choices} value={book.id} onChoose={(id) => { onChoose(id); setPicking(false); }} /> : <Tonight book={book} onChange={choices.length > 1 ? () => setPicking(true) : undefined} />}
 
       <Section title="Where you are" first>
         <PageField label="Starting from" value={from} onChange={setFrom} total={totalNumber} />
@@ -154,6 +154,36 @@ function Tonight({ book, onChange }: { book: Book; onChange?: () => void }) {
   ) : (
     <View style={style} accessible accessibilityLabel={`${book.title}${book.author ? ` by ${book.author}` : ''}`}>
       {body}
+    </View>
+  );
+}
+
+/** Your books side by side by their covers. Choosing one goes back to the usual Start view for it. */
+function CoverPicker({ books, value, onChoose }: { books: Book[]; value: string; onChoose: (id: string) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ gap: space.sm }}>
+      <Text variant="label">Which book?</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }}>
+        {books.map((b) => {
+          const now = b.id === value;
+          return (
+            <Press
+              key={b.id}
+              onPress={() => onChoose(b.id)}
+              accessibilityLabel={`${b.title}${b.author ? ` by ${b.author}` : ''}${now ? ', current choice' : ''}`}
+              style={{ width: 104, gap: space.xs, alignItems: 'center', minHeight: 0, minWidth: 0 }}
+            >
+              <View style={{ borderRadius: radius.cover, borderWidth: 2, borderColor: now ? c.accent : 'transparent', padding: 2 }}>
+                <Cover book={b} width={92} />
+              </View>
+              <Text variant="caption" numberOfLines={2} color={now ? 'ink' : 'dim'} style={{ textAlign: 'center' }}>
+                {b.title}
+              </Text>
+            </Press>
+          );
+        })}
+      </ScrollView>
     </View>
   );
 }
