@@ -2,7 +2,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { Button } from '../components/controls';
-import { Cover } from '../components/Cover';
+import { CoverChoice } from '../components/CoverChoice';
 import { Icon } from '../components/Icon';
 import { Sheet } from '../components/layout';
 import { Press } from '../components/Press';
@@ -14,7 +14,7 @@ import { haptic } from '../lib/haptics';
 import { catalog, useOfficialCover } from '../lib/library';
 import { useBook } from '../lib/store';
 import type { Book } from '../lib/types';
-import { radius, space, useColors } from '../theme';
+import { space, useColors } from '../theme';
 
 export default function Covers() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -57,11 +57,9 @@ function Picker({ book }: { book: Book }) {
                     close();
                   }}
                   accessibilityLabel={`${now ? 'Current cover' : 'Cover'}${o.label ? `: ${o.label}` : ''}`}
-                  style={{ width: 96, gap: space.xs, alignItems: 'center', minHeight: 0, minWidth: 0 }}
+                  style={{ width: 100, gap: space.xs, alignItems: 'center', justifyContent: 'flex-start', minHeight: 0, minWidth: 0 }}
                 >
-                  <View style={{ borderRadius: radius.cover, borderWidth: now ? 2 : 0, borderColor: c.accent, padding: now ? 2 : 0 }}>
-                    <Cover book={{ title: book.title, cover: `ol:${o.id}` }} width={now ? 88 : 92} />
-                  </View>
+                  <CoverChoice book={{ title: book.title, cover: `ol:${o.id}` }} current={now} />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     {now ? <Icon name="check" size={12} color={c.accent} /> : null}
                     <Text variant="caption" numberOfLines={2} style={{ textAlign: 'center' }}>

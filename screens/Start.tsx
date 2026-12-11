@@ -4,6 +4,7 @@ import { Button, Field, Segments } from '../components/controls';
 import { PageField, pageValue, readPage } from '../components/forms';
 import { ScrollView, View } from 'react-native';
 import { Cover } from '../components/Cover';
+import { CoverChoice } from '../components/CoverChoice';
 import { Empty, Figures, Meter, Section, Sheet } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -160,7 +161,6 @@ function Tonight({ book, onChange }: { book: Book; onChange?: () => void }) {
 
 /** Your books side by side by their covers. Choosing one goes back to the usual Start view for it. */
 function CoverPicker({ books, value, onChoose }: { books: Book[]; value: string; onChoose: (id: string) => void }) {
-  const c = useColors();
   return (
     <View style={{ gap: space.sm }}>
       <Text variant="label">Which book?</Text>
@@ -172,11 +172,9 @@ function CoverPicker({ books, value, onChoose }: { books: Book[]; value: string;
               key={b.id}
               onPress={() => onChoose(b.id)}
               accessibilityLabel={`${b.title}${b.author ? ` by ${b.author}` : ''}${now ? ', current choice' : ''}`}
-              style={{ width: 104, gap: space.xs, alignItems: 'center', minHeight: 0, minWidth: 0 }}
+              style={{ width: 100, gap: space.xs, alignItems: 'center', justifyContent: 'flex-start', minHeight: 0, minWidth: 0 }}
             >
-              <View style={{ borderRadius: radius.cover, borderWidth: 2, borderColor: now ? c.accent : 'transparent', padding: 2 }}>
-                <Cover book={b} width={92} />
-              </View>
+              <CoverChoice book={b} current={now} />
               <Text variant="caption" numberOfLines={2} color={now ? 'ink' : 'dim'} style={{ textAlign: 'center' }}>
                 {b.title}
               </Text>
