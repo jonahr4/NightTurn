@@ -3,13 +3,13 @@ import { H1, H2, P, Page } from './Page';
 
 export default function Privacy() {
   return (
-    <Page title="Privacy policy: Marginalia">
+    <Page title="Privacy policy: NightTurn">
       <H1>Privacy policy</H1>
       <P dim>Effective December 8, 2026.</P>
-      <P>Marginalia collects no data. All of your reading data is stored only on your device and is never transmitted to us or to anyone else.</P>
+      <P>NightTurn collects no data. All of your reading data is stored only on your device and is never transmitted to us or to anyone else.</P>
 
       <H2>What stays on your device</H2>
-      <P>Your books, reading sessions, lap times, notes, quotes, ratings, goals and settings are kept in a database inside the app on your phone. There are no accounts and there is no Marginalia server.</P>
+      <P>Your books, reading sessions, lap times, notes, quotes, ratings, goals and settings are kept in a database inside the app on your phone. There are no accounts and there is no NightTurn server.</P>
 
       <H2>Who receives your data</H2>
       <P>Nobody. No third party receives your data, and the app contains no analytics, advertising, crash reporting or tracking software.</P>

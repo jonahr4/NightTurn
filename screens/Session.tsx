@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Field } from '../components/controls';
+import { Button } from '../components/controls';
+import { DurationField } from '../components/DurationField';
 import { PageField, pageValue, readPage } from '../components/forms';
 import { Figures, Section, Sheet } from '../components/layout';
 import { NoteRow } from '../components/NoteRow';
@@ -10,7 +11,7 @@ import { useAttempt, useClose } from '../hooks';
 import { confirmDestructive } from '../lib/confirm';
 import { longDate, timeOfClock } from '../lib/dates';
 import { deleteSession, editSession } from '../lib/db/write';
-import { clock, paceText, parseClock, plural } from '../lib/format';
+import { clock, paceText, plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
 import type { Book, Session } from '../lib/types';
@@ -32,13 +33,11 @@ function Detail({ session: s, book }: { session: Session; book: Book }) {
   const { error, attempt } = useAttempt();
   const [from, setFrom] = useState(pageValue(s.start_page));
   const [to, setTo] = useState(pageValue(s.end_page));
-  const [time, setTime] = useState(s.seconds ? clock(s.seconds) : '');
+  const [seconds, setSeconds] = useState<number | null>(s.seconds);
   const notes = lib.notes.filter((n) => n.session_id === s.id);
 
   const save = () =>
     attempt(() => {
-      const seconds = time.trim() ? parseClock(time) : null;
-      if (time.trim() && !seconds) throw new Error('Time looks like 25:30, or 1:05:00.');
       act((db) => editSession(db, s.id, { start_page: readPage(from, book.total_pages, 'From'), end_page: readPage(to, book.total_pages, 'To'), seconds }));
       haptic.tap();
       close();
@@ -84,7 +83,7 @@ function Detail({ session: s, book }: { session: Session; book: Book }) {
       <Section title="Correct it">
         <PageField label="From" value={from} onChange={setFrom} total={book.total_pages} />
         <PageField label="To" value={to} onChange={setTo} total={book.total_pages} />
-        <Field label="Time" value={time} onChangeText={setTime} keyboardType="numbers-and-punctuation" placeholder="Untimed" hint="Minutes:seconds, or h:mm:ss. Empty if untimed." />
+        <DurationField label="Time" seconds={seconds} onChange={setSeconds} hint={s.splits?.length ? 'Changing the time drops the lap splits.' : undefined} />
         {s.splits ? <Text variant="caption">Changing pages or time clears the lap splits.</Text> : null}
         {error ? <Text color="bad">{error}</Text> : null}
         <Button kind="primary" title="Save session" onPress={save} />
