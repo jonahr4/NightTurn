@@ -144,7 +144,7 @@ A production build starts with an empty library. Import a backup from Settings.
 
 ## Naming
 
-The app is called **NightTurn**. The repo, folders, bundle ID (`com.jonahrothman.marginalia`), iCloud container and internal identifiers keep the old name, Marginalia, on purpose.
+The app is called **NightTurn**: bundle ID `com.jonahrothman.nightturn`, iCloud container `iCloud.com.jonahrothman.nightturn`. Some internals keep the old name, Marginalia: the local folder, the `marginalia-sync` module, the on-device database file and the `app` field in backup files. Renaming those would orphan existing data or break old backups.
 
 ---
 

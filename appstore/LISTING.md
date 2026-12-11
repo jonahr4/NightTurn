@@ -21,7 +21,7 @@ Availability of the name has not been checked. If App Store Connect says it is t
 - `NightTurn: Lap Reader` (21)
 
 The name under the icon on the phone stays NightTurn either way. (Renamed from Marginalia on
-2026-12-09: night time plus turning pages. The bundle ID and SKU keep the old name; see `CHECKLIST.md`.)
+2026-12-09: night time plus turning pages. The bundle ID, iCloud container and SKU were renamed to match on 2026-12-11, before anything was registered with Apple.)
 
 ## Subtitle
 
@@ -190,8 +190,8 @@ themes, which makes it 9+.
 
 | Field | Value |
 |---|---|
-| Bundle ID | `com.jonahrothman.marginalia` |
-| SKU | `marginalia-ios` |
+| Bundle ID | `com.jonahrothman.nightturn` |
+| SKU | `nightturn-ios` |
 | Version | `1.0.0` (build number is managed by EAS) |
 | What's New | not asked for a first version |
 | Content rights | "Yes", it shows third-party content (Open Library book details and publishers' cover art). You must confirm you have the right to; see the covers note in `../TO-MACKY-APPSTORE.md`. |
