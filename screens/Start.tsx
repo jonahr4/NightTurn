@@ -15,7 +15,7 @@ import { readTotal } from '../lib/pages';
 import { startChoices } from '../lib/start';
 import { useLib, useLive } from '../lib/store';
 import { averagePace, currentBooks } from '../lib/stats';
-import { LAP_SIZES, type Book } from '../lib/types';
+import { lapChoices, type Book } from '../lib/types';
 import { radius, space, useColors } from '../theme';
 
 export default function Start() {
@@ -100,7 +100,7 @@ function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; o
       </Section>
 
       <Section title="Laps" note="The timer marks each one as you read.">
-        <Segments label="Pages per lap" options={LAP_SIZES.map((n) => [n, `${n} pages`])} value={size} onChange={setSize} />
+        <Segments label="Pages per lap" options={lapChoices(lib.settings.lap_pages).map((n) => [n, `${n} pages`])} value={size} onChange={setSize} />
         {pace ? (
           <Figures
             items={[

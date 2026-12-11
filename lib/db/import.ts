@@ -3,7 +3,7 @@
 import { cleanCover, cleanHistory, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, round2, text, uid } from '../clean';
 import { bookKey, goodreadsBooks } from '../csv';
 import { dayOf, isDay } from '../dates';
-import { LAP_SIZES, SHELVES, type Book, type Library } from '../types';
+import { FONT_NAMES, LAP_MAX, LAP_MIN, SHELVES, type Book, type Library } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { readLibrary } from './read';
 import { addBook, addNote, insertBook, insertSplits, setSetting } from './write';
@@ -138,10 +138,12 @@ export function importLibrary(db: Db, data: any, saveCover?: (name: string, base
     // Settings from a file never replace ones already chosen here.
     const has = (key: string) => !!one(db, 'SELECT 1 AS x FROM settings WHERE key = ?', [key]);
     const s = data.settings ?? {};
-    if (!has('lap_pages') && LAP_SIZES.includes(s.lap_pages)) setSetting(db, 'lap_pages', s.lap_pages);
+    if (!has('lap_pages') && isInt(s.lap_pages, LAP_MIN, LAP_MAX)) setSetting(db, 'lap_pages', s.lap_pages);
     if (!has('goals') && (s.goals?.books_year || s.goals?.pages_day)) setSetting(db, 'goals', { books_year: s.goals.books_year || 0, pages_day: s.goals.pages_day || 0 });
-    if (!has('benchmark') && isInt(s.benchmark?.year, 1950, 3000) && isInt(s.benchmark?.books, 0, 1000)) setSetting(db, 'benchmark', { year: s.benchmark.year, books: s.benchmark.books });
+    if (!has('benchmark') && isInt(s.benchmark?.year, 1950, 3000) && isInt(s.benchmark?.books, 0, 1000)) setSetting(db, 'benchmark', { year: s.benchmark.year, books: s.benchmark.books, ...(s.benchmark.off === true ? { off: true } : {}) });
     if (!has('theme') && ['night', 'ember', 'paper', 'custom'].includes(s.theme)) setSetting(db, 'theme', s.theme);
+    if (!has('font') && FONT_NAMES.includes(s.font)) setSetting(db, 'font', s.font);
+    if (!has('awake') && typeof s.awake === 'boolean') setSetting(db, 'awake', s.awake);
     if (!has('custom') && isLook(s.custom)) setSetting(db, 'custom', { base: s.custom.base, accent: s.custom.accent, text: s.custom.text });
   });
   return result;

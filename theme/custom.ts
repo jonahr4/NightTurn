@@ -17,10 +17,11 @@ const ACCENT: Record<AccentName, { night: string; ember: string; paper: string }
   violet: { night: '#BBA3EA', ember: '#B394D6', paper: '#5E4596' },
 };
 
-const INK: Record<BaseTheme, Record<TextStrength, string>> = {
-  night: { soft: '#D8CEBC', standard: '#F6F0E2', bright: '#FFFBF3' },
-  ember: { soft: '#C49E77', standard: '#E3B98D', bright: '#F2CFA8' },
-  paper: { soft: '#3A3229', standard: '#221D16', bright: '#110D08' },
+export const INK: Record<BaseTheme, Record<TextStrength, string>> = {
+  // The three steps are spread so the difference is plain at a glance; each stays above 7:1 on its base.
+  night: { soft: '#BDB3A1', standard: '#F6F0E2', bright: '#FFFFFF' },
+  ember: { soft: '#B3926B', standard: '#E3B98D', bright: '#FFE0BC' },
+  paper: { soft: '#524838', standard: '#221D16', bright: '#000000' },
 };
 
 export const isLook = (v: any): v is CustomLook => !!v && BASES.includes(v.base) && ACCENTS.includes(v.accent) && STRENGTHS.includes(v.text);

@@ -9,7 +9,7 @@ import { Empty } from '../components/layout';
 import { enrich } from '../lib/library';
 import { boot, setLive, useStore } from '../lib/store';
 import { startCloudSync } from '../lib/sync/live';
-import { palettes, serif, space, useColors, useLight } from '../theme';
+import { palettes, space, useColors, useFaces, useLight } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -17,6 +17,7 @@ export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const failed = useStore((s) => s.failed);
   const c = useColors();
+  const { display } = useFaces();
   const paper = useLight();
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function RootLayout() {
           screenOptions={{
             headerStyle: { backgroundColor: c.bg },
             headerTintColor: c.accent,
-            headerTitleStyle: { fontFamily: serif, color: c.ink },
+            headerTitleStyle: { fontFamily: display, color: c.ink },
             headerShadowVisible: false,
             headerBackButtonDisplayMode: 'minimal',
             contentStyle: { backgroundColor: c.bg },
@@ -81,6 +82,9 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
           <Stack.Screen name="book/[id]" options={{ title: '' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="settings-appearance" options={{ title: 'Appearance' }} />
+          <Stack.Screen name="settings-reading" options={{ title: 'Reading' }} />
+          <Stack.Screen name="settings-data" options={{ title: 'Your data' }} />
           <Stack.Screen name="year/[year]" options={{ title: 'Year in review' }} />
           <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
           <Stack.Screen name="support" options={{ title: 'Support' }} />

@@ -1,6 +1,7 @@
 import { useStore } from '../lib/store';
 import type { Settings } from '../lib/types';
 import { customPalette, DEFAULT_LOOK } from './custom';
+import { facesFor } from './fonts';
 import { palettes, type Colors } from './tokens';
 
 export * from './tokens';
@@ -23,3 +24,6 @@ export const useColors = () => {
 
 /** True when the app is on a light base, so native controls and the keyboard match. */
 export const useLight = () => useStore((s) => s.lib.settings.theme === 'paper' || (s.lib.settings.theme === 'custom' && s.lib.settings.custom?.base === 'paper'));
+
+/** The typeface chosen in Settings: `display` for titles and figures, `body` for the rest (absent: system sans). */
+export const useFaces = () => facesFor(useStore((s) => s.lib.settings.font));

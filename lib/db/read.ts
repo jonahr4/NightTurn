@@ -1,7 +1,7 @@
 // Reads the whole library. One reader's data is small enough that every screen can
 // work from one consistent snapshot, re-read after each write.
 import { cleanMeta, round2 } from '../clean';
-import { DEFAULT_SETTINGS, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
+import { DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
 import type { Db } from './driver';
 import { DEFAULT_LOOK, isLook } from '../../theme/custom';
 
@@ -27,11 +27,13 @@ export function readSettings(db: Db): Settings {
   const rows = db.getAllSync<{ key: string; value: string }>('SELECT key, value FROM settings', []);
   const map = Object.fromEntries(rows.map((r) => [r.key, parse<any>(r.value, undefined)]));
   const out: Settings = {
-    lap_pages: map.lap_pages ?? DEFAULT_SETTINGS.lap_pages,
+    lap_pages: Number.isInteger(map.lap_pages) && map.lap_pages >= LAP_MIN && map.lap_pages <= LAP_MAX ? map.lap_pages : DEFAULT_SETTINGS.lap_pages,
     goals: map.goals ?? { ...DEFAULT_SETTINGS.goals },
     theme: map.theme ?? DEFAULT_SETTINGS.theme,
   };
   if (map.benchmark) out.benchmark = map.benchmark;
+  if (FONT_NAMES.includes(map.font)) out.font = map.font;
+  if (typeof map.awake === 'boolean') out.awake = map.awake;
   if (isLook(map.custom)) out.custom = map.custom;
   if (out.theme === 'custom' && !out.custom) out.custom = { ...DEFAULT_LOOK };
   if (map.backup && typeof map.backup === 'object') out.backup = { last: String(map.backup.last || ''), snoozed: String(map.backup.snoozed || '') };

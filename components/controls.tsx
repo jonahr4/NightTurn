@@ -1,9 +1,9 @@
 import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { segmentRadius } from '../lib/platform';
-import { CHROME_SCALE, radius, space, TARGET, type, useColors, useLight } from '../theme';
+import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLight } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Press, type PressProps } from './Press';
 import { Text } from './Text';
@@ -78,6 +78,29 @@ export function Segments<T extends string | number>({ options, value, onChange, 
   );
 }
 
+/** A labelled on/off switch, set out like a Settings row. */
+export function Toggle({ label, note, value, onChange }: { label: string; note?: string; value: boolean; onChange: (on: boolean) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TARGET }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text>{label}</Text>
+        {note ? <Text variant="caption">{note}</Text> : null}
+      </View>
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={(on) => {
+          haptic.select();
+          onChange(on);
+        }}
+        trackColor={{ true: c.accent, false: c.raised }}
+        ios_backgroundColor={c.raised}
+      />
+    </View>
+  );
+}
+
 /** A horizontal row of choices when there are too many for a segmented control. */
 export function Chips<T extends string>({ options, value, onChange, inset = space.side }: { options: [T, string][]; value: T | null; onChange: (v: T) => void; inset?: number }) {
   const c = useColors();
@@ -103,6 +126,7 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
 ) {
   const c = useColors();
   const light = useLight();
+  const { body } = useFaces();
   return (
     <View style={{ gap: space.xs }}>
       <Text variant="label">{label}</Text>
@@ -115,7 +139,7 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
           keyboardAppearance={light ? 'light' : 'dark'}
           multiline={multiline}
           {...rest}
-          style={[styles.input, type.body, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}
+          style={[styles.input, type.body, body ? { fontFamily: body } : null, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}
         />
         {trailing}
       </View>
