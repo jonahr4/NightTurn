@@ -1,8 +1,8 @@
 // Everything the app works out from the log: forecasts, goals, milestones, recaps.
 import { addDays, dayOf, daysBetween, shortDate } from './dates';
 import { clock, count, duration, percentOf, plural } from './format';
-import { averagePace, records, streaks, targetPlan, totals } from './stats';
-import { thenNow } from './trends';
+import { averagePace, isTimed, records, streaks, targetPlan, totals } from './stats';
+import { chronological, thenNow } from './trends';
 import { thenNowTitle } from './speedWords';
 import type { Book, Library, Session } from './types';
 
@@ -203,9 +203,12 @@ export function insights(lib: Library, book: Book | undefined, today = dayOf()):
     });
   }
   if (goals.books) out.push({ kind: 'This year', tone: goals.books.behind ? 'bad' : 'good', text: goalLine(goals.books), go: { to: 'progress', view: 'books' } });
-  const tn = thenNow(lib.sessions);
-  // One session a side is too thin to put on Tonight; the Speed view still shows it, marked early days.
-  if (tn && tn.k >= 2 && tn.change! >= 3) out.push({ kind: 'Speed', tone: 'good', text: `${thenNowTitle({ k: tn.k, change: tn.change! })}.`, go: { to: 'progress', view: 'speed' } });
+  // Per book: the book of the latest timed session, never a mix. One session a side is too thin
+  // for Tonight; the Speed view still shows it, marked early days.
+  const latest = chronological(lib.sessions.filter(isTimed)).pop();
+  const latestBook = latest && lib.books.find((b) => b.id === latest.book_id);
+  const tn = latestBook ? thenNow(lib.sessions, latestBook.id, latestBook.total_pages) : null;
+  if (latestBook && tn && tn.k >= 2 && tn.change! >= 3) out.push({ kind: 'Speed', tone: 'good', text: `${thenNowTitle({ k: tn.k, change: tn.change! }, latestBook.title)}.`, go: { to: 'progress', view: 'speed' } });
   const next = milestones(lib, today)[0];
   if (next) out.push({ kind: 'Next up', text: next.text, go: next.bookId ? { to: 'book', id: next.bookId } : { to: 'progress', view: 'books' } });
   const t = timeOfDay(lib.sessions);

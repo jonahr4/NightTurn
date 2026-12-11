@@ -11,10 +11,10 @@ import { Text } from '../../components/Text';
 import { monthName, monthShort, shortDate } from '../../lib/dates';
 import { clock, duration, paceText, plural } from '../../lib/format';
 import { timeOfDay } from '../../lib/insights';
-import { bookTrendNote, bookTrendTitle, comparedLine, countWord, thenNowTitle } from '../../lib/speedWords';
+import { comparedLine, countWord, rereadNote, thenNowTitle } from '../../lib/speedWords';
 import { useLib } from '../../lib/store';
 import { averagePace, records, type Record_ } from '../../lib/stats';
-import { bestProgression, bookPaces, bookTrend, chronological, comeback, monthly, secondsPerPage, speedChange, thenNow } from '../../lib/trends';
+import { bestProgression, bookPaces, chronological, comeback, monthly, secondsPerPage, speedChange, thenNow } from '../../lib/trends';
 import type { Session } from '../../lib/types';
 import { useColors } from '../../theme';
 
@@ -36,21 +36,21 @@ export function Speed({ today }: { today: string }) {
   const when = (rec: Record_ | null) => (rec ? `${shortDate(rec.lap.date)}, ${title(rec.lap.book_id)}` : 'Not set yet');
   const usual = averagePace(lib.sessions);
 
-  const tn = thenNow(lib.sessions);
+  const latest = timed[timed.length - 1];
+  const withData = lib.books.filter((b) => timed.some((l) => l.book_id === b.id));
+  const book = withData.find((b) => b.id === chartBook) ?? withData.find((b) => b.id === latest?.book_id) ?? withData[0];
+  const tn = book ? thenNow(lib.sessions, book.id, book.total_pages) : null;
   const change = tn?.change ?? 0;
   const length = comeback(lib, today).length;
   const saved = tn ? Math.abs(tn.then - tn.now) * length : 0;
   const story = !tn
     ? timed.length
-      ? 'One timed session in. The next one starts the story.'
+      ? `One timed session in ${book!.title}. The next one starts its story.`
       : 'Your speed story starts with a lap'
-    : thenNowTitle({ k: tn.k, change });
+    : thenNowTitle({ k: tn.k, change }, book!.title);
 
-  const latest = timed[timed.length - 1];
   const steps = bestProgression(lib.sessions);
   const months = monthly(lib.sessions, today, 12).filter((m) => m.pace);
-  const withData = lib.books.filter((b) => timed.some((l) => l.book_id === b.id));
-  const book = withData.find((b) => b.id === chartBook) ?? withData.find((b) => b.id === latest?.book_id) ?? withData[0];
   const books = bookPaces(lib);
   const hours = timeOfDay(lib.sessions);
   const quickest = Math.min(...hours.rows.map((x) => x.pace));
@@ -61,9 +61,8 @@ export function Speed({ today }: { today: string }) {
     const total = book.total_pages || Math.max(1, ...mine.map((l) => l.end_page || 0));
     let run = 0;
     const points = mine.map((l) => point(l, Math.min(1, (l.end_page ?? (run += l.pages)) / total))).sort((a, b) => a.x - b.x);
-    const trend = bookTrend(lib.sessions, book.id)!;
     through = (
-      <Section title={bookTrendTitle(trend, book.title)} note={bookTrendNote(trend)}>
+      <Section title={`Speed through ${book.title}`} note="Pages a minute, by how far in you were.">
         {withData.length > 1 ? <Chips options={withData.map((b) => [b.id, b.title])} value={book.id} onChange={(id) => { setChartBook(id); setPickBook(null); }} /> : null}
         <LineChart points={points} average={rate(mine)} selected={pickBook} onSelect={setPickBook} edges={['Start', 'Halfway', 'End']} label={`Speed through ${book.title}`} />
         <SessionPoint id={mine.some((l) => l.id === pickBook) ? pickBook : null} />
@@ -86,13 +85,14 @@ export function Speed({ today }: { today: string }) {
               ]}
             />
             <Text variant="caption">
-              {comparedLine(tn, title)} Longer bars are faster.
+              {comparedLine(tn)} Longer bars are faster.
               {change >= 2 && saved >= 60 ? ` On a ${length}-page book that saves about ${duration(saved)}.` : ''}
               {tn.k < 3 ? ' Early days, so expect this to move.' : ''}
             </Text>
+            {rereadNote(tn) ? <Text variant="caption">{rereadNote(tn)}</Text> : null}
           </>
         ) : (
-          <Text color="dim">Two timed sessions are enough to compare where you started with where you are.</Text>
+          <Text color="dim">{book ? `Two timed sessions in ${book.title} are enough to compare where you started with where you are in it.` : 'Two timed sessions in one book are enough to compare where you started with where you are.'}</Text>
         )}
       </View>
 
