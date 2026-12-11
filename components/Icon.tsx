@@ -26,6 +26,8 @@ const ICONS = {
   timer: ['stopwatch', 'timer'],
   camera: ['camera', 'photo_camera'],
   text: ['text.viewfinder', 'document_scanner'],
+  grid: ['square.grid.3x2', 'grid_view'],
+  list: ['list.bullet', 'view_list'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

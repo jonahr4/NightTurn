@@ -6,8 +6,9 @@ import { LineChart } from '../components/charts';
 import { Beta } from '../components/Beta';
 import { Button, Chips, Segments, Stars } from '../components/controls';
 import { Cover } from '../components/Cover';
+import { PageEdge } from '../components/PageEdge';
 import { DateField } from '../components/DateField';
-import { Empty, Figures, Meter, Row, Screen, Section } from '../components/layout';
+import { Empty, Figures, Row, Screen, Section } from '../components/layout';
 import { NoteRow } from '../components/NoteRow';
 import { Press } from '../components/Press';
 import { SessionPoint } from '../components/SessionPoint';
@@ -107,7 +108,7 @@ export default function BookScreen() {
 
       {book.total_pages ? (
         <View style={{ gap: space.xs }}>
-          <Meter value={book.current_page} max={book.total_pages} label={`${book.title} progress`} />
+          <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} />
           <Text variant="caption">{percentOf(book.current_page, book.total_pages)}% read</Text>
         </View>
       ) : null}

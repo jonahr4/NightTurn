@@ -8,19 +8,20 @@ before submitting; App Review opens these links.
 
 ## App name
 
-Limit 30 characters. Draft: **10**.
+Limit 30 characters. Draft: **9**.
 
 ```
-Marginalia
+NightTurn
 ```
 
 Availability of the name has not been checked. If App Store Connect says it is taken, pick one:
 
-- `Marginalia: Reading Timer` (25)
-- `Marginalia Reading Log` (22)
-- `Marginalia: Lap Reader` (22)
+- `NightTurn: Reading Timer` (24)
+- `NightTurn Reading Log` (21)
+- `NightTurn: Lap Reader` (21)
 
-The name under the icon on the phone stays Marginalia either way.
+The name under the icon on the phone stays NightTurn either way. (Renamed from Marginalia on
+2026-12-09: night time plus turning pages. The bundle ID and SKU keep the old name; see `CHECKLIST.md`.)
 
 ## Subtitle
 
@@ -42,10 +43,10 @@ This one can be changed at any time without a new version.
 
 ## Description
 
-Limit 4000 characters. Draft: **1941**.
+Limit 4000 characters. Draft: **1939**.
 
 ```
-Marginalia is a stopwatch for your reading. Start it when you open the book, tap Lap every ten pages, and stop when you put it down. It keeps your pace, your streak and your place, and tells you how long the rest of the book will take you.
+NightTurn is a stopwatch for your reading. Start it when you open the book, tap Lap every ten pages, and stop when you put it down. It keeps your pace, your streak and your place, and tells you how long the rest of the book will take you.
 
 It is built for reading in bed with one thumb: a dark screen, a very large Lap button that says which page to tap it at, and nothing else to fuss with.
 
@@ -75,7 +76,7 @@ YOUR BOOKS
 - Import your Goodreads library from its CSV file
 
 HONEST NUMBERS
-Marginalia does not make up statistics. When there is too little to go on, it says what it needs instead of guessing.
+NightTurn does not make up statistics. When there is too little to go on, it says what it needs instead of guessing.
 
 YOURS ALONE
 There is no account, no server, no analytics and no advertising. Your library is stored on your iPhone and works without a connection. Searching for books, suggestions and new covers use Open Library, and those lookups are the only thing the app sends. Export everything whenever you like: a full backup, spreadsheets of your sessions and books, and your notes as a text file.

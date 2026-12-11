@@ -83,6 +83,8 @@ export type Settings = {
   goals: { books_year: number; pages_day: number };
   benchmark?: { year: number; books: number };
   theme: ThemeName;
+  /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
+  backup?: { last: string; snoozed: string };
 };
 
 export type ThemeName = 'night' | 'ember' | 'paper';
