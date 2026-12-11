@@ -1,0 +1,47 @@
+# A 10-page book read in one lap: the lap finishes it and the finished sheet appears.
+appId: com.jonahrothman.marginalia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000
+- tapOn: "Books"
+- tapOn: "Add a book"
+- tapOn: "By hand"
+- tapOn: "Title"
+- inputText: "Short Maestro Book"
+- tapOn: "Author"
+- inputText: "Test Author"
+- tapOn: "Total pages.*"
+- inputText: "10"
+- hideKeyboard
+- tapOn: "Reading"
+- tapOn: "Add book"
+- extendedWaitUntil:
+    visible: "Short Maestro Book"
+    timeout: 10000
+- takeScreenshot: 01-book-added
+- tapOn: "Short Maestro Book.*"
+- tapOn: "Start reading"
+- tapOn: "Short Maestro Book.*"
+- tapOn: "Start the clock"
+- assertVisible: "Stop and log"
+- takeScreenshot: 02-clock-running
+- swipe:
+    direction: DOWN
+    duration: 4000
+# The Lap button by its accessibility label. A bare "Lap.*" also matches the
+# "Lap 1, pages 286 to 296" heading above the clock, which is the first match.
+- tapOn: "Lap\\. Tap when you reach page.*|Finish the book"
+- tapOn: "Stop and log"
+- assertVisible: "Where did you stop?"
+# The stopping page field has focus when the sheet opens.
+- inputText: "10"
+- takeScreenshot: 03-stop-sheet
+- runFlow: log-stop.yaml
+- extendedWaitUntil:
+    visible: "You finished it"
+    timeout: 10000
+- takeScreenshot: 04-finished-sheet
+- tapOn: "Done"

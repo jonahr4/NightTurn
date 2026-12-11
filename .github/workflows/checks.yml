@@ -1,0 +1,58 @@
+# Typecheck and the Jest suite on every push and pull request, with a results report.
+# Linux only: free on this private repo inside GitHub's included minutes (about 2 minutes a run).
+#
+# The report: the run's Summary page shows each check, the test count, every failure with its
+# message, and a table of all test files. The same as a page (index.html) is in the
+# checks-report artifact.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22 # node:sqlite, used by the database tests, needs 22.5+
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        id: typecheck
+        run: npm run typecheck 2>&1 | tee typecheck.txt
+        shell: bash -o pipefail {0}
+      # Runs even when the typecheck fails, so one report covers both.
+      - name: Jest
+        id: jest
+        if: ${{ !cancelled() }}
+        run: npm test -- --ci --json --outputFile=jest-results.json
+      - name: Report
+        if: ${{ !cancelled() }}
+        env:
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          JEST_OUTCOME: ${{ steps.jest.outcome }}
+        run: |
+          node .github/scripts/checks-report.mjs
+          cat checks-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checks-report
+          path: |
+            checks-report/
+            jest-results.json
+            typecheck.txt
+          if-no-files-found: ignore
+          retention-days: 30

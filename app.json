@@ -8,7 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#151310",
-    "platforms": ["ios", "web"],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "bundleIdentifier": "com.jonahrothman.marginalia",
       "supportsTablet": false,
@@ -25,6 +25,10 @@
           { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace", "NSPrivacyAccessedAPITypeReasons": ["E174.1"] }
         ]
       }
+    },
+    "android": {
+      "package": "com.jonahrothman.marginalia",
+      "adaptiveIcon": { "foregroundImage": "./assets/icon.png", "backgroundColor": "#151310" }
     },
     "web": { "output": "static", "bundler": "metro", "favicon": "./assets/favicon.png" },
     "plugins": [

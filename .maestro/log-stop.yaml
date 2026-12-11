@@ -1,0 +1,12 @@
+# Shared by the timer flows, after the stopping page has been typed into the focused field.
+# Enter puts the number pad away (hideKeyboard sends Back on Android, which can close the
+# sheet; tapping the title leaves the keyboard up). If Enter already logged it, done.
+# The page chips are not used: with the keyboard up, the first tap only dismisses it.
+appId: com.jonahrothman.marginalia
+---
+- pressKey: Enter
+- runFlow:
+    when:
+      visible: "Log session"
+    commands:
+      - tapOn: "Log session"

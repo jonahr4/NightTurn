@@ -1,0 +1,46 @@
+# Import a small backup from the system file picker, then import it again: the second
+# time adds nothing. The file is pushed to Downloads by run.sh. Test data only.
+appId: com.jonahrothman.marginalia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Import a .*backup.*"
+- tapOn: "Import a .*backup.*"
+- runFlow: open-downloads.yaml
+- takeScreenshot: 01-file-picker
+- extendedWaitUntil:
+    visible: "maestro-backup.json"
+    timeout: 15000
+- tapOn: "maestro-backup.json"
+# Newer Android file pickers select on tap and want a Select press to confirm.
+- runFlow:
+    when:
+      visible: "1 selected"
+    commands:
+      - tapOn: "Select"
+- extendedWaitUntil:
+    visible: "Added 1 book, 1 session and 0 notes.*"
+    timeout: 15000
+- takeScreenshot: 02-imported
+# The same file again adds nothing.
+- tapOn: "Import a .*backup.*"
+- runFlow: open-downloads.yaml
+- extendedWaitUntil:
+    visible: "maestro-backup.json"
+    timeout: 15000
+- tapOn: "maestro-backup.json"
+# Newer Android file pickers select on tap and want a Select press to confirm.
+- runFlow:
+    when:
+      visible: "1 selected"
+    commands:
+      - tapOn: "Select"
+- extendedWaitUntil:
+    visible: "Nothing new in that file.*"
+    timeout: 15000
+- takeScreenshot: 03-nothing-new

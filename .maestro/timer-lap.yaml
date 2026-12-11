@@ -1,0 +1,34 @@
+# Start the timer on the current book, record a lap, stop and log it.
+appId: com.jonahrothman.marginalia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000
+- tapOn: "Start reading"
+- tapOn: "Start the clock"
+- assertVisible: "Stop and log"
+- takeScreenshot: 01-clock-running
+# A lap shorter than 3 seconds is treated as a fumble, so wait a little.
+- waitForAnimationToEnd
+- swipe:
+    direction: DOWN
+    duration: 4000
+# The Lap button by its accessibility label. A bare "Lap.*" also matches the
+# "Lap 1, pages 286 to 296" heading above the clock, which is the first match.
+- tapOn: "Lap\\. Tap when you reach page.*|Finish the book"
+# The split row for the lap just recorded.
+- assertVisible: "Lap 1, 10 pages.*"
+- takeScreenshot: 02-lap-recorded
+- tapOn: "Stop and log"
+- assertVisible: "Where did you stop?"
+# The stopping page field has focus when the sheet opens.
+- inputText: "296"
+- takeScreenshot: 03-stop-sheet
+- runFlow: log-stop.yaml
+- extendedWaitUntil:
+    visible: "Logged"
+    timeout: 10000
+- takeScreenshot: 04-logged
+- tapOn: "Done"
