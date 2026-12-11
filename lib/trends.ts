@@ -5,8 +5,19 @@ import { isTimed, totals } from './stats';
 import type { Library, Session } from './types';
 
 /** 50 books in 2020: the default thing to measure the way back against. Editable. */
-export const BENCHMARK = { year: 2020, books: 50 };
-export const benchmarkOf = (lib: Pick<Library, 'settings'>) => lib.settings.benchmark || BENCHMARK;
+export const BENCHMARK: { year: number; books: number; off?: boolean } = { year: 2020, books: 50 };
+/** The benchmark in force. Switched off, it has no books, which every comparison already treats as "no comparison". */
+export const benchmarkOf = (lib: Pick<Library, 'settings'>) => {
+  const { year, books, off } = lib.settings.benchmark || BENCHMARK;
+  return { year, books: off ? 0 : books };
+};
+/** True when the benchmark has been switched off in Settings. */
+export const benchmarkOff = (lib: Pick<Library, 'settings'>) => !!lib.settings.benchmark?.off;
+/** The saved figures, even while the comparison is off. */
+export const benchmarkFigures = (lib: Pick<Library, 'settings'>) => {
+  const { year, books } = lib.settings.benchmark || BENCHMARK;
+  return { year, books };
+};
 
 export const secondsPerPage = (sessions: Session[]) => {
   const t = totals(sessions.filter(isTimed));

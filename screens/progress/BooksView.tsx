@@ -12,7 +12,7 @@ import { count, duration, plural } from '../../lib/format';
 import { goalLine, goalStatus, milestones } from '../../lib/insights';
 import { useLib } from '../../lib/store';
 import { totals } from '../../lib/stats';
-import { booksByMonth, booksByYear, comeback, earned } from '../../lib/trends';
+import { benchmarkOff, booksByMonth, booksByYear, comeback, earned } from '../../lib/trends';
 import { space, useColors } from '../../theme';
 
 export function BooksView({ today }: { today: string }) {
@@ -82,7 +82,7 @@ export function BooksView({ today }: { today: string }) {
             </Text>
           </Panel>
         ) : null}
-        <Button kind="text" title={mark.books ? 'Change what you are measuring against' : 'Compare with a past year'} onPress={() => router.push('/benchmark')} />
+        {benchmarkOff(lib) ? null : <Button kind="text" title={mark.books ? 'Change what you are measuring against' : 'Compare with a past year'} onPress={() => router.push('/benchmark')} />}
       </View>
 
       {years.length > 1 ? (

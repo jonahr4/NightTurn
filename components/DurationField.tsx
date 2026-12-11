@@ -6,8 +6,7 @@ import { Platform, View } from 'react-native';
 import { fromWheel, toWheel } from '../lib/duration';
 import { clock, duration } from '../lib/format';
 import { haptic } from '../lib/haptics';
-import { useStore } from '../lib/store';
-import { space, TARGET, useColors } from '../theme';
+import { space, TARGET, useColors, useLight } from '../theme';
 import { Button } from './controls';
 import { DurationText, type DurationProps } from './DurationText';
 import { Press } from './Press';
@@ -15,7 +14,7 @@ import { Text } from './Text';
 
 export function DurationField(props: DurationProps) {
   const c = useColors();
-  const theme = useStore((s) => s.lib.settings.theme);
+  const light = useLight();
   const [open, setOpen] = useState(false);
   const { label, seconds, onChange, hint, placeholder = 'Untimed' } = props;
   if (Platform.OS !== 'ios') return <DurationText {...props} />;
@@ -48,7 +47,7 @@ export function DurationField(props: DurationProps) {
             mode="countdown"
             display="spinner"
             minuteInterval={1}
-            themeVariant={theme === 'paper' ? 'light' : 'dark'}
+            themeVariant={light ? 'light' : 'dark'}
             textColor={c.ink}
             onValueChange={(_, date) => date && onChange(fromWheel(date, seconds))}
           />
