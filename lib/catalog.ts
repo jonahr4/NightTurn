@@ -41,7 +41,7 @@ export type Edition = { key: string; title: string; publisher: string; year: str
 /** One published cover image, and the printing it comes from when that is known. */
 export type OfficialCover = { id: number; label: string };
 
-/** Editions' covers first (they say which printing), then the work's own, each image once. Bad ids (Open Library uses -1) are dropped. */
+/** The covers of the English print editions (they say which printing), each image once. The work's own covers, which mix in translations, are used only when no edition has one. Bad ids (Open Library uses -1) are dropped. */
 export function officialCovers(list: Edition[], workCovers: unknown): OfficialCover[] {
   const seen = new Set<number>();
   const out: OfficialCover[] = [];
@@ -51,7 +51,7 @@ export function officialCovers(list: Edition[], workCovers: unknown): OfficialCo
     out.push({ id, label });
   };
   for (const e of list) add(e.coverId, [e.publisher, e.year].filter(Boolean).join(', ') || e.title);
-  if (Array.isArray(workCovers)) for (const id of workCovers) add(id, '');
+  if (!out.length && Array.isArray(workCovers)) for (const id of workCovers) add(id, '');
   return out;
 }
 
@@ -160,7 +160,7 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     return { work: /OL\d+W/.exec(raw.works?.[0]?.key || '')?.[0] || '', edition: { ...edition, isbn: edition.isbn || isbn } };
   }
 
-  /** Every official published cover of a work: its editions' covers, then the work's own. One per image, never an upload. */
+  /** Every official published cover of a work's English editions. One per image, never an upload. */
   async function covers(work: string): Promise<OfficialCover[]> {
     const [list, info] = await Promise.all([editions(work), json(`${OL}/works/${work}.json`, 720 * HOUR).catch(() => null)]);
     return officialCovers(list, info?.covers);

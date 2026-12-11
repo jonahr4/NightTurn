@@ -28,13 +28,15 @@ describe('startChoices', () => {
 const ed = (key: string, coverId: number | null, extra: Partial<Edition> = {}): Edition => ({ key, title: 'T', publisher: '', year: '', pages: 0, isbn: '', coverId, format: '', audio: false, languages: [], ...extra });
 
 describe('officialCovers', () => {
-  test('edition covers come first with their printing, then the work cover, once each', () => {
+  test('edition covers come with their printing, each image once, and the work covers (translations) are left out', () => {
     const out = officialCovers([ed('a', 11, { publisher: 'Del Rey', year: '2014' }), ed('b', 12), ed('c', 11)], [12, 13]);
     expect(out).toEqual([
       { id: 11, label: 'Del Rey, 2014' },
       { id: 12, label: 'T' },
-      { id: 13, label: '' },
     ]);
+  });
+  test('when no edition has a cover, the work covers are the fallback', () => {
+    expect(officialCovers([ed('a', null)], [13, 13, 14])).toEqual([{ id: 13, label: '' }, { id: 14, label: '' }]);
   });
   test('editions without a cover, and bad ids (-1, 0, text), are dropped', () => {
     expect(officialCovers([ed('a', null)], [-1, 0, '5', 1.5, null])).toEqual([]);
@@ -58,7 +60,7 @@ describe('catalog.covers', () => {
 
   test('lists each official cover of a work once', async () => {
     const cat = createCatalog({ cache: memory(), fetcher });
-    expect((await cat.covers('OL1W')).map((c) => c.id)).toEqual([101, 202]);
+    expect((await cat.covers('OL1W')).map((c) => c.id)).toEqual([101]);
   });
   test('a work Open Library does not know has no covers', async () => {
     const cat = createCatalog({ cache: memory(), fetcher });
