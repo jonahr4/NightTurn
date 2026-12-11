@@ -1,10 +1,9 @@
 import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { segmentRadius } from '../lib/platform';
-import { useStore } from '../lib/store';
-import { CHROME_SCALE, radius, space, TARGET, type, useColors } from '../theme';
+import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLight } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Press, type PressProps } from './Press';
 import { Text } from './Text';
@@ -56,7 +55,7 @@ export function IconButton({ icon, label, onPress, filled, color, size = 20, dis
 
 export function Segments<T extends string | number>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
   const c = useColors();
-  const theme = useStore((s) => s.lib.settings.theme);
+  const light = useLight();
   // The native control paints its background colour on a square layer behind its own rounded
   // shape, which showed as a box at the corners. Clip it to the shape it draws.
   return (
@@ -68,12 +67,35 @@ export function Segments<T extends string | number>({ options, value, onChange, 
           haptic.select();
           onChange(options[e.nativeEvent.selectedSegmentIndex][0]);
         }}
-        appearance={theme === 'paper' ? 'light' : 'dark'}
+        appearance={light ? 'light' : 'dark'}
         backgroundColor={c.surface}
         tintColor={c.raised}
         fontStyle={{ color: c.dim, fontSize: 13 }}
         activeFontStyle={{ color: c.ink, fontSize: 13, fontWeight: '600' }}
         style={{ height: TARGET }}
+      />
+    </View>
+  );
+}
+
+/** A labelled on/off switch, set out like a Settings row. */
+export function Toggle({ label, note, value, onChange }: { label: string; note?: string; value: boolean; onChange: (on: boolean) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TARGET }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text>{label}</Text>
+        {note ? <Text variant="caption">{note}</Text> : null}
+      </View>
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={(on) => {
+          haptic.select();
+          onChange(on);
+        }}
+        trackColor={{ true: c.accent, false: c.raised }}
+        ios_backgroundColor={c.raised}
       />
     </View>
   );
@@ -103,7 +125,8 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
   ref,
 ) {
   const c = useColors();
-  const theme = useStore((s) => s.lib.settings.theme);
+  const light = useLight();
+  const { body } = useFaces();
   return (
     <View style={{ gap: space.xs }}>
       <Text variant="label">{label}</Text>
@@ -113,10 +136,10 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
           accessibilityLabel={label}
           placeholderTextColor={c.dim}
           selectionColor={c.accent}
-          keyboardAppearance={theme === 'paper' ? 'light' : 'dark'}
+          keyboardAppearance={light ? 'light' : 'dark'}
           multiline={multiline}
           {...rest}
-          style={[styles.input, type.body, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}
+          style={[styles.input, type.body, body ? { fontFamily: body } : null, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}
         />
         {trailing}
       </View>

@@ -1,8 +1,6 @@
 // Covers of shelved books are copied onto the phone, so shelves look right offline.
-import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import type { ImageSource } from 'expo-image';
-import { uid } from './clean';
 import { coverUrl } from './catalog';
 import { seedCovers } from './seed';
 
@@ -39,18 +37,6 @@ export async function keepCover(cover: string) {
   } finally {
     fetching.delete(id);
   }
-}
-
-/** Choose an image from Files. Uses the system picker, so no photo permission is needed. */
-export async function pickCover(): Promise<string | null> {
-  const res = await DocumentPicker.getDocumentAsync({ type: ['image/jpeg', 'image/png', 'image/webp'], copyToCacheDirectory: true });
-  if (res.canceled) return null;
-  const asset = res.assets[0];
-  if ((asset.size ?? 0) > 8e6) throw new Error('That image is too large. Pick one under 8 MB.');
-  const ext = /\.(png|webp|jpe?g)$/i.exec(asset.name)?.[1].toLowerCase() ?? 'jpg';
-  const name = `${uid('c')}.${ext}`;
-  await new File(asset.uri).copy(new File(folder(), name));
-  return `file:${name}`;
 }
 
 export function readCoverData(name: string): string | null {
