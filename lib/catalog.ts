@@ -7,7 +7,7 @@ const HOUR = 36e5;
 export const OL = 'https://openlibrary.org';
 export const COVERS = 'https://covers.openlibrary.org';
 /** Names the app, never the person. */
-export const AGENT = 'Marginalia/1.0 (reading app)';
+export const AGENT = 'NightTurn/1.0 (reading app)';
 export const coverUrl = (id: number | string, size: 'M' | 'L' = 'M') => `${COVERS}/b/id/${id}-${size}.jpg?default=false`;
 
 const FIELDS =
@@ -37,6 +37,23 @@ export type Card = {
 };
 
 export type Edition = { key: string; title: string; publisher: string; year: string; pages: number; isbn: string; coverId: number | null; format: string; audio: boolean; languages: string[] };
+
+/** One published cover image, and the printing it comes from when that is known. */
+export type OfficialCover = { id: number; label: string };
+
+/** The covers of the English print editions (they say which printing), each image once. The work's own covers, which mix in translations, are used only when no edition has one. Bad ids (Open Library uses -1) are dropped. */
+export function officialCovers(list: Edition[], workCovers: unknown): OfficialCover[] {
+  const seen = new Set<number>();
+  const out: OfficialCover[] = [];
+  const add = (id: unknown, label: string) => {
+    if (typeof id !== 'number' || !Number.isInteger(id) || id <= 0 || seen.has(id)) return;
+    seen.add(id);
+    out.push({ id, label });
+  };
+  for (const e of list) add(e.coverId, [e.publisher, e.year].filter(Boolean).join(', ') || e.title);
+  if (!out.length && Array.isArray(workCovers)) for (const id of workCovers) add(id, '');
+  return out;
+}
 
 export class Unreachable extends Error {
   constructor() {
@@ -135,7 +152,21 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     return { ...c, isbn, edition: ed?.key || c.edition, pages: ed?.pages || c.pages, coverId: ed?.coverId || c.coverId, publisher: ed?.publisher || '' };
   }
 
-  return { query, detail, editions, byIsbn };
+  /** One printed edition by its ISBN, and the work it belongs to. */
+  async function editionByIsbn(isbn: string): Promise<{ work: string; edition: Edition } | null> {
+    const raw = await json(`${OL}/isbn/${isbn}.json`, 720 * HOUR);
+    const edition = toEdition(raw);
+    if (!edition) return null;
+    return { work: /OL\d+W/.exec(raw.works?.[0]?.key || '')?.[0] || '', edition: { ...edition, isbn: edition.isbn || isbn } };
+  }
+
+  /** Every official published cover of a work's English editions. One per image, never an upload. */
+  async function covers(work: string): Promise<OfficialCover[]> {
+    const [list, info] = await Promise.all([editions(work), json(`${OL}/works/${work}.json`, 720 * HOUR).catch(() => null)]);
+    return officialCovers(list, info?.covers);
+  }
+
+  return { query, detail, editions, byIsbn, editionByIsbn, covers };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;

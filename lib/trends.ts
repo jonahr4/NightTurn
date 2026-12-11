@@ -154,10 +154,20 @@ export function bestProgression(sessions: Session[]) {
 }
 
 export function bookPaces(lib: Library) {
+  // One pass over the sessions, not one per book: thousands of books times years of nights.
+  const per = new Map<string, { sessions: number; pages: number; seconds: number }>();
+  for (const l of lib.sessions) {
+    if (!isTimed(l)) continue;
+    const t = per.get(l.book_id) ?? { sessions: 0, pages: 0, seconds: 0 };
+    t.sessions++;
+    t.pages += l.pages || 0;
+    t.seconds += l.seconds || 0;
+    per.set(l.book_id, t);
+  }
   return lib.books
     .map((book) => {
-      const mine = lib.sessions.filter((l) => l.book_id === book.id && isTimed(l));
-      return { book, sessions: mine.length, pace: secondsPerPage(mine)! };
+      const t = per.get(book.id);
+      return { book, sessions: t?.sessions ?? 0, pace: (t?.pages ? t.seconds / t.pages : null)! };
     })
     .filter((r) => r.pace)
     .sort((a, b) => a.pace - b.pace);
@@ -235,8 +245,9 @@ export function earned(lib: Library) {
       if (streakMarks.includes(run) && !out.some((e) => e.run === run)) out.push({ date: l.date, run, text: `${run} nights in a row` });
     }
   }
+  const read = new Set(lib.sessions.map((l) => l.book_id));
   for (const b of lib.books) {
-    if (b.shelf === 'read' && b.finished && lib.sessions.some((l) => l.book_id === b.id)) out.push({ date: b.finished, text: `Finished ${b.title}` });
+    if (b.shelf === 'read' && b.finished && read.has(b.id)) out.push({ date: b.finished, text: `Finished ${b.title}` });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
 }

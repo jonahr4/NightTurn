@@ -260,8 +260,9 @@ export function yearReview(lib: Library, year: string) {
   const months = Array.from({ length: 12 }, (_, i) => sum(sessions.filter((l) => Number(l.date.slice(5, 7)) === i + 1), (l) => l.pages));
   const perBook = new Map<Book, number>();
   const perAuthor = new Map<string, number>();
+  const byId = new Map(lib.books.map((b) => [b.id, b]));
   for (const l of sessions) {
-    const b = lib.books.find((x) => x.id === l.book_id);
+    const b = byId.get(l.book_id);
     if (!b) continue;
     perBook.set(b, (perBook.get(b) || 0) + l.pages);
     if (b.author) perAuthor.set(b.author, (perAuthor.get(b.author) || 0) + l.pages);
