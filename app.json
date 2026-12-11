@@ -1,16 +1,16 @@
 {
   "expo": {
     "name": "NightTurn",
-    "slug": "marginalia",
+    "slug": "nightturn",
     "version": "1.0.0",
-    "scheme": "marginalia",
+    "scheme": "nightturn",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#151310",
     "platforms": ["ios", "web"],
     "ios": {
-      "bundleIdentifier": "com.jonahrothman.marginalia",
+      "bundleIdentifier": "com.jonahrothman.nightturn",
       "supportsTablet": false,
       "config": { "usesNonExemptEncryption": false },
       "infoPlist": { "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true } },
@@ -35,7 +35,7 @@
       "expo-web-browser",
       "expo-status-bar",
       "@react-native-community/datetimepicker",
-      ["./modules/marginalia-sync/app.plugin.js", { "container": "iCloud.com.jonahrothman.marginalia" }],
+      ["./modules/marginalia-sync/app.plugin.js", { "container": "iCloud.com.jonahrothman.nightturn" }],
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#151310" }]
     ]
   }
