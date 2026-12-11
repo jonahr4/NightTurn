@@ -31,6 +31,7 @@ export function readSettings(db: Db): Settings {
     theme: map.theme ?? DEFAULT_SETTINGS.theme,
   };
   if (map.benchmark) out.benchmark = map.benchmark;
+  if (Array.isArray(map.overlaps_ok) && map.overlaps_ok.every((k: unknown) => typeof k === 'string')) out.overlaps_ok = map.overlaps_ok;
   if (map.backup && typeof map.backup === 'object') out.backup = { last: String(map.backup.last || ''), snoozed: String(map.backup.snoozed || '') };
   return out;
 }

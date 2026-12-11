@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button, Segments } from '../components/controls';
 import { Row, Screen, Section } from '../components/layout';
 import { Wordmark } from '../components/Mark';
+import { SyncPanel } from '../components/SyncPanel';
 import { Text } from '../components/Text';
 import { backupLine, backupStatus, markBackedUp } from '../lib/backup';
 import { readCoverData, saveCoverData } from '../lib/covers';
@@ -31,6 +32,8 @@ export default function Settings() {
   const [imported, setImported] = useState<Notice>(null);
   const { goals } = lib.settings;
   const mark = benchmarkOf(lib);
+  // Where the library lives, said truthfully for this build.
+  const cloud = useStore((s) => s.cloud);
   const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
 
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
@@ -98,7 +101,12 @@ export default function Settings() {
         {lib.hidden.length ? <Button kind="text" title={`Bring back ${lib.hidden.length} hidden picks`} onPress={() => act(unhideAll)} /> : null}
       </Section>
 
-      <Section title="Take your data with you" note="Everything is stored only on this phone. Export now and then and keep a copy somewhere safe.">
+      <SyncPanel />
+
+      <Section
+        title="Take your data with you"
+        note={cloud ? 'Your library is on this phone and in your own private iCloud. Export now and then and keep a copy somewhere safe.' : 'Everything is stored only on this phone. Export now and then and keep a copy somewhere safe.'}
+      >
         <Button
           kind="primary"
           icon="share"
@@ -125,7 +133,14 @@ export default function Settings() {
         ) : null}
       </Section>
 
-      <Section title="About" note="No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library.">
+      <Section
+        title="About"
+        note={
+          cloud
+            ? 'No account, no server, no analytics. Your library goes only to your own private iCloud, which no one else can read, and book lookups go to Open Library.'
+            : 'No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library.'
+        }
+      >
         <View>
           <Row onPress={() => openBrowserAsync(`${SITE_URL}/privacy`)} label="Privacy policy, opens in the browser" chevron>
             <Text>Privacy policy</Text>

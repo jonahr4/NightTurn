@@ -14,6 +14,7 @@ export function startCloudSync() {
   const transport = cloudTransport();
   if (!transport) return;
   started = true;
+  useStore.setState({ cloud: true });
 
   const runner = createSyncRunner({ db: database, transport, onPulled: refresh, onReport: (sync) => useStore.setState({ sync }) });
   const now = () => void runner.request().catch(() => {});
