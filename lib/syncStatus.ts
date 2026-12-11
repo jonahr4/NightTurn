@@ -22,7 +22,7 @@ export function agoLine(at: number, now = Date.now()): string {
 }
 
 export function syncView({ cloud, report, syncedAt, now = Date.now() }: { cloud: boolean; report: SyncReport | null; syncedAt: number | null; now?: number }): SyncView {
-  if (!cloud) return { title: 'iCloud sync is not available here', detail: 'This build has no iCloud. Your library is stored on this device only, so keep a backup.', tone: 'dim' };
+  if (!cloud) return { title: 'Not available in this build', detail: 'This build has no iCloud. Your library is stored on this device only, so keep a backup.', tone: 'dim' };
   const last = syncedAt ? `Last synced ${agoLine(syncedAt, now)}.` : 'Not synced yet.';
   switch (report?.state) {
     case 'noAccount':
@@ -36,8 +36,8 @@ export function syncView({ cloud, report, syncedAt, now = Date.now() }: { cloud:
     case 'partial':
       return { title: 'Synced, with changes still waiting', detail: `${report.waiting} ${report.waiting === 1 ? 'change' : 'changes'} will go on the next try. ${last}`, tone: 'accent' };
     case 'synced':
-      return { title: 'iCloud sync is on', detail: last, tone: 'good' };
+      return { title: 'On', detail: last, tone: 'good' };
     default:
-      return { title: 'iCloud sync is on', detail: syncedAt ? last : 'Waiting for the first sync.', tone: 'dim' };
+      return { title: 'On', detail: syncedAt ? last : 'Waiting for the first sync.', tone: 'dim' };
   }
 }

@@ -186,7 +186,7 @@ describe('iCloud status', () => {
 
   test('no iCloud in this build says so and shows no time', () => {
     const v = syncView({ cloud: false, report: null, syncedAt: 123, now });
-    expect(v.title).toMatch(/not available/);
+    expect(v.title).toMatch(/Not available/);
     expect(v.detail).not.toMatch(/Last synced/);
   });
 
@@ -203,7 +203,7 @@ describe('iCloud status', () => {
     expect(agoLine(now - 26 * 3600_000, now)).toMatch(/^yesterday at /);
     expect(agoLine(now - 5 * 86_400_000, now)).toMatch(/^Dec 6 at /);
     const v = syncView({ cloud: true, report: report('synced'), syncedAt: now - 5 * 60_000, now });
-    expect(v).toMatchObject({ title: 'iCloud sync is on', tone: 'good' });
+    expect(v).toMatchObject({ title: 'On', tone: 'good' });
     expect(v.detail).toBe('Last synced 5 minutes ago.');
   });
 

@@ -81,7 +81,7 @@ export default function SettingsData() {
 
   return (
     <Screen>
-      <Section title="iCloud" first>
+      <Section title="iCloud sync" first>
         <Text variant="heading" color={view.tone === 'bad' ? 'bad' : view.tone === 'good' ? 'good' : 'ink'}>
           {view.title}
         </Text>
