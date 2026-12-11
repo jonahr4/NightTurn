@@ -46,6 +46,20 @@ export const restartLap = () => {
   useStore.setState({ verdict: null });
 };
 
+/** Pause for a note. Returns whether it was running, to hand to resumeAfterNote. */
+export function pauseForNote(): boolean {
+  const live = useStore.getState().live;
+  if (!live) return false;
+  const { live: next, held } = T.holdForNote(live, Date.now());
+  if (held) setLive(next);
+  return held;
+}
+
+export function resumeAfterNote(held: boolean) {
+  const live = useStore.getState().live;
+  if (live) setLive(T.releaseAfterNote(live, held, Date.now()));
+}
+
 export function changeLapSize(n: number) {
   change((l, now) => ({ ...l, lapPages: n, savedAt: now }));
   act((db) => setLapPages(db, n));
