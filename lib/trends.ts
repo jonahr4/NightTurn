@@ -74,16 +74,86 @@ export function frequency(sessions: Session[], today = dayOf()) {
   return { nights: new Set(sessions.filter((l) => l.date >= from && l.date <= today).map((l) => l.date)).size, span };
 }
 
-/** Earliest timed sessions against the latest ones, never overlapping. */
-export function thenNow(sessions: Session[]) {
-  const list = sessions.filter(isTimed);
+/** Oldest first by the day read; sessions on the same day in the order they were logged. A copy. */
+export const chronological = (sessions: Session[]) =>
+  [...sessions].sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+
+/**
+ * One book's own timed sessions, earliest against latest, never overlapping: k is half the
+ * book's timed sessions, rounded down, capped at five. With an odd count the middle one sits
+ * out. Each side's pace is its total seconds over its total pages. Other books never mix in:
+ * pages differ in density from book to book, so a pace only means something against the same
+ * book. null until the book has two timed sessions. A long break or a reread stays in the
+ * comparison; `longestBreak` and `reread` let the words mention them.
+ */
+export function thenNow(sessions: Session[], bookId: string, totalPages = 0) {
+  const all = chronological(sessions.filter((l) => l.book_id === bookId));
+  const list = all.filter(isTimed);
   const k = Math.min(5, Math.floor(list.length / 2));
   if (!k) return null;
   const early = list.slice(0, k);
   const late = list.slice(-k);
   const then = secondsPerPage(early)!;
   const now = secondsPerPage(late)!;
-  return { k, then, now, change: speedChange(then, now), thenDay: early[0].date, nowDay: late[late.length - 1].date };
+  return {
+    k,
+    then,
+    now,
+    change: speedChange(then, now),
+    early,
+    late,
+    thenDay: early[0].date,
+    thenEnd: early[k - 1].date,
+    nowStart: late[0].date,
+    nowDay: late[k - 1].date,
+    /** The most days between two sessions of this book in a row, timed or not. */
+    longestBreak: longestGap(all),
+    reread: rereadChange(all, totalPages),
+  };
+}
+
+/** The most days between two sessions in a row (oldest first). */
+function longestGap(all: Session[]) {
+  let gap = 0;
+  for (let i = 1; i < all.length; i++) gap = Math.max(gap, daysBetween(all[i - 1].date, all[i].date));
+  return gap;
+}
+
+/**
+ * One book's sessions split into reads. A new read starts when a session begins near the front
+ * (within the first quarter) after an earlier one reached the last page. Without the page
+ * count, or without start and end pages on the sessions, there is no way to tell, so it is one read.
+ */
+export function reads(all: Session[], totalPages: number): Session[][] {
+  const out: Session[][] = [];
+  let reached = false;
+  for (const l of all) {
+    const again = reached && totalPages > 0 && l.start_page !== null && l.start_page <= totalPages / 4;
+    if (!out.length || again) {
+      out.push([]);
+      reached = false;
+    }
+    out[out.length - 1].push(l);
+    if (totalPages > 0 && (l.end_page ?? 0) >= totalPages) reached = true;
+  }
+  return out;
+}
+
+/**
+ * This read's pace against the read before it, as percent faster (positive) or slower. null,
+ * never a guess, unless it is a reread, this read has a timed session, and the earlier read has
+ * timed sessions covering at least half the book.
+ */
+function rereadChange(all: Session[], totalPages: number): { change: number; done: boolean } | null {
+  const rs = reads(all, totalPages);
+  if (rs.length < 2) return null;
+  const prev = rs[rs.length - 2].filter(isTimed);
+  const cur = rs[rs.length - 1];
+  const mine = cur.filter(isTimed);
+  if (!mine.length || prev.reduce((n, l) => n + l.pages, 0) < totalPages / 2) return null;
+  const change = speedChange(secondsPerPage(prev), secondsPerPage(mine));
+  if (change === null) return null;
+  return { change, done: cur.some((l) => (l.end_page ?? 0) >= totalPages) };
 }
 
 /** Every time the best average pace was beaten, oldest first (sessions of 5+ pages, as in records). */
