@@ -10,7 +10,6 @@ import { Text } from '../components/Text';
 import { useClose } from '../hooks';
 import { useAsync } from '../hooks/useAsync';
 import type { Card, Edition } from '../lib/catalog';
-import { pickCover } from '../lib/covers';
 import { cardOf } from '../lib/editions';
 import { updateBook } from '../lib/db/write';
 import { search } from '../lib/discover';
@@ -51,24 +50,11 @@ function Picker({ book }: { book: Book }) {
     }
   };
 
-  const fromFiles = async () => {
-    setFailed('');
-    try {
-      const cover = await pickCover();
-      if (!cover) return;
-      act((db) => updateBook(db, book.id, { cover }));
-      close();
-    } catch (e) {
-      setFailed(e instanceof Error ? e.message : String(e));
-    }
-  };
-
   return (
     <Sheet title="Edition and cover" subtitle={book.title}>
       {failed ? <Text color="bad">{failed}</Text> : null}
       <View style={{ gap: 8 }}>
         {book.meta?.work ? <Button title="Change cover" onPress={() => router.replace(`/covers/${book.id}`)} /> : null}
-        <Button kind="text" title="Use an image from Files" onPress={fromFiles} />
         {book.cover ? <Button kind="text" title="Remove the cover" onPress={() => act((db) => updateBook(db, book.id, { cover: '' }))} /> : null}
       </View>
       {busy ? <Loading label="Saving that edition" /> : null}
