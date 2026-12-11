@@ -1,7 +1,8 @@
 import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { haptic } from '../lib/haptics';
+import { segmentRadius } from '../lib/platform';
 import { useStore } from '../lib/store';
 import { CHROME_SCALE, radius, space, TARGET, type, useColors } from '../theme';
 import { Icon, type IconName } from './Icon';
@@ -56,8 +57,10 @@ export function IconButton({ icon, label, onPress, filled, color, size = 20, dis
 export function Segments<T extends string | number>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
   const c = useColors();
   const theme = useStore((s) => s.lib.settings.theme);
+  // The native control paints its background colour on a square layer behind its own rounded
+  // shape, which showed as a box at the corners. Clip it to the shape it draws.
   return (
-    <View accessibilityLabel={label}>
+    <View accessibilityLabel={label} style={{ borderRadius: segmentRadius(Platform.OS, Platform.Version, TARGET), overflow: 'hidden' }}>
       <Segmented
         values={options.map((o) => o[1])}
         selectedIndex={Math.max(0, options.findIndex((o) => o[0] === value))}

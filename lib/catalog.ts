@@ -7,7 +7,7 @@ const HOUR = 36e5;
 export const OL = 'https://openlibrary.org';
 export const COVERS = 'https://covers.openlibrary.org';
 /** Names the app, never the person. */
-export const AGENT = 'Marginalia/1.0 (reading app)';
+export const AGENT = 'NightTurn/1.0 (reading app)';
 export const coverUrl = (id: number | string, size: 'M' | 'L' = 'M') => `${COVERS}/b/id/${id}-${size}.jpg?default=false`;
 
 const FIELDS =

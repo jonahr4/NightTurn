@@ -5,8 +5,9 @@ import { bookStatus, seriesText } from '../components/BookRow';
 import { LineChart } from '../components/charts';
 import { Button, Chips, Segments, Stars } from '../components/controls';
 import { Cover } from '../components/Cover';
+import { PageEdge } from '../components/PageEdge';
 import { DateField } from '../components/DateField';
-import { Empty, Figures, Meter, Row, Screen, Section } from '../components/layout';
+import { Empty, Figures, Row, Screen, Section } from '../components/layout';
 import { NoteRow } from '../components/NoteRow';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
@@ -117,7 +118,7 @@ export default function BookScreen() {
         </View>
       </View>
 
-      {book.total_pages ? <Meter value={book.current_page} max={book.total_pages} label={`${book.title} progress`} /> : null}
+      {book.total_pages ? <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} /> : null}
 
       <View style={{ gap: space.md }}>
         <Stars rating={book.rating} onChange={(rating) => act((db) => updateBook(db, book.id, { rating }))} />
