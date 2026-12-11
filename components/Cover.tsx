@@ -7,8 +7,8 @@ import { Text } from './Text';
 const SIZES = { s: [40, 60], m: [52, 78], l: [92, 138], xl: [128, 192] } as const;
 
 /** A book's cover, or a plain clothbound stand-in with its title. */
-export function Cover({ book, size = 'm' }: { book: { title: string; cover: string }; size?: keyof typeof SIZES }) {
-  const [width, height] = SIZES[size];
+export function Cover({ book, size = 'm', width: w }: { book: { title: string; cover: string }; size?: keyof typeof SIZES; width?: number }) {
+  const [width, height] = w ? [w, Math.round(w * 1.5)] : SIZES[size];
   const source = coverSource(book.cover);
   const color = cloth[book.title.length % cloth.length];
   return (

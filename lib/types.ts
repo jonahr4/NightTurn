@@ -81,6 +81,8 @@ export type Settings = {
   /** Overlapping session pairs the reader looked at and kept as both ("a|b", ids sorted). */
   overlaps_ok?: string[];
   theme: ThemeName;
+  /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
+  backup?: { last: string; snoozed: string };
 };
 
 export type ThemeName = 'night' | 'ember' | 'paper';
