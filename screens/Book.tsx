@@ -9,6 +9,7 @@ import { PageEdge } from '../components/PageEdge';
 import { DateField } from '../components/DateField';
 import { Empty, Figures, Row, Screen, Section } from '../components/layout';
 import { NoteRow } from '../components/NoteRow';
+import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { SessionPoint } from '../components/SessionPoint';
 import { Text } from '../components/Text';
@@ -22,13 +23,14 @@ import { forecast, forecastLine, paceFor } from '../lib/insights';
 import { act, useLib, useLive } from '../lib/store';
 import { averagePace, targetPlan, totals } from '../lib/stats';
 import { SHELF_NAMES, SHELVES, type Shelf } from '../lib/types';
-import { space } from '../theme';
+import { space, useColors } from '../theme';
 
 export default function BookScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lib = useLib();
   const live = useLive();
   const router = useRouter();
+  const c = useColors();
   const today = useToday();
   const [pick, setPick] = useState<string | null>(null);
   const [all, setAll] = useState(false);
@@ -71,6 +73,12 @@ export default function BookScreen() {
 
   const target = (day: string) => act((db) => updateBook(db, book.id, { target_date: day }));
   const author = book.author.split(',')[0];
+  const pagesLine = !book.total_pages
+    ? 'Add the page count'
+    : book.shelf === 'current'
+      ? `Page ${book.current_page} of ${book.total_pages}`
+      : `${meta.pages_estimated ? 'About ' : ''}${book.total_pages} pages`;
+  const statusLine = book.shelf === 'current' ? (book.total_pages ? `${percentOf(book.current_page, book.total_pages)}% read` : `Page ${book.current_page}`) : book.shelf === 'read' ? bookStatus(book) : '';
 
   return (
     <Screen>
@@ -87,7 +95,19 @@ export default function BookScreen() {
               {seriesText(book)}
             </Text>
           ) : null}
-          <Text variant="caption">{bookStatus(book)}</Text>
+          {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. */}
+          <Press
+            onPress={() => router.push(`/pages/${book.id}`)}
+            accessibilityLabel={`${pagesLine}. Edit the page count or choose your edition`}
+            hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+            style={{ minHeight: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', marginTop: space.xs }}
+          >
+            <Text variant="label" color={book.total_pages ? 'ink' : 'accent'}>
+              {pagesLine}
+            </Text>
+            <Icon name="pencil" size={12} color={c.accent} />
+          </Press>
+          {statusLine ? <Text variant="caption">{statusLine}</Text> : null}
           {meta.pages_estimated ? <Text variant="caption">Page count is the catalogue's guess.</Text> : null}
           {meta.rating ? (
             <Text variant="caption">
@@ -98,12 +118,7 @@ export default function BookScreen() {
         </View>
       </View>
 
-      {book.total_pages ? (
-        <View style={{ gap: space.xs }}>
-          <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} />
-          <Text variant="caption">{percentOf(book.current_page, book.total_pages)}% read</Text>
-        </View>
-      ) : null}
+      {book.total_pages ? <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} /> : null}
 
       <View style={{ gap: space.md }}>
         <Stars rating={book.rating} onChange={(rating) => act((db) => updateBook(db, book.id, { rating }))} />

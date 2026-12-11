@@ -8,6 +8,7 @@ const ICONS = {
   stop: ['stop.fill', 'stop'],
   undo: ['arrow.uturn.backward', 'undo'],
   note: ['square.and.pencil', 'edit_note'],
+  pencil: ['pencil', 'edit'],
   restart: ['arrow.counterclockwise', 'restart_alt'],
   down: ['chevron.down', 'keyboard_arrow_down'],
   chevron: ['chevron.right', 'chevron_right'],
@@ -24,6 +25,7 @@ const ICONS = {
   external: ['arrow.up.right', 'north_east'],
   asterisk: ['asterisk', 'emergency'],
   timer: ['stopwatch', 'timer'],
+  barcode: ['barcode.viewfinder', 'barcode_scanner'],
   grid: ['square.grid.3x2', 'grid_view'],
   list: ['list.bullet', 'view_list'],
 } as const;

@@ -86,9 +86,10 @@ export default function RootLayout() {
           <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
           <Stack.Screen name="support" options={{ title: 'Support' }} />
           <Stack.Screen name="timer" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'slide_from_bottom' }} />
-          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'found/[work]', 'session/[id]', 'log', 'note', 'goals', 'benchmark', 'edit-book/[id]', 'edition/[id]'].map((name) => (
+          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'scan', 'found/[work]', 'session/[id]', 'log', 'note', 'goals', 'benchmark', 'edit-book/[id]', 'edition/[id]', 'covers/[id]'].map((name) => (
             <Stack.Screen key={name} name={name} options={sheet} />
           ))}
+          <Stack.Screen name="pages/[id]" options={sheet} />
         </Stack>
         <Recovery />
       </ThemeProvider>
