@@ -81,6 +81,8 @@ export type Settings = {
   theme: ThemeName;
   /** Sessions the reader checked and said are right, so the outlier check leaves them be. */
   outliers_ok?: string[];
+  /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
+  backup?: { last: string; snoozed: string };
 };
 
 export type ThemeName = 'night' | 'ember' | 'paper';

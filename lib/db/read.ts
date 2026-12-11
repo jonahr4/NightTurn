@@ -32,6 +32,7 @@ export function readSettings(db: Db): Settings {
   };
   if (Array.isArray(map.outliers_ok) && map.outliers_ok.every((k: unknown) => typeof k === 'string')) out.outliers_ok = map.outliers_ok;
   if (map.benchmark) out.benchmark = map.benchmark;
+  if (map.backup && typeof map.backup === 'object') out.backup = { last: String(map.backup.last || ''), snoozed: String(map.backup.snoozed || '') };
   return out;
 }
 

@@ -12,7 +12,7 @@ export type ImportResult = { books: number; sessions: number; notes: number; ski
 
 /** `saveCover` stores an embedded custom cover and returns its cover value. */
 export function importLibrary(db: Db, data: any, saveCover?: (name: string, base64: string) => string): ImportResult {
-  need(data && Array.isArray(data.books) && Array.isArray(data.laps), "That file isn't a Marginalia library.");
+  need(data && Array.isArray(data.books) && Array.isArray(data.laps), "That file isn't a NightTurn backup.");
   const result: ImportResult = { books: 0, sessions: 0, notes: 0, skipped: 0 };
   transaction(db, () => {
     const existing = readLibrary(db);
