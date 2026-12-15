@@ -10,6 +10,7 @@ import { SITE_URL } from '../lib/site';
 import { syncView } from '../lib/syncStatus';
 import { useLib, useStore } from '../lib/store';
 import { benchmarkOf } from '../lib/trends';
+import { badgeBoard } from '../lib/badges';
 import { space } from '../theme';
 import { appearanceLine } from './SettingsAppearance';
 
@@ -22,6 +23,8 @@ export default function Settings() {
   const mark = benchmarkOf(lib);
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
   const readingLine = `${lib.settings.lap_pages} pages a lap${mark.books ? '' : ', no benchmark'}`;
+  const board = badgeBoard(lib, dayOf());
+  const badgeLine = board.earned ? `${board.earned} of ${board.total} earned` : `${board.total} to find`;
   const dataLine = cloud ? syncView({ cloud, report: sync, syncedAt }).title : backup.remind ? 'Backup due' : 'Export and import';
 
   return (
@@ -34,6 +37,10 @@ export default function Settings() {
         <Row onPress={() => router.push('/settings-reading')} label="Reading" chevron>
           <Text>Reading</Text>
           <Text variant="caption">{readingLine}</Text>
+        </Row>
+        <Row onPress={() => router.push('/badges')} label={`Badges, ${badgeLine}`} chevron>
+          <Text>Badges</Text>
+          <Text variant="caption">{badgeLine}</Text>
         </Row>
         <Row onPress={() => router.push('/settings-data')} label="Your data" chevron>
           <Text>Your data</Text>

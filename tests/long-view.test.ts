@@ -40,6 +40,7 @@ describe('earned', () => {
     const l = lib([book('a', { finished: '' }), book('b', { shelf: 'current', finished: '2025-03-01' })], [sess('a', '2025-02-01', 10, 600), sess('b', '2025-02-01', 10, 600)]);
     expect(earned(l).filter((e) => e.text.startsWith('Finished'))).toEqual([]);
   });
+  // Two half-hour, 30-page sessions also earn the one-sitting badges (30 minutes, 25 pages) on the first night.
   test('page, hour and streak marks, newest first', () => {
     const l = lib([book('a')], [sess('a', '2025-02-01', 30, 1800), sess('a', '2025-02-02', 30, 1800)]);
     const [first, second] = l.sessions;
@@ -48,10 +49,14 @@ describe('earned', () => {
       { id: 'hours-1', kind: 'hours', value: 1, date: '2025-02-02', book_id: 'a', session_id: second.id, text: '1 hour of timed reading' },
       { id: 'streak-2', kind: 'streak', value: 2, date: '2025-02-02', book_id: 'a', session_id: second.id, run: 2, text: '2 nights in a row' },
       { id: 'first', kind: 'first', value: 1, date: '2025-02-01', book_id: 'a', session_id: first.id, text: 'First session on the clock' },
+      { id: 'sitting-30', kind: 'sitting', value: 30, date: '2025-02-01', book_id: 'a', session_id: first.id, text: '30 minutes in one sitting' },
+      { id: 'haul-25', kind: 'haul', value: 25, date: '2025-02-01', book_id: 'a', session_id: first.id, text: '25 pages in one sitting' },
     ]);
   });
-  test('nothing read, nothing earned', () => {
-    expect(earned(lib([book('a', { finished: '2025-01-01' })], []))).toEqual([]);
+  // A finished book with no sessions (a Goodreads import) still counts toward the books-finished ladder,
+  // but earns no session badges and no finished-book page of its own.
+  test('nothing read, nothing earned but the books-finished count', () => {
+    expect(earned(lib([book('a', { finished: '2025-01-01' })], [])).map((e) => e.id)).toEqual(['books-1']);
   });
 });
 
