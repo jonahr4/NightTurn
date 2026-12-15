@@ -24,6 +24,12 @@ describe('outliers', () => {
     expect(f.reason).toMatch(/4 times faster than your usual/);
   });
 
+  test('each flag carries the short figure that makes it odd', () => {
+    expect(outliers([...usual(), s(20, 300)])[0].metric).toBe('4x faster');
+    expect(outliers([s(50, 200)])[0].metric).toBe('4.0 s/page');
+    expect(outliers([...usual(), s(30, 6 * 3600)])[0].metric).toMatch(/6h|6:00|6 h/);
+  });
+
   test('a pace far slower than usual is flagged too', () => {
     const odd = s(5, 1500); // 300 s a page
     expect(outliers([...usual(), odd]).map((f) => f.kind)).toEqual(['pace']);

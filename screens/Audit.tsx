@@ -20,7 +20,7 @@ export default function Audit() {
   return (
     <Sheet title="Check for mistakes" subtitle="Sessions that look unlike your others. Open one to fix or delete it, or keep it if it is right. Until then they count as logged.">
       {flags.length ? (
-        flags.map(({ session: s, reason }) => {
+        flags.map(({ session: s, reason, metric }) => {
           const title = lib.books.find((b) => b.id === s.book_id)?.title ?? 'Unknown book';
           const what = `${plural(s.pages, 'page')}${s.seconds ? ` in ${clock(s.seconds)}` : ''}`;
           return (
@@ -31,6 +31,9 @@ export default function Audit() {
                   {longDate(s.date)}, {what}
                 </Text>
               </Row>
+              <Text variant="heading" color="accent">
+                {metric}
+              </Text>
               <Text>{reason}</Text>
               <View style={{ flexDirection: 'row', gap: space.sm }}>
                 <Button title="Open to fix" onPress={() => router.push(`/session/${s.id}`)} style={{ flex: 1 }} />

@@ -32,6 +32,7 @@ const ICONS = {
   pages: ['book.pages', 'auto_stories'],
   moon: ['moon.stars.fill', 'bedtime'],
   seal: ['checkmark.seal.fill', 'verified'],
+  alert: ['exclamationmark', 'priority_high'],
   sparkles: ['sparkles', 'auto_awesome'],
 } as const;
 

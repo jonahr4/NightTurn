@@ -1,7 +1,8 @@
 import { FlashList } from '@shopify/flash-list';
-import { useRouter } from 'expo-router';
-import { memo, useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { Empty, Panel, Row } from '../components/layout';
 import { NoteRow } from '../components/NoteRow';
@@ -55,6 +56,40 @@ const SessionRow = memo(function SessionRow({ session: s, book, hasNote, average
   );
 });
 
+/** The "looks off" card. Dismissing shrinks it toward the corner, where a small circle takes its place. */
+function OddCard({ odd, closing, onClose, onGone }: { odd: ReturnType<typeof outliers>; closing: boolean; onClose: () => void; onGone: () => void }) {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const p = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({
+    opacity: 1 - 0.4 * p.value,
+    transform: [{ translateX: p.value * (width / 2 - 40) }, { translateY: p.value * -150 }, { scale: 1 - 0.94 * p.value }],
+  }));
+  useEffect(() => {
+    if (closing) p.value = withTiming(1, { duration: 320, reduceMotion: ReduceMotion.System }, (done) => done && runOnJS(onGone)());
+  }, [closing, p, onGone]);
+  const one = odd.length === 1;
+  return (
+    <Animated.View entering={ZoomIn.duration(220).reduceMotion(ReduceMotion.System)} style={style}>
+      <Panel style={{ marginTop: space.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
+          <Text variant="heading" style={{ flexShrink: 1 }}>
+            {one ? 'One session looks off' : `${odd.length} sessions look off`}
+          </Text>
+          <IconButton icon="close" label="Dismiss. Find this again in the corner" onPress={onClose} />
+        </View>
+        {one ? (
+          <Text variant="heading" color="accent">
+            {odd[0].metric}
+          </Text>
+        ) : null}
+        <Text variant="caption">Far from your usual pace or length, or a lap tapped twice. Worth a look so your numbers stay true.</Text>
+        <Button kind="primary" title={one ? 'Check it' : 'Check them'} onPress={() => router.push('/audit')} />
+      </Panel>
+    </Animated.View>
+  );
+}
+
 export default function History() {
   const lib = useLib();
   const router = useRouter();
@@ -63,6 +98,9 @@ export default function History() {
   const [query, setQuery] = useState('');
   const average = averagePace(lib.sessions);
   const odd = useMemo(() => outliers(lib.sessions, lib.settings.outliers_ok), [lib]);
+  // The card, shrinking into the corner, or just the corner circle. Back to the card on relaunch.
+  const [card, setCard] = useState<'open' | 'closing' | 'corner'>('open');
+  const gone = useCallback(() => setCard('corner'), []);
 
   const items = useMemo(() => {
     const books = new Map(lib.books.map((b) => [b.id, b]));
@@ -97,6 +135,20 @@ export default function History() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {odd.length && card === 'corner' ? (
+                <Animated.View entering={ZoomIn.duration(200).reduceMotion(ReduceMotion.System)}>
+                  <IconButton icon="alert" label={odd.length === 1 ? 'One session looks off. Show it' : `${odd.length} sessions look off. Show them`} filled color={c.accent} size={16} onPress={() => setCard('open')} />
+                </Animated.View>
+              ) : null}
+              <IconButton icon="gear" label="Settings" color={c.accent} onPress={() => router.push('/settings')} />
+            </View>
+          ),
+        }}
+      />
       {view === 'sessions' ? (
         <FlashList
           data={items}
@@ -116,15 +168,7 @@ export default function History() {
               <SessionRow session={item.session} book={item.book} hasNote={item.hasNote} average={average} onPress={open} />
             )
           }
-          ListHeaderComponent={
-            odd.length ? (
-              <Panel style={{ marginTop: space.md }}>
-                <Text variant="heading">{odd.length === 1 ? 'One session looks off' : `${odd.length} sessions look off`}</Text>
-                <Text variant="caption">Far from your usual pace or length, or a lap tapped twice. Worth a look so your numbers stay true.</Text>
-                <Button title={odd.length === 1 ? 'Check it' : 'Check them'} onPress={() => router.push('/audit')} />
-              </Panel>
-            ) : null
-          }
+          ListHeaderComponent={odd.length && card !== 'corner' ? <OddCard odd={odd} closing={card === 'closing'} onClose={() => setCard('closing')} onGone={gone} /> : null}
           ListEmptyComponent={<Empty title="Nothing written yet" body="Your first session starts the page." />}
         />
       ) : (
