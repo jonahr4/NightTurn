@@ -1,22 +1,25 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { IconButton, Segments } from '../components/controls';
+import { Segments } from '../components/controls';
+import { PageTitle, TopBar } from '../components/Masthead';
 import { Screen } from '../components/layout';
-import { ThumbBar } from '../components/ThumbBar';
+import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { useToday } from '../hooks';
-import { useColors } from '../theme';
+import { space, useColors } from '../theme';
 import { BooksView } from './progress/BooksView';
 import { Habit } from './progress/Habit';
 import { Speed } from './progress/Speed';
 
 export type ProgressView = 'habit' | 'speed' | 'books';
+const NAMES: Record<ProgressView, string> = { habit: 'Habit', speed: 'Speed', books: 'Books' };
 
 export default function Progress() {
   const params = useLocalSearchParams<{ view?: ProgressView }>();
   const router = useRouter();
   const c = useColors();
   const today = useToday();
+  const room = useThumbRoom();
   const [view, setView] = useState<ProgressView>('habit');
 
   useEffect(() => {
@@ -27,14 +30,9 @@ export default function Progress() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <IconButton icon="gear" label="Settings" color={c.accent} onPress={() => router.push('/settings')} />
-          ),
-        }}
-      />
-      <Screen key={view}>
+      <TopBar />
+      <Screen key={view} contentInsetAdjustmentBehavior="never" contentContainerStyle={[{ paddingTop: space.xl }, room ? { paddingBottom: room + space.xl } : null]}>
+        <PageTitle label={NAMES[view]} title="Progress" />
         {view === 'habit' ? <Habit today={today} /> : view === 'speed' ? <Speed today={today} /> : <BooksView today={today} />}
       </Screen>
       <ThumbBar>

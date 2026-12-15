@@ -7,6 +7,7 @@ import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLigh
 import { Icon, type IconName } from './Icon';
 import { Press, type PressProps } from './Press';
 import { Text } from './Text';
+import { GLASS } from './glass';
 
 // The package's class types do not satisfy React 19's JSX typing; its props do.
 const Segmented = SegmentedControl as unknown as ComponentType<SegmentedControlProps>;
@@ -56,6 +57,14 @@ export function IconButton({ icon, label, onPress, filled, color, size = 20, dis
 export function Segments<T extends string | number>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
   const c = useColors();
   const light = useLight();
+  const pick = (e: { nativeEvent: { selectedSegmentIndex: number } }) => {
+    haptic.select();
+    onChange(options[e.nativeEvent.selectedSegmentIndex][0]);
+  };
+  // On liquid glass, iOS draws the control itself so it matches the tab bar.
+  if (GLASS) {
+    return <Segmented accessibilityLabel={label} values={options.map((o) => o[1])} selectedIndex={Math.max(0, options.findIndex((o) => o[0] === value))} onChange={pick} appearance={light ? 'light' : 'dark'} style={{ height: TARGET }} />;
+  }
   // The native control paints its background colour on a square layer behind its own rounded
   // shape, which showed as a box at the corners. Clip it to the shape it draws.
   return (
@@ -63,10 +72,7 @@ export function Segments<T extends string | number>({ options, value, onChange, 
       <Segmented
         values={options.map((o) => o[1])}
         selectedIndex={Math.max(0, options.findIndex((o) => o[0] === value))}
-        onChange={(e) => {
-          haptic.select();
-          onChange(options[e.nativeEvent.selectedSegmentIndex][0]);
-        }}
+        onChange={pick}
         appearance={light ? 'light' : 'dark'}
         backgroundColor={c.surface}
         tintColor={c.raised}

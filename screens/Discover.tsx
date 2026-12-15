@@ -2,11 +2,14 @@ import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chips, Field, IconButton, Segments } from '../components/controls';
 import { FoundRow } from '../components/FoundRow';
 import { Icon } from '../components/Icon';
 import { Empty } from '../components/layout';
+import { GLASS } from '../components/glass';
+import { PageTitle, TopBar } from '../components/Masthead';
+import { FLOOR, TabFloor } from '../components/ThumbBar';
 import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
 import { useAsync } from '../hooks/useAsync';
@@ -28,6 +31,7 @@ let picksCache: { sig: string; data: { sections: PickSection[]; partial: boolean
 export default function Discover() {
   const lib = useLib();
   const c = useColors();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{ subject?: string; author?: string; name?: string }>();
   const [mode, setMode] = useState<Mode>({ kind: 'picks' });
@@ -109,18 +113,20 @@ export default function Discover() {
   const canMore = mode.kind !== 'picks' && page < 8 && (result.data?.books?.length ?? 0) >= 8;
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+    <SafeAreaView edges={GLASS ? [] : ['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+      <TopBar />
       <FlashList
         data={result.loading || result.error ? [] : items}
         keyExtractor={(i, n) => (i.type === 'head' ? `h:${i.title}` : `${i.card.work}:${n}`)}
         getItemType={(i) => i.type}
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: space.side, paddingBottom: space.xxl }}
+        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xxl + (GLASS ? insets.bottom + FLOOR : 0) }}
         extraData={lib}
         ListHeaderComponent={
-          <View style={{ gap: space.md, paddingVertical: space.sm }}>
+          <View style={{ gap: space.md, paddingBottom: space.sm }}>
+            <PageTitle label="From Open Library" title="Discover" />
             <Field
               label="Search Open Library"
               placeholder="Title, author or ISBN"
@@ -191,6 +197,7 @@ export default function Discover() {
           )
         }
       />
+      {GLASS ? <TabFloor /> : null}
     </SafeAreaView>
   );
 }

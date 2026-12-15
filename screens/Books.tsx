@@ -6,9 +6,10 @@ import { BookRow } from '../components/BookRow';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { Empty, Meter } from '../components/layout';
+import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
-import { ThumbBar } from '../components/ThumbBar';
+import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { percentOf } from '../lib/format';
 import { forecast } from '../lib/insights';
 import { inRows } from '../lib/rows';
@@ -53,6 +54,7 @@ export default function Books() {
   const lib = useLib();
   const router = useRouter();
   const c = useColors();
+  const room = useThumbRoom();
   const [shelf, setShelf] = useState<Shelf>('current');
   const [group, setGroup] = useState<Group>('recent');
   const [query, setQuery] = useState('');
@@ -77,20 +79,22 @@ export default function Books() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <TopBar />
       <FlashList
         data={items}
         keyExtractor={(i) => (i.type === 'head' ? `h:${i.name}` : i.type === 'row' ? `r:${i.members[0].book.id}` : i.book.id)}
         getItemType={(i) => i.type}
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
         // FlashList keeps the first visible book in place when the data changes. Switching to
         // By author or By series puts a heading above that book, so the list scrolled down and
         // hid the controls under the header. Regrouping should leave the list where it is.
         maintainVisibleContentPosition={{ disabled: true }}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: space.side, paddingBottom: space.xl }}
+        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xl + room }}
         extraData={lib.sessions}
         ListHeaderComponent={
-          <View style={{ gap: space.md, paddingVertical: space.sm }}>
+          <View style={{ gap: space.md, paddingBottom: space.sm }}>
+            <PageTitle label={SHELF_NAMES[shelf]} title="Books" />
             {onShelf.length > 6 ? <Field label="Search this shelf" value={query} onChangeText={setQuery} autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" /> : null}
             {onShelf.length > 1 ? (
               <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
@@ -137,7 +141,7 @@ export default function Books() {
           )
         }
       />
-      <ThumbBar action={<IconButton icon="plus" label="Add a book" filled color={c.accent} onPress={() => router.push('/add')} />}>
+      <ThumbBar action={{ icon: 'plus', label: 'Add a book', onPress: () => router.push('/add') }}>
         <Segments label="Shelf" options={(['current', 'want', 'read'] as Shelf[]).map((s) => [s, `${s === 'want' ? 'Want' : SHELF_NAMES[s]} ${count(s)}`])} value={shelf} onChange={(s) => { setShelf(s); setQuery(''); }} />
       </ThumbBar>
     </View>
