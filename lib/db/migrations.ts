@@ -94,7 +94,7 @@ export const MIGRATIONS: string[] = [
   -- Open Library answers, so discovery degrades gracefully offline.
   CREATE TABLE catalog_cache (url TEXT PRIMARY KEY NOT NULL, body TEXT NOT NULL, at INTEGER NOT NULL);
   `,
-  // 2: iCloud sync (ADDENDUM-SYNC.md)
+  // 2: iCloud sync (docs/sync.md)
   `
   CREATE TABLE sync_state (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;
 

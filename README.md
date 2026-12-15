@@ -96,6 +96,7 @@
 ├── web/                    # The public website: landing, privacy, support
 ├── seed/                   # First-run library, left out of production builds
 ├── appstore/               # Listing, screenshots, icon, privacy and review notes
+├── docs/                   # Design and sync write-ups
 └── tests/                  # Jest tests
 ```
 
@@ -152,12 +153,9 @@ The app is called **NightTurn**: bundle ID `com.jonahrothman.nightturn`, iCloud 
 
 | File | What |
 |------|------|
-| `TO-MACKY.md` | Status and how to run it |
-| `BUILD-LOG.md` | Decisions |
-| `MOBILE-DESIGN.md` | Style |
-| `ADDENDUM-SYNC.md` | iCloud sync design |
-| `ADDENDUM-TESTING-CI.md` | Testing and CI plan |
-| `appstore/` | App Store listing and checklist |
+| [`docs/design.md`](docs/design.md) | The style guide every screen follows: colour, type, spacing, motion, haptics |
+| [`docs/sync.md`](docs/sync.md) | How iCloud sync works: records, conflicts, deletes, and what was left out |
+| [`appstore/`](appstore/) | Listing copy, privacy policy, review notes, screenshots and the submission checklist |
 
 ---
 

@@ -7,3 +7,7 @@ expo-env.d.ts
 *.log
 .DS_Store
 .preview/
+
+# Local working notes: agent briefs, run logs, handoffs, old icon rounds
+notes/
+appstore/icon/archive/

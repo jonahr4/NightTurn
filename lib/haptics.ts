@@ -1,4 +1,4 @@
-// The whole haptic vocabulary (see MOBILE-DESIGN.md). Never on navigation.
+// The whole haptic vocabulary (see docs/design.md). Never on navigation.
 import * as H from 'expo-haptics';
 import { Platform } from 'react-native';
 
