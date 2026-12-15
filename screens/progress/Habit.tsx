@@ -5,23 +5,23 @@ import { Calendar, type CalendarMode } from '../../components/Calendar';
 import { Cover } from '../../components/Cover';
 import { MonthStrip, stripName, stripTitle } from '../../components/MonthStrip';
 import { Columns } from '../../components/charts';
-import { Segments } from '../../components/controls';
+import { HabitMedal } from '../../components/HabitMedal';
+import { Pill } from '../../components/Pill';
 import { Figures, Row, Section } from '../../components/layout';
 import type { ReactNode } from 'react';
 import { Text } from '../../components/Text';
-import { longDate, monthName, monthShort, shortDate, weekdayName } from '../../lib/dates';
+import { longDate, monthShort, shortDate, weekdayName } from '../../lib/dates';
 import { duration, plural } from '../../lib/format';
 import { byDay } from '../../lib/insights';
 import { useLib } from '../../lib/store';
 import { streaks, totals } from '../../lib/stats';
 import { habitCards, type Lens } from '../../lib/habit';
-import { firstDay, frequency, monthly, shiftMonth, weekly, weekStreak } from '../../lib/trends';
-import { radius, space, useColors } from '../../theme';
+import { firstDay, frequency, monthly, weekly, weekStreak } from '../../lib/trends';
+import { space } from '../../theme';
 
 export function Habit({ today }: { today: string }) {
   const lib = useLib();
   const router = useRouter();
-  const c = useColors();
   const [day, setDay] = useState<string | null>(null);
   // One lens for the whole view: what the calendar shades and the months count.
   const [measure, setMeasure] = useState<Lens>('pages');
@@ -101,41 +101,16 @@ export function Habit({ today }: { today: string }) {
         ? `${plural(recent, 'night')} in four weeks, after ${before} before that`
         : `Steady at ${plural(recent, 'night')} every four weeks`;
 
+  const streakHead = s.current ? `${plural(s.current, 'night')} in a row` : 'No streak running';
+
   return (
     <>
-      <View style={{ gap: 4 }} accessible accessibilityLabel={`Current streak: ${plural(s.current, 'night')}. ${nudge}`}>
-        <Text variant="label">Current streak</Text>
-        <Text variant="display" color={s.current ? 'accent' : 'ink'}>
-          {plural(s.current, 'night')}
-        </Text>
-        <Text color="dim">{nudge}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' }}>
+        <Pill label="Calendar view" options={[['month', 'Month'], ['year', 'Year']]} value={mode} onChange={setMode} />
+        <Pill label="Measure in" options={[['pages', 'Pages'], ['nights', 'Nights']]} value={measure} onChange={setMeasure} />
       </View>
-      <Figures
-        items={[
-          { label: 'Longest streak', value: String(s.longest) },
-          { label: 'Weeks running', value: String(weekStreak(lib.sessions, today)) },
-          { label: freq.span >= 30 ? 'Of the last 30 nights' : `Of ${plural(freq.span, 'night')} so far`, value: String(freq.nights) },
-        ]}
-      />
 
-      <Segments label="Measure in" options={[['pages', 'Pages'], ['nights', 'Nights']]} value={measure} onChange={setMeasure} />
-
-      {cards.length ? (
-        <View style={{ gap: space.sm }} accessibilityLabel={`Highlights. ${cards.map((h) => h.text).join(' ')}`}>
-          {cards.map((h) => (
-            <View key={h.kicker} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, borderRadius: radius.panel, padding: space.lg, borderLeftWidth: 4, borderLeftColor: c.accent }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="label">{h.kicker}</Text>
-                <Text variant="figure" color="accent" numberOfLines={1} adjustsFontSizeToFit>{h.value}</Text>
-              </View>
-              <Text variant="caption" style={{ maxWidth: '45%', textAlign: 'right' }}>{h.detail}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      <Section title={first ? `${plural(perDay.size, 'night')} of reading since ${shortDate(first)}` : 'Every night you read lights a square'}>
-        <Segments label="Calendar view" options={[['month', 'Month'], ['year', 'Year']]} value={mode} onChange={setMode} />
+      <Section first title={first ? `${plural(perDay.size, 'night')} of reading since ${shortDate(first)}` : 'Every night you read lights a square'}>
         <Calendar mode={mode} lens={measure} perDay={perDay} today={today} first={first} selected={day} onSelect={(d) => setDay(d === day ? null : d)} />
         {day ? (
           <View>
@@ -154,7 +129,7 @@ export function Habit({ today }: { today: string }) {
           </View>
         ) : (
           <Text variant="caption" center>
-            Tap a day to see what you read. Swipe or use the arrows to move through time.
+            {mode === 'year' ? 'Tap a week, then a day, to see what you read.' : 'Tap a day to see what you read. Swipe or use the arrows to move through time.'}
           </Text>
         )}
       </Section>
@@ -182,6 +157,27 @@ export function Habit({ today }: { today: string }) {
           </Block>
         </>
       ) : null}
+
+      <Block label="Streaks" head={streakHead} note={nudge}>
+        <Figures
+          items={[
+            { label: 'Longest streak', value: String(s.longest) },
+            { label: 'Weeks running', value: String(weekStreak(lib.sessions, today)) },
+            { label: freq.span >= 30 ? 'Of the last 30 nights' : `Of ${plural(freq.span, 'night')} so far`, value: String(freq.nights) },
+          ]}
+        />
+      </Block>
+
+      {cards.length ? (
+        <Section>
+          <Text variant="title" color="accent" accessibilityRole="header">Medals</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.md }} accessibilityLabel={`Medals. ${cards.map((h) => h.text).join(' ')}`}>
+            {cards.map((h, i) => (
+              <HabitMedal key={`${measure}-${h.kicker}`} kicker={h.kicker} value={h.value} detail={h.detail} delay={i * 60} />
+            ))}
+          </View>
+        </Section>
+      ) : null}
     </>
   );
 }
@@ -190,7 +186,7 @@ export function Habit({ today }: { today: string }) {
 function Block({ label, head, note, children }: { label: string; head: string; note: string; children: ReactNode }) {
   return (
     <Section>
-      <Text variant="label" accessibilityRole="header">{label}</Text>
+      <Text variant="title" color="accent" accessibilityRole="header">{label}</Text>
       <View style={{ gap: 2 }}>
         <View style={{ minHeight: 24 }}>
           <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit>{head}</Text>

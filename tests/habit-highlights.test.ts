@@ -1,6 +1,6 @@
 // Habit highlights ("December is your best month") and paging the six-month chart back in time.
 import { describe, expect, test } from '@jest/globals';
-import { earliestPage, habitCards, habitHighlights, monthsPage, windowStart, yearGrid } from '../lib/habit';
+import { earliestPage, habitCards, habitHighlights, monthsPage, windowStart } from '../lib/habit';
 import type { Session } from '../lib/types';
 
 const s = (date: string, pages: number, i = 0): Session => ({ id: `${date}-${i}`, date, at: `${date}T03:00:00Z`, book_id: 'b1', pages, start_page: null, end_page: null, seconds: null, pace: null });
@@ -82,18 +82,6 @@ describe('habitCards', () => {
     expect(c[0]).toMatchObject({ kicker: 'Best month', value: '80 pages', detail: 'December, and it is this month' });
     expect(c[1]).toMatchObject({ kicker: 'Biggest night', value: '40 pages', detail: 'Dec 1' });
     expect(c.map((x) => x.text)).toEqual(habitHighlights(sessions, '2026-12-05', 'pages'));
-  });
-});
-
-describe('yearGrid', () => {
-  test('weeks start on Sunday, every day appears once, and month labels sit on the week of the 1st', () => {
-    const { weeks, labels } = yearGrid('2026');
-    const days = weeks.flat().filter(Boolean);
-    expect(days).toHaveLength(365);
-    expect(weeks.every((w) => w.length === 7)).toBe(true);
-    expect(weeks[0][4]).toBe('2026-01-01'); // Thursday
-    expect(labels.filter(Boolean)).toHaveLength(12);
-    expect(labels[0]).toBe('Jan');
   });
 });
 

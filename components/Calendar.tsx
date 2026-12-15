@@ -1,12 +1,11 @@
-// The reading calendar, a month at a time. Tap a day for its sessions.
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { addDays, daysBetween, monthName, shortDate } from '../lib/dates';
+// The reading calendar: a month at a time, or the whole year. Tap a day for its sessions.
+import { useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, View } from 'react-native';
+import { addDays, daysBetween, monthName, monthShort, shortDate, weekStart } from '../lib/dates';
 import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
-import { yearGrid } from '../lib/habit';
 import { shiftMonth } from '../lib/trends';
-import { space } from '../theme';
+import { space, useColors } from '../theme';
 import { heatLevel, HeatCell } from './charts';
 import { Pager } from './Pager';
 import { Press } from './Press';
@@ -85,57 +84,85 @@ function Month({ lens, perDay, today, first, selected, onSelect, width }: Props 
   );
 }
 
-const YGAP = 2;
-
-/** A whole year at once, the way GitHub draws it: a column per week, a row per weekday. */
-function Year({ lens, perDay, today, first, selected, onSelect, width }: Props & { width: number }) {
-  const [year, setYear] = useState(today.slice(0, 4));
-  const { weeks, labels } = yearGrid(year);
-  const size = Math.max(4, Math.floor((width - YGAP * (weeks.length - 1)) / weeks.length));
-  const inYear = [...perDay.entries()].filter(([d]) => d.startsWith(year));
-  const pages = inYear.reduce((n, [, p]) => n + p, 0);
+/**
+ * The year as round one drew it: 16pt squares a column per week, scrolled so this week shows,
+ * month names along the top. Squares this small are under the 44pt target, so the grid answers
+ * by column: tapping a week lists its seven days at full size.
+ */
+function Year({ lens, perDay, today, selected, onSelect, width }: Props & { width: number }) {
+  const year = today.slice(0, 4);
+  const start = weekStart(`${year}-01-01`);
+  const weeks = Math.floor(daysBetween(start, `${year}-12-31`) / 7) + 1;
+  const size = 16;
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const c = useColors();
+  const [week, setWeek] = useState<number | null>(null);
+  const nowColumn = Math.floor(daysBetween(start, today) / 7);
+  const days = (w: number) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d));
+  const level = (d: string) => (d > today ? 0 : lens === 'nights' ? (perDay.get(d) ? 3 : 0) : heatLevel(perDay.get(d) || 0));
   return (
-    <Pager
-      title={year}
-      subtitle={lens === 'pages' ? `${plural(pages, 'page')} on ${plural(inYear.length, 'night')}` : `${plural(inYear.length, 'night')} read`}
-      pageKey={year}
-      canBack={!!first && year > first.slice(0, 4)}
-      canForward={year < today.slice(0, 4)}
-      onBack={() => setYear(String(Number(year) - 1))}
-      onForward={() => setYear(String(Number(year) + 1))}
-      backLabel="Previous year"
-      forwardLabel="Next year"
-    >
-      <View style={{ gap: YGAP }}>
-        <View style={{ height: 14 }} aria-hidden>
-          {labels.map((l, i) =>
-            l ? (
-              <Text key={i} variant="caption" allowFontScaling={false} style={{ fontSize: 10, position: 'absolute', top: 0, left: i * (size + YGAP) }}>
-                {l}
-              </Text>
-            ) : null,
-          )}
+    <>
+      <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} onContentSizeChange={() => ref.current?.scrollTo({ x: Math.max(0, (nowColumn + 2) * (size + GAP) - width), animated: false })}>
+        <View>
+          <View style={{ height: 20, width: weeks * (size + GAP) }} aria-hidden>
+            {Array.from({ length: 12 }, (_, i) => {
+              const first = `${year}-${String(i + 1).padStart(2, '0')}-01`;
+              return (
+                <Text key={i} variant="caption" allowFontScaling={false} style={{ position: 'absolute', left: Math.floor(daysBetween(start, first) / 7) * (size + GAP), color: c.dim }}>
+                  {monthShort(first)}
+                </Text>
+              );
+            })}
+          </View>
+          <View style={{ flexDirection: 'row', gap: GAP }}>
+            {Array.from({ length: weeks }, (_, w) => {
+              const mine = days(w);
+              const nights = mine.filter((d) => perDay.has(d)).length;
+              return (
+                <Press
+                  key={w}
+                  accessibilityLabel={`Week of ${shortDate(mine[0])}, ${plural(nights, 'night')}`}
+                  accessibilityState={{ selected: week === w }}
+                  onPress={() => { haptic.select(); setWeek(week === w ? null : w); }}
+                  style={{ gap: GAP, minWidth: size, minHeight: size, opacity: week === null || week === w ? 1 : 0.45 }}
+                >
+                  {mine.map((d) =>
+                    d > today || !d.startsWith(year) ? (
+                      <View key={d} style={{ width: size, height: size }} />
+                    ) : (
+                      <HeatCell key={d} size={size} level={level(d)} today={d === today} selected={d === selected} />
+                    ),
+                  )}
+                </Press>
+              );
+            })}
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: YGAP }}>
-          {weeks.map((w, i) => (
-            <View key={i} style={{ gap: YGAP }}>
-              {w.map((day, j) => {
-                if (!day) return <View key={j} style={{ width: size, height: size }} />;
-                const read = perDay.get(day) || 0;
-                const level = day > today ? 0 : lens === 'nights' ? (read ? 3 : 0) : heatLevel(read);
-                const cell = <HeatCell size={size} level={level} today={day === today} selected={day === selected} />;
-                return day > today ? (
-                  <View key={day} style={{ opacity: 0.4 }}>{cell}</View>
-                ) : (
-                  <Pressable key={day} accessibilityRole="button" accessibilityLabel={describe(day, perDay)} hitSlop={1} onPress={() => { haptic.select(); onSelect(day); }}>
-                    {cell}
-                  </Pressable>
-                );
-              })}
-            </View>
+      </ScrollView>
+      {week !== null ? (
+        <View style={{ flexDirection: 'row', gap: GAP }}>
+          {days(week).map((d) => (
+            <Press key={d} disabled={d > today} accessibilityLabel={describe(d, perDay)} onPress={() => { haptic.select(); onSelect(d); }} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 2 }}>
+              <HeatCell size={34} level={level(d)} today={d === today} selected={d === selected} />
+              <Text variant="caption" allowFontScaling={false} style={{ fontSize: 11 }}>
+                {shortDate(d)}
+              </Text>
+            </Press>
           ))}
         </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm }}>
+        <Text variant="caption">{year}, swipe to look back</Text>
+        {lens === 'pages' ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: GAP }} accessible accessibilityLabel="Brighter squares mean more pages">
+            <Text variant="caption">fewer </Text>
+            {[1, 2, 3, 4].map((l) => (
+              <HeatCell key={l} size={10} level={l} />
+            ))}
+            <Text variant="caption"> more pages</Text>
+          </View>
+        ) : null}
       </View>
-    </Pager>
+    </>
   );
 }
