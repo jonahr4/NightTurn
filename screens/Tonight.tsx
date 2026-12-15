@@ -7,7 +7,7 @@ import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Icon } from '../components/Icon';
 import { Empty, Figures, Panel, Row, Screen, Section } from '../components/layout';
-import { Masthead } from '../components/Masthead';
+import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useNow, useToday } from '../hooks';
@@ -61,8 +61,9 @@ export default function Tonight() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Screen safeTop contentInsetAdjustmentBehavior="never">
-        <Masthead label={`${weekdayName(today)}, ${shortDate(today)}`} title="Tonight" />
+      <TopBar />
+      <Screen contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingTop: space.xl }}>
+        <PageTitle label={`${weekdayName(today)}, ${shortDate(today)}`} title="Tonight" />
 
         {books.length > 1 ? <Chips options={books.map((b) => [b.id, b.title])} value={book.id} onChange={setPicked} /> : null}
 

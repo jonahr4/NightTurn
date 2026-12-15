@@ -2,12 +2,11 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookRow } from '../components/BookRow';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { Empty, Meter } from '../components/layout';
-import { Masthead } from '../components/Masthead';
+import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { ThumbBar } from '../components/ThumbBar';
@@ -55,7 +54,6 @@ export default function Books() {
   const lib = useLib();
   const router = useRouter();
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const [shelf, setShelf] = useState<Shelf>('current');
   const [group, setGroup] = useState<Group>('recent');
   const [query, setQuery] = useState('');
@@ -80,6 +78,7 @@ export default function Books() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <TopBar />
       <FlashList
         data={items}
         keyExtractor={(i) => (i.type === 'head' ? `h:${i.name}` : i.type === 'row' ? `r:${i.members[0].book.id}` : i.book.id)}
@@ -90,11 +89,11 @@ export default function Books() {
         // hid the controls under the header. Regrouping should leave the list where it is.
         maintainVisibleContentPosition={{ disabled: true }}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: insets.top + space.md, paddingBottom: space.xl }}
+        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xl }}
         extraData={lib.sessions}
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingBottom: space.sm }}>
-            <Masthead label={SHELF_NAMES[shelf]} title="Books" />
+            <PageTitle label={SHELF_NAMES[shelf]} title="Books" />
             {onShelf.length > 6 ? <Field label="Search this shelf" value={query} onChangeText={setQuery} autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" /> : null}
             {onShelf.length > 1 ? (
               <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>

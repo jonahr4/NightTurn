@@ -2,11 +2,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Segments } from '../components/controls';
-import { Masthead } from '../components/Masthead';
+import { PageTitle, TopBar } from '../components/Masthead';
 import { Screen } from '../components/layout';
 import { ThumbBar } from '../components/ThumbBar';
 import { useToday } from '../hooks';
-import { useColors } from '../theme';
+import { space, useColors } from '../theme';
 import { BooksView } from './progress/BooksView';
 import { Habit } from './progress/Habit';
 import { Speed } from './progress/Speed';
@@ -29,8 +29,9 @@ export default function Progress() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Screen key={view} safeTop contentInsetAdjustmentBehavior="never">
-        <Masthead label={NAMES[view]} title="Progress" />
+      <TopBar />
+      <Screen key={view} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingTop: space.xl }}>
+        <PageTitle label={NAMES[view]} title="Progress" />
         {view === 'habit' ? <Habit today={today} /> : view === 'speed' ? <Speed today={today} /> : <BooksView today={today} />}
       </Screen>
       <ThumbBar>

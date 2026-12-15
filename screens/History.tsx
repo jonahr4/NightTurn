@@ -2,11 +2,10 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { Empty, Panel, Row } from '../components/layout';
-import { Masthead } from '../components/Masthead';
+import { PageTitle, TopBar } from '../components/Masthead';
 import { NoteRow } from '../components/NoteRow';
 import { Text } from '../components/Text';
 import { ThumbBar } from '../components/ThumbBar';
@@ -96,7 +95,6 @@ export default function History() {
   const lib = useLib();
   const router = useRouter();
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const [view, setView] = useState<'sessions' | 'notes'>('sessions');
   const [query, setQuery] = useState('');
   const average = averagePace(lib.sessions);
@@ -134,23 +132,20 @@ export default function History() {
 
   const open = useCallback((id: string) => router.push(`/session/${id}`), [router]);
   const add = () => router.push(view === 'notes' ? '/note' : '/log');
-  const pad = { paddingHorizontal: space.side, paddingTop: insets.top + space.md, paddingBottom: space.xl };
-  const masthead = (
-    <Masthead
-      label={view === 'sessions' ? plural(lib.sessions.length, 'session') : plural(lib.notes.length, 'note')}
-      title="History"
-      extra={
-        odd.length && card === 'corner' ? (
-          <Animated.View entering={ZoomIn.duration(200).reduceMotion(ReduceMotion.System)}>
-            <IconButton icon="alert" label={odd.length === 1 ? 'One session looks off. Show it' : `${odd.length} sessions look off. Show them`} filled color={c.accent} size={16} onPress={() => setCard('open')} />
-          </Animated.View>
-        ) : null
-      }
-    />
-  );
+  const pad = { paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xl };
+  const masthead = <PageTitle label={view === 'sessions' ? plural(lib.sessions.length, 'session') : plural(lib.notes.length, 'note')} title="History" />;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <TopBar
+        extra={
+          odd.length && card === 'corner' ? (
+            <Animated.View entering={ZoomIn.duration(200).reduceMotion(ReduceMotion.System)}>
+              <IconButton icon="alert" label={odd.length === 1 ? 'One session looks off. Show it' : `${odd.length} sessions look off. Show them`} filled color={c.accent} size={16} onPress={() => setCard('open')} />
+            </Animated.View>
+          ) : null
+        }
+      />
       {view === 'sessions' ? (
         <FlashList
           data={items}
