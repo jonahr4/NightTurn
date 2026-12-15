@@ -1,9 +1,10 @@
 // The reading calendar, a month at a time. Tap a day for its sessions.
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { addDays, daysBetween, monthName, shortDate } from '../lib/dates';
 import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
+import { yearGrid } from '../lib/habit';
 import { shiftMonth } from '../lib/trends';
 import { space } from '../theme';
 import { heatLevel, HeatCell } from './charts';
@@ -12,7 +13,8 @@ import { Press } from './Press';
 import { Text } from './Text';
 
 export type CalendarLens = 'pages' | 'nights';
-type Props = { lens: CalendarLens; perDay: Map<string, number>; today: string; first: string; selected: string | null; onSelect: (day: string) => void };
+export type CalendarMode = 'month' | 'year';
+type Props = { mode?: CalendarMode; lens: CalendarLens; perDay: Map<string, number>; today: string; first: string; selected: string | null; onSelect: (day: string) => void };
 
 const GAP = 3;
 
@@ -21,7 +23,7 @@ export function Calendar(props: Props) {
   const [width, setWidth] = useState(0);
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: space.sm }}>
-      {width ? <Month {...props} width={width} /> : null}
+      {width ? props.mode === 'year' ? <Year {...props} width={width} /> : <Month {...props} width={width} /> : null}
     </View>
   );
 }
@@ -57,7 +59,7 @@ function Month({ lens, perDay, today, first, selected, onSelect, width }: Props 
             </Text>
           ))}
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP, minHeight: size * 6 + GAP * 5, alignContent: 'flex-start' }}>
           {cells.map((day, i) => {
             if (!day) return <View key={i} style={{ width: size, height: size }} />;
             const read = perDay.get(day) || 0;
@@ -77,6 +79,61 @@ function Month({ lens, perDay, today, first, selected, onSelect, width }: Props 
               </Press>
             );
           })}
+        </View>
+      </View>
+    </Pager>
+  );
+}
+
+const YGAP = 2;
+
+/** A whole year at once, the way GitHub draws it: a column per week, a row per weekday. */
+function Year({ lens, perDay, today, first, selected, onSelect, width }: Props & { width: number }) {
+  const [year, setYear] = useState(today.slice(0, 4));
+  const { weeks, labels } = yearGrid(year);
+  const size = Math.max(4, Math.floor((width - YGAP * (weeks.length - 1)) / weeks.length));
+  const inYear = [...perDay.entries()].filter(([d]) => d.startsWith(year));
+  const pages = inYear.reduce((n, [, p]) => n + p, 0);
+  return (
+    <Pager
+      title={year}
+      subtitle={lens === 'pages' ? `${plural(pages, 'page')} on ${plural(inYear.length, 'night')}` : `${plural(inYear.length, 'night')} read`}
+      pageKey={year}
+      canBack={!!first && year > first.slice(0, 4)}
+      canForward={year < today.slice(0, 4)}
+      onBack={() => setYear(String(Number(year) - 1))}
+      onForward={() => setYear(String(Number(year) + 1))}
+      backLabel="Previous year"
+      forwardLabel="Next year"
+    >
+      <View style={{ gap: YGAP }}>
+        <View style={{ height: 14 }} aria-hidden>
+          {labels.map((l, i) =>
+            l ? (
+              <Text key={i} variant="caption" allowFontScaling={false} style={{ fontSize: 10, position: 'absolute', top: 0, left: i * (size + YGAP) }}>
+                {l}
+              </Text>
+            ) : null,
+          )}
+        </View>
+        <View style={{ flexDirection: 'row', gap: YGAP }}>
+          {weeks.map((w, i) => (
+            <View key={i} style={{ gap: YGAP }}>
+              {w.map((day, j) => {
+                if (!day) return <View key={j} style={{ width: size, height: size }} />;
+                const read = perDay.get(day) || 0;
+                const level = day > today ? 0 : lens === 'nights' ? (read ? 3 : 0) : heatLevel(read);
+                const cell = <HeatCell size={size} level={level} today={day === today} selected={day === selected} />;
+                return day > today ? (
+                  <View key={day} style={{ opacity: 0.4 }}>{cell}</View>
+                ) : (
+                  <Pressable key={day} accessibilityRole="button" accessibilityLabel={describe(day, perDay)} hitSlop={1} onPress={() => { haptic.select(); onSelect(day); }}>
+                    {cell}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
         </View>
       </View>
     </Pager>

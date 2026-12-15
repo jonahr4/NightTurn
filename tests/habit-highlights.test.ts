@@ -1,6 +1,6 @@
 // Habit highlights ("December is your best month") and paging the six-month chart back in time.
 import { describe, expect, test } from '@jest/globals';
-import { earliestPage, habitHighlights, monthsPage } from '../lib/habit';
+import { earliestPage, habitCards, habitHighlights, monthsPage, windowStart, yearGrid } from '../lib/habit';
 import type { Session } from '../lib/types';
 
 const s = (date: string, pages: number, i = 0): Session => ({ id: `${date}-${i}`, date, at: `${date}T03:00:00Z`, book_id: 'b1', pages, start_page: null, end_page: null, seconds: null, pace: null });
@@ -72,5 +72,36 @@ describe('earliestPage', () => {
   });
   test('reading that began this January needs no paging', () => {
     expect(earliestPage('2026-01-03', '2026-06-05')).toBe(0);
+  });
+});
+
+describe('habitCards', () => {
+  const sessions = [s('2026-10-05', 30), s('2026-10-06', 20), s('2026-11-10', 10), s('2026-12-01', 40), s('2026-12-02', 35), s('2026-12-03', 5)];
+  test('each card has a headline figure and a caption, and matches the sentence', () => {
+    const c = habitCards(sessions, '2026-12-05', 'pages');
+    expect(c[0]).toMatchObject({ kicker: 'Best month', value: '80 pages', detail: 'December, and it is this month' });
+    expect(c[1]).toMatchObject({ kicker: 'Biggest night', value: '40 pages', detail: 'Dec 1' });
+    expect(c.map((x) => x.text)).toEqual(habitHighlights(sessions, '2026-12-05', 'pages'));
+  });
+});
+
+describe('yearGrid', () => {
+  test('weeks start on Sunday, every day appears once, and month labels sit on the week of the 1st', () => {
+    const { weeks, labels } = yearGrid('2026');
+    const days = weeks.flat().filter(Boolean);
+    expect(days).toHaveLength(365);
+    expect(weeks.every((w) => w.length === 7)).toBe(true);
+    expect(weeks[0][4]).toBe('2026-01-01'); // Thursday
+    expect(labels.filter(Boolean)).toHaveLength(12);
+    expect(labels[0]).toBe('Jan');
+  });
+});
+
+describe('windowStart', () => {
+  test('snaps to the nearest month and stays inside the strip', () => {
+    expect(windowStart(0, 50, 14)).toBe(0);
+    expect(windowStart(124, 50, 14)).toBe(2);
+    expect(windowStart(9999, 50, 14)).toBe(8);
+    expect(windowStart(-30, 50, 14)).toBe(0);
   });
 });
