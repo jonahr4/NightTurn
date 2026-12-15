@@ -1,46 +1,76 @@
-// The first-run welcome. Three steps on one stage, driven by one spring: the mark rises,
-// then docks into the corner as the reader sets a goal and tries a pretend lap.
-// See the onboarding PR for the research behind each choice. Shown once (lib/welcome.ts).
+// The first-run welcome. Three steps on one stage, driven by one spring: the mark rises in the
+// middle, docks into the corner as the reader dials in a goal, then a slow wall of covers leads
+// into finding their first book. Research behind each choice is in the onboarding PR (#32).
+// Shown once (lib/welcome.ts).
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Keyboard, StyleSheet, TextInput, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
+  cancelAnimation,
+  Easing,
   Extrapolation,
   interpolate,
+  interpolateColor,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withDelay,
+  withRepeat,
   withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
-import { Button, Chips } from '../components/controls';
+import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Button } from '../components/controls';
+import { Cover } from '../components/Cover';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
-import { verdictWords } from '../lib/actions';
-import { clock } from '../lib/format';
-import { haptic } from '../lib/haptics';
+import { coverHeight } from '../lib/coverSize';
 import { dayOf } from '../lib/dates';
-import { BOOKS_MAX, BOOK_PRESETS, DEMO_SPEED, demoLap, finishWelcome, goalLine, PAGE_PRESETS, stepBooks, suggestedBooks, type DemoLap } from '../lib/welcome';
-import { act, useLib } from '../lib/store';
-import { LAP_SIZES } from '../lib/types';
+import { haptic } from '../lib/haptics';
 import { BOOK_OUTLINE_PATHS, MOON_BOX, MOON_PATH, PAGE_PATHS } from '../lib/mark';
-import { CHROME_SCALE, radius, space, TARGET, useColors } from '../theme';
+import { act, useLib } from '../lib/store';
+import {
+  BOOKS_MAX,
+  clampBooks,
+  DIAL_MAX,
+  dialAngle,
+  dialBooks,
+  finishWelcome,
+  goalFacts,
+  PAGES_MAX,
+  pagesAt,
+  stepPages,
+  suggestedBooks,
+  touchAngle,
+  typedBooks,
+  WALL_BOOKS,
+  wallColumns,
+  type Fact,
+} from '../lib/welcome';
+import { radius, serif, space, type, useColors, useLight } from '../theme';
 
 /**
  * Apple's "duration and bounce" spring (WWDC23 Animate with springs), 0.55s with 0.15 bounce,
  * turned into the mass/stiffness/damping Reanimated takes: stiffness (2π/d)², damping 4π(1-b)/d.
  */
 const STEP = { mass: 1, stiffness: 130, damping: 19.4 };
-/** The moonrise on first open: slower and with no bounce, like something rising. */
-const RISE = { mass: 1, stiffness: 40, damping: 12.6 };
+/** The dial's needle and spines chase the finger on a quick, barely bouncy spring. */
+const FOLLOW = { mass: 1, stiffness: 320, damping: 30 };
 
-const HERO = 132;
+/** The moonrise waits a beat after the app opens, then takes its time so it is seen. */
+const RISE_DELAY = 1000;
+const RISE_TIME = 2600;
+/** The words arrive as the moon is nearly up. */
+const WORDS_DELAY = RISE_DELAY + 1700;
+const WORDS_TIME = 900;
+
+const HERO = 156;
 const DOCKED = 40;
+const DOCK_Y = 6;
 const STEPS = 3;
 
 export default function Welcome() {
@@ -51,27 +81,31 @@ export default function Welcome() {
   const settings = useLib().settings;
 
   const [step, setStep] = useState(0);
+  const [seen, setSeen] = useState(0);
   const at = useSharedValue(0);
   const done = useRef(false);
+  const [hero, setHero] = useState<{ x: number; y: number } | null>(null);
 
   const today = dayOf();
   const [books, setBooks] = useState(settings.goals.books_year || suggestedBooks(today));
   const [pages, setPages] = useState(settings.goals.pages_day || 0);
-  const [lap, setLap] = useState(settings.lap_pages);
 
   const go = (n: number) => {
+    Keyboard.dismiss();
     setStep(n);
+    setSeen((s) => Math.max(s, n));
     at.value = reduce ? withTiming(n, { duration: 0 }) : withSpring(n, STEP);
   };
 
   const leave = (choices: Parameters<typeof finishWelcome>[1], then?: () => void) => {
     done.current = true;
+    Keyboard.dismiss();
     act((db) => finishWelcome(db, choices));
     router.back();
     if (then) setTimeout(then, 350);
   };
   const skip = () => leave(null);
-  const finish = (then?: () => void) => leave({ books_year: books, pages_day: pages, lap_pages: lap }, then);
+  const finish = (then?: () => void) => leave({ books_year: books, pages_day: pages }, then);
 
   // Leaving any other way (Android back) counts as a skip, so it never comes back uninvited.
   useEffect(
@@ -82,94 +116,112 @@ export default function Welcome() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space.sm, paddingBottom: Math.max(insets.bottom, space.lg) }}>
-      <Progress at={at} />
-      <Moon at={at} reduce={reduce} top={insets.top} />
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      {seen >= 1 ? <CoverWall at={at} running={step === 2 && !reduce} /> : null}
 
-      <View style={{ flex: 1 }}>
-        <Stage index={0} at={at} current={step}>
-          <View style={{ height: HERO + space.xxxl }} />
-          <Rise at={at} index={0} k={0}>
-            <Text variant="display">NightTurn</Text>
-          </Rise>
-          <Rise at={at} index={0} k={1}>
-            <Text variant="title" color="dim" style={{ maxWidth: 320 }}>
-              A stopwatch for the pages you read in bed.
-            </Text>
-          </Rise>
-          <Rise at={at} index={0} k={2}>
-            <Text style={{ maxWidth: 340 }}>Time a sitting, ten pages at a time, and watch your pace settle over the year. There is no account. Everything stays on this phone.</Text>
-          </Rise>
-        </Stage>
+      <View style={{ flex: 1, paddingTop: insets.top + space.sm, paddingBottom: Math.max(insets.bottom, space.lg) }}>
+        <Progress at={at} />
 
-        <Stage index={1} at={at} current={step}>
-          <Rise at={at} index={1} k={0}>
-            <Text variant="title">How much this year?</Text>
-          </Rise>
-          <Rise at={at} index={1} k={1}>
-            <BooksPicker value={books} onChange={setBooks} reduce={reduce} />
-          </Rise>
-          <Rise at={at} index={1} k={2} style={{ gap: space.sm }}>
-            <Text variant="label">Pages a night</Text>
-            <Chips
-              options={PAGE_PRESETS.map((n) => [String(n), n ? String(n) : 'None'] as [string, string])}
-              value={String(pages)}
-              onChange={(v) => {
-                haptic.select();
-                setPages(Number(v));
+        <View style={{ flex: 1 }}>
+          <Stage index={0} at={at} current={step} style={styles.centred}>
+            <View
+              style={{ width: HERO, height: HERO }}
+              onLayout={(e: LayoutChangeEvent) => {
+                const { x, y } = e.nativeEvent.layout;
+                setHero({ x, y });
               }}
             />
-          </Rise>
-          <Rise at={at} index={1} k={3}>
-            <Text variant="caption" accessibilityLiveRegion="polite">
-              {goalLine(books, pages, today)} You can change it any time in Goals.
-            </Text>
-          </Rise>
-        </Stage>
+            <Intro k={0} reduce={reduce}>
+              <Text variant="display" center>
+                NightTurn
+              </Text>
+            </Intro>
+            <Intro k={1} reduce={reduce}>
+              <Text variant="title" color="dim" center>
+                {'Track your reading speed.\nWatch it climb.'}
+              </Text>
+            </Intro>
+            <Intro k={2} reduce={reduce}>
+              <Text center style={{ maxWidth: 320 }}>
+                Start the timer when you read. NightTurn works out your pages a minute and shows you getting faster.
+              </Text>
+            </Intro>
+            <Intro k={3} reduce={reduce}>
+              <Text variant="caption" center>
+                No account. Everything stays on this phone.
+              </Text>
+            </Intro>
+          </Stage>
 
-        <Stage index={2} at={at} current={step}>
-          <Rise at={at} index={2} k={0}>
-            <Text variant="title">Tap Lap every {lap} pages.</Text>
-          </Rise>
-          <Rise at={at} index={2} k={1}>
-            <Text color="dim">Each lap is weighed against your usual pace, so you see a sleepy night coming before it is half over. Try it.</Text>
-          </Rise>
-          <Rise at={at} index={2} k={2}>
-            <DemoTimer active={step === 2} lapPages={lap} />
-          </Rise>
-          <Rise at={at} index={2} k={3} style={{ gap: space.sm }}>
-            <Text variant="label">Pages per lap</Text>
-            <Chips
-              options={LAP_SIZES.map((n) => [String(n), `${n} pages`] as [string, string])}
-              value={String(lap)}
-              onChange={(v) => {
-                haptic.select();
-                setLap(Number(v));
-              }}
-            />
-          </Rise>
-        </Stage>
-      </View>
+          <Stage index={1} at={at} current={step} style={{ alignItems: 'center' }}>
+            <Rise at={at} index={1} k={0}>
+              <Text variant="title" center>
+                How much this year?
+              </Text>
+            </Rise>
+            <Rise at={at} index={1} k={1}>
+              <BooksDial value={books} onChange={setBooks} reduce={reduce} year={today.slice(0, 4)} />
+            </Rise>
+            <Rise at={at} index={1} k={2} style={{ alignSelf: 'stretch' }}>
+              <PagesRuler value={pages} onChange={setPages} reduce={reduce} />
+            </Rise>
+            <Rise at={at} index={1} k={3}>
+              <Facts facts={goalFacts(books, pages, today)} reduce={reduce} />
+            </Rise>
+          </Stage>
 
-      <View style={styles.footer}>
-        {step === 0 ? (
-          <>
-            <Button kind="primary" title="Set a goal" onPress={() => go(1)} />
-            <Button kind="text" title="Skip, take me in" accessibilityHint="Opens the app. Nothing is saved." onPress={skip} />
-          </>
-        ) : (
-          <>
+          <Stage index={2} at={at} current={step} style={styles.centred}>
+            <Rise at={at} index={2} k={0}>
+              <Text variant="display" center style={{ maxWidth: 320 }}>
+                What are you reading?
+              </Text>
+            </Rise>
+            <Rise at={at} index={2} k={1}>
+              <Text center color="dim" style={{ maxWidth: 300 }}>
+                Find it, then time tonight&apos;s pages.
+              </Text>
+            </Rise>
+            <Rise at={at} index={2} k={2}>
+              <Button kind="primary" icon="search" title="Add or browse books" style={{ paddingHorizontal: space.xl }} onPress={() => finish(() => router.push('/add'))} />
+            </Rise>
+          </Stage>
+
+          <Moon at={at} reduce={reduce} hero={hero} />
+        </View>
+
+        <View style={styles.footer}>
+          {step === 0 ? (
+            <>
+              <Button kind="primary" title="Set a goal" onPress={() => go(1)} />
+              <Button kind="text" title="Skip, take me in" accessibilityHint="Opens the app. Nothing is saved." onPress={skip} />
+            </>
+          ) : step === 1 ? (
+            <>
+              <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+                <Back onPress={() => go(0)} />
+                <Button kind="primary" style={{ flex: 1 }} title="Next" onPress={() => go(2)} />
+              </View>
+              <Button kind="text" title="Skip, take me in" accessibilityHint="Opens the app. Nothing is saved." onPress={skip} />
+            </>
+          ) : (
             <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-              <Press accessibilityLabel="Back" onPress={() => go(step - 1)} style={[styles.back, { backgroundColor: c.raised }]}>
-                <Icon name="back" size={20} color={c.ink} />
-              </Press>
-              <Button kind="primary" style={{ flex: 1 }} title={step === 1 ? 'Next' : "Add the book I'm reading"} onPress={() => (step === 1 ? go(2) : finish(() => router.push('/add')))} />
+              <Back onPress={() => go(1)} />
+              <Button kind="text" style={{ flex: 1 }} title="Look around first" onPress={() => finish()} />
+              <View style={{ width: 56 }} />
             </View>
-            <Button kind="text" title={step === 1 ? 'Skip, take me in' : 'Look around first'} onPress={step === 1 ? skip : () => finish()} />
-          </>
-        )}
+          )}
+        </View>
       </View>
     </View>
+  );
+}
+
+function Back({ onPress }: { onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Press accessibilityLabel="Back" onPress={onPress} style={[styles.back, { backgroundColor: c.raised }]}>
+      <Icon name="back" size={20} color={c.ink} />
+    </Press>
   );
 }
 
@@ -185,40 +237,46 @@ function Progress({ at }: { at: SharedValue<number> }) {
 }
 
 /**
- * The mark from the icon. On first open the moon rises behind the book; past the first
- * step the whole mark glides up into the corner and stays, so the steps feel like one place.
+ * The mark from the icon, centred on the first page. A second after opening, the moon rises
+ * slowly from behind the book and turns upright. Past the first step the whole mark glides up
+ * into the corner and stays, so the steps feel like one place.
  */
-function Moon({ at, reduce, top }: { at: SharedValue<number>; reduce: boolean; top: number }) {
+function Moon({ at, reduce, hero }: { at: SharedValue<number>; reduce: boolean; hero: { x: number; y: number } | null }) {
   const c = useColors();
   const { width } = useWindowDimensions();
   const rise = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
-    if (!reduce) rise.value = withDelay(180, withSpring(1, RISE));
+    if (!reduce) rise.value = withDelay(RISE_DELAY, withTiming(1, { duration: RISE_TIME, easing: Easing.bezier(0.3, 0, 0.15, 1) }));
   }, [reduce, rise]);
 
-  const heroX = space.side;
+  const heroX = hero?.x ?? (width - HERO) / 2;
+  const heroY = hero?.y ?? 0;
   const dockX = width - space.side - DOCKED;
   const box = useAnimatedStyle(() => {
     const t = interpolate(at.value, [0, 1], [0, 1], Extrapolation.CLAMP);
     const scale = interpolate(t, [0, 1], [1, DOCKED / HERO]);
     // Scale about the top left corner, so the arithmetic for the docked spot stays simple.
     return {
-      transform: [{ translateX: interpolate(t, [0, 1], [heroX, dockX]) }, { translateY: interpolate(t, [0, 1], [72, space.lg]) }, { scale }],
+      opacity: hero ? 1 : 0,
+      transform: [{ translateX: interpolate(t, [0, 1], [heroX, dockX]) }, { translateY: interpolate(t, [0, 1], [heroY, DOCK_Y]) }, { scale }],
     };
   });
   // The moon turns a little with each step. It is NightTurn, after all.
   const moon = useAnimatedStyle(() => ({
-    opacity: interpolate(rise.value, [0, 0.6], [0, 1], Extrapolation.CLAMP),
-    transform: [{ translateY: (1 - rise.value) * HERO * 0.2 }, { rotate: `${at.value * 6}deg` }],
+    opacity: interpolate(rise.value, [0, 0.35], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: (1 - rise.value) * HERO * 0.34 }, { rotate: `${(1 - rise.value) * -24 + at.value * 6}deg` }],
   }));
 
   return (
-    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.mark, { top, width: HERO, height: HERO, transformOrigin: 'top left' }, box]}>
-      <Animated.View style={[StyleSheet.absoluteFill, moon]}>
-        <Svg width={HERO} height={HERO} viewBox={MOON_BOX}>
-          <Path d={MOON_PATH} fill={c.accent} />
-        </Svg>
-      </Animated.View>
+    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.mark, { width: HERO, height: HERO, transformOrigin: 'top left' }, box]}>
+      {/* Clipped at the book's lower edge, so the rising moon never shows beneath the pages. */}
+      <View style={{ position: 'absolute', left: 0, top: 0, width: HERO, height: HERO * 0.88, overflow: 'hidden' }}>
+        <Animated.View style={[StyleSheet.absoluteFill, moon]}>
+          <Svg width={HERO} height={HERO} viewBox={MOON_BOX}>
+            <Path d={MOON_PATH} fill={c.accent} />
+          </Svg>
+        </Animated.View>
+      </View>
       <Svg width={HERO} height={HERO} viewBox={MOON_BOX} style={StyleSheet.absoluteFill}>
         {BOOK_OUTLINE_PATHS.map((d) => (
           <Path key={d} d={d} fill={c.bg} />
@@ -232,8 +290,8 @@ function Moon({ at, reduce, top }: { at: SharedValue<number>; reduce: boolean; t
 }
 
 /** One step. All three share the spring: the one leaving drifts and fades as the next arrives. */
-function Stage({ index, at, current, children }: { index: number; at: SharedValue<number>; current: number; children: ReactNode }) {
-  const style = useAnimatedStyle(() => {
+function Stage({ index, at, current, style, children }: { index: number; at: SharedValue<number>; current: number; style?: object; children: ReactNode }) {
+  const moving = useAnimatedStyle(() => {
     const d = at.value - index;
     return {
       opacity: interpolate(Math.abs(d), [0, 0.55], [1, 0], Extrapolation.CLAMP),
@@ -243,14 +301,24 @@ function Stage({ index, at, current, children }: { index: number; at: SharedValu
   const here = current === index;
   return (
     <Animated.View
-      pointerEvents={here ? 'auto' : 'none'}
+      pointerEvents={here ? 'box-none' : 'none'}
       accessibilityElementsHidden={!here}
       importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}
-      style={[StyleSheet.absoluteFill, styles.stage, style]}
+      style={[StyleSheet.absoluteFill, styles.stage, style, moving]}
     >
       {children}
     </Animated.View>
   );
+}
+
+/** A line on the first page. It waits for the moon, then settles in, one line after another. */
+function Intro({ k, reduce, children }: { k: number; reduce: boolean; children: ReactNode }) {
+  const shown = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (!reduce) shown.value = withDelay(WORDS_DELAY + k * 160, withTiming(1, { duration: WORDS_TIME, easing: Easing.out(Easing.cubic) }));
+  }, [k, reduce, shown]);
+  const style = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ translateY: (1 - shown.value) * 14 }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 /**
@@ -265,165 +333,337 @@ function Rise({ at, index, k, style, children }: { at: SharedValue<number>; inde
   return <Animated.View style={[style, moving]}>{children}</Animated.View>;
 }
 
-/** Books this year: the number, a nudge either side, quick picks, and a shelf that fills. */
-function BooksPicker({ value, onChange, reduce }: { value: number; onChange: (n: number) => void; reduce: boolean }) {
-  const c = useColors();
-  const set = (n: number) => {
-    if (n === value) return;
-    haptic.select();
-    onChange(n);
-    AccessibilityInfo.announceForAccessibility(n ? `${n} books` : 'No book goal');
-  };
-  return (
-    <View style={{ gap: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Press accessibilityLabel="One fewer book" disabled={value === 0} onPress={() => set(stepBooks(value, -1))} style={[styles.nudge, { backgroundColor: c.raised }]}>
-          <Text variant="title">{"\u2212"}</Text>
-        </Press>
-        <View style={{ flex: 1, alignItems: 'center' }} accessible accessibilityRole="adjustable" accessibilityLabel="Books this year" accessibilityValue={{ text: value ? String(value) : 'No goal' }} accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={(e) => set(stepBooks(value, e.nativeEvent.actionName === 'increment' ? 1 : -1))}>
-          <Text variant="display">{value || 'None'}</Text>
-          <Text variant="caption">{value === 1 ? 'book' : 'books'} this year</Text>
-        </View>
-        <Press accessibilityLabel="One more book" disabled={value === BOOKS_MAX} onPress={() => set(stepBooks(value, 1))} style={[styles.nudge, { backgroundColor: c.raised }]}>
-          <Text variant="title">+</Text>
-        </Press>
-      </View>
-      <Shelf count={value} reduce={reduce} />
-      <Chips options={BOOK_PRESETS.map((n) => [String(n), String(n)] as [string, string])} value={BOOK_PRESETS.includes(value) ? String(value) : null} onChange={(v) => set(Number(v))} />
-    </View>
-  );
-}
-
 // Spine heights vary like a real shelf, fixed by position (the same rhythm as the Books tab).
 const HEIGHTS = [30, 34, 27, 35, 31, 26, 33, 29, 34, 27, 32, 30, 35, 28, 33, 31, 29];
-const SHOWN = 52;
+const LABELS = [0, 10, 20, 30, 40, 50, 60];
 
-/** One spine per book in the goal, up to a year of weeks. New spines spring up off the shelf. */
-function Shelf({ count, reduce }: { count: number; reduce: boolean }) {
+/**
+ * Books this year as a gauge: one book spine per book around the rim, like the marks on a
+ * speedometer. Drag anywhere on it, round and round, and the spines fill with a tick under the
+ * finger. Tap the number in the middle to type one instead (up to 100; the dial pegs at 60).
+ */
+function BooksDial({ value, onChange, reduce, year }: { value: number; onChange: (n: number) => void; reduce: boolean; year: string }) {
   const c = useColors();
-  const shown = Math.min(SHOWN, count);
-  const prev = useRef(shown);
-  const from = prev.current;
-  useEffect(() => {
-    prev.current = shown;
-  }, [shown]);
-  return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.shelf, { borderColor: c.line }]}>
-      {Array.from({ length: shown }, (_, i) => (
-        <Spine key={i} i={i} delay={i >= from ? (i - from) * 14 : 0} fresh={i >= from} reduce={reduce} />
-      ))}
-      {count > SHOWN ? (
-        <Text variant="caption" style={{ marginLeft: space.xs }}>
-          +{count - SHOWN}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function Spine({ i, delay, fresh, reduce }: { i: number; delay: number; fresh: boolean; reduce: boolean }) {
-  const c = useColors();
-  const up = useSharedValue(fresh && !reduce ? 0 : 1);
-  useEffect(() => {
-    if (up.value < 1) up.value = withDelay(Math.min(delay, 400), withSpring(1, { mass: 0.6, stiffness: 320, damping: 16 }));
-  }, [delay, up]);
-  const style = useAnimatedStyle(() => ({ opacity: up.value < 0.05 ? 0 : 1, transform: [{ scaleY: up.value }] }));
-  return <Animated.View style={[{ width: 4, height: HEIGHTS[(i * 7) % HEIGHTS.length], borderRadius: radius.spine, backgroundColor: c.accent, transformOrigin: 'bottom' }, style]} />;
-}
-
-/** A pretend timer, sped up, so the lap and the verdict can be felt before the first real night. */
-function DemoTimer({ active, lapPages }: { active: boolean; lapPages: number }) {
-  const c = useColors();
-  const [started, setStarted] = useState<number | null>(null);
-  const [now, setNow] = useState(0);
-  const [laps, setLaps] = useState<DemoLap[]>([]);
-  const lapStart = useRef(0);
+  const light = useLight();
+  const { width, height } = useWindowDimensions();
+  const D = Math.round(Math.min(width - space.side * 2, 310, height * 0.38));
+  const mid = D / 2;
+  const shown = useSharedValue(value);
+  const last = useRef(value);
+  const [typing, setTyping] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!active) return;
-    const t0 = Date.now();
-    setStarted(t0);
-    setNow(t0);
-    lapStart.current = t0;
-    setLaps([]);
-    const tick = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(tick);
-  }, [active]);
+    last.current = value;
+    shown.value = reduce ? value : withSpring(Math.min(value, DIAL_MAX), FOLLOW);
+  }, [value, reduce, shown]);
 
-  // A new lap size starts the pretend sitting again, so the page numbers stay honest.
-  useEffect(() => {
-    setLaps([]);
-    lapStart.current = Date.now();
-  }, [lapPages]);
-
-  const elapsed = started ? ((now - started) * DEMO_SPEED) / 1000 : 0;
-  const inLap = started ? ((now - lapStart.current) * DEMO_SPEED) / 1000 : 0;
-  const last = laps[laps.length - 1];
-
-  const tap = () => {
-    if (!started || inLap < 5) return;
-    const next = demoLap(laps, inLap, lapPages);
-    setLaps([...laps.slice(-2), next]);
-    lapStart.current = Date.now();
-    haptic.lap();
-    AccessibilityInfo.announceForAccessibility(`Lap ${next.n}, ${clock(next.seconds)}. ${verdictWords(next.delta)}.`);
+  const set = (n: number) => {
+    const v = clampBooks(n);
+    if (v === last.current) return;
+    last.current = v;
+    if (v % 10 === 0) haptic.tap();
+    else haptic.select();
+    onChange(v);
   };
 
+  const touch = (x: number, y: number) => {
+    // The middle belongs to the number; only the rim turns the dial.
+    if (Math.hypot(x - mid, y - mid) < mid * 0.3) return;
+    set(dialBooks(touchAngle(x, y, mid, mid), last.current));
+  };
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    onBegin: (e) => {
+      Keyboard.dismiss();
+      touch(e.x, e.y);
+    },
+    onUpdate: (e) => touch(e.x, e.y),
+  });
+
+  const needle = useAnimatedStyle(() => ({ transform: [{ rotate: `${dialAngle(shown.value)}deg` }] }));
+  const inner = mid - 26;
+
   return (
-    <View style={[styles.demo, { backgroundColor: c.surface }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <View style={{ flex: 1 }}>
-          <Text variant="figure" accessibilityLabel={`Pretend timer, ${clock(Math.floor(elapsed))}`}>
-            {clock(Math.floor(elapsed))}
-          </Text>
-          <Text variant="caption">Pretend sitting, sped up {DEMO_SPEED} times</Text>
+    <View
+      style={{ width: D, height: Math.round(D * 0.86) }}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={`Books in ${year}`}
+      accessibilityValue={{ text: value ? String(value) : 'No goal' }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => {
+        const n = clampBooks(value + (e.nativeEvent.actionName === 'increment' ? 1 : -1));
+        set(n);
+        AccessibilityInfo.announceForAccessibility(n ? `${n} books` : 'No book goal');
+      }}
+    >
+      <GestureDetector gesture={pan}>
+        <View style={{ width: D, height: D, position: 'absolute' }}>
+          {Array.from({ length: DIAL_MAX }, (_, i) => (
+            <DialSpine key={i} i={i} shown={shown} D={D} />
+          ))}
+          {LABELS.map((n) => {
+            const a = (dialAngle(n) * Math.PI) / 180;
+            const r = inner - 14;
+            return (
+              <View key={n} pointerEvents="none" style={{ position: 'absolute', width: 32, left: mid + r * Math.sin(a) - 16, top: mid - r * Math.cos(a) - 9, alignItems: 'center' }}>
+                <Text variant="caption" allowFontScaling={false} style={{ fontSize: 11, lineHeight: 18 }}>
+                  {n}
+                </Text>
+              </View>
+            );
+          })}
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, needle]}>
+            <View style={{ position: 'absolute', left: mid - 1.5, top: 30, width: 3, height: mid * 0.58 - 30, borderRadius: 2, backgroundColor: c.accent }} />
+            <View style={{ position: 'absolute', left: mid - 8, top: 22, width: 16, height: 16, borderRadius: 8, backgroundColor: c.accent, borderWidth: 3, borderColor: c.bg }} />
+          </Animated.View>
         </View>
-        <Press accessibilityLabel={`Lap, ${lapPages} pages read`} onPress={tap} style={[styles.lap, { backgroundColor: c.accent }]}>
-          <Text weight="600" maxFontSizeMultiplier={CHROME_SCALE} style={{ color: c.onAccent }}>
-            Lap
-          </Text>
-        </Press>
-      </View>
-      <View style={{ minHeight: 64, justifyContent: 'center' }}>
-        {last ? (
-          <Verdict key={last.n} lap={last} />
-        ) : (
-          <Text variant="caption">Read along in your head. When you would be at page {lapPages}, tap Lap.</Text>
-        )}
+      </GestureDetector>
+
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: mid - 34, alignItems: 'center' }}>
+        <TextInput
+          value={typing ?? String(value)}
+          onFocus={() => setTyping(String(value))}
+          onChangeText={(t) => {
+            const digits = t.replace(/\D/g, '').slice(0, 3);
+            setTyping(digits);
+            set(typedBooks(digits));
+          }}
+          onBlur={() => setTyping(null)}
+          keyboardType="number-pad"
+          maxLength={3}
+          selectTextOnFocus
+          keyboardAppearance={light ? 'light' : 'dark'}
+          accessibilityLabel={`Books in ${year}, type a number up to ${BOOKS_MAX}`}
+          style={[type.display, { fontFamily: serif, color: c.ink, textAlign: 'center', width: 132, paddingVertical: 0, borderBottomWidth: 1, borderColor: c.line }]}
+        />
+        <Text variant="caption" center>
+          {value ? `${value === 1 ? 'book' : 'books'} in ${year}` : 'no book goal'}
+        </Text>
       </View>
     </View>
   );
 }
 
-function Verdict({ lap }: { lap: DemoLap }) {
-  const reduce = useReducedMotion();
+/** One spine on the dial's rim. It stands up and takes the accent as the needle passes it. */
+function DialSpine({ i, shown, D }: { i: number; shown: SharedValue<number>; D: number }) {
+  const c = useColors();
+  const angle = dialAngle(i + 0.5);
+  const h = Math.round(HEIGHTS[(i * 7) % HEIGHTS.length] * 0.62);
+  const style = useAnimatedStyle(() => {
+    const p = Math.max(0, Math.min(1, shown.value - i));
+    return { backgroundColor: interpolateColor(p, [0, 1], [c.line, c.accent]), transform: [{ scaleY: 0.55 + 0.45 * p }] };
+  });
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ rotate: `${angle}deg` }] }]}>
+      <Animated.View style={[{ position: 'absolute', top: 2, left: D / 2 - 2, width: 4, height: h, borderRadius: radius.spine, transformOrigin: 'top' }, style]} />
+    </View>
+  );
+}
+
+const TICKS = 41;
+
+/**
+ * Pages a night on a ruler drawn like the edge of a book's pages. Drag or tap along it; it
+ * moves in fives, with a tick each step and a firmer one every 25.
+ */
+function PagesRuler({ value, onChange, reduce }: { value: number; onChange: (n: number) => void; reduce: boolean }) {
+  const c = useColors();
+  const [w, setW] = useState(0);
+  // The gesture keeps the callbacks it was made with, so it reads the width and last value from refs.
+  const width = useRef(0);
+  const shown = useSharedValue(value / PAGES_MAX);
+  const last = useRef(value);
+
+  useEffect(() => {
+    last.current = value;
+    shown.value = reduce ? value / PAGES_MAX : withSpring(value / PAGES_MAX, FOLLOW);
+  }, [value, reduce, shown]);
+
+  const set = (n: number) => {
+    if (n === last.current) return;
+    last.current = n;
+    if (n % 25 === 0) haptic.tap();
+    else haptic.select();
+    onChange(n);
+  };
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    onBegin: (e) => {
+      Keyboard.dismiss();
+      if (width.current) set(pagesAt(e.x / width.current));
+    },
+    onUpdate: (e) => {
+      if (width.current) set(pagesAt(e.x / width.current));
+    },
+  });
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: shown.value * w - 11 }] }));
+
+  return (
+    <View
+      style={{ gap: space.xs, alignItems: 'center' }}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel="Pages a night"
+      accessibilityValue={{ text: value ? `${value} pages` : 'No goal' }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => set(stepPages(value, e.nativeEvent.actionName === 'increment' ? 1 : -1))}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
+        <Text variant="figure">{value || 'No'}</Text>
+        <Text color="dim">{value ? 'pages a night' : 'nightly page goal'}</Text>
+      </View>
+      <GestureDetector gesture={pan}>
+        <View style={{ alignSelf: 'stretch', height: 44, justifyContent: 'flex-end' }} onLayout={(e) => {
+            width.current = e.nativeEvent.layout.width;
+            setW(width.current);
+          }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 30 }}>
+            {Array.from({ length: TICKS }, (_, i) => (
+              <RulerTick key={i} at={i / (TICKS - 1)} major={i % 10 === 0} mid={i % 2 === 0} shown={shown} />
+            ))}
+          </View>
+          <View style={{ height: 2, backgroundColor: c.line }} />
+          {w ? <Animated.View pointerEvents="none" style={[styles.thumb, { backgroundColor: c.accent, borderColor: c.bg }, thumb]} /> : null}
+        </View>
+      </GestureDetector>
+    </View>
+  );
+}
+
+function RulerTick({ at, major, mid, shown }: { at: number; major: boolean; mid: boolean; shown: SharedValue<number> }) {
+  const c = useColors();
+  const style = useAnimatedStyle(() => ({ backgroundColor: shown.value + 0.001 >= at && shown.value > 0 ? c.accent : c.line }));
+  return <Animated.View style={[{ width: 2, height: major ? 28 : mid ? 18 : 11, borderRadius: 1 }, style]} />;
+}
+
+/** What the goal works out to, as one or two small tiles. Each one springs in when it changes. */
+function Facts({ facts, reduce }: { facts: Fact[]; reduce: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm, justifyContent: 'center' }} accessible accessibilityLiveRegion="polite" accessibilityLabel={facts.map((f) => `${f.big}, ${f.small}`).join('. ')}>
+      {facts.map((f) => (
+        <FactTile key={`${f.kind}:${f.big}`} fact={f} reduce={reduce} />
+      ))}
+    </View>
+  );
+}
+
+function FactTile({ fact, reduce }: { fact: Fact; reduce: boolean }) {
+  const c = useColors();
   const shown = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
     if (!reduce) shown.value = withSpring(1, STEP);
   }, [reduce, shown]);
-  const style = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ translateY: (1 - shown.value) * 8 }] }));
-  const tone = lap.delta == null || Math.abs(lap.delta) < 1 ? 'ink' : lap.delta < 0 ? 'good' : 'bad';
+  const style = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ scale: 0.92 + 0.08 * shown.value }] }));
   return (
-    <Animated.View style={[{ gap: 2 }, style]}>
-      <Text variant="label">
-        Pages {lap.from} to {lap.to} in {clock(lap.seconds)}
-      </Text>
-      <Text variant="heading" color={tone}>
-        {verdictWords(lap.delta)}
-      </Text>
-      <Text variant="caption">{lap.delta == null ? 'This sets your pace to beat. Tap again.' : 'than your usual pace. The real timer keeps this up all night.'}</Text>
+    <Animated.View style={[styles.tile, { backgroundColor: c.surface }, style]}>
+      {fact.kind === 'books' ? <MiniSpines /> : <MiniMoon />}
+      <View>
+        <Text variant="heading">{fact.big}</Text>
+        <Text variant="caption">{fact.small}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+function MiniSpines() {
+  const c = useColors();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 22 }}>
+      {[16, 21, 13].map((h, i) => (
+        <View key={i} style={{ width: 4, height: h, borderRadius: radius.spine, backgroundColor: c.accent }} />
+      ))}
+    </View>
+  );
+}
+
+function MiniMoon() {
+  const c = useColors();
+  return (
+    <Svg width={22} height={22} viewBox={MOON_BOX}>
+      <Path d={MOON_PATH} fill={c.accent} />
+    </Svg>
+  );
+}
+
+const WALL_COLUMNS = 4;
+const WALL_GAP = 10;
+
+/**
+ * The last page's backdrop: columns of well-known covers drifting slowly upward, each column at
+ * its own speed, dimmed so the words and the button stay the brightest thing on screen.
+ */
+function CoverWall({ at, running }: { at: SharedValue<number>; running: boolean }) {
+  const c = useColors();
+  const { width } = useWindowDimensions();
+  const w = Math.floor((width - WALL_GAP * (WALL_COLUMNS + 1)) / WALL_COLUMNS);
+  const h = coverHeight(w);
+  const cols = wallColumns(WALL_BOOKS, WALL_COLUMNS);
+  const fade = useAnimatedStyle(() => ({ opacity: interpolate(at.value, [1.15, 2], [0, 1], Extrapolation.CLAMP) }));
+  return (
+    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, fade]}>
+      <View style={{ flexDirection: 'row', gap: WALL_GAP, paddingHorizontal: WALL_GAP }}>
+        {cols.map((col, k) => (
+          <WallColumn key={k} books={col} w={w} h={h} k={k} running={running} />
+        ))}
+      </View>
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="wall-v" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={c.bg} stopOpacity={0.92} />
+            <Stop offset="0.3" stopColor={c.bg} stopOpacity={0.6} />
+            <Stop offset="0.7" stopColor={c.bg} stopOpacity={0.6} />
+            <Stop offset="1" stopColor={c.bg} stopOpacity={0.96} />
+          </LinearGradient>
+          <RadialGradient id="wall-r" cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor={c.bg} stopOpacity={0.85} />
+            <Stop offset="1" stopColor={c.bg} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#wall-v)" />
+        <Rect x="-10%" y="20%" width="120%" height="60%" fill="url(#wall-r)" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+function WallColumn({ books, w, h, k, running }: { books: { title: string; cover: string }[]; w: number; h: number; k: number; running: boolean }) {
+  const set = books.length * (h + WALL_GAP);
+  const y = useSharedValue(0);
+  useEffect(() => {
+    if (!running) return;
+    // Pick up from wherever it stopped, so going back and forth never makes it jump.
+    const from = y.value;
+    const time = (52000 + k * 9000) * (1 - from / -set);
+    y.value = withTiming(-set, { duration: time, easing: Easing.linear }, (finished) => {
+      if (finished) {
+        y.value = 0;
+        y.value = withRepeat(withTiming(-set, { duration: 52000 + k * 9000, easing: Easing.linear }), -1, false);
+      }
+    });
+    return () => cancelAnimation(y);
+  }, [running, k, set, y]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  return (
+    <Animated.View style={[{ gap: WALL_GAP, marginTop: -((k * 53) % 120) }, style]}>
+      {[...books, ...books].map((b, i) => (
+        <View key={i} style={{ opacity: 0.75 }}>
+          <Cover book={b} width={w} />
+        </View>
+      ))}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   rule: { height: 2, marginHorizontal: space.side, borderRadius: 1, overflow: 'hidden' },
-  mark: { position: 'absolute', left: 0, zIndex: 1 },
+  mark: { position: 'absolute', left: 0, top: 0, zIndex: 1 },
   stage: { paddingHorizontal: space.side, paddingTop: space.xxxl + space.lg, gap: space.lg },
+  centred: { paddingTop: 0, justifyContent: 'center', alignItems: 'center' },
   footer: { paddingHorizontal: space.side, gap: space.xs },
   back: { width: 56, height: 56, borderRadius: radius.action, alignItems: 'center', justifyContent: 'center' },
-  nudge: { width: TARGET + 4, height: TARGET + 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
-  shelf: { flexDirection: 'row', alignItems: 'flex-end', flexWrap: 'wrap', gap: 3, minHeight: 38, paddingBottom: 2, borderBottomWidth: 2 },
-  demo: { borderRadius: radius.panel, padding: space.lg, gap: space.md },
-  lap: { minWidth: 88, height: 56, borderRadius: radius.action, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  thumb: { position: 'absolute', left: 0, bottom: -9, width: 22, height: 22, borderRadius: 11, borderWidth: 3 },
+  tile: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.panel, minWidth: 140 },
 });
