@@ -1,15 +1,15 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { Columns } from '../../components/charts';
 import { Button } from '../../components/controls';
 import { Press } from '../../components/Press';
 import { Icon } from '../../components/Icon';
 import { Panel, Section } from '../../components/layout';
+import { Badges } from '../../components/Badges';
 import { Reach } from '../../components/Reach';
 import { Spines } from '../../components/Spines';
 import { Text } from '../../components/Text';
-import { MONTHS, shortDate } from '../../lib/dates';
+import { MONTHS } from '../../lib/dates';
 import { count, duration, plural } from '../../lib/format';
 import { milestones } from '../../lib/insights';
 import { yearPace, type YearPace } from '../../lib/goals';
@@ -23,7 +23,6 @@ export function BooksView({ today }: { today: string }) {
   const lib = useLib();
   const router = useRouter();
   const c = useColors();
-  const [allMarks, setAllMarks] = useState(false);
   const data = comeback(lib, today);
   const done = data.finished.length;
   const near = data.reading[0];
@@ -79,28 +78,19 @@ export function BooksView({ today }: { today: string }) {
         <GoalStrip pace={pace} year={year} mark={mark ? mark.year : null} />
       </View>
 
-      {reach.length || passed.length ? (
-        <Section title={reach.length ? 'Within reach' : `${passed.length} milestones passed`} note={reach.length ? 'The next marks, nearest first. Bars run from the last mark you passed.' : undefined}>
-          {reach.length ? (
-            <View style={{ gap: space.sm }}>
-              {reach.map((m) => (
-                <Reach key={m.id} m={m} />
-              ))}
-            </View>
-          ) : null}
-          {passed.length ? (
-            <View style={{ gap: space.sm }}>
-              <Text variant="label">Already yours</Text>
-              {passed.slice(0, allMarks ? 100 : 4).map((m) => (
-                <View key={m.date + m.text} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-                  <Icon name="asterisk" size={13} color={c.accent} />
-                  <Text style={{ flex: 1 }}>{m.text}</Text>
-                  <Text variant="caption">{shortDate(m.date)}</Text>
-                </View>
-              ))}
-              {passed.length > 4 && !allMarks ? <Button kind="text" title={`All ${passed.length}`} onPress={() => setAllMarks(true)} /> : null}
-            </View>
-          ) : null}
+      {reach.length ? (
+        <Section title="Within reach" note="The next marks, nearest first. Bars run from the last mark you passed.">
+          <View style={{ gap: space.sm }}>
+            {reach.map((m) => (
+              <Reach key={m.id} m={m} />
+            ))}
+          </View>
+        </Section>
+      ) : null}
+
+      {passed.length ? (
+        <Section title={`${plural(passed.length, 'badge')} earned`} note="Newest first. Tap one for the story behind it.">
+          <Badges list={passed} />
         </Section>
       ) : null}
 

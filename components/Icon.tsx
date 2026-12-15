@@ -29,6 +29,10 @@ const ICONS = {
   barcode: ['barcode.viewfinder', 'barcode_scanner'],
   grid: ['square.grid.3x2', 'grid_view'],
   list: ['list.bullet', 'view_list'],
+  pages: ['book.pages', 'auto_stories'],
+  moon: ['moon.stars.fill', 'bedtime'],
+  seal: ['checkmark.seal.fill', 'verified'],
+  sparkles: ['sparkles', 'auto_awesome'],
 } as const;
 
 export type IconName = keyof typeof ICONS;
