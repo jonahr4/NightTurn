@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { space, TARGET, useColors } from '../theme';
 import { IconButton } from './controls';
 import { Wordmark } from './Mark';
@@ -21,9 +22,22 @@ export function TopBar({ extra }: { extra?: ReactNode }) {
           <IconButton icon="gear" label="Settings" onPress={() => router.push('/settings')} />
         </View>
       </View>
+      <Svg pointerEvents="none" width="100%" height={FADE} style={styles.fade}>
+        <Defs>
+          <LinearGradient id="mastheadFade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={c.bg} stopOpacity={1} />
+            <Stop offset="1" stopColor={c.bg} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height={FADE} fill="url(#mastheadFade)" />
+      </Svg>
     </View>
   );
 }
+
+/** How far the bar dissolves into the page below it. It hangs over the content, so spacing is unchanged. */
+const FADE = 20;
+const styles = StyleSheet.create({ fade: { position: 'absolute', left: 0, right: 0, top: '100%' } });
 
 /** The first thing in a tab's scroll: a small label over the big serif title. */
 export function PageTitle({ label, title }: { label: string; title: string }) {
