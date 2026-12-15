@@ -3,18 +3,25 @@
 import { Link } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, Text, View, type TextStyle } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { M_PATH, STAR_PATH } from '../lib/mark';
+import Svg, { Path, Rect } from 'react-native-svg';
+import { BOOK_OUTLINE_PATHS, MOON_BOX, MOON_PATH, PAGE_PATHS } from '../lib/mark';
 import { palettes, serif, space } from '../theme/tokens';
 
 export const c = palettes.night;
 const link: TextStyle = { color: c.accent, fontSize: 16, lineHeight: 24, textDecorationLine: 'underline' };
 
-export function Logo({ size }: { size: number }) {
+/** The mark from the app icon. `tile` draws the whole icon (dark rounded square) instead of the mark alone. */
+export function Logo({ size, tile }: { size: number; tile?: boolean }) {
   return (
-    <Svg width={size * (853 / 560)} height={size} viewBox="125 175 853 560" aria-hidden>
-      <Path d={M_PATH} fill={c.ink} />
-      <Path d={STAR_PATH} fill={c.accent} />
+    <Svg width={size} height={size} viewBox={tile ? '0 0 1024 1024' : MOON_BOX} aria-hidden>
+      {tile ? <Rect x={4} y={4} width={1016} height={1016} rx={226} fill={c.bg} stroke={c.line} strokeWidth={8} /> : null}
+      <Path d={MOON_PATH} fill={c.accent} />
+      {BOOK_OUTLINE_PATHS.map((d) => (
+        <Path key={d} d={d} fill={c.bg} />
+      ))}
+      {PAGE_PATHS.map((d) => (
+        <Path key={d} d={d} fill={c.ink} />
+      ))}
     </Svg>
   );
 }
@@ -43,10 +50,10 @@ export function Page({ title, children }: { title: string; children: ReactNode }
       <title>{title}</title>
       <View style={{ width: '100%', maxWidth: 660, alignSelf: 'center', padding: space.xl, gap: space.lg, flexGrow: 1 }}>
         <View role="navigation" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.lg, paddingBottom: space.xl }}>
-          <Link href="/" aria-label="Marginalia home">
+          <Link href="/" aria-label="NightTurn home">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <Logo size={20} />
-              <Text style={{ color: c.ink, fontFamily: serif, fontSize: 18 }}>Marginalia</Text>
+              <Logo size={26} />
+              <Text style={{ color: c.ink, fontFamily: serif, fontSize: 18 }}>NightTurn</Text>
             </View>
           </Link>
           <View style={{ flexDirection: 'row', gap: space.xl }}>

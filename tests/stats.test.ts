@@ -45,7 +45,7 @@ describe('the real data, matched against the web app', () => {
   });
 
   test('then and now compares without overlap', () => {
-    const t = thenNow(lib.sessions)!;
+    const t = thenNow(lib.sessions, lib.sessions[0].book_id)!;
     expect(t.k).toBe(2);
     expect(t.then).toBeCloseTo((270 + 1216) / 19);
     expect(t.now).toBeCloseTo((1052 + 2553) / 56);

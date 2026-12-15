@@ -36,11 +36,25 @@ export const lappedMs = (l: Live) => l.splits.reduce((n, s) => n + s.ms, 0);
 export const sessionMs = (l: Live, now: number) => lappedMs(l) + lapMs(l, now);
 export const currentPage = (l: Live) => l.startPage + lappedPages(l);
 
+/**
+ * Seconds a page so far tonight, from finished laps only. The running lap has no pages
+ * read yet as far as the timer knows, so it never counts. null before the first lap.
+ */
+export const livePace = (l: Live) => {
+  const pages = lappedPages(l);
+  return pages > 0 ? lappedMs(l) / 1000 / pages : null;
+};
+
 /** Pages in the lap now running; the last lap of a book may be short. */
 export const lapTarget = (l: Live, totalPages: number) => (totalPages ? Math.max(0, Math.min(l.lapPages, totalPages - currentPage(l))) : l.lapPages);
 
 export const pause = (l: Live, now: number): Live => (l.runningSince ? { ...l, accumMs: lapMs(l, now), runningSince: null, savedAt: now } : l);
 export const resume = (l: Live, now: number): Live => (l.runningSince ? l : { ...l, runningSince: now, savedAt: now });
+
+/** Writing a note is not reading: hold the clock while the note sheet is open. */
+export const holdForNote = (l: Live, now: number) => ({ live: pause(l, now), held: !!l.runningSince });
+/** Pick up again after the note, only if the note was what paused it. */
+export const releaseAfterNote = (l: Live, held: boolean, now: number): Live => (held && !l.runningSince ? resume(l, now) : l);
 
 export type Verdict = {
   n: number;

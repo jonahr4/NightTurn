@@ -140,7 +140,7 @@ export const MIGRATIONS: string[] = [
 export function migrate(db: Db, steps = MIGRATIONS) {
   db.execSync('PRAGMA foreign_keys = ON');
   const from = one<{ user_version: number }>(db, 'PRAGMA user_version')!.user_version;
-  if (from > steps.length) throw new Error('This library was written by a newer version of Marginalia.');
+  if (from > steps.length) throw new Error('This library was written by a newer version of NightTurn.');
   for (let v = from; v < steps.length; v++) {
     transaction(db, () => {
       db.execSync(steps[v]);

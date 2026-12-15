@@ -32,10 +32,12 @@ describe('lap sizes', () => {
     expect(DEFAULT_SETTINGS.lap_pages).toBe(10);
   });
 
-  test('only offered sizes can be saved', () => {
+  test('any whole number from 1 to 100 can be the default', () => {
     const db = memoryDb();
-    for (const n of LAP_SIZES) expect(() => W.setLapPages(db, n)).not.toThrow();
-    expect(() => W.setLapPages(db, 7)).toThrow(/5, 10 or 20/);
+    for (const n of [...LAP_SIZES, 7, 1, 100]) expect(() => W.setLapPages(db, n)).not.toThrow();
+    expect(readSettings(db).lap_pages).toBe(100);
+    for (const bad of [0, -5, 101, 2.5, NaN]) expect(() => W.setLapPages(db, bad)).toThrow(/whole number from 1 to 100/);
+    expect(readSettings(db).lap_pages).toBe(100);
   });
 });
 

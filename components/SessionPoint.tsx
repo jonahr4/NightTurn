@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { longDate } from '../lib/dates';
 import { clock } from '../lib/format';
+import { sessionDetail, ordinal } from '../lib/speedWords';
 import { useLib } from '../lib/store';
 import { Row } from './layout';
 import { Text } from './Text';
@@ -13,13 +14,24 @@ export function SessionPoint({ id }: { id: string | null }) {
   if (!s) return <Text variant="caption" center>Tap a point to see that session.</Text>;
   const book = lib.books.find((b) => b.id === s.book_id);
   const rate = `${(60 / s.pace!).toFixed(2)} pages a minute, ${s.pages} pages in ${clock(s.seconds!)}`;
+  const d = sessionDetail(s, lib.sessions);
+  const more = d
+    ? [
+        d.vsUsual == null ? '' : Math.abs(d.vsUsual) < 2 ? 'Right at your usual pace.' : `${Math.round(Math.abs(d.vsUsual))}% ${d.vsUsual > 0 ? 'faster' : 'slower'} than your usual.`,
+        d.of > 1 ? (d.rank === 1 ? `Your fastest of ${d.of} timed sessions.` : `Your ${ordinal(d.rank)} fastest of ${d.of}.`) : '',
+        d.laps > 1 && d.bestLap ? `Best of its ${d.laps} laps: ${clock(d.bestLap)}.` : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
   return (
-    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}`} chevron>
+    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}. ${more}`} chevron>
       <Text variant="label" color="ink">
         {longDate(s.date)}, {book?.title}
         {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : ''}
       </Text>
       <Text variant="caption">{rate}</Text>
+      {more ? <Text variant="caption">{more}</Text> : null}
     </Row>
   );
 }

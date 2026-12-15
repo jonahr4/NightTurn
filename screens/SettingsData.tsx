@@ -1,0 +1,111 @@
+import { useState } from 'react';
+import { Row, Screen, Section } from '../components/layout';
+import { Icon } from '../components/Icon';
+import { Text } from '../components/Text';
+import { backupLine, backupStatus, markBackedUp } from '../lib/backup';
+import { readCoverData, saveCoverData } from '../lib/covers';
+import { libraryCSV, notesMarkdown, sessionsCSV } from '../lib/csv';
+import { dayOf } from '../lib/dates';
+import { exportLibrary, importGoodreads, importLibrary } from '../lib/db/import';
+import { pickText, shareText } from '../lib/files';
+import { plural } from '../lib/format';
+import { haptic } from '../lib/haptics';
+import { enrich } from '../lib/library';
+import { syncView } from '../lib/syncStatus';
+import { act, useLib, useStore } from '../lib/store';
+import { useColors } from '../theme';
+
+type Notice = { text: string; bad?: boolean } | null;
+
+export default function SettingsData() {
+  const lib = useLib();
+  const c = useColors();
+  const cloud = useStore((s) => s.cloud);
+  const report = useStore((s) => s.sync);
+  const syncedAt = useStore((s) => s.syncedAt);
+  const [notice, setNotice] = useState<Notice>(null);
+  const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
+  const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
+  const view = syncView({ cloud, report, syncedAt });
+
+  const share = async (file: string, content: () => string, mime: string, uti: string, full = false) => {
+    setNotice(null);
+    try {
+      await shareText(file, content(), mime, uti);
+      if (full) act((db) => markBackedUp(db));
+    } catch (e) {
+      setNotice({ text: e instanceof Error ? e.message : String(e), bad: true });
+    }
+  };
+
+  const bring = async (types: string[], run: (text: string) => string) => {
+    setNotice(null);
+    try {
+      const text = await pickText(types);
+      if (text === null) return;
+      setNotice({ text: run(text) });
+      haptic.record();
+      enrich();
+    } catch (e) {
+      setNotice({ text: e instanceof SyntaxError ? "That file isn't readable JSON." : e instanceof Error ? e.message : String(e), bad: true });
+    }
+  };
+
+  const fromBackup = () =>
+    bring(['application/json'], (text) => {
+      const data = JSON.parse(text);
+      const r = act((db) => importLibrary(db, data, saveCoverData));
+      const added = r.books + r.sessions + r.notes;
+      const skipped = r.skipped ? ` ${plural(r.skipped, 'unreadable entry').replace('entrys', 'entries')} skipped.` : '';
+      return (added ? `Added ${plural(r.books, 'book')}, ${plural(r.sessions, 'session')} and ${plural(r.notes, 'note')}.` : 'Nothing new in that file.') + skipped;
+    });
+
+  const fromGoodreads = () =>
+    bring(['text/csv', 'text/comma-separated-values', 'public.comma-separated-values-text'], (text) => {
+      const r = act((db) => importGoodreads(db, text));
+      return r.books ? `Imported ${plural(r.books, 'book')}${r.notes ? ` and ${plural(r.notes, 'review')} as notes` : ''}.` : 'No new books in that file.';
+    });
+
+  const out = (title: string, note: string, onPress: () => void) => (
+    <Row onPress={onPress} label={title} trailing={<Icon name="share" size={16} color={c.dim} />}>
+      <Text>{title}</Text>
+      <Text variant="caption">{note}</Text>
+    </Row>
+  );
+  const into = (title: string, note: string, onPress: () => void) => (
+    <Row onPress={onPress} label={title} trailing={<Icon name="import" size={16} color={c.dim} />}>
+      <Text>{title}</Text>
+      <Text variant="caption">{note}</Text>
+    </Row>
+  );
+
+  return (
+    <Screen>
+      <Section title="iCloud sync" first>
+        <Text variant="heading" color={view.tone === 'bad' ? 'bad' : view.tone === 'good' ? 'good' : 'ink'}>
+          {view.title}
+        </Text>
+        <Text color="dim" accessibilityLiveRegion="polite">
+          {view.detail}
+        </Text>
+        <Text variant="caption" color={backup.remind ? 'accent' : 'dim'}>
+          {backupLine(backup)}
+        </Text>
+      </Section>
+
+      <Section title="Export and import" note="Without iCloud, everything is stored only on this phone, so export now and then and keep a copy somewhere safe. Importing the same file twice adds nothing the second time.">
+        {out('Everything', 'A full backup you can import again (JSON)', () => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json', true))}
+        {out('Sessions', 'Spreadsheet (CSV)', () => share(name('sessions', 'csv'), () => sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text'))}
+        {out('Library', 'Spreadsheet (CSV)', () => share(name('library', 'csv'), () => libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text'))}
+        {out('Notes and quotes', 'Markdown', () => share(name('notes', 'md'), () => notesMarkdown(useStore.getState().lib), 'text/markdown', 'net.daringfireball.markdown'))}
+        {into('Import a backup', 'A NightTurn JSON file', fromBackup)}
+        {into('Import from Goodreads', 'In Goodreads: My Books, Import and export, Export library. Reviews become notes.', fromGoodreads)}
+        {notice ? (
+          <Text color={notice.bad ? 'bad' : 'good'} accessibilityLiveRegion="polite">
+            {notice.text}
+          </Text>
+        ) : null}
+      </Section>
+    </Screen>
+  );
+}

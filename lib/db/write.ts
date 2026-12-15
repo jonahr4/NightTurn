@@ -2,7 +2,8 @@
 // completely or throws and changes nothing. Rules match the web app's.
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
-import { LAP_SIZES, SHELVES, type Book, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { BENCHMARK } from '../trends';
+import { FONT_NAMES, LAP_MAX, LAP_MIN, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { toBook } from './read';
 
@@ -328,11 +329,29 @@ export function setGoals(db: Db, books_year: number, pages_day: number) {
 export function setBenchmark(db: Db, year: number, books: number) {
   need(isInt(year, 1950, Number(dayOf().slice(0, 4))), 'Pick a year up to this one.');
   need(isInt(books, 0, 1000), 'Books: a whole number up to 1000.');
+  // Saving new figures turns the comparison back on.
   setSetting(db, 'benchmark', { year, books });
 }
 
+/** Turn the benchmark comparison off or on without losing its figures. */
+export function setBenchmarkOn(db: Db, on: boolean) {
+  const row = one<{ value: string }>(db, "SELECT value FROM settings WHERE key = 'benchmark'");
+  const now = row ? JSON.parse(row.value) : { year: BENCHMARK.year, books: BENCHMARK.books };
+  const { off: _off, ...kept } = now;
+  setSetting(db, 'benchmark', on ? kept : { ...kept, off: true });
+}
+
+export function setKeepAwake(db: Db, on: boolean) {
+  setSetting(db, 'awake', !!on);
+}
+
+export function setFont(db: Db, font: FontName) {
+  need(FONT_NAMES.includes(font), 'Pick one of the listed fonts.');
+  setSetting(db, 'font', font);
+}
+
 export function setLapPages(db: Db, n: number) {
-  need(LAP_SIZES.includes(n), 'Lap size must be 5, 10 or 20.');
+  need(isInt(n, LAP_MIN, LAP_MAX), `Pages per lap: a whole number from ${LAP_MIN} to ${LAP_MAX}.`);
   setSetting(db, 'lap_pages', n);
 }
 

@@ -14,12 +14,12 @@ import { Empty, Figures } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
-import { changeLapSize, discardTimer, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
+import { changeLapSize, discardTimer, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
 import { clock } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
 import * as T from '../lib/timer';
-import { LAP_SIZES } from '../lib/types';
+import { lapChoices } from '../lib/types';
 import { CHROME_SCALE, radius, space, useColors } from '../theme';
 
 const spoken = (seconds: number) => {
@@ -40,12 +40,13 @@ export default function Timer() {
   const verdict = useStore((s) => s.verdict);
   const compact = height < 740;
 
-  // The screen stays on while the clock runs.
+  // The screen stays on while the clock runs, unless Settings says otherwise.
+  const awake = useStore((s) => s.lib.settings.awake !== false);
   useEffect(() => {
-    if (!running) return;
+    if (!running || !awake) return;
     activateKeepAwakeAsync('timer').catch(() => {});
     return () => void deactivateKeepAwake('timer').catch(() => {});
-  }, [running]);
+  }, [running, awake]);
 
   useEffect(() => {
     if (!verdict) return;
@@ -68,7 +69,7 @@ export default function Timer() {
   const page = T.currentPage(live);
   const seconds = T.lapMs(live, now) / 1000;
   const budget = live.par && target ? live.par * target : null;
-  const pace = target && seconds >= 1 ? seconds / target : null;
+  const pace = T.livePace(live);
   const behind = !!budget && seconds > budget;
 
   let margin = target ? `${target} pages this lap` : 'You reached the last page.';
@@ -191,14 +192,22 @@ export default function Timer() {
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
           <Tool icon="undo" label="Undo lap" disabled={!live.splits.length} onPress={undoLap} />
-          <Tool icon="note" label="Note" onPress={() => router.push({ pathname: '/note', params: { book: live.bookId, session: live.sessionId, page: String(page) } })} />
+          <Tool
+            icon="note"
+            label="Note"
+            onPress={() => {
+              // The clock holds while writing and picks up again when the note closes.
+              const held = pauseForNote();
+              router.push({ pathname: '/note', params: { book: live.bookId, session: live.sessionId, page: String(page), held: held ? '1' : '' } });
+            }}
+          />
           <Tool
             icon="restart"
             label="Restart lap"
             onPress={() => confirmDestructive("Restart this lap's clock?", 'The time on the running lap is thrown away. Earlier laps stay.', 'Restart lap', restartLap, 'Keep the time')}
           />
         </View>
-        <Segments label="Pages per lap" options={LAP_SIZES.map((n) => [n, `${n} pages`])} value={live.lapPages} onChange={changeLapSize} />
+        <Segments label="Pages per lap" options={lapChoices(live.lapPages).map((n) => [n, `${n} pages`])} value={live.lapPages} onChange={changeLapSize} />
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <Button title={running ? 'Pause' : 'Resume'} icon={running ? 'pause' : 'play'} onPress={running ? pauseTimer : resumeTimer} style={{ flex: 1, minHeight: 56 }} />
           <Button title="Stop and log" icon="stop" onPress={() => router.push('/stop')} style={{ flex: 1, minHeight: 56 }} />

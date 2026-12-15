@@ -56,7 +56,7 @@ stays the source of truth; sync runs underneath it.
 ## Setup only Jonah can do
 
 - Apple Developer portal: enable iCloud (CloudKit) with container
-  `iCloud.com.jonahrothman.marginalia` on the App ID. (Push Notifications only if silent
+  `iCloud.com.jonahrothman.nightturn` on the App ID. (Push Notifications only if silent
   pushes are added later.)
 - Before release, deploy the CloudKit schema from development to production in the
   CloudKit dashboard. TestFlight and App Store builds use production; without this, sync

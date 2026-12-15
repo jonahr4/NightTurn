@@ -1,19 +1,29 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { BookRow } from '../components/BookRow';
 import { Button, Field, IconButton, Segments } from '../components/controls';
-import { Empty } from '../components/layout';
+import { Cover } from '../components/Cover';
+import { Empty, Meter } from '../components/layout';
+import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { ThumbBar } from '../components/ThumbBar';
+import { percentOf } from '../lib/format';
 import { forecast } from '../lib/insights';
+import { inRows } from '../lib/rows';
 import { useLib } from '../lib/store';
 import { SHELF_NAMES, type Book, type Shelf } from '../lib/types';
 import { space, useColors } from '../theme';
 
 type Group = 'recent' | 'author' | 'series';
 type Item = { type: 'head'; name: string; count: number } | { type: 'book'; book: Book };
+type Shown = Item | { type: 'row'; members: Extract<Item, { type: 'book' }>[] };
+type Look = 'list' | 'covers';
+
+const PER_ROW = 3;
+// Remembered while the app is open, so switching tabs keeps the choice.
+let lastLook: Look = 'list';
 
 const EMPTY: Record<Shelf, [string, string]> = {
   current: ['Nothing in progress', 'Pick something from Want to Read.'],
@@ -46,6 +56,13 @@ export default function Books() {
   const [shelf, setShelf] = useState<Shelf>('current');
   const [group, setGroup] = useState<Group>('recent');
   const [query, setQuery] = useState('');
+  const [look, setLookState] = useState<Look>(lastLook);
+  const setLook = (l: Look) => {
+    lastLook = l;
+    setLookState(l);
+  };
+  const { width: screen } = useWindowDimensions();
+  const coverWidth = Math.floor((Math.min(screen, 600) - space.side * 2 - space.md * (PER_ROW - 1)) / PER_ROW);
 
   const onShelf = useMemo(() => {
     const list = lib.books.filter((b) => b.shelf === shelf);
@@ -54,7 +71,7 @@ export default function Books() {
   }, [lib.books, shelf]);
   const needle = query.trim().toLowerCase();
   const shown = needle ? onShelf.filter((b) => `${b.title} ${b.author} ${b.series?.name ?? ''}`.toLowerCase().includes(needle)) : onShelf;
-  const items = arrange(shown, group);
+  const items: Shown[] = look === 'covers' ? inRows(arrange(shown, group), (i): i is Extract<Item, { type: 'book' }> => i.type === 'book', PER_ROW) : arrange(shown, group);
   const open = useCallback((id: string) => router.push(`/book/${id}`), [router]);
   const count = (s: Shelf) => lib.books.filter((b) => b.shelf === s).length;
 
@@ -62,16 +79,27 @@ export default function Books() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <FlashList
         data={items}
-        keyExtractor={(i) => (i.type === 'head' ? `h:${i.name}` : i.book.id)}
+        keyExtractor={(i) => (i.type === 'head' ? `h:${i.name}` : i.type === 'row' ? `r:${i.members[0].book.id}` : i.book.id)}
         getItemType={(i) => i.type}
         contentInsetAdjustmentBehavior="automatic"
+        // FlashList keeps the first visible book in place when the data changes. Switching to
+        // By author or By series puts a heading above that book, so the list scrolled down and
+        // hid the controls under the header. Regrouping should leave the list where it is.
+        maintainVisibleContentPosition={{ disabled: true }}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: space.side, paddingBottom: space.xl }}
         extraData={lib.sessions}
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingVertical: space.sm }}>
             {onShelf.length > 6 ? <Field label="Search this shelf" value={query} onChangeText={setQuery} autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" /> : null}
-            {onShelf.length > 1 ? <Segments label="Group books" options={[['recent', 'In order'], ['author', 'By author'], ['series', 'By series']]} value={group} onChange={setGroup} /> : null}
+            {onShelf.length > 1 ? (
+              <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+                <View style={{ flex: 1 }}>
+                  <Segments label="Group books" options={[['recent', 'In order'], ['author', 'By author'], ['series', 'By series']]} value={group} onChange={setGroup} />
+                </View>
+                <IconButton icon={look === 'list' ? 'grid' : 'list'} label={look === 'list' ? 'Show covers' : 'Show as a list'} filled onPress={() => setLook(look === 'list' ? 'covers' : 'list')} />
+              </View>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
@@ -91,6 +119,18 @@ export default function Books() {
                 {item.name}
               </Text>
               <Text variant="caption">{item.count}</Text>
+            </View>
+          ) : item.type === 'row' ? (
+            <View style={{ flexDirection: 'row', gap: space.md, paddingTop: space.md }}>
+              {item.members.map(({ book: b }) => (
+                <Press key={b.id} onPress={() => open(b.id)} accessibilityLabel={`${b.title}${b.author ? `, ${b.author}` : ''}${b.shelf === 'current' && b.total_pages ? `, ${percentOf(b.current_page, b.total_pages)}% read` : ''}`} style={{ width: coverWidth, gap: 6 }}>
+                  <Cover book={b} width={coverWidth} />
+                  {b.shelf === 'current' && b.total_pages ? <Meter value={b.current_page} max={b.total_pages} label={`${b.title} progress`} /> : null}
+                  <Text variant="caption" numberOfLines={2}>
+                    {b.title}
+                  </Text>
+                </Press>
+              ))}
             </View>
           ) : (
             <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={open} />

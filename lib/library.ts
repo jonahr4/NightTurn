@@ -3,7 +3,7 @@ import { createCatalog, type Card, type Edition } from './catalog';
 import { uid } from './clean';
 import { dayOf } from './dates';
 import { one, run } from './db/driver';
-import { addBook, enrichBook, setEdition, type Found } from './db/write';
+import { addBook, enrichBook, setEdition, updateBook, type Found } from './db/write';
 import { match, ownedBook } from './discover';
 import { keepCover } from './covers';
 import { act, database, useStore } from './store';
@@ -111,4 +111,11 @@ export async function enrich(limit = 12) {
   } finally {
     enriching = false;
   }
+}
+
+/** Use one of the book's official published covers. Only the cover changes: pages, progress and history stay as they are. */
+export function useOfficialCover(bookId: string, coverId: number) {
+  const cover = `ol:${coverId}`;
+  act((db) => updateBook(db, bookId, { cover }));
+  keepCover(cover);
 }

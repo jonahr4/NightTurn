@@ -132,11 +132,11 @@ export function Empty({ title, body, children }: { title: string; body?: string;
   );
 }
 
-export function Meter({ value, max, label }: { value: number; max: number; label: string }) {
+export function Meter({ value, max, label, track }: { value: number; max: number; label: string; track?: string }) {
   const c = useColors();
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }} style={{ height: 6, borderRadius: 3, backgroundColor: c.raised, overflow: 'hidden' }}>
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }} style={{ height: 6, borderRadius: 3, backgroundColor: track ?? c.raised, overflow: 'hidden' }}>
       <View style={{ width: `${pct}%`, height: 6, backgroundColor: c.accent }} />
     </View>
   );

@@ -66,7 +66,7 @@ describe('importLibrary', () => {
   test("refuses a file that isn't a library, changing nothing", () => {
     const db = loaded();
     const before = readLibrary(db);
-    for (const bad of [null, {}, { books: 'x', laps: [] }, { books: [] }]) expect(() => importLibrary(db, bad)).toThrow(/isn't a Marginalia library/);
+    for (const bad of [null, {}, { books: 'x', laps: [] }, { books: [] }]) expect(() => importLibrary(db, bad)).toThrow(/isn't a NightTurn backup/);
     expect(readLibrary(db)).toEqual(before);
   });
 

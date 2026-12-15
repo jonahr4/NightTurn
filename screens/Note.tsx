@@ -1,10 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Field, Segments } from '../components/controls';
 import { BookPicker, readWhole } from '../components/forms';
 import { Empty, Sheet } from '../components/layout';
 import { Text } from '../components/Text';
 import { useAttempt, useClose } from '../hooks';
+import { resumeAfterNote } from '../lib/actions';
 import { uid } from '../lib/clean';
 import { confirmDestructive } from '../lib/confirm';
 import { dayOf } from '../lib/dates';
@@ -15,7 +16,7 @@ import { currentBooks } from '../lib/stats';
 import type { NoteKind } from '../lib/types';
 
 export default function Note() {
-  const params = useLocalSearchParams<{ id?: string; book?: string; session?: string; page?: string }>();
+  const params = useLocalSearchParams<{ id?: string; book?: string; session?: string; page?: string; held?: string }>();
   const lib = useLib();
   const close = useClose();
   const { error, attempt } = useAttempt();
@@ -25,6 +26,11 @@ export default function Note() {
   const [kind, setKind] = useState<NoteKind>(existing?.kind ?? 'note');
   const [body, setBody] = useState(existing?.text ?? '');
   const [page, setPage] = useState(existing ? String(existing.page ?? '') : (params.page ?? (book?.current_page ? String(book.current_page) : '')));
+
+  // Opened from a running timer: it was held for the note, so pick it up again on the way
+  // out, whether the note was saved or not.
+  const held = params.held === '1';
+  useEffect(() => (held ? () => resumeAfterNote(true) : undefined), [held]);
 
   if (!book) {
     return (
@@ -49,7 +55,7 @@ export default function Note() {
   return (
     <Sheet
       title={existing ? (existing.kind === 'quote' ? 'Edit quote' : 'Edit note') : 'Keep something'}
-      subtitle={book.title}
+      subtitle={held ? `${book.title}. The timer is paused while you write.` : book.title}
       footer={
         <>
           {error ? <Text color="bad">{error}</Text> : null}

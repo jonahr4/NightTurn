@@ -1,6 +1,6 @@
 # MOBILE-DESIGN.md
 
-The single style authority for Marginalia. Every screen follows this. Change it here first.
+The single style authority for NightTurn (formerly Marginalia). Every screen follows this. Change it here first.
 
 ## App Read
 

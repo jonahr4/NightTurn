@@ -7,10 +7,10 @@ import { useAttempt, useClose } from '../hooks';
 import { setBenchmark } from '../lib/db/write';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
-import { benchmarkOf } from '../lib/trends';
+import { benchmarkFigures } from '../lib/trends';
 
 export default function Benchmark() {
-  const mark = benchmarkOf(useLib());
+  const mark = benchmarkFigures(useLib());
   const close = useClose();
   const { error, attempt } = useAttempt();
   const [year, setYear] = useState(String(mark.year));
