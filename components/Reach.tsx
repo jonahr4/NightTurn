@@ -28,7 +28,8 @@ export function Reach({ m }: { m: Milestone }) {
       <View style={{ flex: 1, gap: 6 }}>
         <Text variant="caption" numberOfLines={1}>{m.goal}</Text>
         <Text variant="heading">{m.need} to go</Text>
-        <View accessible accessibilityRole="progressbar" accessibilityLabel={`${m.goal}: ${Math.round(pct)}% of the way from the last mark`} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }} style={{ height: 4, borderRadius: 2, backgroundColor: c.bg, overflow: 'hidden' }}>
+        <Text variant="caption" numberOfLines={1}>{m.of}</Text>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel={`${m.goal}. ${m.of}: ${Math.round(pct)}% of the way from the last mark`} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }} style={{ height: 4, borderRadius: 2, backgroundColor: c.bg, overflow: 'hidden' }}>
           <View style={{ width: `${pct}%`, height: 4, backgroundColor: c.accent }} />
         </View>
       </View>

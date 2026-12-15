@@ -71,21 +71,6 @@ export function BooksView({ today }: { today: string }) {
         <GoalStrip pace={pace} year={year} mark={mark ? mark.year : null} />
       </View>
 
-      {years.length > 1 ? (
-        <Section
-          title={best.books ? (best.current ? `${best.year} is your biggest year on record` : `${best.year} is the year to chase: ${plural(best.books, 'book')}`) : 'No finished books on record yet'}
-          note={`${years.some((y) => y.told) ? 'The outlined bar is your own figure. ' : ''}${thisYear.books ? '' : `${thisYear.year} has no finishes yet. `}Years with nothing on record are left out; a Goodreads import in Settings fills them in.${data.undated ? ` ${plural(data.undated, 'finished book')} without a date ${data.undated === 1 ? 'is' : 'are'} not counted.` : ''}`}
-        >
-          <Columns label="Books finished per year" items={years.slice(-8).map((y) => ({ value: y.books, text: String(y.books), label: y.year, now: y.current, outlined: y.told, title: `${y.year}: ${plural(y.books, 'book')}${y.told ? ', your figure' : ''}` }))} />
-        </Section>
-      ) : null}
-
-      {done ? (
-        <Section title={`${plural(data.last12, 'book')} in the last 12 months`} note={`Finished in ${year}, by month.`}>
-          <Columns label="Books finished by month" height={70} items={months.map((n, i) => ({ value: n, text: n ? String(n) : '', label: MONTHS[i][0], now: i === months.length - 1, title: `${MONTHS[i]}: ${plural(n, 'book')}` }))} />
-        </Section>
-      ) : null}
-
       {reach.length || passed.length ? (
         <Section title={reach.length ? 'Within reach' : `${passed.length} milestones passed`} note={reach.length ? 'The next marks, nearest first. Bars run from the last mark you passed.' : undefined}>
           {reach.length ? (
@@ -108,6 +93,21 @@ export function BooksView({ today }: { today: string }) {
               {passed.length > 4 && !allMarks ? <Button kind="text" title={`All ${passed.length}`} onPress={() => setAllMarks(true)} /> : null}
             </View>
           ) : null}
+        </Section>
+      ) : null}
+
+      {years.length > 1 ? (
+        <Section
+          title={best.books ? (best.current ? `${best.year} is your biggest year on record` : `${best.year} is the year to chase: ${plural(best.books, 'book')}`) : 'No finished books on record yet'}
+          note={`${years.some((y) => y.told) ? 'The outlined bar is your own figure. ' : ''}${thisYear.books ? '' : `${thisYear.year} has no finishes yet. `}Years with nothing on record are left out; a Goodreads import in Settings fills them in.${data.undated ? ` ${plural(data.undated, 'finished book')} without a date ${data.undated === 1 ? 'is' : 'are'} not counted.` : ''}`}
+        >
+          <Columns label="Books finished per year" items={years.slice(-8).map((y) => ({ value: y.books, text: String(y.books), label: y.year, now: y.current, outlined: y.told, title: `${y.year}: ${plural(y.books, 'book')}${y.told ? ', your figure' : ''}` }))} />
+        </Section>
+      ) : null}
+
+      {done ? (
+        <Section title={`${plural(data.last12, 'book')} in the last 12 months`} note={`Finished in ${year}, by month.`}>
+          <Columns label="Books finished by month" height={70} items={months.map((n, i) => ({ value: n, text: n ? String(n) : '', label: MONTHS[i][0], now: i === months.length - 1, title: `${MONTHS[i]}: ${plural(n, 'book')}` }))} />
         </Section>
       ) : null}
 

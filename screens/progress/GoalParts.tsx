@@ -1,14 +1,9 @@
-// Pieces shared by the Books view and the Goals sheet: the paced yearly goal and one-tap goal chips.
-import { useRouter } from 'expo-router';
+// Pieces shared by the Books view and the Goals page: the paced yearly goal.
 import { View, type ViewProps } from 'react-native';
-import { Chips } from '../../components/controls';
 import { Panel } from '../../components/layout';
 import { Text } from '../../components/Text';
-import { setGoals } from '../../lib/db/write';
 import { plural } from '../../lib/format';
 import type { YearPace } from '../../lib/goals';
-import { haptic } from '../../lib/haptics';
-import { act, useStore } from '../../lib/store';
 import { space, useColors } from '../../theme';
 
 export const toneOf = (pace: YearPace) => (pace.status === 'ahead' || pace.status === 'on' || pace.status === 'done' ? 'good' : pace.status === 'behind' ? 'bad' : 'ink');
@@ -44,24 +39,5 @@ export function GoalPace({ pace, minutes, style }: { pace: YearPace; minutes: nu
         </Text>
       ) : null}
     </Panel>
-  );
-}
-
-/** A goal in one tap. */
-export function SetGoal({ year }: { year: string }) {
-  const router = useRouter();
-  return (
-    <View style={{ gap: space.xs }}>
-      <Text variant="label">Set a goal for {year}</Text>
-      <Chips
-        options={[['12', '12 books'], ['24', '24 books'], ['30', '30 books'], ['52', '52 books'], ['other', 'Other']]}
-        value={null}
-        onChange={(v) => {
-          if (v === 'other') return router.setParams({ edit: '1' });
-          act((db) => setGoals(db, Number(v), useStore.getState().lib.settings.goals.pages_day));
-          haptic.select();
-        }}
-      />
-    </View>
   );
 }
