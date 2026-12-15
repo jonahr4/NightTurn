@@ -3,7 +3,7 @@
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
 import { BENCHMARK } from '../trends';
-import { FONT_NAMES, LAP_MAX, LAP_MIN, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { toBook } from './read';
 
@@ -321,8 +321,8 @@ export function setSetting<K extends keyof Settings>(db: Db, key: K, value: Sett
 }
 
 export function setGoals(db: Db, books_year: number, pages_day: number) {
-  need(isInt(books_year, 0, 1000), 'Books a year: a whole number up to 1000.');
-  need(isInt(pages_day, 0, 2000), 'Pages a night: a whole number up to 2000.');
+  need(isInt(books_year, 0, BOOKS_GOAL_MAX), `Books a year: a whole number up to ${BOOKS_GOAL_MAX}.`);
+  need(isInt(pages_day, 0, PAGES_GOAL_MAX), `Pages a night: a whole number up to ${PAGES_GOAL_MAX}.`);
   setSetting(db, 'goals', { books_year, pages_day });
 }
 

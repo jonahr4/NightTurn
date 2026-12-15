@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import type { comeback } from '../lib/trends';
+import { BOOKS_GOAL_MAX } from '../lib/types';
 import { radius, space, useColors } from '../theme';
 import { Press } from './Press';
 
@@ -16,7 +17,7 @@ export function Spines({ data, slots: wanted }: { data: ReturnType<typeof comeba
   const c = useColors();
   const router = useRouter();
   const [width, setWidth] = useState(0);
-  const slots = Math.max(Math.min(100, wanted), data.finished.length);
+  const slots = Math.max(Math.min(BOOKS_GOAL_MAX, wanted), data.finished.length);
   const gap = 4;
   const spine = Math.floor((width - gap * (PER_ROW - 1)) / PER_ROW);
   const reading = data.reading.slice(0, Math.max(0, slots - data.finished.length));

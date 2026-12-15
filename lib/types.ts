@@ -7,6 +7,12 @@ export const LAP_MIN = 1;
 export const LAP_MAX = 100;
 /** The quick choices, plus the current size when it is a custom one, smallest first. */
 export const lapChoices = (current: number) => (LAP_SIZES.includes(current) ? LAP_SIZES : [...LAP_SIZES, current].sort((a, b) => a - b));
+/** The largest yearly book goal: the Goals pile and the year's shelf both draw one book per goal book. */
+export const BOOKS_GOAL_MAX = 60;
+export const PAGES_GOAL_MAX = 2000;
+const goalNumber = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
+/** Goals as stored, made safe to draw: whole numbers, never negative, never past the caps. */
+export const cleanGoals = (g: any): { books_year: number; pages_day: number } => ({ books_year: goalNumber(g?.books_year, BOOKS_GOAL_MAX), pages_day: goalNumber(g?.pages_day, PAGES_GOAL_MAX) });
 
 export type Series = { name: string; position: number | null };
 

@@ -4,11 +4,12 @@ import { useMemo, useRef } from 'react';
 import { PanResponder, View } from 'react-native';
 import Animated, { Easing, interpolate, ReduceMotion, useAnimatedStyle, useDerivedValue, useSharedValue, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { haptic } from '../lib/haptics';
+import { BOOKS_GOAL_MAX } from '../lib/types';
 import { radius, useColors } from '../theme';
 import { Text } from './Text';
 
-/** The tallest pile the slider draws. Bigger goals are typed in Options. */
-export const STACK_MAX = 60;
+/** The tallest pile the slider draws, which is also the largest goal. */
+export const STACK_MAX = BOOKS_GOAL_MAX;
 /** Numbers that get a label on the side and a firmer tick. */
 export const STACK_MARKS = [12, 24, 36, 52];
 

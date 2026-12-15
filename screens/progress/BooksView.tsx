@@ -17,7 +17,7 @@ import { useLib } from '../../lib/store';
 import { PaceBar, toneOf } from './GoalParts';
 import { totals } from '../../lib/stats';
 import { booksByMonth, booksByYear, comeback, earned } from '../../lib/trends';
-import { space, useColors } from '../../theme';
+import { CHROME_SCALE, space, useColors } from '../../theme';
 
 export function BooksView({ today }: { today: string }) {
   const lib = useLib();
@@ -56,9 +56,17 @@ export function BooksView({ today }: { today: string }) {
     <>
       <View style={{ gap: space.lg }}>
         <View>
-          <Text variant="label" color="accent">
-            {year} shelf
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
+            <Text variant="label" color="accent">
+              {year} shelf
+            </Text>
+            <Press accessibilityLabel="Goals" accessibilityHint="Opens your reading goals" onPress={() => router.push('/goals')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ minHeight: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, height: 30, paddingHorizontal: space.md, borderRadius: 15, backgroundColor: c.raised }}>
+              <Text variant="label" color="accent" maxFontSizeMultiplier={CHROME_SCALE}>
+                Goals
+              </Text>
+              <Icon name="chevron" size={11} color={c.accent} weight="semibold" />
+            </Press>
+          </View>
           <Text variant="title" accessibilityRole="header">
             {headline}
           </Text>

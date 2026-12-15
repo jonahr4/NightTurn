@@ -1,7 +1,22 @@
 // The yearly books goal, paced: what it takes from tonight, and how the recent pace compares.
 // The words follow the data; with under a week of reading on record no pace is claimed.
 import { addDays, daysBetween, shortDate } from './dates';
-import type { Library } from './types';
+import { BOOKS_GOAL_MAX, PAGES_GOAL_MAX, type Library } from './types';
+
+/** A goal nudged by the arrows: never below zero, never past its cap. */
+export const stepGoal = (n: number, by: number, max = BOOKS_GOAL_MAX) => Math.max(0, Math.min(max, Math.round(n) + by));
+
+/** What a typed goal box means: empty is no change, digits are a goal, and past the cap says so. */
+export function typedGoal(text: string, max = BOOKS_GOAL_MAX): { value: number | null; over: boolean } {
+  const digits = text.replace(/[^0-9]/g, '');
+  if (!digits) return { value: null, over: false };
+  const n = Number(digits);
+  return n > max ? { value: max, over: true } : { value: n, over: false };
+}
+
+/** Pages a night move in fives on the arrows; typed numbers are kept as they are. */
+export const PAGES_STEP = 5;
+export const stepPages = (n: number, by: number) => stepGoal(by > 0 ? Math.floor(n / PAGES_STEP) * PAGES_STEP : Math.ceil(n / PAGES_STEP) * PAGES_STEP, by * PAGES_STEP, PAGES_GOAL_MAX);
 
 /** The typical length of a book on these shelves (books of 50+ pages), or 320 with none. */
 export function typicalLength(lib: Pick<Library, 'books'>) {

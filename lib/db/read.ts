@@ -1,7 +1,7 @@
 // Reads the whole library. One reader's data is small enough that every screen can
 // work from one consistent snapshot, re-read after each write.
 import { cleanMeta, round2 } from '../clean';
-import { DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
+import { cleanGoals, DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
 import type { Db } from './driver';
 import { DEFAULT_LOOK, isLook } from '../../theme/custom';
 
@@ -28,7 +28,7 @@ export function readSettings(db: Db): Settings {
   const map = Object.fromEntries(rows.map((r) => [r.key, parse<any>(r.value, undefined)]));
   const out: Settings = {
     lap_pages: Number.isInteger(map.lap_pages) && map.lap_pages >= LAP_MIN && map.lap_pages <= LAP_MAX ? map.lap_pages : DEFAULT_SETTINGS.lap_pages,
-    goals: map.goals ?? { ...DEFAULT_SETTINGS.goals },
+    goals: cleanGoals(map.goals),
     theme: map.theme ?? DEFAULT_SETTINGS.theme,
   };
   if (map.benchmark) out.benchmark = map.benchmark;
