@@ -25,7 +25,9 @@ describe('milestones carry their own progress', () => {
     const p = all.find((m) => m.id === 'pages');
     if (!p) return;
     expect(p.at).toBe(totals(lib.sessions).pages);
-    expect(p.text).toBe(`${p.need} to ${p.goal}`);
+    // Tonight's wording reads as a sentence, never as a range ("25 pages to 100 pages").
+    expect(p.text).toMatch(/^[\d,]+ more pages? until /);
+    expect(p.text.endsWith(p.goal)).toBe(true);
   });
 
   test('a book in progress points at its next quarter', () => {

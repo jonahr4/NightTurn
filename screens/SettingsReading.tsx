@@ -51,7 +51,7 @@ export default function SettingsReading() {
       </Section>
 
       <Section title="Goals">
-        <Row onPress={() => router.push('/goals')} label="Reading goals" chevron>
+        <Row onPress={() => router.push('/goals?edit=1')} label="Reading goals" chevron>
           <Text>Goals</Text>
           <Text variant="caption">
             {goals.books_year || goals.pages_day
