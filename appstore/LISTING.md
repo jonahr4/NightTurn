@@ -194,7 +194,7 @@ themes, which makes it 9+.
 | SKU | `nightturn-ios` |
 | Version | `1.0.0` (build number is managed by EAS) |
 | What's New | not asked for a first version |
-| Content rights | "Yes", it shows third-party content (Open Library book details and publishers' cover art). You must confirm you have the right to; see the covers note in `../TO-MACKY-APPSTORE.md`. |
+| Content rights | "Yes", it shows third-party content (Open Library book details and publishers' cover art). You must confirm you have the right to; Apple can object to publishers' cover art in screenshots, so consider screenshots with plain cloth covers. |
 | Export compliance | already answered in the build (`usesNonExemptEncryption: false`) |
 | Advertising identifier | not used |
 | Accessibility labels | leave unclaimed until you have tested VoiceOver and large text on a phone |

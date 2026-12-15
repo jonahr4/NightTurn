@@ -30,7 +30,7 @@ To try the catalogue instead (needs a connection): in "Add a book", search a tit
 Other things to know:
 - No system permissions are requested. Importing a backup or a Goodreads CSV, and choosing a custom cover, use the system Files picker.
 - No background modes. The timer is computed from saved timestamps, so it stays correct after locking the phone. The screen is kept awake while the timer runs.
-- Progress, Books view compares this year with a past year (default 2020, 50 books). It is a personal target, editable under "Change what you are measuring against". It is not a contest.
+- Progress, Books view can compare this year with a past year the reader chooses (off unless set, under Settings, Reading). It is a personal target, not a contest.
 - Privacy policy and support links are in Settings (gear on Tonight).
 ```
 
@@ -38,4 +38,3 @@ Other things to know:
 
 - Steps 1 to 7 were run on 2026-12-08 against a build without your library, in the browser preview.
   Button names were read from that run and the source. Run them once on your phone before submitting.
-- If you change the default benchmark (see `../TO-MACKY-APPSTORE.md`), update the note about it.

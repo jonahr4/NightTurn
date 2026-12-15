@@ -1,4 +1,4 @@
-// All colour, type, spacing and shape values. See MOBILE-DESIGN.md.
+// All colour, type, spacing and shape values. See docs/design.md.
 import { Platform, type TextStyle } from 'react-native';
 import type { BaseTheme } from '../lib/types';
 

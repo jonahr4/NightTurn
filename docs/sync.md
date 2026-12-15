@@ -1,17 +1,14 @@
-# Addendum: iCloud sync between devices (v1)
+# iCloud sync between devices
 
-Jonah reads on an iPhone and an iPad and wants both to show the same library without an
-account. Decided 2026-12-08. This ships in v1, before the first App Store submission.
+The same library on an iPhone and an iPad, without an account. Decided 2026-12-08, shipping in v1.
 
-## What this changes in BRIEF.md
+## What it changes
 
-These lines in `BRIEF.md` are superseded, and only these:
-
-- "No sync engine, no server": there is now a sync engine. There is still no server of ours.
-- "nothing leaves the phone except Open Library lookups": the library also goes to the
-  reader's own private iCloud database, which we cannot read.
-- "No background modes of any kind": still true as built. One, `remote-notification`, would
-  be allowed later for silent CloudKit change pushes, and no other (see Status).
+- There is a sync engine, but still no server of ours.
+- Besides Open Library lookups, the library also goes to the reader's own private iCloud
+  database, which we cannot read.
+- No background modes as built. One, `remote-notification`, would be allowed later for silent
+  CloudKit change pushes, and no other (see Status).
 
 Everything else stands: no accounts, no sign-in screen, no analytics, no ads, no crash SDKs,
 no server of ours, and the app works fully offline and with iCloud off. App Privacy stays
@@ -141,7 +138,7 @@ Next, in order:
 ## Not in scope
 
 - iPad layouts. `supportsTablet` stays `false`; the iPad runs the iPhone layout for now.
-- The web app on the mini. It does not sync; its library comes over once through import.
+- The original web app. It does not sync; its library comes over once through import.
 - Any account, sign-in, or server of ours.
 
 ## Coordination

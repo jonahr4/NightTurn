@@ -5,14 +5,15 @@ buy hosting, a mailbox or extra EAS builds. Run commands from the project folder
 
 ## 0. Decide (15 minutes)
 
-Settle the questions in `../TO-MACKY-APPSTORE.md`. Changing the default benchmark means changing
-code and re-taking screenshots, so do it before step 6.
+Settle the name, category (Books, then Productivity), age rating (4+, or 9+ to allow for unfiltered
+Open Library results) and whether the screenshots keep real publishers' covers. Anything that changes
+what the screenshots show belongs before step 6.
 
 ## 1. Try it on your phone (30 minutes, free)
 
     npx expo start --go
 
-Nothing has run on an iPhone yet. Use the test list in `../TO-MACKY.md`.
+Walk through a full night: start a book, lap, add a note, stop, then check Progress and History.
 
 ## 2. Put the website and support address online (1 to 2 hours, usually free)
 

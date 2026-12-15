@@ -1,4 +1,4 @@
-# MOBILE-DESIGN.md
+# Design
 
 The single style authority for NightTurn (formerly Marginalia). Every screen follows this. Change it here first.
 
