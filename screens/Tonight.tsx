@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chips } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Icon } from '../components/Icon';
 import { Empty, Figures, Panel, Row, Screen, Section } from '../components/layout';
-import { Fade, FADE } from '../components/Fade';
+import { FADE } from '../components/Fade';
+import { Floating } from '../components/ThumbBar';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -31,6 +31,7 @@ export default function Tonight() {
   const c = useColors();
   const today = useToday();
   const [picked, setPicked] = useState<string | null>(null);
+  const [startRoom, setStartRoom] = useState(120);
 
   const books = currentBooks(lib);
   const book = books.find((b) => b.id === picked) ?? books[0];
@@ -63,7 +64,7 @@ export default function Tonight() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <TopBar />
-      <Screen contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingTop: space.xl }}>
+      <Screen contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingTop: space.xl, paddingBottom: startRoom + space.lg }}>
         <PageTitle label={`${weekdayName(today)}, ${shortDate(today)}`} title="Tonight" />
 
         {books.length > 1 ? <Chips options={books.map((b) => [b.id, b.title])} value={book.id} onChange={setPicked} /> : null}
@@ -219,11 +220,9 @@ export default function Tonight() {
         ) : null}
       </Screen>
 
-      {/* The native safe area view knows the height of the tab bar. The fade overlaps the page above. */}
-      <View pointerEvents="box-none" style={{ zIndex: 1, marginTop: -FADE }}>
-        <Fade solid="bottom" />
-      <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.side, paddingTop: space.sm, backgroundColor: c.bg }}>
-        <View style={{ paddingBottom: space.md, width: '100%', maxWidth: 600, alignSelf: 'center' }}>
+      {/* Floats over the page, so the page runs under the fade instead of stopping at it. */}
+      <Floating fade={FADE} low={START_FADE_LOW} onLayout={setStartRoom}>
+        <View style={{ paddingHorizontal: space.side, paddingTop: space.sm, paddingBottom: space.md, width: '100%', maxWidth: 600, alignSelf: 'center' }}>
           {live ? (
             <ReturnToTimer />
           ) : book ? (
@@ -232,8 +231,7 @@ export default function Tonight() {
             <Button kind="primary" icon={lib.books.length ? 'play' : 'search'} title={lib.books.length ? 'Start reading' : 'Find a book'} onPress={() => router.push(lib.books.length ? '/start' : '/discover')} />
           )}
         </View>
-      </SafeAreaView>
-      </View>
+      </Floating>
     </View>
   );
 }
@@ -256,6 +254,9 @@ function ReturnToTimer() {
     </Press>
   );
 }
+
+/** How far below the top of the Start button's strip the fade ends and the solid page colour begins. */
+const START_FADE_LOW = 10;
 
 const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },

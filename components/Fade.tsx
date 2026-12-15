@@ -6,6 +6,17 @@ import { useColors } from '../theme';
 
 export const FADE = 28;
 
+/** [position, alpha] along an ease, so no point along the fade reads as an edge. */
+const CURVE: [number, number][] = [
+  [0, 1],
+  [0.2, 0.93],
+  [0.4, 0.78],
+  [0.6, 0.52],
+  [0.8, 0.22],
+  [0.92, 0.07],
+  [1, 0],
+];
+
 /** The page colour with an alpha. Palettes are #rgb or #rrggbb. */
 function withAlpha(hex: string, alpha: number) {
   const h = hex.replace('#', '');
@@ -20,8 +31,8 @@ export function Fade({ solid, height = FADE, style }: { solid: 'top' | 'bottom';
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={[withAlpha(c.bg, 1), withAlpha(c.bg, 0.8), withAlpha(c.bg, 0)]}
-      locations={[0, 0.45, 1]}
+      colors={CURVE.map(([, a]) => withAlpha(c.bg, a)) as [string, string, ...string[]]}
+      locations={CURVE.map(([at]) => at) as [number, number, ...number[]]}
       start={{ x: 0, y: solid === 'top' ? 0 : 1 }}
       end={{ x: 0, y: solid === 'top' ? 1 : 0 }}
       dither
