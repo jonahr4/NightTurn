@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -13,6 +13,8 @@ export function TopBar({ extra }: { extra?: ReactNode }) {
   const router = useRouter();
   const c = useColors();
   const insets = useSafeAreaInsets();
+  // Every tab keeps its bar mounted, so each gradient needs its own id.
+  const fade = `fade${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <View style={{ paddingTop: insets.top + space.md, paddingHorizontal: space.side, backgroundColor: c.bg, zIndex: 1 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: TARGET, width: '100%', maxWidth: 640 - space.side * 2, alignSelf: 'center' }}>
@@ -24,12 +26,12 @@ export function TopBar({ extra }: { extra?: ReactNode }) {
       </View>
       <Svg pointerEvents="none" width="100%" height={FADE} style={styles.fade}>
         <Defs>
-          <LinearGradient id="mastheadFade" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={c.bg} stopOpacity={1} />
             <Stop offset="1" stopColor={c.bg} stopOpacity={0} />
           </LinearGradient>
         </Defs>
-        <Rect width="100%" height={FADE} fill="url(#mastheadFade)" />
+        <Rect width="100%" height={FADE} fill={`url(#${fade})`} />
       </Svg>
     </View>
   );
