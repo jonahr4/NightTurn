@@ -133,23 +133,23 @@ export default function Goals() {
               </View>
             ) : null}
             <View style={{ gap: space.sm }}>
-              <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                 <Step icon="down" label="One fewer book" onStep={() => nudge(-1)} disabled={draft <= 0} />
+                <TextInput
+                  value={typed}
+                  onChangeText={type}
+                  keyboardType="number-pad"
+                  returnKeyType="done"
+                  maxLength={3}
+                  placeholder="Type"
+                  placeholderTextColor={c.dim}
+                  selectionColor={c.accent}
+                  keyboardAppearance={light ? 'light' : 'dark'}
+                  accessibilityLabel={`Books to read in ${year}, typed`}
+                  style={[typeScale.body, body ? { fontFamily: body } : null, { flex: 1, minWidth: 0, textAlign: 'center', lineHeight: undefined, minHeight: TARGET, borderWidth: 1, borderColor: over ? c.bad : c.line, borderRadius: radius.control, paddingHorizontal: space.sm, color: c.ink, backgroundColor: c.bg }]}
+                />
                 <Step icon="up" label="One more book" onStep={() => nudge(1)} disabled={draft >= BOOKS_GOAL_MAX} />
               </View>
-              <TextInput
-                value={typed}
-                onChangeText={type}
-                keyboardType="number-pad"
-                returnKeyType="done"
-                maxLength={3}
-                placeholder="Type a number"
-                placeholderTextColor={c.dim}
-                selectionColor={c.accent}
-                keyboardAppearance={light ? 'light' : 'dark'}
-                accessibilityLabel={`Books to read in ${year}, typed`}
-                style={[typeScale.body, body ? { fontFamily: body } : null, { lineHeight: undefined, minHeight: TARGET, borderWidth: 1, borderColor: over ? c.bad : c.line, borderRadius: radius.control, paddingHorizontal: space.md, color: c.ink, backgroundColor: c.bg }]}
-              />
               <Text variant="caption" color={over ? 'bad' : 'dim'} accessibilityLiveRegion="polite">
                 {over ? `${BOOKS_GOAL_MAX} is the most the shelf holds.` : `Up to ${BOOKS_GOAL_MAX}.`}
               </Text>
