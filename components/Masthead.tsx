@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, TARGET, useColors } from '../theme';
 import { IconButton } from './controls';
@@ -21,20 +22,22 @@ export function TopBar({ extra }: { extra?: ReactNode }) {
           <IconButton icon="gear" label="Settings" onPress={() => router.push('/settings')} />
         </View>
       </View>
-      <View pointerEvents="none" style={styles.fade}>
-        {BANDS.map((opacity) => (
-          <View key={opacity} style={{ height: FADE / BANDS.length, backgroundColor: c.bg, opacity }} />
-        ))}
-      </View>
+      <LinearGradient pointerEvents="none" colors={[withAlpha(c.bg, 1), withAlpha(c.bg, 0.55), withAlpha(c.bg, 0)]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} dither style={styles.fade} />
     </View>
   );
 }
 
-/** How far the bar dissolves into the page below it. It hangs over the content, so spacing is unchanged. */
-const FADE = 20;
-/** Plain views stepping from the page colour to clear: a gradient with no SVG and no extra package. */
-const BANDS = [0.9, 0.75, 0.6, 0.47, 0.35, 0.25, 0.16, 0.09, 0.04, 0.01];
-const styles = StyleSheet.create({ fade: { position: 'absolute', left: 0, right: 0, top: '100%' } });
+/** The page colour with an alpha, for the fade under the bar. Palettes are #rgb or #rrggbb. */
+function withAlpha(hex: string, alpha: number) {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? [...h].map((d) => d + d).join('') : h.slice(0, 6);
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  return [r, g, b].some(Number.isNaN) ? hex : `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// The one gradient in the app, and on purpose: the pinned bar dissolving into the page, not decoration.
+// It hangs below the bar over the content, so it takes no space and taps pass through.
+const styles = StyleSheet.create({ fade: { position: 'absolute', left: 0, right: 0, top: '100%', height: 24 } });
 
 /** The first thing in a tab's scroll: a small label over the big serif title. */
 export function PageTitle({ label, title }: { label: string; title: string }) {

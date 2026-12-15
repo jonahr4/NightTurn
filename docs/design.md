@@ -70,7 +70,7 @@ buttons and segmented controls capped at 1.4.
 - Radius by role: control 12, panel 16, primary action 20, cover 4, spine 2.
 - Cards are rare. Sections are separated by space and a hairline. A filled surface means
   "this is one tappable object" (current book, live timer bar).
-- No shadows except the book cover (one elevation token). No gradients. No blur.
+- No shadows except the book cover (one elevation token). No gradients, except the short fade under the pinned top bar into the page colour. No blur.
 
 ## Components
 
