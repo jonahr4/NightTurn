@@ -253,39 +253,103 @@ export function comeback(lib: Library, today = dayOf()) {
   };
 }
 
-export const PAGE_MARKS = [50, 100, 250, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000];
-export const HOUR_MARKS = [1, 5, 10, 24, 50, 100, 200];
+// Badge ladders. Within reach (insights.milestones) aims at these same marks, so every mark it shows is a real badge.
+export const PAGE_MARKS = [50, 100, 250, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000];
+export const HOUR_MARKS = [1, 5, 10, 24, 50, 100, 200, 500];
 export const STREAK_MARKS = [2, 3, 7, 14, 30, 60, 100, 365];
+/** Different nights with at least one session, not necessarily in a row. */
+export const NIGHT_MARKS = [10, 30, 100, 200, 365];
+/** Minutes on the clock in one session. */
+export const SITTING_MARKS = [30, 60, 120];
+/** Pages in one session. */
+export const HAUL_MARKS = [25, 50, 100];
+/** Books finished with a date, any year, imported ones included. */
+export const BOOK_MARKS = [1, 5, 10, 25, 50, 100];
+/** Laps pressed on the timer (a session's splits). */
+export const LAP_MARKS = [10, 50, 100, 500];
+/** A timed session this many percent quicker than your own average before it. */
+export const QUICK_MARKS = [10, 20, 30];
+/** What a quick session needs: enough pages to mean something, and an average to beat. */
+export const QUICK_MIN_PAGES = 10;
+export const QUICK_MIN_BEFORE = 2;
 
-export type BadgeKind = 'first' | 'pages' | 'hours' | 'streak' | 'finished';
-/** A milestone already passed. `value` is the mark (pages, hours, nights); `book_id` is the book it happened on. */
+export type BadgeKind = 'first' | 'pages' | 'hours' | 'streak' | 'nights' | 'sitting' | 'haul' | 'quick' | 'laps' | 'books' | 'finished';
+/** Badges earned by the calendar as a whole rather than by one book: any book counts toward them. */
+export const GLOBAL_KINDS: BadgeKind[] = ['streak', 'nights'];
+export const isGlobal = (kind: BadgeKind) => GLOBAL_KINDS.includes(kind);
+
+/**
+ * A badge already earned. `value` is the mark (pages, hours, nights, minutes, percent, books); `date` is the
+ * night it happened; `book_id` is the book read in the session that earned it (for streak and nights badges,
+ * only the book read that night: those belong to no single book, see GLOBAL_KINDS).
+ */
 export type Earned = { id: string; kind: BadgeKind; value: number; date: string; text: string; run?: number; book_id: string; session_id?: string };
 
-/** Milestones already passed, with the day each one happened. Newest first. */
+/** Badges already earned, with the day each one happened. Newest first. Worked out from the log every time, so there is nothing to backfill or migrate. */
 export function earned(lib: Library): Earned[] {
   const out: Earned[] = [];
+  const has = new Set<string>();
+  const add = (e: Earned) => {
+    if (has.has(e.id)) return;
+    has.add(e.id);
+    out.push(e);
+  };
   let pages = 0;
   let seconds = 0;
   let run = 0;
+  let nights = 0;
+  let laps = 0;
   let prev = '';
-  // Milestones follow the calendar, not the order things were typed in.
+  let timedPages = 0;
+  let timedSeconds = 0;
+  let timedBefore = 0;
+  // Badges follow the calendar, not the order things were typed in.
   const ordered = [...lib.sessions].sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at));
   for (const l of ordered) {
     const from = { date: l.date, book_id: l.book_id, session_id: l.id };
-    if (!out.length) out.push({ id: 'first', kind: 'first', value: 1, ...from, text: 'First session on the clock' });
-    for (const m of PAGE_MARKS) if (pages < m && pages + l.pages >= m) out.push({ id: `pages-${m}`, kind: 'pages', value: m, ...from, text: `${m.toLocaleString('en-US')} pages logged` });
-    for (const h of HOUR_MARKS) if (seconds < h * 3600 && seconds + (l.seconds || 0) >= h * 3600) out.push({ id: `hours-${h}`, kind: 'hours', value: h, ...from, text: `${h} hour${h === 1 ? '' : 's'} of timed reading` });
+    if (!out.length) add({ id: 'first', kind: 'first', value: 1, ...from, text: 'First session on the clock' });
+    for (const m of PAGE_MARKS) if (pages < m && pages + l.pages >= m) add({ id: `pages-${m}`, kind: 'pages', value: m, ...from, text: `${m.toLocaleString('en-US')} pages logged` });
+    for (const h of HOUR_MARKS) if (seconds < h * 3600 && seconds + (l.seconds || 0) >= h * 3600) add({ id: `hours-${h}`, kind: 'hours', value: h, ...from, text: `${h} hour${h === 1 ? '' : 's'} of timed reading` });
+    for (const m of SITTING_MARKS) if ((l.seconds || 0) >= m * 60) add({ id: `sitting-${m}`, kind: 'sitting', value: m, ...from, text: `${sittingWords(m)} in one sitting` });
+    for (const m of HAUL_MARKS) if (l.pages >= m) add({ id: `haul-${m}`, kind: 'haul', value: m, ...from, text: `${m} pages in one sitting` });
+    const split = l.splits?.length ?? 0;
+    for (const m of LAP_MARKS) if (laps < m && laps + split >= m) add({ id: `laps-${m}`, kind: 'laps', value: m, ...from, text: `${m} laps on the timer` });
+    if (isTimed(l)) {
+      const faster = quickness(l, timedPages, timedSeconds, timedBefore);
+      for (const m of QUICK_MARKS) if (faster >= m) add({ id: `quick-${m}`, kind: 'quick', value: m, ...from, text: `${m}% quicker than your average` });
+      timedPages += l.pages;
+      timedSeconds += l.seconds!;
+      timedBefore++;
+    }
     pages += l.pages;
     seconds += l.seconds || 0;
+    laps += split;
     if (l.date !== prev) {
       run = prev && daysBetween(prev, l.date) === 1 ? run + 1 : 1;
       prev = l.date;
-      if (STREAK_MARKS.includes(run) && !out.some((e) => e.run === run)) out.push({ id: `streak-${run}`, kind: 'streak', value: run, ...from, run, text: `${run} nights in a row` });
+      nights++;
+      if (STREAK_MARKS.includes(run)) add({ id: `streak-${run}`, kind: 'streak', value: run, ...from, run, text: `${run} nights in a row` });
+      if (NIGHT_MARKS.includes(nights)) add({ id: `nights-${nights}`, kind: 'nights', value: nights, ...from, text: `${nights} nights of reading` });
     }
   }
   const read = new Set(lib.sessions.map((l) => l.book_id));
-  for (const b of lib.books) {
-    if (b.shelf === 'read' && b.finished && read.has(b.id)) out.push({ id: `finished-${b.id}`, kind: 'finished', value: 1, date: b.finished, book_id: b.id, text: `Finished ${b.title}` });
-  }
+  const finished = lib.books.filter((b) => b.shelf === 'read' && b.finished).sort((a, b) => a.finished.localeCompare(b.finished) || a.added.localeCompare(b.added));
+  finished.forEach((b, i) => {
+    if (BOOK_MARKS.includes(i + 1)) add({ id: `books-${i + 1}`, kind: 'books', value: i + 1, date: b.finished, book_id: b.id, text: i ? `${i + 1} books finished` : 'First book finished' });
+    if (read.has(b.id)) add({ id: `finished-${b.id}`, kind: 'finished', value: 1, date: b.finished, book_id: b.id, text: `Finished ${b.title}` });
+  });
   return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** "30 minutes", "1 hour", "2 hours". */
+export const sittingWords = (minutes: number) => (minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes === 60 ? '' : 's'}`);
+
+/**
+ * How much quicker one timed session was than the reader's own average before it, in whole percent of
+ * seconds a page saved; 0 when it was slower, too short, or there is no average yet to beat.
+ */
+export function quickness(l: Pick<Session, 'pages' | 'seconds'>, pagesBefore: number, secondsBefore: number, sessionsBefore: number) {
+  if (l.pages < QUICK_MIN_PAGES || !l.seconds || sessionsBefore < QUICK_MIN_BEFORE || !pagesBefore) return 0;
+  const usual = secondsBefore / pagesBefore;
+  return Math.max(0, Math.floor((1 - l.seconds / l.pages / usual) * 100));
 }

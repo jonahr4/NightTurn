@@ -23,14 +23,17 @@ describe('ids', () => {
 describe('faces', () => {
   const at = (kind: Parameters<typeof badgeFace>[0]['kind'], value: number) => badgeFace({ id: 'x', kind, value, date: '2025-01-01', text: '', book_id: 'a' });
   test('big page counts stay short enough for the medal', () => {
-    expect(at('pages', 1000).figure).toBe('1,000');
+    expect(at('pages', 1000).figure).toBe('1k');
+    expect(at('pages', 7500).figure).toBe('7.5k');
     expect(at('pages', 20000).figure).toBe('20k');
-    for (const m of PAGE_MARKS) expect(at('pages', m).figure.length).toBeLessThanOrEqual(5);
+    for (const m of PAGE_MARKS) expect(at('pages', m).figure.length).toBeLessThanOrEqual(4);
   });
   test('hours, streaks and the first session', () => {
-    expect(at('hours', 5)).toEqual({ figure: '5h', unit: 'hours timed' });
-    expect(at('hours', 1).unit).toBe('hour timed');
-    expect(at('streak', 7)).toEqual({ figure: '7', unit: 'nights in a row' });
+    expect(at('hours', 5)).toEqual({ figure: '5h', unit: 'timed' });
+    expect(at('hours', 1).unit).toBe('timed');
+    expect(at('streak', 7)).toEqual({ figure: '7', unit: 'in a row' });
+    // Every unit fits under the wheel on the smallest page without shrinking.
+    for (const k of ['pages', 'hours', 'streak', 'nights', 'sitting', 'haul', 'quick', 'laps', 'books', 'first'] as const) expect(at(k, 1).unit.length).toBeLessThanOrEqual(9);
     expect(at('first', 1).figure).toBe('1st');
   });
   test('labels under the medal never repeat the unit', () => {
@@ -77,8 +80,8 @@ describe('stories', () => {
     expect(s.next?.text).toBe('7 nights in a row');
   });
   test('the top of a ladder has no next badge', () => {
-    const big = lib([book('a')], [sess('a', '2025-01-01', 25000, null)]);
-    expect(badgeStory(big, 'pages-20000', '2025-01-01')!.next).toBeNull();
+    const big = lib([book('a')], [sess('a', '2025-01-01', 60000, null)]);
+    expect(badgeStory(big, `pages-${PAGE_MARKS[PAGE_MARKS.length - 1]}`, '2025-01-01')!.next).toBeNull();
   });
   test('a badge whose book was deleted still reads honestly', () => {
     const gone = lib([], [sess('x', '2025-01-01', 60, null)]);

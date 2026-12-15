@@ -2,7 +2,7 @@
 import { addDays, dayOf, daysBetween, shortDate } from './dates';
 import { clock, count, duration, percentOf, plural } from './format';
 import { averagePace, isTimed, records, streaks, targetPlan, totals } from './stats';
-import { chronological, thenNow } from './trends';
+import { chronological, HOUR_MARKS, PAGE_MARKS, thenNow } from './trends';
 import { thenNowTitle } from './speedWords';
 import type { Book, Library, Session } from './types';
 
@@ -90,8 +90,6 @@ export function timeOfDay(sessions: Session[]) {
   return { rows, best, usual };
 }
 
-const PAGE_MARKS = [100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000];
-const HOUR_MARKS = [1, 5, 10, 24, 50, 100, 200, 500, 1000];
 
 /**
  * Something close to reached. `need`/`goal` and `from`/`at`/`to` drive the Within reach card (a bar from the
@@ -109,6 +107,8 @@ export type Milestone = {
   goal: string;
   /** Where you are against the mark, in one unit ("Page 120 of 150, the 50% page"). */
   of: string;
+  /** The badge this mark earns (lib/badges), when it is one. Quarter marks of a book and the streak record are not. */
+  badge?: string;
   /** Progress from the last mark passed to this one. */
   from: number;
   at: number;
@@ -130,6 +130,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const goal = mark === 100 ? `Finish ${b.title}` : `${mark}% of ${b.title}`;
     out.push({
       id: `book-${b.id}`, bookId: b.id, kind: 'book', weight: need / 40,
+      badge: mark === 100 && lib.sessions.some((l) => l.book_id === b.id) ? `finished-${b.id}` : undefined,
       text: mark === 100 ? `${plural(need, 'page')} to finish ${b.title}` : `${plural(need, 'page')} to ${mark}% of ${b.title}`,
       need: plural(need, 'page'), goal,
       of: mark === 100 ? `Page ${count(b.current_page)} of ${count(to)}` : `Page ${count(b.current_page)} of ${count(to)}, the ${mark}% page`,
@@ -141,7 +142,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const pages = PAGE_MARKS[pi];
     const need = pages - all.pages;
     out.push({
-      id: 'pages', kind: 'pages', weight: need / 40,
+      id: 'pages', kind: 'pages', weight: need / 40, badge: `pages-${pages}`,
       text: `${count(need)} more ${need === 1 ? 'page' : 'pages'} until ${count(pages)} pages logged`,
       need: plural(need, 'page'), goal: `${count(pages)} pages logged`,
       of: `${count(all.pages)} of ${count(pages)} pages so far`,
@@ -153,7 +154,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const hours = HOUR_MARKS[hi];
     const need = hours * 3600 - all.seconds;
     out.push({
-      id: 'hours', kind: 'hours', weight: need / 2400,
+      id: 'hours', kind: 'hours', weight: need / 2400, badge: `hours-${hours}`,
       text: `${duration(need)} more timed reading until ${plural(hours, 'hour')} on the clock`,
       need: duration(need), goal: `${plural(hours, 'hour')} on the clock`,
       of: `${duration(all.seconds)} of ${plural(hours, 'hour')} timed so far`,
