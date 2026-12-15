@@ -101,6 +101,8 @@ export type Settings = {
   backup?: { last: string; snoozed: string };
   /** Sessions the reader checked and said are right, so the outlier check leaves them be. */
   outliers_ok?: string[];
+  /** The first-run welcome was finished or skipped. */
+  welcomed?: boolean;
 };
 
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';

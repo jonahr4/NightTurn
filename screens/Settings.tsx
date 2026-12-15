@@ -54,6 +54,9 @@ export default function Settings() {
           <Row onPress={() => openBrowserAsync('https://openlibrary.org')} label="Open Library, opens in the browser" chevron>
             <Text>Book details and covers from Open Library</Text>
           </Row>
+          <Row onPress={() => router.push('/welcome')} label="See the welcome again" chevron>
+            <Text>See the welcome again</Text>
+          </Row>
         </View>
         <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.lg }}>
           <Wordmark />
