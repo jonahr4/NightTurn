@@ -9,6 +9,7 @@ import { Empty } from '../components/layout';
 import { enrich } from '../lib/library';
 import { boot, setLive, useStore } from '../lib/store';
 import { startCloudSync } from '../lib/sync/live';
+import { shouldWelcome } from '../lib/welcome';
 import { palettes, space, useColors, useFaces, useLight } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -93,8 +94,10 @@ export default function RootLayout() {
             <Stack.Screen key={name} name={name} options={sheet} />
           ))}
           <Stack.Screen name="pages/[id]" options={sheet} />
+          <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', gestureEnabled: false }} />
         </Stack>
         <Recovery />
+        <FirstRun />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
@@ -112,5 +115,20 @@ function Recovery() {
     }, 50);
     return () => clearTimeout(t);
   }, [recovered, router]);
+  return null;
+}
+
+/** A new reader with an empty library meets the welcome once, over the app it leads into. */
+function FirstRun() {
+  const router = useRouter();
+  const welcome = useStore((s) => shouldWelcome(s.lib));
+  const recovered = useStore((s) => s.recovered);
+  useEffect(() => {
+    if (!welcome || recovered) return;
+    const t = setTimeout(() => router.push('/welcome'), 50);
+    return () => clearTimeout(t);
+    // Only the first answer matters: once shown it marks itself done.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return null;
 }

@@ -93,6 +93,8 @@ export type Settings = {
   custom?: CustomLook;
   /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
   backup?: { last: string; snoozed: string };
+  /** The first-run welcome was finished or skipped. */
+  welcomed?: boolean;
 };
 
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
