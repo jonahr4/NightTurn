@@ -107,6 +107,8 @@ export function LineChart({ points, average, selected, onSelect, edges, label }:
 }
 
 export const heatLevel = (pages: number) => (!pages ? 0 : pages < 10 ? 1 : pages < 25 ? 2 : pages < 40 ? 3 : 4);
+/** Sessions in a day as a shade: one is the lightest, four or more the brightest. */
+export const sessionLevel = (n: number) => Math.min(4, Math.max(0, n));
 const HEAT = [0, 0.3, 0.52, 0.76, 1];
 
 export function HeatCell({ level, today, selected, children, size }: { level: number; today?: boolean; selected?: boolean; children?: React.ReactNode; size: number }) {
