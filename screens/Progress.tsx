@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Segments } from '../components/controls';
+import { Masthead } from '../components/Masthead';
 import { Screen } from '../components/layout';
 import { ThumbBar } from '../components/ThumbBar';
 import { useToday } from '../hooks';
@@ -11,6 +12,7 @@ import { Habit } from './progress/Habit';
 import { Speed } from './progress/Speed';
 
 export type ProgressView = 'habit' | 'speed' | 'books';
+const NAMES: Record<ProgressView, string> = { habit: 'Habit', speed: 'Speed', books: 'Books' };
 
 export default function Progress() {
   const params = useLocalSearchParams<{ view?: ProgressView }>();
@@ -27,7 +29,8 @@ export default function Progress() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Screen key={view}>
+      <Screen key={view} safeTop contentInsetAdjustmentBehavior="never">
+        <Masthead label={NAMES[view]} title="Progress" />
         {view === 'habit' ? <Habit today={today} /> : view === 'speed' ? <Speed today={today} /> : <BooksView today={today} />}
       </Screen>
       <ThumbBar>

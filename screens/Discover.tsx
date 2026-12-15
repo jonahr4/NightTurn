@@ -2,11 +2,12 @@ import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chips, Field, IconButton, Segments } from '../components/controls';
 import { FoundRow } from '../components/FoundRow';
 import { Icon } from '../components/Icon';
 import { Empty } from '../components/layout';
+import { Masthead } from '../components/Masthead';
 import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
 import { useAsync } from '../hooks/useAsync';
@@ -28,6 +29,7 @@ let picksCache: { sig: string; data: { sections: PickSection[]; partial: boolean
 export default function Discover() {
   const lib = useLib();
   const c = useColors();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{ subject?: string; author?: string; name?: string }>();
   const [mode, setMode] = useState<Mode>({ kind: 'picks' });
@@ -114,13 +116,14 @@ export default function Discover() {
         data={result.loading || result.error ? [] : items}
         keyExtractor={(i, n) => (i.type === 'head' ? `h:${i.title}` : `${i.card.work}:${n}`)}
         getItemType={(i) => i.type}
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: space.side, paddingBottom: space.xxl }}
+        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: insets.top + space.md, paddingBottom: space.xxl }}
         extraData={lib}
         ListHeaderComponent={
-          <View style={{ gap: space.md, paddingVertical: space.sm }}>
+          <View style={{ gap: space.md, paddingBottom: space.sm }}>
+            <Masthead label="From Open Library" title="Discover" />
             <Field
               label="Search Open Library"
               placeholder="Title, author or ISBN"

@@ -1,10 +1,12 @@
 import { FlashList } from '@shopify/flash-list';
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { Empty, Panel, Row } from '../components/layout';
+import { Masthead } from '../components/Masthead';
 import { NoteRow } from '../components/NoteRow';
 import { Text } from '../components/Text';
 import { ThumbBar } from '../components/ThumbBar';
@@ -94,6 +96,7 @@ export default function History() {
   const lib = useLib();
   const router = useRouter();
   const c = useColors();
+  const insets = useSafeAreaInsets();
   const [view, setView] = useState<'sessions' | 'notes'>('sessions');
   const [query, setQuery] = useState('');
   const average = averagePace(lib.sessions);
@@ -131,30 +134,29 @@ export default function History() {
 
   const open = useCallback((id: string) => router.push(`/session/${id}`), [router]);
   const add = () => router.push(view === 'notes' ? '/note' : '/log');
-  const pad = { paddingHorizontal: space.side, paddingBottom: space.xl };
+  const pad = { paddingHorizontal: space.side, paddingTop: insets.top + space.md, paddingBottom: space.xl };
+  const masthead = (
+    <Masthead
+      label={view === 'sessions' ? plural(lib.sessions.length, 'session') : plural(lib.notes.length, 'note')}
+      title="History"
+      extra={
+        odd.length && card === 'corner' ? (
+          <Animated.View entering={ZoomIn.duration(200).reduceMotion(ReduceMotion.System)}>
+            <IconButton icon="alert" label={odd.length === 1 ? 'One session looks off. Show it' : `${odd.length} sessions look off. Show them`} filled color={c.accent} size={16} onPress={() => setCard('open')} />
+          </Animated.View>
+        ) : null
+      }
+    />
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {odd.length && card === 'corner' ? (
-                <Animated.View entering={ZoomIn.duration(200).reduceMotion(ReduceMotion.System)}>
-                  <IconButton icon="alert" label={odd.length === 1 ? 'One session looks off. Show it' : `${odd.length} sessions look off. Show them`} filled color={c.accent} size={16} onPress={() => setCard('open')} />
-                </Animated.View>
-              ) : null}
-              <IconButton icon="gear" label="Settings" color={c.accent} onPress={() => router.push('/settings')} />
-            </View>
-          ),
-        }}
-      />
       {view === 'sessions' ? (
         <FlashList
           data={items}
           keyExtractor={(i) => (i.type === 'month' ? i.key : i.session.id)}
           getItemType={(i) => i.type}
-          contentInsetAdjustmentBehavior="automatic"
+          contentInsetAdjustmentBehavior="never"
           contentContainerStyle={pad}
           renderItem={({ item }) =>
             item.type === 'month' ? (
@@ -168,17 +170,27 @@ export default function History() {
               <SessionRow session={item.session} book={item.book} hasNote={item.hasNote} average={average} onPress={open} />
             )
           }
-          ListHeaderComponent={odd.length && card !== 'corner' ? <OddCard odd={odd} closing={card === 'closing'} onClose={() => setCard('closing')} onGone={gone} /> : null}
+          ListHeaderComponent={
+            <View style={{ paddingBottom: space.sm }}>
+              {masthead}
+              {odd.length && card !== 'corner' ? <OddCard odd={odd} closing={card === 'closing'} onClose={() => setCard('closing')} onGone={gone} /> : null}
+            </View>
+          }
           ListEmptyComponent={<Empty title="Nothing written yet" body="Your first session starts the page." />}
         />
       ) : (
         <FlashList
           data={notes}
           keyExtractor={(n) => n.note.id}
-          contentInsetAdjustmentBehavior="automatic"
+          contentInsetAdjustmentBehavior="never"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={pad}
-          ListHeaderComponent={lib.notes.length > 5 ? <Field label="Search your notes" value={query} onChangeText={setQuery} clearButtonMode="while-editing" /> : null}
+          ListHeaderComponent={
+            <View style={{ gap: space.md, paddingBottom: space.sm }}>
+              {masthead}
+              {lib.notes.length > 5 ? <Field label="Search your notes" value={query} onChangeText={setQuery} clearButtonMode="while-editing" /> : null}
+            </View>
+          }
           renderItem={({ item }) => <NoteRow note={item.note} bookTitle={item.title} />}
           ListEmptyComponent={
             query ? <Empty title="No note matches that" /> : <Empty title="Your margins are empty" body="Keep a line worth rereading, or what you would have scribbled beside it. The plus below, the timer and every book page can add one." />

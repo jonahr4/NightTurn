@@ -2,12 +2,12 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Chips, IconButton } from '../components/controls';
+import { Button, Chips } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Icon } from '../components/Icon';
 import { Empty, Figures, Panel, Row, Screen, Section } from '../components/layout';
-import { Wordmark } from '../components/Mark';
+import { Masthead } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useNow, useToday } from '../hooks';
@@ -21,7 +21,7 @@ import { insights, type Insight } from '../lib/insights';
 import { act, useLib, useLive, useStore } from '../lib/store';
 import { averagePace, currentBooks, dayTotals, streaks, targetPlan } from '../lib/stats';
 import { sessionMs } from '../lib/timer';
-import { space, TARGET, useColors } from '../theme';
+import { space, useColors } from '../theme';
 
 export default function Tonight() {
   const lib = useLib();
@@ -62,19 +62,7 @@ export default function Tonight() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Screen safeTop contentInsetAdjustmentBehavior="never">
-        <View style={styles.masthead}>
-          <Wordmark />
-          <IconButton icon="gear" label="Settings" onPress={() => router.push('/settings')} />
-        </View>
-
-        <View>
-          <Text variant="label">
-            {weekdayName(today)}, {shortDate(today)}
-          </Text>
-          <Text variant="display" accessibilityRole="header">
-            Tonight
-          </Text>
-        </View>
+        <Masthead label={`${weekdayName(today)}, ${shortDate(today)}`} title="Tonight" />
 
         {books.length > 1 ? <Chips options={books.map((b) => [b.id, b.title])} value={book.id} onChange={setPicked} /> : null}
 
@@ -265,7 +253,6 @@ function ReturnToTimer() {
 }
 
 const styles = StyleSheet.create({
-  masthead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: TARGET },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
   live: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.lg, borderRadius: 20, borderWidth: 1 },
 });
