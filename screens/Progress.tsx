@@ -27,7 +27,13 @@ export default function Progress() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen options={{ headerRight: () => <IconButton icon="gear" label="Settings" color={c.accent} onPress={() => router.push('/settings')} /> }} />
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <IconButton icon="gear" label="Settings" color={c.accent} onPress={() => router.push('/settings')} />
+          ),
+        }}
+      />
       <Screen key={view}>
         {view === 'habit' ? <Habit today={today} /> : view === 'speed' ? <Speed today={today} /> : <BooksView today={today} />}
       </Screen>

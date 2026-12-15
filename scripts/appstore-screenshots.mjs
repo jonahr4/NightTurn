@@ -70,7 +70,7 @@ const SHOTS = [
   },
   { file: '03-book', headline: ['Know how long', 'is left'], at: 2, capture: async (p) => { await p.open('/book/b1', 'Your time in this book'); } },
   { file: '04-speed', headline: ['See your pace,', 'then and now'], at: 3, capture: async (p) => { await p.open('/progress?view=speed', 'Records'); } },
-  { file: '05-shelf', headline: ['Chase your best', 'reading year'], at: 4, capture: async (p) => { await p.open('/progress?view=books', 'Reading like 2020'); } },
+  { file: '05-shelf', headline: ['Chase your best', 'reading year'], at: 4, capture: async (p) => { await p.open('/progress?view=books', '2026 shelf'); } },
   {
     file: '06-books',
     headline: ['Line up', 'what is next'],

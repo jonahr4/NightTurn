@@ -11,6 +11,7 @@ const ICONS = {
   pencil: ['pencil', 'edit'],
   restart: ['arrow.counterclockwise', 'restart_alt'],
   down: ['chevron.down', 'keyboard_arrow_down'],
+  up: ['chevron.up', 'keyboard_arrow_up'],
   chevron: ['chevron.right', 'chevron_right'],
   back: ['chevron.left', 'chevron_left'],
   close: ['xmark', 'close'],
@@ -28,6 +29,10 @@ const ICONS = {
   barcode: ['barcode.viewfinder', 'barcode_scanner'],
   grid: ['square.grid.3x2', 'grid_view'],
   list: ['list.bullet', 'view_list'],
+  pages: ['book.pages', 'auto_stories'],
+  moon: ['moon.stars.fill', 'bedtime'],
+  seal: ['checkmark.seal.fill', 'verified'],
+  sparkles: ['sparkles', 'auto_awesome'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

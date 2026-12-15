@@ -42,11 +42,12 @@ describe('earned', () => {
   });
   test('page, hour and streak marks, newest first', () => {
     const l = lib([book('a')], [sess('a', '2025-02-01', 30, 1800), sess('a', '2025-02-02', 30, 1800)]);
+    const [first, second] = l.sessions;
     expect(earned(l)).toEqual([
-      { date: '2025-02-02', text: '50 pages logged' },
-      { date: '2025-02-02', text: '1 hour of timed reading' },
-      { date: '2025-02-02', run: 2, text: '2 nights in a row' },
-      { date: '2025-02-01', text: 'First session on the clock' },
+      { id: 'pages-50', kind: 'pages', value: 50, date: '2025-02-02', book_id: 'a', session_id: second.id, text: '50 pages logged' },
+      { id: 'hours-1', kind: 'hours', value: 1, date: '2025-02-02', book_id: 'a', session_id: second.id, text: '1 hour of timed reading' },
+      { id: 'streak-2', kind: 'streak', value: 2, date: '2025-02-02', book_id: 'a', session_id: second.id, run: 2, text: '2 nights in a row' },
+      { id: 'first', kind: 'first', value: 1, date: '2025-02-01', book_id: 'a', session_id: first.id, text: 'First session on the clock' },
     ]);
   });
   test('nothing read, nothing earned', () => {

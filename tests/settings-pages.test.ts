@@ -5,7 +5,7 @@ import { exportLibrary, importLibrary } from '../lib/db/import';
 import { readLibrary, readSettings } from '../lib/db/read';
 import * as W from '../lib/db/write';
 import { agoLine, syncView } from '../lib/syncStatus';
-import { benchmarkFigures, benchmarkOf, benchmarkOff, booksByYear, BENCHMARK, comeback } from '../lib/trends';
+import { benchmarkFigures, benchmarkOf, benchmarkOff, booksByYear, comeback } from '../lib/trends';
 import { DEFAULT_SETTINGS, FONT_NAMES, lapChoices } from '../lib/types';
 import { device, FakeCloud, settle } from './helpers/cloud';
 import { memoryDb, seed } from './sqlite';
@@ -19,13 +19,14 @@ import { facesFor, FACES } from '../theme/fonts';
 const file = (settings: object) => ({ books: [], laps: [], notes: [], settings } as never);
 
 describe('defaults', () => {
-  test('a new library: ten pages a lap, classic font, screen stays on, benchmark on', () => {
+  test('a new library: ten pages a lap, classic font, screen stays on, no past year compared', () => {
     const s = readSettings(memoryDb());
     expect(s).toMatchObject({ lap_pages: 10, theme: 'night' });
     expect(s.font).toBeUndefined();
     expect(s.awake).toBeUndefined();
-    expect(benchmarkOff({ settings: s })).toBe(false);
-    expect(benchmarkOf({ settings: s })).toEqual({ year: BENCHMARK.year, books: BENCHMARK.books });
+    expect(benchmarkOff({ settings: s })).toBe(true);
+    expect(benchmarkOf({ settings: s }).books).toBe(0);
+    expect(booksByYear({ books: [], sessions: [], notes: [], hidden: [], settings: s }, '2026-12-08').map((y) => y.year)).toEqual(['2026']);
     expect(DEFAULT_SETTINGS.font).toBeUndefined();
   });
 });
@@ -64,12 +65,14 @@ describe('benchmark off', () => {
     expect(benchmarkOf(back)).toEqual({ year: 2019, books: 40 });
   });
 
-  test('turning it off before ever setting one still keeps the shipped figures', () => {
+  test('never set: the switch invents no figures either way, and last year is only a suggestion', () => {
     const db = memoryDb();
+    W.setBenchmarkOn(db, true);
     W.setBenchmarkOn(db, false);
     const lib = readLibrary(db);
+    expect(lib.settings.benchmark).toBeUndefined();
     expect(benchmarkOf(lib).books).toBe(0);
-    expect(benchmarkFigures(lib)).toEqual({ year: BENCHMARK.year, books: BENCHMARK.books });
+    expect(benchmarkFigures(lib)).toEqual({ year: new Date().getFullYear() - 1, books: 0 });
   });
 
   test('saving new figures turns it back on', () => {
@@ -174,9 +177,10 @@ describe('settings sync between devices', () => {
     const ipad = device(cloud, 'ipad');
     W.setLapPages(phone.db, 25);
     W.setFont(phone.db, 'palatino');
+    W.setBenchmark(phone.db, 2019, 40);
     W.setBenchmarkOn(phone.db, false);
     await settle([phone, ipad], Date.parse('2026-12-11T03:00:00Z'));
-    expect(readSettings(ipad.db)).toMatchObject({ lap_pages: 25, font: 'palatino', benchmark: { off: true } });
+    expect(readSettings(ipad.db)).toMatchObject({ lap_pages: 25, font: 'palatino', benchmark: { year: 2019, books: 40, off: true } });
   });
 });
 

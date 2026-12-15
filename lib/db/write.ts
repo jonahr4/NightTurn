@@ -2,8 +2,7 @@
 // completely or throws and changes nothing. Rules match the web app's.
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
-import { BENCHMARK } from '../trends';
-import { FONT_NAMES, LAP_MAX, LAP_MIN, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { toBook } from './read';
 
@@ -321,8 +320,8 @@ export function setSetting<K extends keyof Settings>(db: Db, key: K, value: Sett
 }
 
 export function setGoals(db: Db, books_year: number, pages_day: number) {
-  need(isInt(books_year, 0, 1000), 'Books a year: a whole number up to 1000.');
-  need(isInt(pages_day, 0, 2000), 'Pages a night: a whole number up to 2000.');
+  need(isInt(books_year, 0, BOOKS_GOAL_MAX), `Books a year: a whole number up to ${BOOKS_GOAL_MAX}.`);
+  need(isInt(pages_day, 0, PAGES_GOAL_MAX), `Pages a night: a whole number up to ${PAGES_GOAL_MAX}.`);
   setSetting(db, 'goals', { books_year, pages_day });
 }
 
@@ -336,8 +335,9 @@ export function setBenchmark(db: Db, year: number, books: number) {
 /** Turn the benchmark comparison off or on without losing its figures. */
 export function setBenchmarkOn(db: Db, on: boolean) {
   const row = one<{ value: string }>(db, "SELECT value FROM settings WHERE key = 'benchmark'");
-  const now = row ? JSON.parse(row.value) : { year: BENCHMARK.year, books: BENCHMARK.books };
-  const { off: _off, ...kept } = now;
+  // Never set: already off, and turning it on needs figures (Settings opens the benchmark sheet).
+  if (!row) return;
+  const { off: _off, ...kept } = JSON.parse(row.value);
   setSetting(db, 'benchmark', on ? kept : { ...kept, off: true });
 }
 
