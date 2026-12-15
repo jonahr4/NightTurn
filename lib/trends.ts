@@ -33,6 +33,7 @@ export function monthly(sessions: Session[], today = dayOf(), n = 6) {
       key,
       pages: totals(mine).pages,
       nights: new Set(mine.map((l) => l.date)).size,
+      sessions: mine.length,
       pace: secondsPerPage(mine),
       tracked: !!first && key >= first,
       current: key === today.slice(0, 7),

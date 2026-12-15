@@ -4,7 +4,7 @@ import { plural } from './format';
 import { firstDay, monthly, shiftMonth } from './trends';
 import type { Session } from './types';
 
-export type Lens = 'pages' | 'nights';
+export type Lens = 'pages' | 'sessions';
 
 const monthIndex = (key: string) => Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1;
 
@@ -29,7 +29,7 @@ export function habitCards(sessions: Session[], today: string, lens: Lens): High
   const first = firstDay(sessions);
   if (!first) return [];
   const out: Highlight[] = [];
-  const word = lens === 'pages' ? 'page' : 'night';
+  const word = lens === 'pages' ? 'page' : 'session';
 
   const span = monthIndex(today.slice(0, 7)) - monthIndex(first.slice(0, 7)) + 1;
   const months = monthly(sessions, today, Math.max(1, span)).filter((m) => m.tracked && m[lens] > 0);
@@ -45,22 +45,25 @@ export function habitCards(sessions: Session[], today: string, lens: Lens): High
     });
   }
 
+  // Each night's total for the lens: pages read, or sessions logged.
   const nights = new Map<string, number>();
-  for (const s of sessions) nights.set(s.date, (nights.get(s.date) ?? 0) + s.pages);
+  for (const s of sessions) nights.set(s.date, (nights.get(s.date) ?? 0) + (lens === 'pages' ? s.pages : 1));
 
-  if (lens === 'nights') {
+  if (lens === 'sessions') {
     const weeks = new Map<string, number>();
-    for (const d of nights.keys()) weeks.set(weekStart(d), (weeks.get(weekStart(d)) ?? 0) + 1);
+    for (const [d, n] of nights) weeks.set(weekStart(d), (weeks.get(weekStart(d)) ?? 0) + n);
     if (weeks.size >= 2 || [...weeks.values()].some((n) => n >= 3)) {
       const [start, n] = [...weeks.entries()].reduce((a, b) => (b[1] > a[1] || (b[1] === a[1] && b[0] > a[0]) ? b : a));
       const range = `${shortDate(start)} to ${shortDate(addDays(start, 6))}`;
-      out.push({ kicker: 'Best week', value: plural(n, 'night'), detail: range, text: `Best week: ${range}, ${plural(n, 'night')}.` });
+      out.push({ kicker: 'Best week', value: plural(n, 'session'), detail: range, text: `Best week: ${range}, ${plural(n, 'session')}.` });
     }
   }
 
   if (nights.size >= 2) {
-    const [day, pages] = [...nights.entries()].reduce((a, b) => (b[1] > a[1] ? b : a));
-    out.push({ kicker: 'Biggest night', value: plural(pages, 'page'), detail: shortDate(day), text: `Most in one night: ${plural(pages, 'page')}, ${shortDate(day)}.` });
+    const [day, n] = [...nights.entries()].reduce((a, b) => (b[1] > a[1] ? b : a));
+    // One session a night everywhere is not a record worth a medal.
+    if (lens === 'pages') out.push({ kicker: 'Biggest night', value: plural(n, 'page'), detail: shortDate(day), text: `Most in one night: ${plural(n, 'page')}, ${shortDate(day)}.` });
+    else if (n >= 2) out.push({ kicker: 'Busiest night', value: plural(n, 'session'), detail: shortDate(day), text: `Most sessions in one night: ${n}, ${shortDate(day)}.` });
   }
   return out.slice(0, 3);
 }

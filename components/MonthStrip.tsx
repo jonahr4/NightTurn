@@ -82,5 +82,6 @@ export function MonthStrip({ months, measure, start, onStart, range }: Props) {
   );
 }
 
-export const stripTitle = (name: string, m: { pages: number; nights: number }, tracked: boolean) => (tracked ? `${name}: ${plural(m.pages, 'page')} on ${plural(m.nights, 'night')}` : `${name}: before tracking began`);
+export const stripTitle = (name: string, m: { pages: number; sessions: number; nights: number }, tracked: boolean, measure: 'pages' | 'sessions' = 'pages') =>
+  tracked ? `${name}: ${measure === 'pages' ? plural(m.pages, 'page') : plural(m.sessions, 'session')} on ${plural(m.nights, 'night')}` : `${name}: before tracking began`;
 export const stripName = (key: string) => monthName(`${key}-01`);

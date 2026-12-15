@@ -19,10 +19,18 @@ describe('habitHighlights', () => {
     expect(h[0]).toBe('Your best month: October, 50 pages.');
   });
 
-  test('the nights lens ranks months by nights read', () => {
-    const h = habitHighlights(sessions, '2026-12-05', 'nights');
-    expect(h[0]).toBe('December is your best month yet: 3 nights.');
-    expect(h.some((x) => x.startsWith('Best week:'))).toBe(true);
+  test('the sessions lens ranks months by sessions logged', () => {
+    const h = habitHighlights(sessions, '2026-12-05', 'sessions');
+    expect(h[0]).toBe('December is your best month yet: 3 sessions.');
+    expect(h.some((x) => x.startsWith('Best week:') && x.endsWith('sessions.'))).toBe(true);
+    // One session every night: no busiest-night medal, and no pages wording.
+    expect(h.some((x) => x.includes('page'))).toBe(false);
+  });
+
+  test('the sessions lens counts two sessions on one night as two, and names the busiest night', () => {
+    const c = habitCards([s('2026-11-01', 5), s('2026-12-01', 10, 0), s('2026-12-01', 15, 1)], '2026-12-05', 'sessions');
+    expect(c[0]).toMatchObject({ kicker: 'Best month', value: '2 sessions' });
+    expect(c.find((x) => x.kicker === 'Busiest night')).toMatchObject({ value: '2 sessions', detail: 'Dec 1' });
   });
 
   test('nothing to say with no sessions', () => {

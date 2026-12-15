@@ -30,6 +30,8 @@ export function Habit({ today }: { today: string }) {
   const s = streaks(lib.sessions, today);
   const first = firstDay(lib.sessions);
   const perDay = byDay(lib.sessions);
+  const sessionsPerDay = new Map<string, number>();
+  for (const l of lib.sessions) sessionsPerDay.set(l.date, (sessionsPerDay.get(l.date) ?? 0) + 1);
   const freq = frequency(lib.sessions, today);
 
   const nudge = s.current
@@ -63,7 +65,7 @@ export function Habit({ today }: { today: string }) {
   const tracked = months.filter((m) => m.tracked);
   const now = months[months.length - 1];
   const prev = months[months.length - 2];
-  const word = measure === 'pages' ? 'page' : 'night';
+  const word = measure === 'pages' ? 'page' : 'session';
   const best = tracked.length ? tracked.reduce((a, b) => (b[measure] > a[measure] ? b : a)) : now;
   const pageTotal = months.reduce((n, m) => n + m[measure], 0);
   const monthHead = !atNow
@@ -107,11 +109,11 @@ export function Habit({ today }: { today: string }) {
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' }}>
         <Pill label="Calendar view" options={[['month', 'Month'], ['year', 'Year']]} value={mode} onChange={setMode} />
-        <Pill label="Measure in" options={[['pages', 'Pages'], ['nights', 'Nights']]} value={measure} onChange={setMeasure} />
+        <Pill label="Measure in" options={[['pages', 'Pages'], ['sessions', 'Sessions']]} value={measure} onChange={setMeasure} />
       </View>
 
       <Section first title={first ? `${plural(perDay.size, 'night')} of reading since ${shortDate(first)}` : 'Every night you read lights a square'}>
-        <Calendar mode={mode} lens={measure} perDay={perDay} today={today} first={first} selected={day} onSelect={(d) => setDay(d === day ? null : d)} />
+        <Calendar mode={mode} lens={measure} perDay={measure === 'pages' ? perDay : sessionsPerDay} today={today} first={first} selected={day} onSelect={(d) => setDay(d === day ? null : d)} />
         {day ? (
           <View>
             <Text variant="heading">{`${weekdayName(day)}, ${longDate(day)}`}</Text>
@@ -138,7 +140,7 @@ export function Habit({ today }: { today: string }) {
         <>
           <Block label="Months" head={monthHead} note={monthNote}>
             <MonthStrip
-              months={all.map((m) => ({ key: m.key, value: m[measure], tracked: m.tracked, current: m.current, title: stripTitle(name(m.key), m, m.tracked) }))}
+              months={all.map((m) => ({ key: m.key, value: m[measure], tracked: m.tracked, current: m.current, title: stripTitle(name(m.key), m, m.tracked, measure) }))}
               measure={measure}
               start={start}
               onStart={setStartAt}
