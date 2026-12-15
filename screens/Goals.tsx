@@ -1,10 +1,10 @@
 // The Goals page, opened from the Books view of Progress (and from Settings). One screen, no scrolling
-// on a phone: a pile of books you drag to pick the yearly goal, arrows and a box for exact numbers,
+// on a phone: a pile of books you drag to pick the yearly goal, a number you can tap and type, arrows,
 // what that goal asks of you each night, and the pages a night goal. The past year to compare with
 // lives in Settings, Reading.
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookStack, STACK_MARKS } from '../components/BookStack';
@@ -19,13 +19,13 @@ import { haptic } from '../lib/haptics';
 import { goalStatus } from '../lib/insights';
 import { act, useLib } from '../lib/store';
 import { BOOKS_GOAL_MAX, PAGES_GOAL_MAX } from '../lib/types';
-import { radius, space, TARGET, type as typeScale, useColors, useFaces, useLight } from '../theme';
+import { space, TARGET, type as typeScale, useColors, useFaces, useLight } from '../theme';
 
 export default function Goals() {
   const lib = useLib();
   const today = useToday();
   const c = useColors();
-  const { body } = useFaces();
+  const { display } = useFaces();
   const light = useLight();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -38,6 +38,7 @@ export default function Goals() {
   const [pages, setPages] = useState(goals.pages_day);
   const [typed, setTyped] = useState('');
   const [over, setOver] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [settle, setSettle] = useState(0);
   const booksChanged = draft !== goals.books_year;
@@ -45,11 +46,12 @@ export default function Goals() {
   const ahead = useMemo(() => yearPace({ ...lib, settings: { ...lib.settings, goals: { ...goals, books_year: draft } } }, today), [lib, goals, draft, today]);
   const days = Math.max(1, Math.round(365 / Math.max(1, draft)));
 
-  /** Any change that did not come from the box clears it, so the box never shows a stale number. */
+  /** Any change that did not come from typing clears what was typed, so the number never goes stale. */
   const pick = (n: number) => {
     setDraft(n);
     setTyped('');
     setOver(false);
+    if (editing) Keyboard.dismiss();
   };
   const nudge = (by: number) => {
     const n = stepGoal(draft, by);
@@ -72,6 +74,7 @@ export default function Goals() {
     setSettle((n) => n + 1);
     setTyped('');
     setOver(false);
+    Keyboard.dismiss();
   };
   const press = useSharedValue(0);
   const button = useAnimatedStyle(() => ({ transform: [{ scale: 1 + press.value * 0.03 }] }));
@@ -118,9 +121,29 @@ export default function Goals() {
         <View style={{ flexDirection: 'row', gap: space.lg, alignItems: 'stretch' }}>
           <View style={{ flex: 1, justifyContent: 'space-between', gap: space.lg }}>
             <View style={{ gap: space.xs }}>
-              <Text variant="timer" accessibilityLiveRegion="polite" style={{ fontSize: 72, lineHeight: 80 }}>
-                {draft}
-              </Text>
+              <TextInput
+                value={editing ? typed : String(draft)}
+                onChangeText={type}
+                onFocus={() => {
+                  setEditing(true);
+                  setTyped('');
+                }}
+                onBlur={() => {
+                  setEditing(false);
+                  setTyped('');
+                  setOver(false);
+                }}
+                placeholder={String(draft)}
+                placeholderTextColor={c.dim}
+                keyboardType="number-pad"
+                returnKeyType="done"
+                maxLength={3}
+                selectionColor={c.accent}
+                keyboardAppearance={light ? 'light' : 'dark'}
+                maxFontSizeMultiplier={1.15}
+                accessibilityLabel={`Books to read in ${year}: ${draft}. Double tap to type a number.`}
+                style={[typeScale.timer, { fontFamily: display, fontSize: 72, lineHeight: undefined, height: 84, padding: 0, color: c.ink, alignSelf: 'flex-start', width: 132, borderBottomWidth: 2, borderColor: over ? c.bad : editing ? c.accent : c.line }]}
+              />
               <Text variant="heading">{draft === 1 ? 'book' : draft === 0 ? 'no goal' : 'books'}</Text>
               {draft ? <Text variant="caption">About one every {days} {days === 1 ? 'day' : 'days'}.</Text> : <Text variant="caption">Slide up the pile to pick a number.</Text>}
             </View>
@@ -133,25 +156,12 @@ export default function Goals() {
               </View>
             ) : null}
             <View style={{ gap: space.sm }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Step icon="down" label="One fewer book" onStep={() => nudge(-1)} disabled={draft <= 0} />
-                <TextInput
-                  value={typed}
-                  onChangeText={type}
-                  keyboardType="number-pad"
-                  returnKeyType="done"
-                  maxLength={3}
-                  placeholder="Type"
-                  placeholderTextColor={c.dim}
-                  selectionColor={c.accent}
-                  keyboardAppearance={light ? 'light' : 'dark'}
-                  accessibilityLabel={`Books to read in ${year}, typed`}
-                  style={[typeScale.body, body ? { fontFamily: body } : null, { flex: 1, minWidth: 0, textAlign: 'center', lineHeight: undefined, minHeight: TARGET, borderWidth: 1, borderColor: over ? c.bad : c.line, borderRadius: radius.control, paddingHorizontal: space.sm, color: c.ink, backgroundColor: c.bg }]}
-                />
-                <Step icon="up" label="One more book" onStep={() => nudge(1)} disabled={draft >= BOOKS_GOAL_MAX} />
+              <View style={{ flexDirection: 'row', gap: space.md }}>
+                <Step icon="down" label="One fewer book" onStep={() => nudge(-1)} disabled={draft <= 0} size={68} />
+                <Step icon="up" label="One more book" onStep={() => nudge(1)} disabled={draft >= BOOKS_GOAL_MAX} size={68} />
               </View>
               <Text variant="caption" color={over ? 'bad' : 'dim'} accessibilityLiveRegion="polite">
-                {over ? `${BOOKS_GOAL_MAX} is the most the shelf holds.` : `Up to ${BOOKS_GOAL_MAX}.`}
+                {over ? `${BOOKS_GOAL_MAX} is the most the shelf holds.` : `Tap the number to type one, up to ${BOOKS_GOAL_MAX}.`}
               </Text>
             </View>
           </View>
@@ -183,7 +193,7 @@ export default function Goals() {
 }
 
 /** A round arrow button. Holding it keeps stepping, faster after a moment, like the stepper in Clock. */
-function Step({ icon, label, onStep, disabled }: { icon: IconName; label: string; onStep: () => void; disabled?: boolean }) {
+function Step({ icon, label, onStep, disabled, size = TARGET }: { icon: IconName; label: string; onStep: () => void; disabled?: boolean; size?: number }) {
   const c = useColors();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(onStep);
@@ -214,9 +224,9 @@ function Step({ icon, label, onStep, disabled }: { icon: IconName; label: string
       }}
       onPressOut={stop}
       hitSlop={4}
-      style={({ pressed }) => ({ width: TARGET, height: TARGET, borderRadius: TARGET / 2, borderWidth: 1, borderColor: pressed ? c.accent : c.line, backgroundColor: pressed ? c.raised : c.bg, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : 1 })}
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderColor: pressed ? c.accent : c.line, backgroundColor: pressed ? c.raised : c.bg, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : 1 })}
     >
-      <Icon name={icon} size={18} color={c.accent} weight="semibold" />
+      <Icon name={icon} size={Math.round(size * 0.4)} color={c.accent} weight="semibold" />
     </Pressable>
   );
 }
