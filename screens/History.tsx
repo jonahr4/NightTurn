@@ -71,7 +71,8 @@ function OddCard({ odd, closing, onClose, onGone }: { odd: ReturnType<typeof out
   }, [closing, p, onGone]);
   const one = odd.length === 1;
   return (
-    <Animated.View entering={ZoomIn.duration(220).reduceMotion(ReduceMotion.System)} style={style}>
+    <Animated.View entering={ZoomIn.duration(220).reduceMotion(ReduceMotion.System)}>
+      <Animated.View style={style}>
       <Panel style={{ marginTop: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
           <Text variant="heading" style={{ flexShrink: 1 }}>
@@ -87,6 +88,7 @@ function OddCard({ odd, closing, onClose, onGone }: { odd: ReturnType<typeof out
         <Text variant="caption">Far from your usual pace or length, or a lap tapped twice. Worth a look so your numbers stay true.</Text>
         <Button kind="primary" title={one ? 'Check it' : 'Check them'} onPress={() => router.push('/audit')} />
       </Panel>
+      </Animated.View>
     </Animated.View>
   );
 }

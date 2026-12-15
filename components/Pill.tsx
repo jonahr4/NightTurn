@@ -18,7 +18,7 @@ const spring = { mass: 0.5, stiffness: 320, damping: 26, reduceMotion: ReduceMot
 export function Pill<T extends string>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
   const c = useColors();
   const index = Math.max(0, options.findIndex((o) => o[0] === value));
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(index * SEG, spring) }] }), [index]);
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(index * SEG, spring) }] }));
   return (
     <View
       accessibilityRole="radiogroup"
