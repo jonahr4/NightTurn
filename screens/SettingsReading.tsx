@@ -61,8 +61,8 @@ export default function SettingsReading() {
         </Row>
       </Section>
 
-      <Section title="Benchmark" note="A past year to read like again, shown on the Progress tab. Switch it off and every comparison with it goes away; your figures are kept.">
-        <Toggle label="Compare with a past year" value={!off} onChange={(on) => act((db) => setBenchmarkOn(db, on))} />
+      <Section title="Benchmark" note="Optional. A past year to read like again, shown on the Progress tab. Switch it off and every comparison with it goes away; your figures are kept.">
+        <Toggle label="Compare with a past year" value={!off} onChange={(on) => (on && !lib.settings.benchmark ? router.push('/benchmark') : act((db) => setBenchmarkOn(db, on)))} />
         {!off ? (
           <Row onPress={() => router.push('/benchmark')} label="Benchmark year" chevron>
             <Text>Benchmark</Text>

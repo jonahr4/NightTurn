@@ -58,9 +58,10 @@ describe('the real data, matched against the web app', () => {
     expect(m.map((x) => x.pages)).toEqual([0, 0, 0, 35, 0, 40]);
   });
 
-  test('the benchmark is main\'s 2020 default until switched off, and the comparison goes with it', () => {
+  test('no past year is compared until the reader sets one, and switching it off takes the comparison away', () => {
     const c = comeback(lib, '2026-12-08');
-    expect(c.mark).toEqual({ year: 2020, books: 50 });
+    expect(c.mark).toBeNull();
+    expect(c.pagesNight).toBe(0);
     const off = comeback({ ...lib, settings: { ...lib.settings, benchmark: { year: 2020, books: 50, off: true } } }, '2026-12-08');
     expect(off.mark).toBeNull();
     expect(off.pagesNight).toBe(0);

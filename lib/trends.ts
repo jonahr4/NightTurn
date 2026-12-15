@@ -6,24 +6,24 @@ import { typicalLength } from './goals';
 import { isTimed, totals } from './stats';
 import type { Library, Session } from './types';
 
-/** 50 books in 2020: the default thing to measure the way back against. Editable. */
-export const BENCHMARK: { year: number; books: number; off?: boolean } = { year: 2020, books: 50 };
-/** The benchmark in force. Switched off, it has no books, which every comparison already treats as "no comparison". */
+/** Nothing is compared with until the reader sets a past year in Settings; last year is the suggestion. */
+const unset = () => ({ year: Number(dayOf().slice(0, 4)) - 1, books: 0 });
+/** The benchmark in force. Switched off or never set, it has no books, which every comparison already treats as "no comparison". */
 export const benchmarkOf = (lib: Pick<Library, 'settings'>) => {
-  const { year, books, off } = lib.settings.benchmark || BENCHMARK;
-  return { year, books: off ? 0 : books };
+  const saved = lib.settings.benchmark;
+  return saved ? { year: saved.year, books: saved.off ? 0 : saved.books } : unset();
 };
 /** The comparison to draw, or null when it is switched off or has no books. */
 export const activeBenchmark = (lib: Pick<Library, 'settings'>): Benchmark | null => {
   const m = benchmarkOf(lib);
   return m.books > 0 ? m : null;
 };
-/** True when the benchmark has been switched off in Settings. */
-export const benchmarkOff = (lib: Pick<Library, 'settings'>) => !!lib.settings.benchmark?.off;
+/** True when there is no comparison: never set, or switched off in Settings. */
+export const benchmarkOff = (lib: Pick<Library, 'settings'>) => !lib.settings.benchmark || !!lib.settings.benchmark.off;
 /** The saved figures, even while the comparison is off. */
 export const benchmarkFigures = (lib: Pick<Library, 'settings'>) => {
-  const { year, books } = lib.settings.benchmark || BENCHMARK;
-  return { year, books };
+  const saved = lib.settings.benchmark;
+  return saved ? { year: saved.year, books: saved.books } : unset();
 };
 
 export const secondsPerPage = (sessions: Session[]) => {
@@ -253,12 +253,17 @@ export function comeback(lib: Library, today = dayOf()) {
   };
 }
 
+export const PAGE_MARKS = [50, 100, 250, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000];
+export const HOUR_MARKS = [1, 5, 10, 24, 50, 100, 200];
+export const STREAK_MARKS = [2, 3, 7, 14, 30, 60, 100, 365];
+
+export type BadgeKind = 'first' | 'pages' | 'hours' | 'streak' | 'finished';
+/** A milestone already passed. `value` is the mark (pages, hours, nights); `book_id` is the book it happened on. */
+export type Earned = { id: string; kind: BadgeKind; value: number; date: string; text: string; run?: number; book_id: string; session_id?: string };
+
 /** Milestones already passed, with the day each one happened. Newest first. */
-export function earned(lib: Library) {
-  const out: { date: string; text: string; run?: number }[] = [];
-  const pageMarks = [50, 100, 250, 500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000];
-  const hourMarks = [1, 5, 10, 24, 50, 100, 200];
-  const streakMarks = [2, 3, 7, 14, 30, 60, 100, 365];
+export function earned(lib: Library): Earned[] {
+  const out: Earned[] = [];
   let pages = 0;
   let seconds = 0;
   let run = 0;
@@ -266,20 +271,21 @@ export function earned(lib: Library) {
   // Milestones follow the calendar, not the order things were typed in.
   const ordered = [...lib.sessions].sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at));
   for (const l of ordered) {
-    if (!out.length) out.push({ date: l.date, text: 'First session on the clock' });
-    for (const m of pageMarks) if (pages < m && pages + l.pages >= m) out.push({ date: l.date, text: `${m.toLocaleString('en-US')} pages logged` });
-    for (const h of hourMarks) if (seconds < h * 3600 && seconds + (l.seconds || 0) >= h * 3600) out.push({ date: l.date, text: `${h} hour${h === 1 ? '' : 's'} of timed reading` });
+    const from = { date: l.date, book_id: l.book_id, session_id: l.id };
+    if (!out.length) out.push({ id: 'first', kind: 'first', value: 1, ...from, text: 'First session on the clock' });
+    for (const m of PAGE_MARKS) if (pages < m && pages + l.pages >= m) out.push({ id: `pages-${m}`, kind: 'pages', value: m, ...from, text: `${m.toLocaleString('en-US')} pages logged` });
+    for (const h of HOUR_MARKS) if (seconds < h * 3600 && seconds + (l.seconds || 0) >= h * 3600) out.push({ id: `hours-${h}`, kind: 'hours', value: h, ...from, text: `${h} hour${h === 1 ? '' : 's'} of timed reading` });
     pages += l.pages;
     seconds += l.seconds || 0;
     if (l.date !== prev) {
       run = prev && daysBetween(prev, l.date) === 1 ? run + 1 : 1;
       prev = l.date;
-      if (streakMarks.includes(run) && !out.some((e) => e.run === run)) out.push({ date: l.date, run, text: `${run} nights in a row` });
+      if (STREAK_MARKS.includes(run) && !out.some((e) => e.run === run)) out.push({ id: `streak-${run}`, kind: 'streak', value: run, ...from, run, text: `${run} nights in a row` });
     }
   }
   const read = new Set(lib.sessions.map((l) => l.book_id));
   for (const b of lib.books) {
-    if (b.shelf === 'read' && b.finished && read.has(b.id)) out.push({ date: b.finished, text: `Finished ${b.title}` });
+    if (b.shelf === 'read' && b.finished && read.has(b.id)) out.push({ id: `finished-${b.id}`, kind: 'finished', value: 1, date: b.finished, book_id: b.id, text: `Finished ${b.title}` });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
 }
