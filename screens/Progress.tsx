@@ -1,7 +1,7 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { IconButton, Segments } from '../components/controls';
+import { Segments } from '../components/controls';
 import { Screen } from '../components/layout';
 import { ThumbBar } from '../components/ThumbBar';
 import { useToday } from '../hooks';
@@ -27,13 +27,6 @@ export default function Progress() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <IconButton icon="gear" label="Settings" color={c.accent} onPress={() => router.push('/settings')} />
-          ),
-        }}
-      />
       <Screen key={view}>
         {view === 'habit' ? <Habit today={today} /> : view === 'speed' ? <Speed today={today} /> : <BooksView today={today} />}
       </Screen>
