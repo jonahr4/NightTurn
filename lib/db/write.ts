@@ -4,7 +4,7 @@ import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSpli
 import { dayOf, isDay } from '../dates';
 import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
-import { toBook } from './read';
+import { readSettings, toBook } from './read';
 
 export function getBook(db: Db, id: string): Book {
   const row = one<any>(db, 'SELECT * FROM books WHERE id = ?', [id]);
@@ -348,6 +348,14 @@ export function setKeepAwake(db: Db, on: boolean) {
 export function setFont(db: Db, font: FontName) {
   need(FONT_NAMES.includes(font), 'Pick one of the listed fonts.');
   setSetting(db, 'font', font);
+}
+
+/** The reader looked at a flagged session and it is right. Ids of deleted sessions are dropped. */
+export function keepSession(db: Db, id: string) {
+  const exists = (x: string) => !!one(db, 'SELECT 1 AS x FROM sessions WHERE id = ?', [x]);
+  need(exists(id), 'That session is gone.');
+  const kept = (readSettings(db).outliers_ok ?? []).filter((k) => k !== id && exists(k));
+  setSetting(db, 'outliers_ok', [...kept, id]);
 }
 
 export function setLapPages(db: Db, n: number) {

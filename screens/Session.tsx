@@ -13,6 +13,7 @@ import { longDate, timeOfClock } from '../lib/dates';
 import { deleteSession, editSession } from '../lib/db/write';
 import { clock, paceText, plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
+import { outliers } from '../lib/outliers';
 import { act, useLib } from '../lib/store';
 import type { Book, Session } from '../lib/types';
 import { space, useColors } from '../theme';
@@ -35,6 +36,7 @@ function Detail({ session: s, book }: { session: Session; book: Book }) {
   const [to, setTo] = useState(pageValue(s.end_page));
   const [seconds, setSeconds] = useState<number | null>(s.seconds);
   const notes = lib.notes.filter((n) => n.session_id === s.id);
+  const flag = outliers(lib.sessions, lib.settings.outliers_ok).find((f) => f.session.id === s.id);
 
   const save = () =>
     attempt(() => {
@@ -53,6 +55,11 @@ function Detail({ session: s, book }: { session: Session; book: Book }) {
 
   return (
     <Sheet title={book.title} subtitle={`${longDate(s.date)}, logged ${timeOfClock(s.at)}`}>
+      {flag ? (
+        <Text color="bad" accessibilityLiveRegion="polite">
+          {flag.reason}
+        </Text>
+      ) : null}
       <Figures items={[{ label: 'Pages', value: String(s.pages) }, { label: 'Time', value: s.seconds ? clock(s.seconds) : '-' }, { label: 'Seconds a page', value: paceText(s.pace) }]} />
       {s.splits?.length ? (
         <View>
