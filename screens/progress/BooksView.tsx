@@ -6,7 +6,7 @@ import { Press } from '../../components/Press';
 import { Icon } from '../../components/Icon';
 import { Panel, Section } from '../../components/layout';
 import { Badges } from '../../components/Badges';
-import { Reach } from '../../components/Reach';
+import { ReachGrid } from '../../components/Reach';
 import { Spines } from '../../components/Spines';
 import { Text } from '../../components/Text';
 import { MONTHS } from '../../lib/dates';
@@ -79,17 +79,17 @@ export function BooksView({ today }: { today: string }) {
       </View>
 
       {reach.length ? (
-        <Section title="Within reach" note="The next marks, nearest first. Bars run from the last mark you passed.">
-          <View style={{ gap: space.sm }}>
-            {reach.map((m) => (
-              <Reach key={m.id} m={m} />
-            ))}
-          </View>
+        <Section title="Within reach" note="The next badges, nearest first. Each wheel runs from the last mark you passed.">
+          <ReachGrid list={reach} />
         </Section>
       ) : null}
 
       {passed.length ? (
-        <Section title={`${plural(passed.length, 'badge')} earned`} note="Newest first. Tap one for the story behind it.">
+        <Section
+          title={`${plural(passed.length, 'badge')} earned`}
+          note="Newest first. Tap one for the story and the book behind it."
+          action={<Button kind="text" title="All badges" onPress={() => router.push('/badges')} />}
+        >
           <Badges list={passed} />
         </Section>
       ) : null}

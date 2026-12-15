@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { BadgeRow, cellOfEarned, cellOfTile } from '../components/Badges';
 import { bookStatus, seriesText } from '../components/BookRow';
 import { LineChart } from '../components/charts';
 import { Button, Chips, Segments, Stars } from '../components/controls';
@@ -14,6 +15,7 @@ import { Press } from '../components/Press';
 import { SessionPoint } from '../components/SessionPoint';
 import { Text } from '../components/Text';
 import { useToday } from '../hooks';
+import { badgesOnBook, badgeTile } from '../lib/badges';
 import { bookKey } from '../lib/csv';
 import { addDays, longDate, shortDate } from '../lib/dates';
 import { deleteBook, moveBook, updateBook } from '../lib/db/write';
@@ -58,6 +60,10 @@ export default function BookScreen() {
     .filter((x) => x.id !== book.id && ((book.series && x.series?.name === book.series.name) || (book.author && bookKey(x.author, '') === bookKey(book.author, ''))))
     .sort((a, b) => (a.series?.position || 99) - (b.series?.position || 99));
   const left = book.total_pages ? Math.max(0, book.total_pages - book.current_page) : null;
+  // The badges this book earned, newest first; while it is on the go, its own finish page comes last, part-filled.
+  const won = badgesOnBook(lib, book.id);
+  const toCome = book.shelf === 'current' && mine.length ? badgeTile(lib, `finished-${book.id}`, today) : null;
+  const badgeCells = [...won.map(cellOfEarned), ...(toCome && !toCome.earned ? [cellOfTile(toCome)] : [])];
 
   let trend: { words: string; tone: 'good' | 'bad' | 'dim' } | null = null;
   if (timed.length >= 2) {
@@ -148,6 +154,16 @@ export default function BookScreen() {
                   ? 'Add the page count for an estimate.'
                   : 'A timed session unlocks the estimate.'}
           </Text>
+        </Section>
+      ) : null}
+
+      {badgeCells.length ? (
+        <Section
+          title={won.length ? `${plural(won.length, 'badge')} earned on this book` : 'Badges'}
+          note={won.length ? 'Tap one for the night and the story.' : 'None from this book yet. Finishing it earns its own page.'}
+          action={<Button kind="text" title="All" accessibilityLabel="All badges" onPress={() => router.push('/badges')} />}
+        >
+          <BadgeRow cells={badgeCells} size={70} />
         </Section>
       ) : null}
 
