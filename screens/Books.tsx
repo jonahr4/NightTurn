@@ -141,7 +141,7 @@ export default function Books() {
           )
         }
       />
-      <ThumbBar action={<IconButton icon="plus" label="Add a book" filled color={c.accent} onPress={() => router.push('/add')} />}>
+      <ThumbBar action={{ icon: 'plus', label: 'Add a book', onPress: () => router.push('/add') }}>
         <Segments label="Shelf" options={(['current', 'want', 'read'] as Shelf[]).map((s) => [s, `${s === 'want' ? 'Want' : SHELF_NAMES[s]} ${count(s)}`])} value={shelf} onChange={(s) => { setShelf(s); setQuery(''); }} />
       </ThumbBar>
     </View>

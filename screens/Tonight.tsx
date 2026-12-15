@@ -7,6 +7,7 @@ import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Icon } from '../components/Icon';
 import { Empty, Figures, Panel, Row, Screen, Section } from '../components/layout';
+import { Fade, FADE } from '../components/Fade';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -218,7 +219,9 @@ export default function Tonight() {
         ) : null}
       </Screen>
 
-      {/* The native safe area view knows the height of the tab bar. */}
+      {/* The native safe area view knows the height of the tab bar. The fade overlaps the page above. */}
+      <View pointerEvents="box-none" style={{ zIndex: 1, marginTop: -FADE }}>
+        <Fade solid="bottom" />
       <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: space.side, paddingTop: space.sm, backgroundColor: c.bg }}>
         <View style={{ paddingBottom: space.md, width: '100%', maxWidth: 600, alignSelf: 'center' }}>
           {live ? (
@@ -230,6 +233,7 @@ export default function Tonight() {
           )}
         </View>
       </SafeAreaView>
+      </View>
     </View>
   );
 }

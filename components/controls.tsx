@@ -7,7 +7,7 @@ import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLigh
 import { Icon, type IconName } from './Icon';
 import { Press, type PressProps } from './Press';
 import { Text } from './Text';
-import { GLASS } from './ThumbBar';
+import { GLASS } from './glass';
 
 // The package's class types do not satisfy React 19's JSX typing; its props do.
 const Segmented = SegmentedControl as unknown as ComponentType<SegmentedControlProps>;

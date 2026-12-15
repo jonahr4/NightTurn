@@ -195,7 +195,7 @@ export default function History() {
           }
         />
       )}
-      <ThumbBar action={<IconButton icon="plus" label={view === 'notes' ? 'Add a note or quote' : 'Log pages by hand'} filled color={c.accent} onPress={add} />}>
+      <ThumbBar action={{ icon: 'plus', label: view === 'notes' ? 'Add a note or quote' : 'Log pages by hand', onPress: add }}>
         <Segments label="History view" options={[['sessions', `Sessions ${lib.sessions.length}`], ['notes', `Notes ${lib.notes.length}`]]} value={view} onChange={setView} />
       </ThumbBar>
     </View>
