@@ -8,7 +8,7 @@ import { Empty, Panel, Row } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { NoteRow } from '../components/NoteRow';
 import { Text } from '../components/Text';
-import { ThumbBar } from '../components/ThumbBar';
+import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { monthName, weekdayName } from '../lib/dates';
 import { clock, duration, paceText, percentOf, plural } from '../lib/format';
 import { outliers } from '../lib/outliers';
@@ -97,6 +97,7 @@ export default function History() {
   const lib = useLib();
   const router = useRouter();
   const c = useColors();
+  const room = useThumbRoom();
   const [view, setView] = useState<'sessions' | 'notes'>('sessions');
   const [query, setQuery] = useState('');
   const average = averagePace(lib.sessions);
@@ -134,7 +135,7 @@ export default function History() {
 
   const open = useCallback((id: string) => router.push(`/session/${id}`), [router]);
   const add = () => router.push(view === 'notes' ? '/note' : '/log');
-  const pad = { paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xl };
+  const pad = { paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xl + room };
   const masthead = <PageTitle label={view === 'sessions' ? plural(lib.sessions.length, 'session') : plural(lib.notes.length, 'note')} title="History" />;
 
   return (

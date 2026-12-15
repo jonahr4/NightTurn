@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Segments } from '../components/controls';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { Screen } from '../components/layout';
-import { ThumbBar } from '../components/ThumbBar';
+import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { useToday } from '../hooks';
 import { space, useColors } from '../theme';
 import { BooksView } from './progress/BooksView';
@@ -19,6 +19,7 @@ export default function Progress() {
   const router = useRouter();
   const c = useColors();
   const today = useToday();
+  const room = useThumbRoom();
   const [view, setView] = useState<ProgressView>('habit');
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function Progress() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <TopBar />
-      <Screen key={view} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingTop: space.xl }}>
+      <Screen key={view} contentInsetAdjustmentBehavior="never" contentContainerStyle={[{ paddingTop: space.xl }, room ? { paddingBottom: room + space.xl } : null]}>
         <PageTitle label={NAMES[view]} title="Progress" />
         {view === 'habit' ? <Habit today={today} /> : view === 'speed' ? <Speed today={today} /> : <BooksView today={today} />}
       </Screen>
