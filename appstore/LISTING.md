@@ -3,8 +3,8 @@
 Language: English (U.S.). Paste the text inside each box. `CHECKLIST.md` says where each field lives
 in App Store Connect. Limits checked against Apple's App Store Connect Help on 2026-12-08.
 
-**Not live yet:** the three web addresses use the placeholder domain in `lib/site.ts`. Host the site
-before submitting; App Review opens these links.
+**Not live yet:** the three web addresses are `nightturn.jonahrothman.com` (`lib/site.ts`), served
+from `site/` on Vercel. Check they load before submitting; App Review opens these links.
 
 ## App name
 
@@ -43,7 +43,7 @@ This one can be changed at any time without a new version.
 
 ## Description
 
-Limit 4000 characters. Draft: **1939**.
+Limit 4000 characters. Draft: **1981**.
 
 ```
 NightTurn is a stopwatch for your reading. Start it when you open the book, tap Lap every ten pages, and stop when you put it down. It keeps your pace, your streak and your place, and tells you how long the rest of the book will take you.
@@ -79,7 +79,7 @@ HONEST NUMBERS
 NightTurn does not make up statistics. When there is too little to go on, it says what it needs instead of guessing.
 
 YOURS ALONE
-There is no account, no server, no analytics and no advertising. Your library is stored on your iPhone and works without a connection. Searching for books, suggestions and new covers use Open Library, and those lookups are the only thing the app sends. Export everything whenever you like: a full backup, spreadsheets of your sessions and books, and your notes as a text file.
+There is no account, no server, no analytics and no advertising. Your library is stored on your iPhone and works without a connection. If you use iCloud, it also syncs through your own private iCloud, which nobody else can read. Searching for books, suggestions and new covers use Open Library. Export everything whenever you like: a full backup, spreadsheets of your sessions and books, and your notes as a text file.
 ```
 
 ## Keywords
@@ -97,7 +97,7 @@ No spaces. Leaves out words already in the name and subtitle, and other companie
 No stated limit; must include https. Draft: 43 characters.
 
 ```
-https://marginalia.jonahrothman.com/support
+https://nightturn.jonahrothman.com/support
 ```
 
 ## Marketing URL (optional)
@@ -105,17 +105,18 @@ https://marginalia.jonahrothman.com/support
 No stated limit; must include https. Draft: 35 characters.
 
 ```
-https://marginalia.jonahrothman.com
+https://nightturn.jonahrothman.com
 ```
 
-The landing page says "It is not on the App Store yet." Fine for review; change `web/Landing.tsx` after launch.
+The product page shows "Coming soon to the App Store". Fine for review; after launch swap it for
+Apple's badge linking to the app (a comment in `site/index.html` marks the spot).
 
 ## Privacy policy URL
 
 No stated limit; must include https. Draft: 43 characters.
 
 ```
-https://marginalia.jonahrothman.com/privacy
+https://nightturn.jonahrothman.com/privacy
 ```
 
 ## Copyright

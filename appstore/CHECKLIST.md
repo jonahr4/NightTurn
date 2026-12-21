@@ -17,12 +17,14 @@ Walk through a full night: start a book, lap, add a note, stop, then check Progr
 
 ## 2. Put the website and support address online (1 to 2 hours, usually free)
 
-    npm run export:web          # builds dist/
+The site is plain HTML in `site/` (product page, privacy, terms, support), with no build step.
 
-- Needs: a static host where `/privacy` and `/support` resolve, and a DNS record.
+- Vercel: import the repo, set Root Directory to `site`, framework preset "Other", and leave Web
+  Analytics and Speed Insights off (the policy promises no trackers).
+- Add `nightturn.jonahrothman.com` as the project's domain and create the DNS record Vercel shows.
 - Make `support@jonahrothman.com` receive mail, or change it.
-- A different address or email goes in `lib/site.ts`, then in `LISTING.md` and `PRIVACY.md`.
-- Check all three pages load on your phone. Read the privacy policy and agree with it.
+- A different address or email goes in `lib/site.ts` and the `site/` pages, then in `LISTING.md` and `PRIVACY.md`.
+- Check `/`, `/privacy`, `/terms` and `/support` load on your phone. Read the policy and terms and agree with them.
 
 ## 3. Join the Apple Developer Program (99 USD a year; often a day or two)
 
