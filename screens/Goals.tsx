@@ -1,5 +1,6 @@
-// The Goals page, opened from the Books view of Progress (and from Settings). One screen, no scrolling
-// on a phone: a pile of books you drag to pick the yearly goal, a number you can tap and type, arrows,
+// The Goals page. From the Books view of Progress it is a sheet (rounded corners, X to close); from
+// Settings, Reading it is pushed like every other Settings row (slides in from the right, back arrow).
+// Same content either way. One screen, no scrolling on a phone: a pile of books you drag to pick the yearly goal, a number you can tap and type, arrows,
 // what that goal asks of you each night, and the pages a night goal. The past year to compare with
 // lives in Settings, Reading.
 import { useRouter } from 'expo-router';
@@ -21,7 +22,12 @@ import { act, useLib } from '../lib/store';
 import { BOOKS_GOAL_MAX, PAGES_GOAL_MAX } from '../lib/types';
 import { space, TARGET, type as typeScale, useColors, useFaces, useLight } from '../theme';
 
-export default function Goals() {
+/** Goals pushed from Settings, Reading: the native header gives the title and the back arrow. */
+export function SettingsGoals() {
+  return <Goals pushed />;
+}
+
+export default function Goals({ pushed = false }: { pushed?: boolean }) {
   const lib = useLib();
   const today = useToday();
   const c = useColors();
@@ -96,18 +102,20 @@ export default function Goals() {
             : `Set a goal of ${draft} books`;
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.surface }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.side, paddingTop: Math.max(insets.top, space.xl), paddingBottom: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Text variant="label" color="accent">
-            Goals
-          </Text>
-          <Text variant="title" accessibilityRole="header">
-            How many books in {year}?
-          </Text>
+    <View style={{ flex: 1, backgroundColor: pushed ? c.bg : c.surface }}>
+      {pushed ? null : (
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xs }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="label" color="accent">
+              Goals
+            </Text>
+            <Text variant="title" accessibilityRole="header">
+              How many books in {year}?
+            </Text>
+          </View>
+          <IconButton icon="close" label="Close" filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
-        <IconButton icon="close" label="Close" filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      </View>
+      )}
 
       {/* Fits a phone without scrolling; it only scrolls when large text needs the room. */}
       <ScrollView
@@ -116,8 +124,13 @@ export default function Goals() {
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: space.md, paddingBottom: insets.bottom + space.lg, gap: space.xl }}
+        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: pushed ? space.lg : space.sm, paddingBottom: insets.bottom + space.lg, gap: space.lg }}
       >
+        {pushed ? (
+          <Text variant="title" accessibilityRole="header">
+            How many books in {year}?
+          </Text>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: space.lg, alignItems: 'stretch' }}>
           <View style={{ flex: 1, justifyContent: 'space-between', gap: space.lg }}>
             <View style={{ gap: space.xs }}>
@@ -166,7 +179,7 @@ export default function Goals() {
             </View>
           </View>
           <View style={{ width: 150 }}>
-            <BookStack value={draft} onChange={pick} onDragging={setDragging} settle={settle} height={340} label={`Books to read in ${year}`} />
+            <BookStack value={draft} onChange={pick} onDragging={setDragging} settle={settle} height={280} label={`Books to read in ${year}`} />
           </View>
         </View>
 

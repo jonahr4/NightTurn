@@ -32,10 +32,6 @@ export default function Settings() {
   return (
     <Screen>
       <View>
-        <Row onPress={() => router.push('/settings-appearance')} label="Appearance" chevron>
-          <Text>Appearance</Text>
-          <Text variant="caption">{appearanceLine(lib.settings)}</Text>
-        </Row>
         <Row onPress={() => router.push('/settings-reading')} label="Reading" chevron>
           <Text>Reading</Text>
           <Text variant="caption">{readingLine}</Text>
@@ -49,6 +45,11 @@ export default function Settings() {
           <Text variant="caption" color={twice || (backup.remind && !cloud) ? 'accent' : 'dim'}>
             {dataLine}
           </Text>
+        </Row>
+        {/* Appearance is set once and rarely changed, so it sits below the rows used week to week. */}
+        <Row onPress={() => router.push('/settings-appearance')} label="Appearance" chevron>
+          <Text>Appearance</Text>
+          <Text variant="caption">{appearanceLine(lib.settings)}</Text>
         </Row>
       </View>
 
