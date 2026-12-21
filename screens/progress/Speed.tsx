@@ -5,6 +5,7 @@ import { Bars, Columns, LineChart } from '../../components/charts';
 import { Chips } from '../../components/controls';
 import { Icon } from '../../components/Icon';
 import { Figures, Row, Section } from '../../components/layout';
+import { Pill } from '../../components/Pill';
 import { Press } from '../../components/Press';
 import { SessionPoint } from '../../components/SessionPoint';
 import { Text } from '../../components/Text';
@@ -17,12 +18,28 @@ import { averagePace, records, type Record_ } from '../../lib/stats';
 import { bestProgression, bookPaces, chronological, comeback, monthly, secondsPerPage, speedChange, thenNow } from '../../lib/trends';
 import type { Session } from '../../lib/types';
 import { useColors } from '../../theme';
+import { Words } from './Words';
 
 const per10 = (pace: number) => clock(pace * 10);
 const rate = (list: Session[]) => 60 / secondsPerPage(list)!;
 const point = (l: Session, x: number) => ({ id: l.id, x, y: 60 / l.pace!, label: `${shortDate(l.date)}, ${(60 / l.pace!).toFixed(2)} pages a minute` });
 
+/** Pace in pages (as always), or in words a minute for measured books (Beta). */
 export function Speed({ today }: { today: string }) {
+  const [unit, setUnit] = useState<'pages' | 'words'>('pages');
+  return (
+    <>
+      {/* The same small pill as Habit's Pages | Sessions; the bottom bar keeps the full-width control.
+          Every words headline carries its own Beta tag. */}
+      <View style={{ flexDirection: 'row' }}>
+        <Pill label="Speed in" options={[['pages', 'Pages'], ['words', 'Words']]} value={unit} onChange={setUnit} />
+      </View>
+      {unit === 'pages' ? <PagesSpeed today={today} /> : <Words />}
+    </>
+  );
+}
+
+function PagesSpeed({ today }: { today: string }) {
   const lib = useLib();
   const router = useRouter();
   const c = useColors();

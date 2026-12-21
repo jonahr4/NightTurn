@@ -1,0 +1,126 @@
+{
+"source": "Apple Vision (VNRecognizeTextRequest, accurate) on a rendered page, macOS 26",
+"truth": 290,
+"lines": [
+{
+"text": "of a good fort",
+"confidence": 1,
+"box": {
+"h": 0.0205,
+"y": 0.1134,
+"x": 0.0826,
+"w": 0.1743
+}
+},
+{
+"text": "belings or vies",
+"confidence": 1,
+"box": {
+"w": 0.1674,
+"h": 0.0205,
+"x": 0.0917,
+"y": 0.1364
+}
+},
+{
+"text": "bad, this tru",
+"confidence": 0.5,
+"box": {
+"y": 0.1613,
+"x": 0.0917,
+"w": 0.1628,
+"h": 0.0175
+}
+},
+{
+"text": "le considered the rightil poope",
+"confidence": 1,
+"box": {
+"y": 0.1817,
+"h": 0.0291,
+"x": 0.1651,
+"w": 0.3761
+}
+},
+{
+"text": "ta gta",
+"confidence": 0.3,
+"box": {
+"h": 0.0218,
+"y": 0.2093,
+"x": 0.0917,
+"w": 0.0986
+}
+},
+{
+"text": "\"My dear Mr. Bonnet,\" will his lady to Mil",
+"confidence": 1,
+"box": {
+"y": 0.2326,
+"x": 0.1193,
+"w": 0.4817,
+"h": 0.0218
+}
+},
+{
+"text": "ther Netherfall Thark is let as lae? Me. /",
+"confidence": 1,
+"box": {
+"x": 0.0826,
+"y": 0.2542,
+"w": 0.4748,
+"h": 0.0277
+}
+},
+{
+"text": "ail about i \" Me. Bosset made :",
+"confidence": 1,
+"box": {
+"y": 0.3051,
+"h": 0.0234,
+"x": 0.1193,
+"w": 0.3693
+}
+},
+{
+"text": "who has taken iT eried bis with",
+"confidence": 1,
+"box": {
+"x": 0.0894,
+"h": 0.0204,
+"y": 0.3314,
+"w": 0.3532
+}
+},
+{
+"text": "Shed -",
+"confidence": 0.3,
+"box": {
+"y": 0.4534,
+"h": 0.0161,
+"w": 0.0963,
+"x": 0.1147
+}
+},
+{
+"text": "at mple",
+"confidence": 0.3,
+"box": {
+"y": 0.5712,
+"w": 0.1537,
+"h": 0.022,
+"x": 0.7294
+}
+},
+{
+"text": "his with,",
+"confidence": 0.5,
+"box": {
+"w": 0.0986,
+"y": 0.5974,
+"x": 0.1216,
+"h": 0.0162
+}
+}
+]
+}

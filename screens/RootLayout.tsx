@@ -90,7 +90,7 @@ export default function RootLayout() {
           <Stack.Screen name="support" options={{ title: 'Support' }} />
           <Stack.Screen name="goals" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'slide_from_bottom', contentStyle: { backgroundColor: c.surface } }} />
           <Stack.Screen name="timer" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'slide_from_bottom' }} />
-          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'scan', 'found/[work]', 'session/[id]', 'log', 'note', 'benchmark', 'audit', 'edit-book/[id]', 'edition/[id]', 'covers/[id]', 'badge/[id]'].map((name) => (
+          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'scan', 'found/[work]', 'session/[id]', 'log', 'note', 'benchmark', 'audit', 'edit-book/[id]', 'edition/[id]', 'covers/[id]', 'badge/[id]', 'measure/[id]'].map((name) => (
             <Stack.Screen key={name} name={name} options={sheet} />
           ))}
           <Stack.Screen name="pages/[id]" options={sheet} />

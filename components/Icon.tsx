@@ -34,6 +34,8 @@ const ICONS = {
   seal: ['checkmark.seal.fill', 'verified'],
   alert: ['exclamationmark', 'priority_high'],
   sparkles: ['sparkles', 'auto_awesome'],
+  camera: ['camera', 'photo_camera'],
+  text: ['text.viewfinder', 'document_scanner'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -1,3 +1,5 @@
+import type { WordsScan } from './words';
+
 export type Shelf = 'current' | 'want' | 'read';
 export const SHELVES: Shelf[] = ['current', 'want', 'read'];
 export const SHELF_NAMES: Record<Shelf, string> = { current: 'Reading', want: 'Want to Read', read: 'Read' };
@@ -35,6 +37,8 @@ export type BookMeta = {
   series_key?: string;
   pages_estimated?: boolean;
   checked?: string;
+  /** Words a page, measured from photos of sample pages. The reader's own measurement, like history. */
+  words?: WordsScan;
 };
 
 export type Book = {
