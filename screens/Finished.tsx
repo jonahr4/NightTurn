@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Button, Stars } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { Row, Section, Sheet } from '../components/layout';
-import { RecapLines } from '../components/RecapLines';
+import { RecapLines, StreakNote } from '../components/RecapLines';
 import { Text } from '../components/Text';
 import { useClose } from '../hooks';
 import { dayOf, shortDate } from '../lib/dates';
@@ -25,7 +25,8 @@ export default function Finished() {
   const t = totals(lib.sessions.filter((l) => l.book_id === id));
   const inSeries = nextInSeries(lib, book);
   const next = inSeries ?? lib.books.find((b) => b.shelf === 'want');
-  const lines = session && before ? (recap(before, lib, session)?.lines ?? []) : [];
+  const r = session && before ? recap(before, lib, session) : null;
+  const lines = r?.lines ?? [];
   const go = (path: '/discover' | `/book/${string}`) => {
     router.dismissAll();
     router.push(path);
@@ -43,6 +44,7 @@ export default function Finished() {
         <Text variant="label">How was it?</Text>
         <Stars rating={book.rating} onChange={(rating) => act((db) => updateBook(db, book.id, { rating }))} />
       </View>
+      {r?.streak ? <StreakNote streak={r.streak} today={dayOf()} /> : null}
       <RecapLines lines={lines} />
       <Section title={next ? (inSeries ? 'Up next in the series' : 'Up next on your list') : 'What next?'}>
         {next ? (

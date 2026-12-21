@@ -207,7 +207,7 @@ describe('the Speed card on Tonight', () => {
   const lib = (sessions: Session[]): Library => ({ books: [book('b1', 'Red Rising'), book('b2', 'Dune')], sessions, notes: [], hidden: [], settings: DEFAULT_SETTINGS });
   const card = (sessions: Session[]) => insights(lib(sessions), undefined, '2026-12-10').find((x) => x.kind === 'Speed');
   test('happy path: two a side and faster, in the latest book', () => {
-    expect(card([s('2026-11-01', 10, 600), s('2026-11-02', 10, 600), s('2026-11-20', 10, 300), s('2026-11-21', 10, 300)])?.text).toBe('Your last two sessions are 100% faster than your first two in Red Rising.');
+    expect(card([s('2026-11-01', 10, 600), s('2026-11-02', 10, 600), s('2026-11-20', 10, 300), s('2026-11-21', 10, 300)])?.text).toBe('100% faster than when you started Red Rising.');
   });
   test('per book: a slow start in another book does not make this book look fast', () => {
     const other = [s('2026-10-01', 10, 1200, 'b2'), s('2026-10-02', 10, 1200, 'b2')];

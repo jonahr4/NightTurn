@@ -2,7 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 import { importLibrary } from '../lib/db/import';
 import { readLibrary } from '../lib/db/read';
 import { clock, parseClock, parsePage } from '../lib/format';
-import { forecast, forecastLine, insights, milestones, recap, timeOfDay, yearReview } from '../lib/insights';
+import { forecast, forecastLine, forecastShort, insights, milestones, orderLines, quietWeek, recap, streakLine, timeOfDay, yearReview } from '../lib/insights';
 import { averagePace, buildSession, records, streaks, targetPlan, totals } from '../lib/stats';
 import { bestProgression, booksByYear, comeback, monthly, thenNow } from '../lib/trends';
 import { logSession } from '../lib/db/write';
@@ -95,6 +95,37 @@ describe('the real data, matched against the web app', () => {
     logSession(db, { id: 'fast', book_id: 'b1', at: '2026-12-09T03:00:00Z', start_page: 286, end_page: 306, seconds: 1000 });
     const r = recap(before, readLibrary(db), 'fast', '2026-12-08')!;
     expect(r.lines.map((l) => l.text).join(' ')).toMatch(/New fastest 10 pages: 8:20, was 10:38/);
+  });
+
+  test('the streak is its own sentence, not a bullet among the recap lines', () => {
+    const { db, lib: before } = load();
+    logSession(db, { id: 'next', book_id: 'b1', at: '2026-12-09T03:00:00Z', start_page: 286, end_page: 300, seconds: 900 });
+    const r = recap(before, readLibrary(db), 'next', '2026-12-08')!;
+    expect(r.lines.some((l) => /streak/i.test(l.text))).toBe(false);
+    expect(r.streak).toMatchObject({ current: 1 });
+    expect(streakLine({ current: 1, record: false })).toBe('Night one of a new streak. Read tomorrow to make it two.');
+    expect(streakLine({ current: 3, record: false })).toBe('3 nights in a row. Read tomorrow to make it 4.');
+    expect(streakLine({ current: 5, record: true })).toBe('5 nights in a row. Your longest streak yet.');
+  });
+
+  test('recap lines read in a steady order: records, then faster or slower, then the rest', () => {
+    const lines = [{ tone: 'record' as const, text: 'a' }, { tone: 'good' as const, text: 'b' }, { text: 'c' }, { tone: 'record' as const, text: 'd' }];
+    expect(orderLines(lines).map((l) => l.text)).toEqual(['a', 'd', 'b', 'c']);
+  });
+});
+
+describe('Tonight copy', () => {
+  test('a week with nothing read gets a welcome, built only from what is on record', () => {
+    const book = { title: 'Red Rising', current_page: 286 };
+    expect(quietWeek({ sessions: [] }, book, '2026-12-20')).toEqual({ title: 'Your first night starts here', body: 'Open Red Rising, press Start reading, and this is where your nights will add up.' });
+    const old = [{ date: '2026-12-05' }] as never;
+    expect(quietWeek({ sessions: old }, book, '2026-12-20')).toEqual({ title: 'Welcome back', body: 'You last read on Saturday, Dec 5. Red Rising is still open at page 286.' });
+    expect(quietWeek({ sessions: [{ date: '2026-12-15' }] as never }, book, '2026-12-20')).toBeNull();
+  });
+
+  test('the finish line is a few words', () => {
+    expect(forecastShort({ left: 94, seconds: null, date: '2026-12-25', nights: 6, perNight: 19, basis: 'nightly' })).toBe('About 6 more nights. Done around Dec 25.');
+    expect(forecastShort({ left: 94, seconds: null, date: '2026-12-25', nights: 6, perNight: 19, basis: 'rhythm' })).toBe('Done around Dec 25 at your recent pace.');
   });
 });
 

@@ -18,7 +18,7 @@ describe('milestones', () => {
   test('pages logged: 105 of 250, with what is left said once and plainly', () => {
     const m = find(milestones(lib([], [session('2026-12-01', 60), session('2026-12-02', 45)]), '2026-12-02'), 'pages');
     expect(m).toMatchObject({ kind: 'pages', goal: '250 pages logged', need: '145 pages', at: 105, to: 250, of: '105 of 250 pages so far' });
-    expect(m.text).toBe('145 pages to 250 pages logged');
+    expect(m.text).toBe('145 more pages until 250 pages logged');
     expect(m.text).not.toMatch(/\d+ pages to \d+ pages/);
   });
 

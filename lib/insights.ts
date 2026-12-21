@@ -148,7 +148,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const need = pages - all.pages;
     out.push({
       id: 'pages', kind: 'pages', weight: need / 40, badge: `pages-${pages}`,
-      text: `${count(need)} ${need === 1 ? 'page' : 'pages'} to ${count(pages)} pages logged`,
+      text: `${count(need)} more ${need === 1 ? 'page' : 'pages'} until ${count(pages)} pages logged`,
       need: plural(need, 'page'), goal: `${count(pages)} pages logged`,
       of: `${count(all.pages)} of ${count(pages)} pages so far`,
       from: pi ? PAGE_MARKS[pi - 1] : 0, at: all.pages, to: pages,
@@ -324,11 +324,11 @@ export function recap(before: Library, after: Library, sessionId: string, today 
   }
   const s0 = streaks(before.sessions, today);
   const s1 = streaks(after.sessions, today);
-  if (s1.current > s0.current || (!s0.readToday && s1.readToday))
-    lines.push({ text: s1.current > s0.longest && s0.longest > 0 ? `Longest streak yet: ${plural(s1.current, 'night')}.` : `Streak: ${plural(s1.current, 'night')}.` });
+  // The streak is told in its own sentence under the figures (streakLine), not as one more bullet.
+  const streak = s1.current > s0.current || (!s0.readToday && s1.readToday) ? { current: s1.current, record: s1.current > s0.longest && s0.longest > 0, days: s1.days } : null;
   if (book.total_pages && book.shelf !== 'read') {
     lines.push({ text: `${book.title}: ${percentOf(old.current_page, book.total_pages)}% to ${percentOf(book.current_page, book.total_pages)}%.` });
-    const f = forecastLine(forecast(after, book, today));
+    const f = forecastShort(forecast(after, book, today));
     if (f) lines.push({ text: f });
   }
   const g0 = goalStatus(before, today).pages;
@@ -338,8 +338,19 @@ export function recap(before: Library, after: Library, sessionId: string, today 
   const p1 = totals(after.sessions).pages;
   const mark = PAGE_MARKS.filter((m) => p0 < m && p1 >= m).pop();
   if (mark) lines.push({ tone: 'record', text: `You passed ${count(mark)} pages logged.` });
-  return { session, book, lines };
+  return { session, book, lines, streak };
 }
+
+/** The streak after a session, in words that read as a sentence: "3 nights in a row. Your longest yet." */
+export function streakLine(s: { current: number; record: boolean }): string {
+  if (s.record) return `${s.current} nights in a row. Your longest streak yet.`;
+  if (s.current <= 1) return 'Night one of a new streak. Read tomorrow to make it two.';
+  return `${s.current} nights in a row. Read tomorrow to make it ${s.current + 1}.`;
+}
+
+const TONE_ORDER = { record: 0, good: 1, bad: 1 } as const;
+/** Recap lines in a steady order: records first, then faster or slower, then the rest. Ties keep their order. */
+export const orderLines = (lines: RecapLine[]) => lines.map((l, i) => ({ l, i })).sort((a, b) => (a.l.tone ? TONE_ORDER[a.l.tone] : 2) - (b.l.tone ? TONE_ORDER[b.l.tone] : 2) || a.i - b.i).map((x) => x.l);
 
 /** A year at a glance. */
 export function yearReview(lib: Library, year: string) {
