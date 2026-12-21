@@ -8,6 +8,11 @@ expo-env.d.ts
 .DS_Store
 .preview/
 
+# Release builds and secrets
+*.ipa
+.env
+.env.*
+
 # Local working notes: agent briefs, run logs, handoffs, old icon rounds
 notes/
 appstore/icon/archive/

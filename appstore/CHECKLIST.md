@@ -7,7 +7,7 @@ buy hosting, a mailbox or extra EAS builds. Run commands from the project folder
 
 Settle the name, category (Books, then Productivity), age rating (4+, or 9+ to allow for unfiltered
 Open Library results) and whether the screenshots keep real publishers' covers. Anything that changes
-what the screenshots show belongs before step 6.
+what the screenshots show belongs before step 5.
 
 ## 1. Try it on your phone (30 minutes, free)
 
@@ -33,29 +33,36 @@ The site is plain HTML in `site/` (product page, privacy, terms, support), with 
 - Needs: your Apple Account with two-factor authentication, legal name, a payment card, and
   sometimes photo ID. Enrolling as an individual shows your legal name as the seller.
 
-## 4. Set up EAS (15 minutes; free tier, see expo.dev/pricing)
+## 4. Set up EAS (done 2026-12-21)
 
-    npm install -g eas-cli
-    eas login
-    eas init                    # adds a project id to app.json; commit it
+Project `@jonahro/nightturn`, linked in `app.json`. Builds run on this Mac (`--local`), so they
+cost nothing and never wait in Expo's queue. Needs Xcode, fastlane and CocoaPods.
 
-## 5. Build for your own phone (about 30 minutes)
+## 5. Build on this Mac and upload with Transporter (about 30 minutes)
 
-    eas device:create
-    eas build --profile preview --platform ios
+Before each release: a clean tree on `main`, then `npm install`, `npx expo-doctor`,
+`npm run typecheck` and `npm test`. Set `version` in `app.json` if it is a new version.
 
-Includes your library, so keep it to yourself.
+    eas build --platform ios --profile production --local
 
-## 6. Production build and upload (about 1 hour, mostly waiting)
+- Always `--local`. Never `eas submit`.
+- The first run asks for your Apple sign-in and offers to make the distribution certificate and
+  provisioning profile (with iCloud). Let EAS manage them; run that one yourself.
+- `autoIncrement` raises `ios.buildNumber` in `app.json`. Commit the bump after the build.
+- The `.ipa` lands in the project root (`build-<number>.ipa`, ignored by git).
+- Upload: Transporter (Mac App Store), sign in, drag in the `.ipa`, Deliver. Apple processes it,
+  usually within an hour. It goes to TestFlight, not to review.
+- App Store Connect, NightTurn, TestFlight, Internal Testing: add yourself, then install from the
+  TestFlight app. It should start empty. Run the walkthrough in `REVIEW-NOTES.md`.
+- If a build fails, read the first real error, and rerun with `EAS_LOCAL_BUILD_SKIP_CLEANUP=1`
+  in front to keep the working folder.
 
-    eas build --profile production --platform ios
-    eas submit --profile production --platform ios
+Production builds leave your library out (`EXPO_PUBLIC_INCLUDE_SEED=0` in `eas.json`).
 
-- Needs: your Apple sign-in when asked. EAS can make the certificates, the App Store Connect API
-  key and, if you have not done step 7 yet, the app record.
-- `eas submit` uploads to TestFlight. It does **not** send the app to review.
-- Apple then processes the build, usually within an hour.
-- Install it from TestFlight. It should start empty. Run the walkthrough in `REVIEW-NOTES.md`.
+## 6. iCloud for TestFlight and the App Store
+
+These builds use CloudKit's Production environment. Sync stays off there until the schema is
+deployed from Development in the CloudKit Console (see `docs/sync.md`).
 
 **Re-take the screenshots from the phone (recommended, 30 minutes).** The current set is the real
 app rendered in a browser. On an iPhone that takes 1206 x 2622 screenshots (for example 16 Pro or
@@ -65,7 +72,7 @@ app rendered in a browser. On an iPhone that takes 1206 x 2622 screenshots (for 
     npm run appstore:screenshots -- --compose
 
 Keep `--compose`: without it the browser captures overwrite yours. To have your library on screen,
-use the preview build from step 5.
+take them from a development build with your library loaded.
 
 ## 7. Create the app record (10 minutes)
 
@@ -77,9 +84,9 @@ use the preview build from step 5.
 | Name | `LISTING.md`, App name |
 | Primary language | English (U.S.) |
 | Bundle ID | `com.jonahrothman.nightturn` |
-| SKU | `nightturn-ios` (never shown to customers; it cannot be changed after the app record exists) |
+| SKU | `nightturn` (registered 2026-12-20; never shown to customers and cannot be changed) |
 
-If `eas submit` already created it, check these instead.
+Created 2026-12-20 with SKU `nightturn`.
 
 ## 8. Paste the packet in (30 to 45 minutes)
 
@@ -96,7 +103,7 @@ If `eas submit` already created it, check these instead.
 | Version 1.0 | Promotional Text, Description, Keywords | `LISTING.md` |
 | Version 1.0 | Support URL, Marketing URL | `LISTING.md` |
 | Version 1.0 | Copyright, Version | `LISTING.md` |
-| Version 1.0 | Build | the one from step 6 |
+| Version 1.0 | Build | the one from step 5 |
 | Version 1.0 | App Review Information | `REVIEW-NOTES.md` |
 | Version 1.0 | Release | Manually release this version |
 
