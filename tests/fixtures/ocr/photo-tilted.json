@@ -1,0 +1,236 @@
+{
+"source": "Apple Vision (VNRecognizeTextRequest, accurate) on a rendered page, macOS 26",
+"truth": 290,
+"lines": [
+{
+"text": "PRIDE AND PREJUDICE",
+"confidence": 1,
+"box": {
+"w": 0.1928,
+"y": 0.121,
+"h": 0.0179,
+"x": 0.3684
+}
+},
+{
+"text": "It is a truth universally acknowledged, that a single man in possession",
+"confidence": 1,
+"box": {
+"h": 0.0438,
+"y": 0.1455,
+"w": 0.6394,
+"x": 0.1616
+}
+},
+{
+"text": "of a good fortune, must be in want of a wife. However little known the",
+"confidence": 1,
+"box": {
+"x": 0.1376,
+"h": 0.0473,
+"w": 0.6654,
+"y": 0.1626
+}
+},
+{
+"text": "feelings or views of such a man may be on his first entering a neighbour-",
+"confidence": 1,
+"box": {
+"x": 0.1373,
+"h": 0.0436,
+"y": 0.1863,
+"w": 0.6682
+}
+},
+{
+"text": "hood, this truth is so well fixed in the minds of the surrounding families,",
+"confidence": 1,
+"box": {
+"x": 0.1396,
+"w": 0.6677,
+"h": 0.0433,
+"y": 0.206
+}
+},
+{
+"text": "that he is considered the rightful property of some one or other of their",
+"confidence": 1,
+"box": {
+"y": 0.2268,
+"w": 0.6682,
+"x": 0.1417,
+"h": 0.0429
+}
+},
+{
+"text": "daughters.",
+"confidence": 1,
+"box": {
+"h": 0.016,
+"w": 0.0989,
+"x": 0.1451,
+"y": 0.2718
+}
+},
+{
+"text": "\"My dear Mr. Bennet,\" said his lady to him one day, \"have you heard",
+"confidence": 1,
+"box": {
+"h": 0.0419,
+"x": 0.1729,
+"y": 0.267,
+"w": 0.6395
+}
+},
+{
+"text": "that Netherfield Park is let at last?\" Mr. Bennet replied that he had not.",
+"confidence": 1,
+"box": {
+"x": 0.1463,
+"y": 0.287,
+"w": 0.6677,
+"h": 0.0407
+}
+},
+{
+"text": "\"But it is,\" returned she; \"for Mrs. Long has just been here, and she told",
+"confidence": 1,
+"box": {
+"y": 0.3073,
+"h": 0.042,
+"x": 0.1466,
+"w": 0.668
+}
+},
+{
+"text": "me all about it.\" Mr. Bennet made no answer. \"Do you not want to know",
+"confidence": 1,
+"box": {
+"x": 0.1504,
+"y": 0.327,
+"h": 0.0418,
+"w": 0.6683
+}
+},
+{
+"text": "who has taken it?\" cried his wife impatiently. \"You want to tell",
+"confidence": 1,
+"box": {
+"h": 0.0365,
+"y": 0.3514,
+"w": 0.5606,
+"x": 0.1526
+}
+},
+{
+"text": "me, and I have no objection to hearing it.\" This was invitation enough.",
+"confidence": 1,
+"box": {
+"x": 0.1833,
+"y": 0.3649,
+"w": 0.6396,
+"h": 0.0456
+}
+},
+{
+"text": "\"Why, my dear, you must know, Mrs. Long says that Netherfield is taken",
+"confidence": 1,
+"box": {
+"y": 0.3875,
+"w": 0.6678,
+"x": 0.1553,
+"h": 0.0441
+}
+},
+{
+"text": "by a young man of large fortune from the north of England; that he came",
+"confidence": 1,
+"box": {
+"h": 0.0442,
+"x": 0.1592,
+"w": 0.6662,
+"y": 0.4068
+}
+},
+{
+"text": "down on Monday in a chaise and four to see the place, and was so much",
+"confidence": 1,
+"box": {
+"w": 0.666,
+"h": 0.0422,
+"x": 0.1615,
+"y": 0.4276
+}
+},
+{
+"text": "delighted with it, that he agreed with Mr. Morris immediately; that he is",
+"confidence": 1,
+"box": {
+"y": 0.448,
+"h": 0.043,
+"w": 0.6484,
+"x": 0.1616
+}
+},
+{
+"text": "to take possession before Michaelmas, and some of his servants are to",
+"confidence": 1,
+"box": {
+"x": 0.1922,
+"y": 0.4677,
+"h": 0.0418,
+"w": 0.6376
+}
+},
+{
+"text": "be in the house by the end of next week.\" \"What is his name?\" \"Bingley.\"",
+"confidence": 1,
+"box": {
+"x": 0.1658,
+"y": 0.485,
+"w": 0.6687,
+"h": 0.0482
+}
+},
+{
+"text": "\"Is he married or single?\" \"Oh! Single, my dear, to be sure! A single man",
+"confidence": 1,
+"box": {
+"h": 0.0433,
+"x": 0.1662,
+"w": 0.6679,
+"y": 0.5077
+}
+},
+{
+"text": "of large fortune; four or five thousand a year. What a fine thing for our",
+"confidence": 1,
+"box": {
+"x": 0.1701,
+"y": 0.5278,
+"h": 0.0429,
+"w": 0.6662
+}
+},
+{
+"text": "girls!\" \"How so? How can it affect them?\" \"My dear Mr. Bennet,\" replied",
+"confidence": 1,
+"box": {
+"w": 0.6512,
+"x": 0.1701,
+"y": 0.5461,
+"h": 0.0476
+}
+},
+{
+"text": "his wife, \"how can you be so tiresome! You must",
+"confidence": 1,
+"box": {
+"w": 0.4377,
+"y": 0.5705,
+"x": 0.2008,
+"h": 0.0418
+}
+}
+]
+}

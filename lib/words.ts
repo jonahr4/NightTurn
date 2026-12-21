@@ -18,6 +18,10 @@ export type PageCount = {
   /** The lines fall into two columns: probably two facing pages in one photo. */
   spread: boolean;
   lines: number;
+  /** Share of lines the recogniser was unsure of. */
+  shaky: number;
+  /** Most lines are much shorter than the longest: fragments, as from a blurred photo, or verse. */
+  ragged: boolean;
 };
 
 /** A measured book: the median of the sampled pages, the samples, and the day they were taken. */
@@ -91,6 +95,9 @@ export function countPage(raw: OcrLine[], book: { title?: string; author?: strin
   }
 
   const body = lines.filter((_, i) => !drop.has(i)).map((l) => l.text);
+  const unsure = lines.filter((l) => typeof l.confidence === 'number' && l.confidence < UNSURE).length;
+  const widths = lines.filter((l) => l.box).map((l) => l.box!.w);
+  const ragged = widths.length >= 3 && median(widths)! < Math.max(...widths) * 0.5;
   let left = 0;
   let right = 0;
   for (const l of lines) {
@@ -104,6 +111,8 @@ export function countPage(raw: OcrLine[], book: { title?: string; author?: strin
     dropped: lines.filter((_, i) => drop.has(i)).map((l) => l.text),
     spread: left >= 5 && right >= 5 && left + right > lines.length * 0.7,
     lines: lines.length,
+    shaky: lines.length ? unsure / lines.length : 0,
+    ragged,
   };
 }
 
@@ -114,11 +123,20 @@ export type Verdict = { ok: true } | { ok: false; problem: Problem; message: str
 export const LIGHT_PAGE = 80;
 /** Below this mean confidence the photo is too soft to trust the count. */
 export const BLURRY = 0.45;
+/** A line read with less confidence than this is one the recogniser was unsure of. */
+const UNSURE = 0.75;
+/**
+ * Apple Vision reports most lines at full confidence even on a soft photo, so the mean alone
+ * misses blur. A blurred page shows up as many unsure lines, or some unsure lines that are
+ * also fragments. Measured on real Vision output: tests/fixtures/ocr.
+ */
+const blurry = (p: PageCount) => (p.confidence !== null && p.confidence < BLURRY) || p.shaky > 0.25 || (p.ragged && p.shaky > 0.1);
 
 /** Should this page's count go into the estimate? `accepted` are the counts kept so far. */
 export function judgePage(page: PageCount, accepted: number[]): Verdict {
-  if (page.words === 0) return { ok: false, problem: 'empty', message: 'No text found. Try a page that is full of text, not a blank page or a picture.', override: false };
-  if (page.confidence !== null && page.confidence < BLURRY)
+  if (page.words === 0)
+    return { ok: false, problem: 'empty', message: 'No text found. If the page is full of text, hold the phone steady in good light and try again. Otherwise pick a page of text, not a blank or a picture.', override: false };
+  if (blurry(page))
     return { ok: false, problem: 'blurry', message: 'The text came out too soft to count. Hold the phone steady, with the page flat and well lit, and try again.', override: false };
   if (page.spread) return { ok: false, problem: 'spread', message: 'That looks like two pages. Frame one page at a time.', override: false };
   if (page.words < LIGHT_PAGE)

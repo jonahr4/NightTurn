@@ -1,0 +1,236 @@
+{
+"source": "Apple Vision (VNRecognizeTextRequest, accurate) on a rendered page, macOS 26",
+"truth": 290,
+"lines": [
+{
+"text": "PRIDE AND PREJUDICE",
+"confidence": 1,
+"box": {
+"w": 0.2385,
+"h": 0.0089,
+"y": 0.0508,
+"x": 0.3807
+}
+},
+{
+"text": "It is a truth universally acknowledged, that a single man in possession",
+"confidence": 1,
+"box": {
+"w": 0.7959,
+"x": 0.1193,
+"y": 0.0915,
+"h": 0.0191
+}
+},
+{
+"text": "of a good fortune, must be in want of a wife. However little known the",
+"confidence": 1,
+"box": {
+"y": 0.1161,
+"x": 0.0826,
+"w": 0.8326,
+"h": 0.0178
+}
+},
+{
+"text": "feelings or views of such a man may be on his first entering a neighbour-",
+"confidence": 1,
+"box": {
+"w": 0.8349,
+"h": 0.0191,
+"y": 0.1394,
+"x": 0.0826
+}
+},
+{
+"text": "hood, this truth is so well fixed in the minds of the surrounding families,",
+"confidence": 1,
+"box": {
+"x": 0.0826,
+"y": 0.1627,
+"w": 0.8349,
+"h": 0.0204
+}
+},
+{
+"text": "that he is considered the rightful property of some one or other of their",
+"confidence": 1,
+"box": {
+"h": 0.0189,
+"y": 0.1875,
+"w": 0.8326,
+"x": 0.0826
+}
+},
+{
+"text": "daughters.",
+"confidence": 1,
+"box": {
+"y": 0.212,
+"x": 0.0825,
+"h": 0.0179,
+"w": 0.124
+}
+},
+{
+"text": "\"My dear Mr. Bennet,\" said his lady to him one day, \"have you heard",
+"confidence": 1,
+"box": {
+"x": 0.117,
+"w": 0.7982,
+"h": 0.0205,
+"y": 0.2355
+}
+},
+{
+"text": "that Netherfield Park is let at last?\" Mr. Bennet replied that he had not.",
+"confidence": 1,
+"box": {
+"h": 0.0205,
+"w": 0.8349,
+"x": 0.0826,
+"y": 0.2587
+}
+},
+{
+"text": "\"But it is,\" returned she; \"for Mrs. Long has just been here, and she told",
+"confidence": 1,
+"box": {
+"y": 0.2834,
+"w": 0.8326,
+"x": 0.0826,
+"h": 0.0204
+}
+},
+{
+"text": "me all about it.\" Mr. Bennet made no answer. \"Do you not want to know",
+"confidence": 1,
+"box": {
+"x": 0.0825,
+"y": 0.3048,
+"w": 0.8351,
+"h": 0.0231
+}
+},
+{
+"text": "who has taken it?\" cried his wife impatiently. \"You want to tell",
+"confidence": 1,
+"box": {
+"x": 0.0826,
+"y": 0.3314,
+"w": 0.6995,
+"h": 0.0204
+}
+},
+{
+"text": "me, and I have no objection to hearing it.\" This was invitation enough.",
+"confidence": 1,
+"box": {
+"y": 0.3559,
+"h": 0.0205,
+"x": 0.1193,
+"w": 0.7982
+}
+},
+{
+"text": "\"Why, my dear, you must know, Mrs. Long says that Netherfield is taken",
+"confidence": 1,
+"box": {
+"x": 0.0826,
+"y": 0.3808,
+"w": 0.8326,
+"h": 0.0189
+}
+},
+{
+"text": "by a young man of large fortune from the north of England; that he came",
+"confidence": 1,
+"box": {
+"x": 0.0826,
+"h": 0.0175,
+"y": 0.4055,
+"w": 0.8326
+}
+},
+{
+"text": "down on Monday in a chaise and four to see the place, and was so much",
+"confidence": 1,
+"box": {
+"y": 0.4288,
+"x": 0.0849,
+"w": 0.8303,
+"h": 0.0191
+}
+},
+{
+"text": "delighted with it, that he agreed with Mr. Morris immediately; that he is",
+"confidence": 1,
+"box": {
+"x": 0.0849,
+"h": 0.0191,
+"w": 0.8073,
+"y": 0.4534
+}
+},
+{
+"text": "to take possession before Michaelmas, and some of his servants are to",
+"confidence": 1,
+"box": {
+"y": 0.4782,
+"w": 0.7982,
+"h": 0.0189,
+"x": 0.117
+}
+},
+{
+"text": "be in the house by the end of next week.\" \"What is his name?\" \"Bingley.\"",
+"confidence": 1,
+"box": {
+"x": 0.0826,
+"w": 0.8349,
+"h": 0.0203,
+"y": 0.5
+}
+},
+{
+"text": "\"Is he married or single?\" \"Oh! Single, my dear, to be sure! A single man",
+"confidence": 1,
+"box": {
+"y": 0.5246,
+"x": 0.0826,
+"w": 0.8326,
+"h": 0.0205
+}
+},
+{
+"text": "of large fortune; four or five thousand a year. What a fine thing for our",
+"confidence": 1,
+"box": {
+"y": 0.5508,
+"h": 0.0175,
+"x": 0.0826,
+"w": 0.8326
+}
+},
+{
+"text": "girls!\" \"How so? How can it affect them?\" \"My dear Mr. Bennet,\" replied",
+"confidence": 1,
+"box": {
+"x": 0.0826,
+"y": 0.5727,
+"w": 0.8119,
+"h": 0.0205
+}
+},
+{
+"text": "his wife, \"how can you be so tiresome! You must",
+"confidence": 1,
+"box": {
+"w": 0.5441,
+"h": 0.0251,
+"x": 0.119,
+"y": 0.5934
+}
+}
+]
+}

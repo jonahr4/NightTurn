@@ -1,0 +1,66 @@
+{
+"source": "Apple Vision (VNRecognizeTextRequest, accurate) on a rendered page, macOS 26",
+"truth": 48,
+"lines": [
+{
+"text": "Chapter One",
+"confidence": 1,
+"box": {
+"y": 0.132,
+"h": 0.0267,
+"x": 0.3875,
+"w": 0.2272
+}
+},
+{
+"text": "It is a truth universally acknowledged, that a single man in possession",
+"confidence": 1,
+"box": {
+"y": 0.218,
+"x": 0.1193,
+"w": 0.7959,
+"h": 0.0176
+}
+},
+{
+"text": "of a good fortune, must be in want of a wife. However little known the",
+"confidence": 1,
+"box": {
+"y": 0.2427,
+"w": 0.8303,
+"x": 0.0849,
+"h": 0.0174
+}
+},
+{
+"text": "feelings or views of such a man may be on his first entering a neighbour-",
+"confidence": 1,
+"box": {
+"h": 0.0175,
+"y": 0.266,
+"w": 0.8349,
+"x": 0.0826
+}
+},
+{
+"text": "hood, this truth is so well fixed",
+"confidence": 1,
+"box": {
+"h": 0.0175,
+"x": 0.0849,
+"w": 0.3463,
+"y": 0.2907
+}
+},
+{
+"text": "1",
+"confidence": 1,
+"box": {
+"w": 0.0138,
+"x": 0.4931,
+"y": 0.3314,
+"h": 0.0116
+}
+}
+]
+}
