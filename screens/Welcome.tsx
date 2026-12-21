@@ -55,7 +55,7 @@ import {
   wallColumns,
   type Fact,
 } from '../lib/welcome';
-import { radius, serif, space, type, useColors, useLight } from '../theme';
+import { radius, serif, space, TARGET, type, useColors, useLight } from '../theme';
 
 /**
  * Apple's "duration and bounce" spring (WWDC23 Animate with springs), 0.55s with 0.15 bounce,
@@ -73,9 +73,14 @@ const WORDS_DELAY = RISE_DELAY + 1700;
 const WORDS_TIME = 900;
 
 const HERO = 156;
-const DOCKED = 40;
-const DOCK_Y = 6;
 const STEPS = 3;
+// Docked, the mark sits where the app's wordmark does (components/Mark, Masthead): a 26pt mark
+// centred in the TopBar's row, which starts space.md under the safe area. The mark is drawn below
+// the welcome's own top padding (space.sm) and its 2pt progress rule.
+const DOCKED = 26;
+const DOCK_Y = space.md + (TARGET - DOCKED) / 2 - space.sm - 2;
+const WORD_GAP = space.sm;
+const WORD_LINE = 24;
 
 export default function Welcome() {
   const router = useRouter();
@@ -250,11 +255,14 @@ function Progress({ at }: { at: SharedValue<number> }) {
 /**
  * The mark from the icon, centred on the first page. A second after opening, the moon rises
  * slowly from behind the book and turns upright. Past the first step the whole mark glides up
- * into the corner and stays, so the steps feel like one place.
+ * into the top left and the name joins it, the same size and place as the wordmark in the app,
+ * so finishing the welcome lands on a header that is already there.
  */
 const Moon = memo(function Moon({ at, reduce, hero }: { at: SharedValue<number>; reduce: boolean; hero: { x: number; y: number } | null }) {
   const c = useColors();
   const { width } = useWindowDimensions();
+  // The TopBar's row is capped and centred on wide screens; follow it.
+  const dockX = (width - Math.min(width - space.side * 2, 640 - space.side * 2)) / 2;
   const rise = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
     if (!reduce) rise.value = withDelay(RISE_DELAY, withTiming(1, { duration: RISE_TIME, easing: Easing.bezier(0.3, 0, 0.15, 1) }));
@@ -262,7 +270,6 @@ const Moon = memo(function Moon({ at, reduce, hero }: { at: SharedValue<number>;
 
   const heroX = hero?.x ?? (width - HERO) / 2;
   const heroY = hero?.y ?? 0;
-  const dockX = width - space.side - DOCKED;
   const box = useAnimatedStyle(() => {
     const t = interpolate(at.value, [0, 1], [0, 1], Extrapolation.CLAMP);
     const scale = interpolate(t, [0, 1], [1, DOCKED / HERO]);
@@ -272,31 +279,52 @@ const Moon = memo(function Moon({ at, reduce, hero }: { at: SharedValue<number>;
       transform: [{ translateX: interpolate(t, [0, 1], [heroX, dockX]) }, { translateY: interpolate(t, [0, 1], [heroY, DOCK_Y]) }, { scale }],
     };
   });
-  // The moon turns a little with each step. It is NightTurn, after all.
   const moon = useAnimatedStyle(() => ({
     opacity: interpolate(rise.value, [0, 0.35], [0, 1], Extrapolation.CLAMP),
-    transform: [{ translateY: (1 - rise.value) * HERO * 0.34 }, { rotate: `${(1 - rise.value) * -24 + at.value * 6}deg` }],
+    transform: [{ translateY: (1 - rise.value) * HERO * 0.34 }, { rotate: `${(1 - rise.value) * -24}deg` }],
   }));
+  // The name slides out from behind the mark over the last stretch of the glide.
+  const word = useAnimatedStyle(() => {
+    const t = interpolate(at.value, [0.45, 1], [0, 1], Extrapolation.CLAMP);
+    return { opacity: hero ? t : 0, transform: [{ translateX: (1 - t) * -10 }] };
+  });
 
   return (
-    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.mark, { width: HERO, height: HERO, transformOrigin: 'top left' }, box]}>
-      {/* Clipped at the book's lower edge, so the rising moon never shows beneath the pages. */}
-      <View style={{ position: 'absolute', left: 0, top: 0, width: HERO, height: HERO * 0.88, overflow: 'hidden' }}>
-        <Animated.View style={[StyleSheet.absoluteFill, moon]}>
-          <Svg width={HERO} height={HERO} viewBox={MOON_BOX}>
-            <Path d={MOON_PATH} fill={c.accent} />
-          </Svg>
-        </Animated.View>
-      </View>
-      <Svg width={HERO} height={HERO} viewBox={MOON_BOX} style={StyleSheet.absoluteFill}>
-        {BOOK_OUTLINE_PATHS.map((d) => (
-          <Path key={d} d={d} fill={c.bg} />
-        ))}
-        {PAGE_PATHS.map((d) => (
-          <Path key={d} d={d} fill={c.ink} />
-        ))}
-      </Svg>
-    </Animated.View>
+    <>
+      <Animated.View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.mark, { left: dockX + DOCKED + WORD_GAP, top: DOCK_Y + (DOCKED - WORD_LINE) / 2 }, word]}
+      >
+        <Text style={{ fontFamily: serif, fontSize: 18, lineHeight: WORD_LINE }} maxFontSizeMultiplier={1.3} numberOfLines={1}>
+          NightTurn
+        </Text>
+      </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.mark, { width: HERO, height: HERO, transformOrigin: 'top left' }, box]}
+      >
+        {/* Clipped at the book's lower edge, so the rising moon never shows beneath the pages. */}
+        <View style={{ position: 'absolute', left: 0, top: 0, width: HERO, height: HERO * 0.88, overflow: 'hidden' }}>
+          <Animated.View style={[StyleSheet.absoluteFill, moon]}>
+            <Svg width={HERO} height={HERO} viewBox={MOON_BOX}>
+              <Path d={MOON_PATH} fill={c.accent} />
+            </Svg>
+          </Animated.View>
+        </View>
+        <Svg width={HERO} height={HERO} viewBox={MOON_BOX} style={StyleSheet.absoluteFill}>
+          {BOOK_OUTLINE_PATHS.map((d) => (
+            <Path key={d} d={d} fill={c.bg} />
+          ))}
+          {PAGE_PATHS.map((d) => (
+            <Path key={d} d={d} fill={c.ink} />
+          ))}
+        </Svg>
+      </Animated.View>
+    </>
   );
 });
 
