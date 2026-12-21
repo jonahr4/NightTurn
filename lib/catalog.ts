@@ -166,7 +166,13 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     return officialCovers(list, info?.covers);
   }
 
-  return { query, detail, editions, byIsbn, editionByIsbn, covers };
+  /** What people are reading on Open Library this week: its public trending list. Refreshed every few hours. */
+  async function trending(limit = 30): Promise<Card[]> {
+    const data = await json(`${OL}/trending/weekly.json?limit=${limit}`, 6 * HOUR);
+    return (data?.works || []).map(toCard).filter(Boolean) as Card[];
+  }
+
+  return { query, detail, editions, byIsbn, editionByIsbn, covers, trending };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;

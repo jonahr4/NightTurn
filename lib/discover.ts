@@ -89,7 +89,13 @@ export function rankSubjects(subjects: string[]) {
   return [...memoir, ...ok.filter((s) => GENRE_WORDS.test(s) && !(memoir.length && /memoir/i.test(s))), ...ok.filter((s) => !GENRE_WORDS.test(s))].slice(0, 3);
 }
 
-export type PickSection = { kind: 'series' | 'author' | 'subject'; title: string; why: string; cards: Shown[] };
+export type PickSection = { kind: 'popular' | 'series' | 'author' | 'subject'; title: string; why: string; cards: Shown[] };
+
+/** Popular right now: Open Library's most-read this week, in English, with a cover, minus what is already shelved or hidden. */
+export async function popularNow(catalog: Catalog, lib: Library): Promise<PickSection> {
+  const cards = (await catalog.trending()).filter((c) => english(c) && c.coverId);
+  return { kind: 'popular', title: 'Popular right now', why: 'What readers on Open Library are reading this week.', cards: shelve(cards, lib, { hideOwned: true }).slice(0, 12) };
+}
 
 export async function forYou(catalog: Catalog, lib: Library): Promise<{ sections: PickSection[]; partial: boolean }> {
   const liked = lib.books.map((b) => ({ b, w: weight(lib, b) })).filter((x) => x.w > 0).sort((a, b) => b.w - a.w);
