@@ -11,6 +11,7 @@ import { openOverlaps } from '../lib/sync/overlaps';
 import { syncView } from '../lib/syncStatus';
 import { useLib, useStore } from '../lib/store';
 import { benchmarkOf } from '../lib/trends';
+import { badgeBoard } from '../lib/badges';
 import { space } from '../theme';
 import { appearanceLine } from './SettingsAppearance';
 
@@ -25,6 +26,8 @@ export default function Settings() {
   const readingLine = `${lib.settings.lap_pages} pages a lap${mark.books ? '' : ', no benchmark'}`;
   const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok).length;
   const dataLine = twice ? 'Same pages logged twice' : cloud ? syncView({ cloud, report: sync, syncedAt }).title : backup.remind ? 'Backup due' : 'Export and import';
+  const board = badgeBoard(lib, dayOf());
+  const badgeLine = board.earned ? `${board.earned} of ${board.total} earned` : `${board.total} to find`;
 
   return (
     <Screen>
@@ -36,6 +39,10 @@ export default function Settings() {
         <Row onPress={() => router.push('/settings-reading')} label="Reading" chevron>
           <Text>Reading</Text>
           <Text variant="caption">{readingLine}</Text>
+        </Row>
+        <Row onPress={() => router.push('/badges')} label={`Badges, ${badgeLine}`} chevron>
+          <Text>Badges</Text>
+          <Text variant="caption">{badgeLine}</Text>
         </Row>
         <Row onPress={() => router.push('/settings-data')} label="Your data" chevron>
           <Text>Your data</Text>
