@@ -58,6 +58,27 @@ export function dialBooks(angle: number, prev: number): number {
   return n === DIAL_MAX && prev > DIAL_MAX ? prev : n;
 }
 
+/**
+ * Where the dial's thumb sits under a finger at this angle, in books but not rounded, so it
+ * glides with the finger between whole books. The gap at the bottom holds an end, like dialBooks.
+ */
+export function dialExact(angle: number, prev: number): number {
+  'worklet';
+  if (angle < START || angle > -START) return prev >= DIAL_MAX / 2 ? DIAL_MAX : 0;
+  return ((angle - START) / DIAL_SWEEP) * DIAL_MAX;
+}
+
+/**
+ * The goals page's two questions. Each stays on one line: the pages question is the short form
+ * everywhere (the long one wrapped on a 390pt iPhone, PR #32 round 4), and the books question
+ * drops to its short form on phones narrower than 390pt or shorter than 760pt, where the long one
+ * (about 346pt in the 16pt system font, inside 20pt margins) would wrap or crowd the page.
+ */
+export const PAGES_QUESTION = 'How many pages a night?';
+export function booksQuestion(width: number, height: number): string {
+  return width < 390 || height < 760 ? 'How many books this year?' : 'How many books do you want to read this year?';
+}
+
 /** Pages a night, set on a ruler in steps of five. 0 is "no goal". */
 export const PAGES_MAX = 100;
 export const PAGES_STEP = 5;

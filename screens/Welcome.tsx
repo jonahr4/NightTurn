@@ -3,7 +3,7 @@
 // into finding their first book. Research behind each choice is in the onboarding PR (#32).
 // Shown once (lib/welcome.ts).
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Keyboard, StyleSheet, TextInput, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -22,6 +22,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Button } from '../components/controls';
 import { Cover } from '../components/Cover';
@@ -35,13 +36,16 @@ import { BOOK_OUTLINE_PATHS, MOON_BOX, MOON_PATH, PAGE_PATHS } from '../lib/mark
 import { act, useLib } from '../lib/store';
 import {
   BOOKS_MAX,
+  booksQuestion,
   clampBooks,
   DIAL_MAX,
   dialAngle,
   dialBooks,
+  dialExact,
   finishWelcome,
   goalFacts,
   PAGES_MAX,
+  PAGES_QUESTION,
   pagesAt,
   stepPages,
   suggestedBooks,
@@ -78,8 +82,7 @@ export default function Welcome() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
-  // Short phones (SE, mini in landscape-ish sizes) get the condensed questions so the goals page fits.
-  const short = useWindowDimensions().height < 760;
+  const screen = useWindowDimensions();
   const settings = useLib().settings;
 
   const [step, setStep] = useState(0);
@@ -162,14 +165,14 @@ export default function Welcome() {
               </Text>
             </Rise>
             <Rise at={at} index={1} k={1} style={{ alignItems: 'center', gap: space.xs }}>
-              <Text center color="dim">
-                {short ? 'How many books this year?' : 'How many books do you want to read this year?'}
+              <Text center color="dim" numberOfLines={1}>
+                {booksQuestion(screen.width, screen.height)}
               </Text>
               <BooksDial value={books} onChange={setBooks} reduce={reduce} year={today.slice(0, 4)} />
             </Rise>
             <Rise at={at} index={1} k={2} style={{ alignSelf: 'stretch', gap: space.sm }}>
-              <Text center color="dim" style={{ alignSelf: 'center', maxWidth: 290 }}>
-                {short ? 'How many pages a night?' : 'How many pages would you like to read in a night?'}
+              <Text center color="dim" numberOfLines={1}>
+                {PAGES_QUESTION}
               </Text>
               <PagesRuler value={pages} onChange={setPages} reduce={reduce} />
             </Rise>
@@ -249,7 +252,7 @@ function Progress({ at }: { at: SharedValue<number> }) {
  * slowly from behind the book and turns upright. Past the first step the whole mark glides up
  * into the corner and stays, so the steps feel like one place.
  */
-function Moon({ at, reduce, hero }: { at: SharedValue<number>; reduce: boolean; hero: { x: number; y: number } | null }) {
+const Moon = memo(function Moon({ at, reduce, hero }: { at: SharedValue<number>; reduce: boolean; hero: { x: number; y: number } | null }) {
   const c = useColors();
   const { width } = useWindowDimensions();
   const rise = useSharedValue(reduce ? 1 : 0);
@@ -295,7 +298,7 @@ function Moon({ at, reduce, hero }: { at: SharedValue<number>; reduce: boolean; 
       </Svg>
     </Animated.View>
   );
-}
+});
 
 /** One step. All three share the spring: the one leaving drifts and fades as the next arrives. */
 function Stage({ index, at, current, style, children }: { index: number; at: SharedValue<number>; current: number; style?: object; children: ReactNode }) {
@@ -347,24 +350,36 @@ const LABELS = [0, 10, 20, 30, 40, 50, 60];
 
 /**
  * Books this year as a gauge: one book spine per book around the rim, like the marks on a
- * speedometer. Drag anywhere on it, round and round, and the spines fill with a tick under the
- * finger. Tap the number in the middle to type one instead (up to 100; the dial pegs at 60).
+ * speedometer. Drag anywhere on it, round and round, and a thumb rides the rim under the finger
+ * while the spines fill, with a tick at each book. Tap the number in the middle to type one
+ * instead (up to 100; the dial pegs at 60).
+ *
+ * The drag runs on the UI thread: the thumb and spines move on the same frame as the finger, and
+ * React only hears about it when the goal changes by a whole book. Waiting for React (and a spring
+ * after it) on every touch is what made the dial feel slow to follow (PR #32, round 4).
  */
-function BooksDial({ value, onChange, reduce, year }: { value: number; onChange: (n: number) => void; reduce: boolean; year: string }) {
+const BooksDial = memo(function BooksDial({ value, onChange, reduce, year }: { value: number; onChange: (n: number) => void; reduce: boolean; year: string }) {
   const c = useColors();
   const light = useLight();
   const { width, height } = useWindowDimensions();
   // The goals page also holds a heading, two questions, the ruler and the facts; leave them room.
   const D = Math.round(Math.min(width - space.side * 2, 310, height * 0.38, height - 460));
   const mid = D / 2;
-  const shown = useSharedValue(value);
+  // Where the thumb is, in books (not rounded while a finger is on it).
+  const shown = useSharedValue(Math.min(value, DIAL_MAX));
+  // The goal as the UI thread last set it, and whether a finger is down.
+  const held = useSharedValue(value);
+  const dragging = useSharedValue(false);
   const last = useRef(value);
   const [typing, setTyping] = useState<string | null>(null);
 
   useEffect(() => {
     last.current = value;
-    shown.value = reduce ? value : withSpring(Math.min(value, DIAL_MAX), FOLLOW);
-  }, [value, reduce, shown]);
+    // A drag already put the thumb under the finger; only typed or VoiceOver changes animate here.
+    if (dragging.value) return;
+    held.value = value;
+    shown.value = reduce ? Math.min(value, DIAL_MAX) : withSpring(Math.min(value, DIAL_MAX), FOLLOW);
+  }, [value, reduce, shown, held, dragging]);
 
   const set = (n: number) => {
     const v = clampBooks(n);
@@ -374,24 +389,41 @@ function BooksDial({ value, onChange, reduce, year }: { value: number; onChange:
     else haptic.select();
     onChange(v);
   };
+  const dismiss = () => Keyboard.dismiss();
 
-  const touch = (x: number, y: number) => {
+  const follow = (x: number, y: number) => {
+    'worklet';
     // The middle belongs to the number; only the rim turns the dial.
     if (Math.hypot(x - mid, y - mid) < mid * 0.3) return;
-    set(dialBooks(touchAngle(x, y, mid, mid), last.current));
+    const angle = touchAngle(x, y, mid, mid);
+    shown.value = Math.min(dialExact(angle, held.value), DIAL_MAX);
+    const n = dialBooks(angle, held.value);
+    if (n !== held.value) {
+      held.value = n;
+      scheduleOnRN(set, n);
+    }
   };
   const pan = usePanGesture({
-    runOnJS: true,
     minDistance: 0,
     onBegin: (e) => {
-      Keyboard.dismiss();
-      touch(e.x, e.y);
+      dragging.value = true;
+      cancelAnimation(shown);
+      scheduleOnRN(dismiss);
+      follow(e.x, e.y);
     },
-    onUpdate: (e) => touch(e.x, e.y),
+    onUpdate: (e) => follow(e.x, e.y),
+    onFinalize: () => {
+      dragging.value = false;
+      // Let go between two books and the thumb settles onto the one the goal says.
+      shown.value = reduce ? Math.min(held.value, DIAL_MAX) : withSpring(Math.min(held.value, DIAL_MAX), FOLLOW);
+    },
   });
 
-  const needle = useAnimatedStyle(() => ({ transform: [{ rotate: `${dialAngle(shown.value)}deg` }] }));
-  const inner = mid - 26;
+  // The thumb rides the middle of the spines, under the finger, clear of the numbers inside.
+  const track = mid - 13;
+  const thumb = useAnimatedStyle(() => ({ transform: [{ rotate: `${dialAngle(shown.value)}deg` }] }));
+  const labelR = mid - 40;
+  const field = Math.min(132, Math.round(D * 0.42));
 
   return (
     <View
@@ -408,25 +440,26 @@ function BooksDial({ value, onChange, reduce, year }: { value: number; onChange:
       }}
     >
       <GestureDetector gesture={pan}>
-        <View style={{ width: D, height: D, position: 'absolute' }}>
-          {Array.from({ length: DIAL_MAX }, (_, i) => (
-            <DialSpine key={i} i={i} shown={shown} D={D} />
-          ))}
-          {LABELS.map((n) => {
-            const a = (dialAngle(n) * Math.PI) / 180;
-            const r = inner - 14;
-            return (
-              <View key={n} pointerEvents="none" style={{ position: 'absolute', width: 32, left: mid + r * Math.sin(a) - 16, top: mid - r * Math.cos(a) - 9, alignItems: 'center' }}>
-                <Text variant="caption" allowFontScaling={false} style={{ fontSize: 11, lineHeight: 18 }}>
-                  {n}
-                </Text>
-              </View>
-            );
-          })}
-          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, needle]}>
-            <View style={{ position: 'absolute', left: mid - 1.5, top: 30, width: 3, height: mid * 0.58 - 30, borderRadius: 2, backgroundColor: c.accent }} />
-            <View style={{ position: 'absolute', left: mid - 8, top: 22, width: 16, height: 16, borderRadius: 8, backgroundColor: c.accent, borderWidth: 3, borderColor: c.bg }} />
-          </Animated.View>
+        {/* The touch area is the dial's own box, so the ends of the rim near the bottom take a finger too. */}
+        <View style={StyleSheet.absoluteFill}>
+          <View pointerEvents="none" style={{ width: D, height: D, position: 'absolute' }}>
+            {Array.from({ length: DIAL_MAX }, (_, i) => (
+              <DialSpine key={i} i={i} shown={shown} D={D} />
+            ))}
+            <Animated.View style={[StyleSheet.absoluteFill, thumb]}>
+              <View style={{ position: 'absolute', left: mid - 10, top: mid - track - 10, width: 20, height: 20, borderRadius: 10, backgroundColor: c.accent, borderWidth: 3, borderColor: c.bg }} />
+            </Animated.View>
+            {LABELS.map((n) => {
+              const a = (dialAngle(n) * Math.PI) / 180;
+              return (
+                <View key={n} style={{ position: 'absolute', width: 32, left: mid + labelR * Math.sin(a) - 16, top: mid - labelR * Math.cos(a) - 9, alignItems: 'center' }}>
+                  <Text variant="caption" allowFontScaling={false} style={{ fontSize: 11, lineHeight: 18 }}>
+                    {n}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
         </View>
       </GestureDetector>
 
@@ -445,7 +478,7 @@ function BooksDial({ value, onChange, reduce, year }: { value: number; onChange:
           selectTextOnFocus
           keyboardAppearance={light ? 'light' : 'dark'}
           accessibilityLabel={`Books in ${year}, type a number up to ${BOOKS_MAX}`}
-          style={[type.display, { fontFamily: serif, color: c.ink, textAlign: 'center', width: 132, paddingVertical: 0, borderBottomWidth: 1, borderColor: c.line }]}
+          style={[type.display, { fontFamily: serif, color: c.ink, textAlign: 'center', width: field, paddingVertical: 0, borderBottomWidth: 1, borderColor: c.line }]}
         />
         <Text variant="caption" center>
           {value ? `${value === 1 ? 'book' : 'books'} in ${year}` : 'no book goal'}
@@ -453,10 +486,10 @@ function BooksDial({ value, onChange, reduce, year }: { value: number; onChange:
       </View>
     </View>
   );
-}
+});
 
 /** One spine on the dial's rim. It stands up and takes the accent as the needle passes it. */
-function DialSpine({ i, shown, D }: { i: number; shown: SharedValue<number>; D: number }) {
+const DialSpine = memo(function DialSpine({ i, shown, D }: { i: number; shown: SharedValue<number>; D: number }) {
   const c = useColors();
   const angle = dialAngle(i + 0.5);
   const h = Math.round(HEIGHTS[(i * 7) % HEIGHTS.length] * 0.62);
@@ -469,7 +502,7 @@ function DialSpine({ i, shown, D }: { i: number; shown: SharedValue<number>; D: 
       <Animated.View style={[{ position: 'absolute', top: 2, left: D / 2 - 2, width: 4, height: h, borderRadius: radius.spine, transformOrigin: 'top' }, style]} />
     </View>
   );
-}
+});
 
 const TICKS = 41;
 
@@ -477,18 +510,22 @@ const TICKS = 41;
  * Pages a night on a ruler drawn like the edge of a book's pages. Drag or tap along it; it
  * moves in fives, with a tick each step and a firmer one every 25.
  */
-function PagesRuler({ value, onChange, reduce }: { value: number; onChange: (n: number) => void; reduce: boolean }) {
+const PagesRuler = memo(function PagesRuler({ value, onChange, reduce }: { value: number; onChange: (n: number) => void; reduce: boolean }) {
   const c = useColors();
   const [w, setW] = useState(0);
-  // The gesture keeps the callbacks it was made with, so it reads the width and last value from refs.
-  const width = useRef(0);
+  // Like the dial, the drag runs on the UI thread and tells React only when the goal changes.
+  const width = useSharedValue(0);
   const shown = useSharedValue(value / PAGES_MAX);
+  const held = useSharedValue(value);
+  const dragging = useSharedValue(false);
   const last = useRef(value);
 
   useEffect(() => {
     last.current = value;
+    if (dragging.value) return;
+    held.value = value;
     shown.value = reduce ? value / PAGES_MAX : withSpring(value / PAGES_MAX, FOLLOW);
-  }, [value, reduce, shown]);
+  }, [value, reduce, shown, held, dragging]);
 
   const set = (n: number) => {
     if (n === last.current) return;
@@ -497,15 +534,30 @@ function PagesRuler({ value, onChange, reduce }: { value: number; onChange: (n: 
     else haptic.select();
     onChange(n);
   };
+  const dismiss = () => Keyboard.dismiss();
+  const follow = (x: number) => {
+    'worklet';
+    if (!width.value) return;
+    const f = Math.max(0, Math.min(1, x / width.value));
+    shown.value = f;
+    const n = pagesAt(f);
+    if (n !== held.value) {
+      held.value = n;
+      scheduleOnRN(set, n);
+    }
+  };
   const pan = usePanGesture({
-    runOnJS: true,
     minDistance: 0,
     onBegin: (e) => {
-      Keyboard.dismiss();
-      if (width.current) set(pagesAt(e.x / width.current));
+      dragging.value = true;
+      cancelAnimation(shown);
+      scheduleOnRN(dismiss);
+      follow(e.x);
     },
-    onUpdate: (e) => {
-      if (width.current) set(pagesAt(e.x / width.current));
+    onUpdate: (e) => follow(e.x),
+    onFinalize: () => {
+      dragging.value = false;
+      shown.value = reduce ? held.value / PAGES_MAX : withSpring(held.value / PAGES_MAX, FOLLOW);
     },
   });
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: shown.value * w - 11 }] }));
@@ -526,8 +578,8 @@ function PagesRuler({ value, onChange, reduce }: { value: number; onChange: (n: 
       </View>
       <GestureDetector gesture={pan}>
         <View style={{ alignSelf: 'stretch', height: 44, justifyContent: 'flex-end' }} onLayout={(e) => {
-            width.current = e.nativeEvent.layout.width;
-            setW(width.current);
+            width.value = e.nativeEvent.layout.width;
+            setW(e.nativeEvent.layout.width);
           }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 30 }}>
             {Array.from({ length: TICKS }, (_, i) => (
@@ -540,13 +592,13 @@ function PagesRuler({ value, onChange, reduce }: { value: number; onChange: (n: 
       </GestureDetector>
     </View>
   );
-}
+});
 
-function RulerTick({ at, major, mid, shown }: { at: number; major: boolean; mid: boolean; shown: SharedValue<number> }) {
+const RulerTick = memo(function RulerTick({ at, major, mid, shown }: { at: number; major: boolean; mid: boolean; shown: SharedValue<number> }) {
   const c = useColors();
   const style = useAnimatedStyle(() => ({ backgroundColor: shown.value + 0.001 >= at && shown.value > 0 ? c.accent : c.line }));
   return <Animated.View style={[{ width: 2, height: major ? 28 : mid ? 18 : 11, borderRadius: 1 }, style]} />;
-}
+});
 
 /** What the goal works out to, as one or two small tiles. Each one springs in when it changes. */
 function Facts({ facts, reduce }: { facts: Fact[]; reduce: boolean }) {
@@ -604,7 +656,7 @@ const WALL_GAP = 10;
  * The last page's backdrop: columns of well-known covers drifting slowly upward, each column at
  * its own speed, dimmed so the words and the button stay the brightest thing on screen.
  */
-function CoverWall({ at, running }: { at: SharedValue<number>; running: boolean }) {
+const CoverWall = memo(function CoverWall({ at, running }: { at: SharedValue<number>; running: boolean }) {
   const c = useColors();
   const { width } = useWindowDimensions();
   const w = Math.floor((width - WALL_GAP * (WALL_COLUMNS + 1)) / WALL_COLUMNS);
@@ -636,7 +688,7 @@ function CoverWall({ at, running }: { at: SharedValue<number>; running: boolean 
       </Svg>
     </Animated.View>
   );
-}
+});
 
 function WallColumn({ books, w, h, k, running }: { books: { title: string; cover: string }[]; w: number; h: number; k: number; running: boolean }) {
   const set = books.length * (h + WALL_GAP);

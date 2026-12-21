@@ -9,7 +9,9 @@ import {
   daysLeftInYear,
   DIAL_MAX,
   dialAngle,
+  booksQuestion,
   dialBooks,
+  dialExact,
   finishWelcome,
   goalFacts,
   pagesAt,
@@ -20,6 +22,7 @@ import {
   typedBooks,
   WALL_BOOKS,
   wallColumns,
+  PAGES_QUESTION,
 } from '../lib/welcome';
 import { memoryDb, seed } from './sqlite';
 
@@ -190,5 +193,50 @@ describe('the wall of covers', () => {
     expect(new Set(cols.flat().map((b) => b.cover)).size).toBe(WALL_BOOKS.length);
     expect(cols.map((c) => c.length)).toEqual([6, 6, 6, 6]);
     expect(wallColumns([1, 2, 3, 4, 5, 6, 7, 8], 2)).toEqual([[1, 3, 5, 7], [4, 6, 8, 2]]);
+  });
+  test('the thumb sits exactly under the finger between whole books, and rounds to the goal', () => {
+    expect(dialExact(dialAngle(12.4), 0)).toBeCloseTo(12.4);
+    expect(dialExact(-135, 30)).toBe(0);
+    expect(dialExact(135, 30)).toBe(DIAL_MAX);
+    for (let a = -135; a <= 135; a += 0.7) expect(Math.round(dialExact(a, 10))).toBe(dialBooks(a, 10));
+  });
+
+  test('in the gap the thumb holds the same end the goal does', () => {
+    expect(dialExact(170, 55)).toBe(DIAL_MAX);
+    expect(dialExact(-170, 4)).toBe(0);
+  });
+
+  test('a drag round the rim moves the thumb every frame but tells React once per book', () => {
+    // What the gesture does on the UI thread for each touch event, as in BooksDial's follow().
+    const mid = 150;
+    let held = 0;
+    const commits: number[] = [];
+    const thumbs: number[] = [];
+    for (let deg = -130; deg <= 130; deg += 1.5) {
+      const r = mid - 13;
+      const x = mid + r * Math.sin((deg * Math.PI) / 180);
+      const y = mid - r * Math.cos((deg * Math.PI) / 180);
+      const angle = touchAngle(x, y, mid, mid);
+      thumbs.push(dialExact(angle, held));
+      const n = dialBooks(angle, held);
+      if (n !== held) {
+        held = n;
+        commits.push(n);
+      }
+    }
+    // The thumb never lags: it is within a hair of the finger's own angle at every event.
+    thumbs.forEach((t, k) => expect(dialAngle(t)).toBeCloseTo(-130 + k * 1.5, 6));
+    // React hears each whole book at most once, in order, and ends where the finger stopped.
+    expect(commits).toEqual([...new Set(commits)].sort((p, q) => p - q));
+    expect(held).toBe(dialBooks(130, 0));
+    expect(commits.length).toBeLessThanOrEqual(DIAL_MAX);
+  });
+
+  test('the goal questions fit on one line on a phone', () => {
+    expect(PAGES_QUESTION).toBe('How many pages a night?');
+    expect(booksQuestion(390, 844)).toBe('How many books do you want to read this year?');
+    expect(booksQuestion(430, 932)).toBe('How many books do you want to read this year?');
+    expect(booksQuestion(375, 812)).toBe('How many books this year?');
+    expect(booksQuestion(375, 667)).toBe('How many books this year?');
   });
 });
