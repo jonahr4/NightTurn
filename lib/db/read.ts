@@ -39,6 +39,7 @@ export function readSettings(db: Db): Settings {
   if (isLook(map.custom)) out.custom = map.custom;
   if (out.theme === 'custom' && !out.custom) out.custom = { ...DEFAULT_LOOK };
   if (map.backup && typeof map.backup === 'object') out.backup = { last: String(map.backup.last || ''), snoozed: String(map.backup.snoozed || '') };
+  if (map.welcomed === true) out.welcomed = true;
   return out;
 }
 
