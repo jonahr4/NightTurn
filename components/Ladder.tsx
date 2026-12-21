@@ -1,7 +1,7 @@
 // A badge's ladder drawn as a track: one stop per mark on a thin line, the line filled in the accent
 // as far as you have climbed. Earned stops are filled with a tick, stops to come are hollow, and the
-// badge on screen sits a little larger with a ring around it. Tapping a stop opens that badge. Long
-// ladders scroll sideways and open centred on the badge on screen.
+// badge on screen sits a little larger with a ring around it. Tapping a stop opens that badge. Short
+// ladders sit centred under the page; long ones scroll sideways and open centred on the badge on screen.
 import { type ComponentRef, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { space, useColors } from '../theme';
@@ -25,7 +25,8 @@ export function Ladder({ rungs, onOpen }: { rungs: Rung[]; onOpen: (id: string) 
       ref={scroll}
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: space.sm }}
+      // flexGrow lets the row fill the view so a short ladder can centre; a long one overflows and scrolls.
+      contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.sm }}
       onLayout={(e) => {
         const width = e.nativeEvent.layout.width;
         scroll.current?.scrollTo({ x: Math.max(0, space.sm + at * STEP + STEP / 2 - width / 2), animated: false });
