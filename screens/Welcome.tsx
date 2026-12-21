@@ -78,6 +78,8 @@ export default function Welcome() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
+  // Short phones (SE, mini in landscape-ish sizes) get the condensed questions so the goals page fits.
+  const short = useWindowDimensions().height < 760;
   const settings = useLib().settings;
 
   const [step, setStep] = useState(0);
@@ -155,14 +157,20 @@ export default function Welcome() {
 
           <Stage index={1} at={at} current={step} style={{ alignItems: 'center' }}>
             <Rise at={at} index={1} k={0}>
-              <Text variant="title" center>
-                How much this year?
+              <Text variant="title" center accessibilityRole="header">
+                Set your goals
               </Text>
             </Rise>
-            <Rise at={at} index={1} k={1}>
+            <Rise at={at} index={1} k={1} style={{ alignItems: 'center', gap: space.xs }}>
+              <Text center color="dim">
+                {short ? 'How many books this year?' : 'How many books do you want to read this year?'}
+              </Text>
               <BooksDial value={books} onChange={setBooks} reduce={reduce} year={today.slice(0, 4)} />
             </Rise>
-            <Rise at={at} index={1} k={2} style={{ alignSelf: 'stretch' }}>
+            <Rise at={at} index={1} k={2} style={{ alignSelf: 'stretch', gap: space.sm }}>
+              <Text center color="dim" style={{ alignSelf: 'center', maxWidth: 290 }}>
+                {short ? 'How many pages a night?' : 'How many pages would you like to read in a night?'}
+              </Text>
               <PagesRuler value={pages} onChange={setPages} reduce={reduce} />
             </Rise>
             <Rise at={at} index={1} k={3}>
@@ -182,7 +190,7 @@ export default function Welcome() {
               </Text>
             </Rise>
             <Rise at={at} index={2} k={2}>
-              <Button kind="primary" icon="search" title="Add or browse books" style={{ paddingHorizontal: space.xl }} onPress={() => finish(() => router.push('/add'))} />
+              <Button kind="primary" icon="search" title="Add or browse books" style={{ paddingHorizontal: space.xl }} onPress={() => finish(() => router.push('/discover'))} />
             </Rise>
           </Stage>
 
@@ -346,7 +354,8 @@ function BooksDial({ value, onChange, reduce, year }: { value: number; onChange:
   const c = useColors();
   const light = useLight();
   const { width, height } = useWindowDimensions();
-  const D = Math.round(Math.min(width - space.side * 2, 310, height * 0.38));
+  // The goals page also holds a heading, two questions, the ruler and the facts; leave them room.
+  const D = Math.round(Math.min(width - space.side * 2, 310, height * 0.38, height - 460));
   const mid = D / 2;
   const shown = useSharedValue(value);
   const last = useRef(value);
