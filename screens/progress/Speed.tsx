@@ -2,9 +2,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Bars, Columns, LineChart } from '../../components/charts';
-import { Chips, Segments } from '../../components/controls';
+import { Chips } from '../../components/controls';
 import { Icon } from '../../components/Icon';
 import { Figures, Row, Section } from '../../components/layout';
+import { Pill } from '../../components/Pill';
 import { Press } from '../../components/Press';
 import { SessionPoint } from '../../components/SessionPoint';
 import { Text } from '../../components/Text';
@@ -28,7 +29,11 @@ export function Speed({ today }: { today: string }) {
   const [unit, setUnit] = useState<'pages' | 'words'>('pages');
   return (
     <>
-      <Segments label="Speed in" options={[['pages', 'Pages'], ['words', 'Words · Beta']]} value={unit} onChange={setUnit} />
+      {/* The same small pill as Habit's Pages | Sessions; the bottom bar keeps the full-width control.
+          Every words headline carries its own Beta tag. */}
+      <View style={{ flexDirection: 'row' }}>
+        <Pill label="Speed in" options={[['pages', 'Pages'], ['words', 'Words']]} value={unit} onChange={setUnit} />
+      </View>
       {unit === 'pages' ? <PagesSpeed today={today} /> : <Words />}
     </>
   );
