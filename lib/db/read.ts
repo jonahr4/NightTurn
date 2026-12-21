@@ -32,6 +32,7 @@ export function readSettings(db: Db): Settings {
     theme: map.theme ?? DEFAULT_SETTINGS.theme,
   };
   if (Array.isArray(map.outliers_ok) && map.outliers_ok.every((k: unknown) => typeof k === 'string')) out.outliers_ok = map.outliers_ok;
+  if (Array.isArray(map.overlaps_ok) && map.overlaps_ok.every((k: unknown) => typeof k === 'string')) out.overlaps_ok = map.overlaps_ok;
   if (map.benchmark) out.benchmark = map.benchmark;
   if (FONT_NAMES.includes(map.font)) out.font = map.font;
   if (typeof map.awake === 'boolean') out.awake = map.awake;

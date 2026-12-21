@@ -86,6 +86,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings-appearance" options={{ title: 'Appearance' }} />
           <Stack.Screen name="settings-reading" options={{ title: 'Reading' }} />
           <Stack.Screen name="settings-data" options={{ title: 'Your data' }} />
+          <Stack.Screen name="badges" options={{ title: 'Badges' }} />
           <Stack.Screen name="year/[year]" options={{ title: 'Year in review' }} />
           <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
           <Stack.Screen name="support" options={{ title: 'Support' }} />

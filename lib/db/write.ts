@@ -358,6 +358,19 @@ export function keepSession(db: Db, id: string) {
   setSetting(db, 'outliers_ok', [...kept, id]);
 }
 
+/**
+ * The reader looked at two overlapping sessions and both are real (a reread, say). Remember
+ * it so they are not flagged again. Pairs whose sessions are gone are dropped as it saves.
+ */
+export function keepOverlap(db: Db, a: string, b: string) {
+  need(a !== b, 'Pick two different sessions.');
+  const exists = (id: string) => !!one(db, 'SELECT 1 AS x FROM sessions WHERE id = ?', [id]);
+  need(exists(a) && exists(b), 'One of those sessions is gone.');
+  const key = [a, b].sort().join('|');
+  const kept = (readSettings(db).overlaps_ok ?? []).filter((k) => k !== key && k.split('|').every(exists));
+  setSetting(db, 'overlaps_ok', [...kept, key]);
+}
+
 export function setLapPages(db: Db, n: number) {
   need(isInt(n, LAP_MIN, LAP_MAX), `Pages per lap: a whole number from ${LAP_MIN} to ${LAP_MAX}.`);
   setSetting(db, 'lap_pages', n);

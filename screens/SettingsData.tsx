@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Row, Screen, Section } from '../components/layout';
 import { Icon } from '../components/Icon';
+import { Overlaps } from '../components/Overlaps';
 import { Text } from '../components/Text';
 import { backupLine, backupStatus, markBackedUp } from '../lib/backup';
 import { readCoverData, saveCoverData } from '../lib/covers';
@@ -11,6 +12,7 @@ import { pickText, shareText } from '../lib/files';
 import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { enrich } from '../lib/library';
+import { openOverlaps } from '../lib/sync/overlaps';
 import { syncView } from '../lib/syncStatus';
 import { act, useLib, useStore } from '../lib/store';
 import { useColors } from '../theme';
@@ -27,6 +29,7 @@ export default function SettingsData() {
   const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
   const view = syncView({ cloud, report, syncedAt });
+  const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok);
 
   const share = async (file: string, content: () => string, mime: string, uti: string, full = false) => {
     setNotice(null);
@@ -92,6 +95,8 @@ export default function SettingsData() {
           {backupLine(backup)}
         </Text>
       </Section>
+
+      <Overlaps list={twice} />
 
       <Section title="Export and import" note="Without iCloud, everything is stored only on this phone, so export now and then and keep a copy somewhere safe. Importing the same file twice adds nothing the second time.">
         {out('Everything', 'A full backup you can import again (JSON)', () => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json', true))}
