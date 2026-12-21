@@ -347,6 +347,14 @@ function Rise({ at, index, k, style, children }: { at: SharedValue<number>; inde
 // Spine heights vary like a real shelf, fixed by position (the same rhythm as the Books tab).
 const HEIGHTS = [30, 34, 27, 35, 31, 26, 33, 29, 34, 27, 32, 30, 35, 28, 33, 31, 29];
 const LABELS = [0, 10, 20, 30, 40, 50, 60];
+// The dial's spines start this far in from its edge and run inward at this share of a shelf spine.
+// Unfilled they rest at SPINE_REST of that, and grow inward to full length as the goal passes.
+const SPINE_TOP = 2;
+const SPINE_SCALE = 0.62;
+const SPINE_REST = 0.55;
+// The thumb rides the middle of a half-grown spine, between the resting ones ahead and the full ones behind.
+const SPINE_MID = SPINE_TOP + (((SPINE_REST + 1) / 2) * SPINE_SCALE * HEIGHTS.reduce((a, b) => a + b, 0)) / HEIGHTS.length / 2 + 2.2;
+const THUMB = 26;
 
 /**
  * Books this year as a gauge: one book spine per book around the rim, like the marks on a
@@ -420,7 +428,7 @@ const BooksDial = memo(function BooksDial({ value, onChange, reduce, year }: { v
   });
 
   // The thumb rides the middle of the spines, under the finger, clear of the numbers inside.
-  const track = mid - 13;
+  const track = mid - SPINE_MID;
   const thumb = useAnimatedStyle(() => ({ transform: [{ rotate: `${dialAngle(shown.value)}deg` }] }));
   const labelR = mid - 40;
   const field = Math.min(132, Math.round(D * 0.42));
@@ -447,7 +455,7 @@ const BooksDial = memo(function BooksDial({ value, onChange, reduce, year }: { v
               <DialSpine key={i} i={i} shown={shown} D={D} />
             ))}
             <Animated.View style={[StyleSheet.absoluteFill, thumb]}>
-              <View style={{ position: 'absolute', left: mid - 10, top: mid - track - 10, width: 20, height: 20, borderRadius: 10, backgroundColor: c.accent, borderWidth: 3, borderColor: c.bg }} />
+              <View style={{ position: 'absolute', left: mid - THUMB / 2, top: mid - track - THUMB / 2, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: c.accent, borderWidth: 3, borderColor: c.bg }} />
             </Animated.View>
             {LABELS.map((n) => {
               const a = (dialAngle(n) * Math.PI) / 180;
@@ -492,14 +500,14 @@ const BooksDial = memo(function BooksDial({ value, onChange, reduce, year }: { v
 const DialSpine = memo(function DialSpine({ i, shown, D }: { i: number; shown: SharedValue<number>; D: number }) {
   const c = useColors();
   const angle = dialAngle(i + 0.5);
-  const h = Math.round(HEIGHTS[(i * 7) % HEIGHTS.length] * 0.62);
+  const h = Math.round(HEIGHTS[(i * 7) % HEIGHTS.length] * SPINE_SCALE);
   const style = useAnimatedStyle(() => {
     const p = Math.max(0, Math.min(1, shown.value - i));
-    return { backgroundColor: interpolateColor(p, [0, 1], [c.line, c.accent]), transform: [{ scaleY: 0.55 + 0.45 * p }] };
+    return { backgroundColor: interpolateColor(p, [0, 1], [c.line, c.accent]), transform: [{ scaleY: SPINE_REST + (1 - SPINE_REST) * p }] };
   });
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ rotate: `${angle}deg` }] }]}>
-      <Animated.View style={[{ position: 'absolute', top: 2, left: D / 2 - 2, width: 4, height: h, borderRadius: radius.spine, transformOrigin: 'top' }, style]} />
+      <Animated.View style={[{ position: 'absolute', top: SPINE_TOP, left: D / 2 - 2, width: 4, height: h, borderRadius: radius.spine, transformOrigin: 'top' }, style]} />
     </View>
   );
 });
