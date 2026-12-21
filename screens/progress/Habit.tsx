@@ -180,8 +180,8 @@ export function Habit({ today }: { today: string }) {
       </Block>
 
       {cards.length ? (
-        <Block label="Records" head={cards[0].text} note={cards.slice(1).map((h) => h.text).join(' ') || ' '}>
-          <Figures items={cards.map((h) => ({ label: `${h.kicker}, ${h.detail}`, value: h.value.split(' ')[0], unit: h.value.split(' ').slice(1).join(' ') }))} />
+        <Block label="Records" head="Your best so far" note={measure === 'pages' ? 'Counted in pages. Switch to Sessions above for sessions.' : 'Counted in sessions.'}>
+          <Figures items={cards.map((h) => ({ label: `${h.kicker}, ${h.detail.replace(', and it is this month', ' (this month)')}`, value: h.value.split(' ')[0], unit: h.value.split(' ').slice(1).join(' ') }))} />
         </Block>
       ) : null}
 
