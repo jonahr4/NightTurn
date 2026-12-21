@@ -18,3 +18,12 @@ export function overlaps(sessions: Session[]): Overlap[] {
   }
   return out;
 }
+
+/** The same for a pair whichever order its sessions come in. */
+export const overlapKey = (o: Overlap) => [o.a.id, o.b.id].sort().join('|');
+
+/** Overlaps the reader has not already looked at and kept as both. */
+export function openOverlaps(sessions: Session[], kept: string[] | undefined): Overlap[] {
+  const ok = new Set(kept ?? []);
+  return overlaps(sessions).filter((o) => !ok.has(overlapKey(o)));
+}

@@ -101,6 +101,8 @@ export type Settings = {
   backup?: { last: string; snoozed: string };
   /** Sessions the reader checked and said are right, so the outlier check leaves them be. */
   outliers_ok?: string[];
+  /** Overlapping session pairs the reader looked at and kept as both ("a|b", ids sorted). */
+  overlaps_ok?: string[];
 };
 
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
