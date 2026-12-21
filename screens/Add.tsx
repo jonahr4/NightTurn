@@ -16,6 +16,7 @@ import { search } from '../lib/discover';
 import { takeScanned } from '../lib/scanned';
 import { haptic } from '../lib/haptics';
 import { catalog, enrich } from '../lib/library';
+import { canMeasure } from '../lib/reader';
 import { act, useStore } from '../lib/store';
 import { SHELVES, SHELF_NAMES, type Shelf } from '../lib/types';
 
@@ -32,7 +33,7 @@ export default function Add() {
   const [shelf, setShelf] = useState<Shelf>('want');
   const { error, attempt } = useAttempt();
 
-  const save = () =>
+  const save = (measure = false) =>
     attempt(() => {
       const total = readWhole(pages, 'Total pages');
       const id = uid('b');
@@ -41,6 +42,7 @@ export default function Add() {
       enrich();
       router.back();
       router.push(`/book/${id}`);
+      if (measure) router.push(`/measure/${id}`);
     });
 
   const go = () => setQuery(text.trim().length >= 2 ? text.trim() : '');
@@ -64,7 +66,8 @@ export default function Add() {
         way === 'hand' ? (
           <>
             {error ? <Text color="bad">{error}</Text> : null}
-            <Button kind="primary" title="Add book" onPress={save} />
+            <Button kind="primary" title="Add book" onPress={() => save()} />
+            {canMeasure() ? <Button kind="text" title="Add, then scan pages to measure it" onPress={() => save(true)} /> : null}
           </>
         ) : undefined
       }
