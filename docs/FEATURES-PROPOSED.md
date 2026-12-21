@@ -1,13 +1,13 @@
 # Proposed features
 
-Grounded in BRIEF.md's vision and how Jonah actually reads: every night, in bed, one thumb,
+Last checked 2026-12-20. Grounded in the app's vision and how Jonah actually reads: every night, in bed, one thumb,
 10-page laps, obsessed with pace. Each has why it matters, rough effort, and risk to the house
 rules (private, no accounts, no tracking, no new network features, real data only).
 
-Already done in open PRs (not repeated here): notes pause the timer (#3), start from a book
+Already merged (not repeated here): notes pause the timer (#3), start from a book
 (#8), yearly goal pacing (#10), habit lenses (#11), mislogged sessions (#12), time wheel
 (#13), fore-edge progress (#14), covers view (#16), year in review (#17), custom appearance
-(#18), ISBN scan (#19).
+(#18), ISBN scan (#19). Badges (#33), onboarding (#32) and words per minute (#27) are open PRs.
 
 ## Recommended next
 
@@ -19,7 +19,7 @@ Settings already exports JSON; nothing ever reminds you to.
 ago" above the export buttons; after 30 days with new sessions, a quiet line on Tonight
 ("It's been a month since your last backup") that goes away once you export or dismiss it.
 **Effort:** small. **Risk:** none; no network, no new data leaves the phone.
-**Status: built in this session** (see its PR).
+**Status: done, merged as #25.**
 
 ### 2. Pace by time of night, and by book length
 **Why:** you read late; the app already knows "After midnight 66.0 s/page, late at night
@@ -53,7 +53,7 @@ against last year's, month by month. Also the lead story for the App Store.
   what pace means per lap, so keep 10-page laps as the default.
 - **Re-reads**: a second read of a book as its own entry with its own pace. Medium; schema change.
 - **Shortcuts / Siri** "start reading" and "log 20 pages". Native. Medium.
-- **Merge duplicate books** after sync (ADDENDUM-SYNC.md already lists this). Medium.
+- **Merge duplicate books** after sync (`docs/sync.md` already lists this). Medium.
 
 ## Not proposed
 
