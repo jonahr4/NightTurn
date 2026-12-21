@@ -125,9 +125,18 @@ Step 4 done (2026-12-08):
   entitlement. **Not yet built as an app:** Expo SDK 58 needs Xcode 26.4+, this Mac has
   26.2, so the full build waits for an Xcode update or EAS (whose SDK 58 image is 27.1).
 
+Step 5 done:
+
+- Status and last synced: Settings > Your data > iCloud sync (`lib/syncStatus.ts`, PR #18).
+- Overlaps (PR #6): a "Logged twice" section under it lists each open pair with both
+  sessions (`components/Overlaps.tsx`). Tapping one opens its session sheet, where deleting
+  rolls the bookmark back as usual. "Keep both" stores the pair in the `overlaps_ok` setting
+  (ids sorted, `a|b`), which syncs like any setting, so the other device stops flagging it
+  too. The Your data row in Settings says "Same pages logged twice" while any are open.
+- Until resolved, both sessions still count toward totals, and the screen says so.
+
 Next, in order:
 
-5. Settings: iCloud status, last synced, flagged overlaps (`overlaps()`).
 6. Two simulators, then the phone and iPad; CloudKit schema deployed to production.
 7. App Store packet.
 8. **Maestro end-to-end tests** on the Android emulator (nightly or on demand in CI): start a
