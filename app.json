@@ -38,6 +38,8 @@
       ["expo-camera", { "cameraPermission": "The camera reads the barcode on the back of a book to find its edition. Nothing is recorded or kept.", "microphonePermission": false, "recordAudioAndroid": false }],
       ["./modules/marginalia-sync/app.plugin.js", { "container": "iCloud.com.jonahrothman.nightturn" }],
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#151310" }]
-    ]
+    ],
+    "owner": "jonahro",
+    "extra": { "eas": { "projectId": "c7eb9628-964f-412c-ad53-647b998f5c30" } }
   }
 }

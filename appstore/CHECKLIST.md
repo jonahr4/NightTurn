@@ -77,7 +77,7 @@ use the preview build from step 5.
 | Name | `LISTING.md`, App name |
 | Primary language | English (U.S.) |
 | Bundle ID | `com.jonahrothman.nightturn` |
-| SKU | `nightturn-ios` (never shown to customers; it cannot be changed after the app record exists) |
+| SKU | `nightturn` (registered 2026-12-20; never shown to customers and cannot be changed) |
 
 If `eas submit` already created it, check these instead.
 
