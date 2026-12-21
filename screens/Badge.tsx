@@ -8,6 +8,7 @@ import { BadgePage } from '../components/BadgePage';
 import { Button } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { Icon } from '../components/Icon';
+import { Ladder } from '../components/Ladder';
 import { Panel, Sheet } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -41,7 +42,9 @@ export default function Badge() {
 
   return (
     <Sheet title={tile.name} subtitle={story ? story.when : 'Not earned yet'} footer={footer}>
-      <Animated.View entering={ZoomIn.springify().damping(14).reduceMotion(ReduceMotion.System)} style={{ alignItems: 'center', paddingVertical: space.lg }}>
+      {/* One gentle bounce, settled in about 0.6 s (peaks at 1.16x). Reanimated 4 fills unset spring
+          values with mass 4 and stiffness 900, which made damping 14 alone wobble for 2.5 s, so all three are set. */}
+      <Animated.View entering={ZoomIn.springify().mass(1).stiffness(220).damping(15).reduceMotion(ReduceMotion.System)} style={{ alignItems: 'center', paddingVertical: space.lg }}>
         <BadgePage kind={tile.kind} value={tile.value} pct={tile.progress.pct} earned={!!tile.earned} book={book} size={132} delay={180} />
       </Animated.View>
 
@@ -97,35 +100,12 @@ export default function Badge() {
           <Text variant="label" color="accent">
             {marks.filter((m) => got.has(`${tile.kind}-${m}`)).length} of {marks.length} in this ladder
           </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {marks.map((m) => {
-              const has = got.has(`${tile.kind}-${m}`);
-              const here = m === tile.value;
-              return (
-                <Press
-                  key={m}
-                  accessibilityLabel={`${badgeName(tile.kind, m)}${has ? ', earned' : ''}. Opens that badge`}
-                  onPress={() => router.setParams({ id: encodeURIComponent(`${tile.kind}-${m}`) })}
-                  hitSlop={6}
-                  style={{
-                    minWidth: 38,
-                    minHeight: 28,
-                    paddingHorizontal: 8,
-                    borderRadius: 14,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderWidth: 1,
-                    borderColor: has ? c.accent : c.line,
-                    backgroundColor: here ? (has ? c.accent : c.raised) : 'transparent',
-                  }}
-                >
-                  <Text variant="caption" maxFontSizeMultiplier={1.2} style={{ color: here && has ? c.onAccent : has ? c.accent : c.dim, fontWeight: here ? '700' : '500' }}>
-                    {badgeFace({ kind: tile.kind, value: m }).figure}
-                  </Text>
-                </Press>
-              );
-            })}
-          </View>
+          <Panel style={{ paddingHorizontal: 0, paddingVertical: space.md }}>
+            <Ladder
+              rungs={marks.map((m) => ({ id: `${tile.kind}-${m}`, figure: badgeFace({ kind: tile.kind, value: m }).figure, name: badgeName(tile.kind, m), earned: got.has(`${tile.kind}-${m}`), here: m === tile.value }))}
+              onOpen={(next) => router.setParams({ id: encodeURIComponent(next) })}
+            />
+          </Panel>
         </Animated.View>
       ) : null}
 

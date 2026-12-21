@@ -7,7 +7,7 @@ import Animated from 'react-native-reanimated';
 import type { Milestone } from '../lib/insights';
 import { useLib } from '../lib/store';
 import type { BadgeKind } from '../lib/trends';
-import { radius, space, useColors } from '../theme';
+import { space } from '../theme';
 import { BadgePage, usePagePress } from './BadgePage';
 import { Press } from './Press';
 import { Text } from './Text';
@@ -32,8 +32,11 @@ export function reachFace(m: Milestone): { kind: BadgeKind; value: number; unit?
   }
 }
 
-export function Reach({ m, delay = 0 }: { m: Milestone; delay?: number }) {
-  const c = useColors();
+/**
+ * One mark, drawn like the earned badges below it (BadgeCell): the page, what it is, and how much is
+ * left in the accent. How far along you are stays in the spoken label.
+ */
+export function Reach({ m, delay = 0, size = 84 }: { m: Milestone; delay?: number; size?: number }) {
   const router = useRouter();
   const book = useLib().books.find((b) => b.id === m.bookId);
   const tilt = usePagePress();
@@ -41,44 +44,36 @@ export function Reach({ m, delay = 0 }: { m: Milestone; delay?: number }) {
   const face = reachFace(m);
   const go = () => (m.badge ? router.push(`/badge/${encodeURIComponent(m.badge)}`) : book ? router.push(`/book/${book.id}`) : router.push('/badges'));
   return (
-    <Press
-      accessibilityLabel={`${m.goal}. ${m.need} to go. ${m.of}: ${Math.round(pct)}% of the way from the last mark`}
-      accessibilityHint={m.badge ? 'Opens the badge' : book ? 'Opens the book' : 'Opens your badges'}
-      onPress={go}
-      onPressIn={tilt.onPressIn}
-      onPressOut={tilt.onPressOut}
-      scale={0.97}
-      style={{ flex: 1, minHeight: 0, alignItems: 'center', gap: space.xs, backgroundColor: c.raised, borderRadius: radius.panel, paddingTop: space.lg, paddingBottom: space.md, paddingHorizontal: space.sm }}
-    >
-      <Animated.View style={tilt.style}>
-        <BadgePage kind={face.kind} value={face.value} unit={face.unit} pct={pct} earned={false} book={book} size={78} delay={delay} />
-      </Animated.View>
-      <Text variant="caption" center numberOfLines={2} style={{ marginTop: space.xs }}>
-        {m.goal}
-      </Text>
-      <Text variant="heading" center>
-        {m.need} to go
-      </Text>
-      <Text variant="caption" center numberOfLines={2}>
-        {m.of}
-      </Text>
-    </Press>
+    <View style={{ width: '33.33%', alignItems: 'center' }}>
+      <Press
+        accessibilityLabel={`${m.goal}. ${m.need} to go. ${m.of}: ${Math.round(pct)}% of the way from the last mark`}
+        accessibilityHint={m.badge ? 'Opens the badge' : book ? 'Opens the book' : 'Opens your badges'}
+        onPress={go}
+        onPressIn={tilt.onPressIn}
+        onPressOut={tilt.onPressOut}
+        scale={0.95}
+        style={{ alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs, minHeight: 0 }}
+      >
+        <Animated.View style={tilt.style}>
+          <BadgePage kind={face.kind} value={face.value} unit={face.unit} pct={pct} earned={false} book={book} size={size} delay={delay} />
+        </Animated.View>
+        <Text variant="label" center numberOfLines={2} style={{ marginTop: space.xs, maxWidth: size + 24 }}>
+          {m.goal}
+        </Text>
+        <Text variant="caption" center color="accent" numberOfLines={1}>
+          {m.need} to go
+        </Text>
+      </Press>
+    </View>
   );
 }
 
-/** Two across, the nearest first. */
+/** Three across, the nearest first, each the same width as the earned badges below. */
 export function ReachGrid({ list }: { list: Milestone[] }) {
-  const rows: Milestone[][] = [];
-  for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2));
   return (
-    <View style={{ gap: space.sm }}>
-      {rows.map((row, r) => (
-        <View key={row[0].id} style={{ flexDirection: 'row', gap: space.sm }}>
-          {row.map((m, i) => (
-            <Reach key={m.id} m={m} delay={(r * 2 + i) * 70} />
-          ))}
-          {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
-        </View>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg }}>
+      {list.map((m, i) => (
+        <Reach key={m.id} m={m} delay={Math.min(i, 9) * 45} />
       ))}
     </View>
   );
