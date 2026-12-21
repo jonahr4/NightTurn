@@ -155,6 +155,10 @@ export default function Measure() {
         ))}
       </View>
 
+      <Text color={phase.kind === 'refused' || phase.kind === 'failed' ? 'bad' : 'dim'} accessibilityLiveRegion="polite">
+        {status}
+      </Text>
+
       {done && result ? (
         <View style={{ gap: space.xs, paddingVertical: space.lg, alignItems: 'center' }}>
           <Text variant="display" color="accent">
@@ -183,9 +187,6 @@ export default function Measure() {
         </View>
       )}
 
-      <Text color={phase.kind === 'refused' || phase.kind === 'failed' ? 'bad' : 'dim'} accessibilityLiveRegion="polite">
-        {status}
-      </Text>
     </Sheet>
   );
 }
