@@ -1,9 +1,8 @@
 // Everything the app works out from the log: forecasts, goals, milestones, recaps.
-import { addDays, dayOf, daysBetween, shortDate } from './dates';
+import { addDays, dayOf, daysBetween, longDate, shortDate, weekdayName } from './dates';
 import { clock, count, duration, percentOf, plural } from './format';
 import { averagePace, isTimed, records, streaks, targetPlan, totals } from './stats';
 import { chronological, HOUR_MARKS, PAGE_MARKS, thenNow } from './trends';
-import { thenNowTitle } from './speedWords';
 import type { Book, Library, Session } from './types';
 
 const sum = <T>(list: T[], f: (x: T) => number) => list.reduce((n, x) => n + f(x), 0);
@@ -60,6 +59,12 @@ export function forecastLine(f: Forecast | null): string {
   return f.basis === 'rhythm'
     ? `On track to finish ${shortDate(f.date)} at your recent rhythm.`
     : `${plural(f.nights, 'more night')} like your usual ${Math.round(f.perNight!)} pages. Nightly from now, done ${shortDate(f.date)}.`;
+}
+
+/** The same forecast in a few words, for Tonight and the recap: "About 6 more nights. Done around Dec 25." */
+export function forecastShort(f: Forecast | null): string {
+  if (!f || !f.nights || !f.date) return '';
+  return f.basis === 'rhythm' ? `Done around ${shortDate(f.date)} at your recent pace.` : `About ${plural(f.nights, 'more night')}. Done around ${shortDate(f.date)}.`;
 }
 
 const BUCKETS: [string, string, (h: number) => boolean][] = [
@@ -143,7 +148,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const need = pages - all.pages;
     out.push({
       id: 'pages', kind: 'pages', weight: need / 40, badge: `pages-${pages}`,
-      text: `${count(need)} more ${need === 1 ? 'page' : 'pages'} until ${count(pages)} pages logged`,
+      text: `${count(need)} ${need === 1 ? 'page' : 'pages'} to ${count(pages)} pages logged`,
       need: plural(need, 'page'), goal: `${count(pages)} pages logged`,
       of: `${count(all.pages)} of ${count(pages)} pages so far`,
       from: pi ? PAGE_MARKS[pi - 1] : 0, at: all.pages, to: pages,
@@ -155,7 +160,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const need = hours * 3600 - all.seconds;
     out.push({
       id: 'hours', kind: 'hours', weight: need / 2400, badge: `hours-${hours}`,
-      text: `${duration(need)} more timed reading until ${plural(hours, 'hour')} on the clock`,
+      text: `${duration(need)} to ${plural(hours, 'hour')} timed`,
       need: duration(need), goal: `${plural(hours, 'hour')} on the clock`,
       of: `${duration(all.seconds)} of ${plural(hours, 'hour')} timed so far`,
       from: hi ? HOUR_MARKS[hi - 1] * 3600 : 0, at: all.seconds, to: hours * 3600,
@@ -165,7 +170,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const need = s.longest + 1 - s.current;
     out.push({
       id: 'streak', kind: 'streak', weight: need,
-      text: `${plural(need, 'more night')} for your longest streak ever (${s.longest + 1})`,
+      text: `${plural(need, 'more night')} to your longest streak`,
       need: plural(need, 'more night'), goal: `Longest streak ever (${s.longest + 1} nights)`,
       of: `${s.current} of ${s.longest + 1} nights in a row`,
       from: 0, at: s.current, to: s.longest + 1,
@@ -213,6 +218,32 @@ export function goalLine(b: NonNullable<ReturnType<typeof goalStatus>['books']>)
   return `On pace for ${b.year}: ${b.done} of ${b.goal} books.`;
 }
 
+/**
+ * Tonight's welcome when nothing has been read in the last seven nights, in place of a row of zeros.
+ * Warm and personal, but only true things: the last night read and where the book was left.
+ */
+export function quietWeek(lib: Pick<Library, 'sessions'>, book: Pick<Book, 'title' | 'current_page'> | undefined, today = dayOf()): { title: string; body: string } | null {
+  const from = addDays(today, -6);
+  if (lib.sessions.some((l) => l.date >= from && l.date <= today)) return null;
+  const last = lib.sessions.reduce((m, l) => (l.date > m && l.date <= today ? l.date : m), '');
+  if (!last) {
+    return {
+      title: 'Your first night starts here',
+      body: book ? `Open ${book.title}, press Start reading, and this is where your nights will add up.` : 'Pick a book, press Start reading, and this is where your nights will add up.',
+    };
+  }
+  const when = last.slice(0, 4) === today.slice(0, 4) ? `${weekdayName(last)}, ${shortDate(last)}` : longDate(last);
+  const place = book ? (book.current_page ? ` ${book.title} is still open at page ${book.current_page}.` : ` ${book.title} is ready when you are.`) : '';
+  return { title: 'Welcome back', body: `You last read on ${when}.${place}` };
+}
+
+/** The yearly goal in a few words, for Tonight. */
+export function goalShort(b: NonNullable<ReturnType<typeof goalStatus>['books']>) {
+  if (!b.left) return `Goal reached: ${b.done} of ${b.goal} books.`;
+  if (b.behind) return `${plural(b.behind, 'book')} behind. ${b.left} to go.`;
+  return `On pace: ${b.done} of ${b.goal} books.`;
+}
+
 /** The next unread book of a series, from the shelves. */
 export function nextInSeries(lib: Library, book?: Book): Book | null {
   if (!book?.series?.position) return null;
@@ -243,33 +274,33 @@ export function insights(lib: Library, book: Book | undefined, today = dayOf()):
       const late = daysBetween(book.target_date, f.date);
       out.push(
         late > 0
-          ? { kind: 'Behind', tone: 'bad', text: `At this rate you finish ${plural(late, 'day')} after your ${shortDate(book.target_date)} target.`, go: { to: 'book', id: book.id } }
-          : { kind: 'On pace', tone: 'good', text: `On pace for your ${shortDate(book.target_date)} target. ${forecastLine(f)}`, go: { to: 'book', id: book.id } },
+          ? { kind: 'Behind', tone: 'bad', text: `About ${plural(late, 'day')} late for ${shortDate(book.target_date)}.`, go: { to: 'book', id: book.id } }
+          : { kind: 'On pace', tone: 'good', text: `On track to finish by ${shortDate(book.target_date)}.`, go: { to: 'book', id: book.id } },
       );
-    } else if (f?.nights) out.push({ kind: 'Finish line', text: forecastLine(f), go: { to: 'book', id: book.id } });
+    } else if (f?.nights) out.push({ kind: 'Finish line', text: forecastShort(f), go: { to: 'book', id: book.id } });
   }
   if (goals.pages) {
     const p = goals.pages;
     out.push({
       kind: 'Tonight',
       tone: p.left ? undefined : 'good',
-      text: p.left ? `${plural(p.left, 'page')} to your ${p.goal} page night. Hit ${p.hit} of the last 7.` : `${p.goal} page goal done. Hit ${p.hit} of the last 7.`,
+      text: p.left ? `${plural(p.left, 'page')} to go of ${p.goal}.` : `${p.goal} pages done.`,
       go: { to: 'progress', view: 'books' },
     });
   }
-  if (goals.books) out.push({ kind: 'This year', tone: goals.books.behind ? 'bad' : 'good', text: goalLine(goals.books), go: { to: 'progress', view: 'books' } });
+  if (goals.books) out.push({ kind: 'This year', tone: goals.books.behind ? 'bad' : 'good', text: goalShort(goals.books), go: { to: 'progress', view: 'books' } });
   // Per book: the book of the latest timed session, never a mix. One session a side is too thin
   // for Tonight; the Speed view still shows it, marked early days.
   const latest = chronological(lib.sessions.filter(isTimed)).pop();
   const latestBook = latest && lib.books.find((b) => b.id === latest.book_id);
   const tn = latestBook ? thenNow(lib.sessions, latestBook.id, latestBook.total_pages) : null;
-  if (latestBook && tn && tn.k >= 2 && tn.change! >= 3) out.push({ kind: 'Speed', tone: 'good', text: `${thenNowTitle({ k: tn.k, change: tn.change! }, latestBook.title)}.`, go: { to: 'progress', view: 'speed' } });
+  if (latestBook && tn && tn.k >= 2 && tn.change! >= 3) out.push({ kind: 'Speed', tone: 'good', text: `${Math.round(tn.change!)}% faster than when you started ${latestBook.title}.`, go: { to: 'progress', view: 'speed' } });
   const next = milestones(lib, today)[0];
   if (next) out.push({ kind: 'Next up', text: next.text, go: next.bookId ? { to: 'book', id: next.bookId } : { to: 'progress', view: 'books' } });
   const t = timeOfDay(lib.sessions);
-  if (t.best) out.push({ kind: 'Your hour', text: `You read fastest ${t.best.label}: ${t.best.pace.toFixed(1)} s/page.`, go: { to: 'progress', view: 'speed' } });
-  else if (t.usual && t.usual.sessions >= 3) out.push({ kind: 'Your hour', text: `Most of your timed reading starts ${t.usual.label}.`, go: { to: 'progress', view: 'speed' } });
-  if (!s.readToday && s.current >= 2) out.unshift({ kind: 'Streak', tone: 'bad', text: `${s.current} nights running. One session keeps it.`, go: { to: 'start' } });
+  if (t.best) out.push({ kind: 'Your hour', text: `You read fastest ${t.best.label}.`, go: { to: 'progress', view: 'speed' } });
+  else if (t.usual && t.usual.sessions >= 3) out.push({ kind: 'Your hour', text: `You mostly read ${t.usual.label}.`, go: { to: 'progress', view: 'speed' } });
+  if (!s.readToday && s.current >= 2) out.unshift({ kind: 'Streak', tone: 'bad', text: `${s.current} nights in a row. Read tonight to keep it.`, go: { to: 'start' } });
   return out.slice(0, 4);
 }
 

@@ -18,7 +18,7 @@ describe('milestones', () => {
   test('pages logged: 105 of 250, with what is left said once and plainly', () => {
     const m = find(milestones(lib([], [session('2026-12-01', 60), session('2026-12-02', 45)]), '2026-12-02'), 'pages');
     expect(m).toMatchObject({ kind: 'pages', goal: '250 pages logged', need: '145 pages', at: 105, to: 250, of: '105 of 250 pages so far' });
-    expect(m.text).toBe('145 more pages until 250 pages logged');
+    expect(m.text).toBe('145 pages to 250 pages logged');
     expect(m.text).not.toMatch(/\d+ pages to \d+ pages/);
   });
 
@@ -35,7 +35,7 @@ describe('milestones', () => {
   test('hours on the clock count timed seconds against the mark', () => {
     const m = find(milestones(lib([], [session('2026-12-02', 30, 3 * 3600)]), '2026-12-02'), 'hours');
     expect(m).toMatchObject({ kind: 'hours', goal: '5 hours on the clock', need: '2h 0m', at: 3 * 3600, to: 5 * 3600, of: '3h 0m of 5 hours timed so far' });
-    expect(m.text).toBe('2h 0m more timed reading until 5 hours on the clock');
+    expect(m.text).toBe('2h 0m to 5 hours timed');
   });
 
   test('a streak one short of the record', () => {
