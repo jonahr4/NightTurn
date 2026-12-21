@@ -1,7 +1,6 @@
 // Words on a page, from what on-device text recognition read off a photo of it.
 // Pure functions: the camera and the recogniser live behind lib/ocr, so all of this is
 // tested without either.
-import { isInt } from './clean';
 import { isDay } from './dates';
 import { count, plural } from './format';
 
@@ -138,7 +137,7 @@ export function median(ns: number[]): number | null {
 }
 
 export const MAX_SAMPLES = 10;
-const isSample = (n: unknown): n is number => isInt(n, 1, 5000);
+const isSample = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 5000;
 
 /** The median, not the mean, so one odd page can't skew the book. */
 export function estimate(samples: number[], at: string): WordsScan | null {
