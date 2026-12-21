@@ -310,6 +310,15 @@ export function badgeBoard(lib: Library, today: string): Board {
   return { families, earned: all.filter((t) => t.earned).length, total: all.length, closest };
 }
 
+/** For a row of badges on Habit or Speed: */
+/** earned tiles newest first, then for each kind the first one not earned yet. */
+export function shelfTiles(tiles: Tile[]): Tile[] {
+  const earned = tiles.filter((t) => t.earned).sort((a, b) => b.earned!.date.localeCompare(a.earned!.date));
+  const next = new Map<string, Tile>();
+  for (const t of tiles) if (!t.earned && !next.has(t.kind)) next.set(t.kind, t);
+  return [...earned, ...[...next.values()].sort((a, b) => b.progress.pct - a.progress.pct)];
+}
+
 /** One badge by id, earned or not; null for an id the app has never had or a book that is gone. */
 export function badgeTile(lib: Library, id: string, today: string): Tile | null {
   const got = new Map(earned(lib).map((e) => [e.id, e]));

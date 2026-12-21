@@ -5,7 +5,7 @@ import { Calendar, type CalendarMode } from '../../components/Calendar';
 import { Cover } from '../../components/Cover';
 import { MonthStrip, stripName, stripTitle } from '../../components/MonthStrip';
 import { Columns } from '../../components/charts';
-import { HabitMedal } from '../../components/HabitMedal';
+import { BadgeShelf } from '../../components/BadgeShelf';
 import { Pill } from '../../components/Pill';
 import { Figures, Row, Section } from '../../components/layout';
 import type { ReactNode } from 'react';
@@ -180,15 +180,12 @@ export function Habit({ today }: { today: string }) {
       </Block>
 
       {cards.length ? (
-        <Section>
-          <Text variant="title" color="accent" accessibilityRole="header">Medals</Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.md }} accessibilityLabel={`Medals. ${cards.map((h) => h.text).join(' ')}`}>
-            {cards.map((h, i) => (
-              <HabitMedal key={`${measure}-${h.kicker}`} kicker={h.kicker} value={h.value} detail={h.detail} delay={i * 60} />
-            ))}
-          </View>
-        </Section>
+        <Block label="Records" head={cards[0].text} note={cards.slice(1).map((h) => h.text).join(' ') || ' '}>
+          <Figures items={cards.map((h) => ({ label: `${h.kicker}, ${h.detail}`, value: h.value.split(' ')[0], unit: h.value.split(' ').slice(1).join(' ') }))} />
+        </Block>
       ) : null}
+
+      <BadgeShelf families={['streak', 'nights']} today={today} note="Nights in a row and nights read. Tap one for the story." />
     </>
   );
 }
