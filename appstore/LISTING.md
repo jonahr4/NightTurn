@@ -192,7 +192,7 @@ themes, which makes it 9+.
 | Field | Value |
 |---|---|
 | Bundle ID | `com.jonahrothman.nightturn` |
-| SKU | `nightturn-ios` |
+| SKU | `nightturn` |
 | Version | `1.0.0` (build number is managed by EAS) |
 | What's New | not asked for a first version |
 | Content rights | "Yes", it shows third-party content (Open Library book details and publishers' cover art). You must confirm you have the right to; Apple can object to publishers' cover art in screenshots, so consider screenshots with plain cloth covers. |
