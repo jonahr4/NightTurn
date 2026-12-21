@@ -11,6 +11,7 @@
     "platforms": ["ios", "web"],
     "ios": {
       "bundleIdentifier": "com.jonahrothman.nightturn",
+      "buildNumber": "0",
       "supportsTablet": false,
       "config": { "usesNonExemptEncryption": false },
       "infoPlist": { "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true } },
