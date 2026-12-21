@@ -7,6 +7,7 @@ import { Text } from '../components/Text';
 import { backupStatus } from '../lib/backup';
 import { dayOf } from '../lib/dates';
 import { SITE_URL } from '../lib/site';
+import { openOverlaps } from '../lib/sync/overlaps';
 import { syncView } from '../lib/syncStatus';
 import { useLib, useStore } from '../lib/store';
 import { benchmarkOf } from '../lib/trends';
@@ -22,7 +23,8 @@ export default function Settings() {
   const mark = benchmarkOf(lib);
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
   const readingLine = `${lib.settings.lap_pages} pages a lap${mark.books ? '' : ', no benchmark'}`;
-  const dataLine = cloud ? syncView({ cloud, report: sync, syncedAt }).title : backup.remind ? 'Backup due' : 'Export and import';
+  const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok).length;
+  const dataLine = twice ? 'Same pages logged twice' : cloud ? syncView({ cloud, report: sync, syncedAt }).title : backup.remind ? 'Backup due' : 'Export and import';
 
   return (
     <Screen>
@@ -37,13 +39,20 @@ export default function Settings() {
         </Row>
         <Row onPress={() => router.push('/settings-data')} label="Your data" chevron>
           <Text>Your data</Text>
-          <Text variant="caption" color={backup.remind && !cloud ? 'accent' : 'dim'}>
+          <Text variant="caption" color={twice || (backup.remind && !cloud) ? 'accent' : 'dim'}>
             {dataLine}
           </Text>
         </Row>
       </View>
 
-      <Section title="About" note="No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library.">
+      <Section
+        title="About"
+        note={
+          cloud
+            ? 'No account, no server, no analytics. Your library goes only to your own private iCloud, which no one else can read, and book lookups go to Open Library.'
+            : 'No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library.'
+        }
+      >
         <View>
           <Row onPress={() => openBrowserAsync(`${SITE_URL}/privacy`)} label="Privacy policy, opens in the browser" chevron>
             <Text>Privacy policy</Text>
