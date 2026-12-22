@@ -2,9 +2,9 @@
 // now, the next book in a series you are reading, more by authors you like, and books like ones you read.
 // Searching, or arriving from a book page for its author or subject, shows a list instead.
 import { FlashList } from '@shopify/flash-list';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { Cover } from '../components/Cover';
@@ -23,6 +23,7 @@ import { hideRec, unhideAll } from '../lib/db/write';
 import { browse, forYou, popularNow, search, shelfSignature, type PickSection, type Shown, type Sort } from '../lib/discover';
 import { haptic } from '../lib/haptics';
 import { catalog } from '../lib/library';
+import { takeScanned } from '../lib/scanned';
 import { act, useLib, useStore } from '../lib/store';
 import { radius, space, useColors } from '../theme';
 
@@ -53,6 +54,17 @@ export default function Discover() {
     else return;
     router.setParams({ author: undefined, subject: undefined, name: undefined });
   }, [params.author, params.subject, params.name, router]);
+
+  // Back from the scanner: look the ISBN up like a typed one.
+  useFocusEffect(
+    useCallback(() => {
+      const isbn = takeScanned();
+      if (isbn) {
+        setText(isbn);
+        setMode({ kind: 'search', q: isbn });
+      }
+    }, []),
+  );
 
   const load = (n: number) => {
     const now = useStore.getState().lib;
@@ -135,7 +147,12 @@ export default function Discover() {
         returnKeyType="search"
         autoCorrect={false}
         style={{ borderRadius: radius.action }}
-        trailing={<IconButton icon="search" label="Search" filled onPress={submit} />}
+        trailing={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            {Platform.OS !== 'web' ? <IconButton icon="barcode" label="Scan a barcode" onPress={() => router.push('/scan')} /> : null}
+            <IconButton icon="search" label="Search" filled onPress={submit} />
+          </View>
+        }
       />
       {mode.kind !== 'shelves' ? (
         <>

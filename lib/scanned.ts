@@ -1,4 +1,4 @@
-// Hands a scanned ISBN back to the Add sheet that opened the scanner.
+// Hands a scanned ISBN back to the screen that opened the scanner (the Add sheet or Discover).
 let pending: string | null = null;
 export const putScanned = (isbn: string) => {
   pending = isbn;
