@@ -79,7 +79,7 @@ HONEST NUMBERS
 NightTurn does not make up statistics. When there is too little to go on, it says what it needs instead of guessing.
 
 YOURS ALONE
-There is no account, no server, no analytics and no advertising. Your library is stored on your iPhone and works without a connection. If you use iCloud, it also syncs through your own private iCloud, which nobody else can read. Searching for books, suggestions and new covers use Open Library. Export everything whenever you like: a full backup, spreadsheets of your sessions and books, and your notes as a text file.
+There is no account, no server, no analytics and no advertising. Your library is stored on your iPhone and works without a connection. If you use iCloud, it also syncs through your own private iCloud, which nobody else can read. Searching for books, suggestions and new covers use Open Library and Google Books. Export everything whenever you like: a full backup, spreadsheets of your sessions and books, and your notes as a text file.
 ```
 
 ## Keywords
@@ -195,7 +195,7 @@ themes, which makes it 9+.
 | SKU | `nightturn` |
 | Version | `1.0.0` (build number is managed by EAS) |
 | What's New | not asked for a first version |
-| Content rights | "Yes", it shows third-party content (Open Library book details and publishers' cover art). You must confirm you have the right to; Apple can object to publishers' cover art in screenshots, so consider screenshots with plain cloth covers. |
+| Content rights | "Yes", it shows third-party content (Open Library and Google Books details and publishers' cover art). You must confirm you have the right to; Apple can object to publishers' cover art in screenshots, so consider screenshots with plain cloth covers. |
 | Export compliance | already answered in the build (`usesNonExemptEncryption: false`) |
 | Advertising identifier | not used |
 | Accessibility labels | leave unclaimed until you have tested VoiceOver and large text on a phone |

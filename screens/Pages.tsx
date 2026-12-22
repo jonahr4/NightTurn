@@ -137,10 +137,10 @@ function Form({ book }: { book: Book }) {
             {lookup.message}
           </Text>
         ) : null}
-        {lookup.state === 'none' ? <Text color="dim">Open Library doesn't know that ISBN. Pick from the editions below, or type the count above.</Text> : null}
+        {lookup.state === 'none' ? <Text color="dim">Neither Open Library nor Google Books knows that ISBN. Pick from the editions below, or type the count above.</Text> : null}
         {lookup.state === 'found' ? (
           <View style={{ gap: 4 }}>
-            <Text variant="caption">{lookup.edition.pages ? 'Tap it to use its page count and cover.' : "Open Library doesn't list this edition's page count. Tap it for its cover, then type the count above."}</Text>
+            <Text variant="caption">{lookup.edition.pages ? 'Tap it to use its page count and cover.' : "Neither Open Library nor Google Books lists this edition's page count. Tap it for its cover, then type the count above."}</Text>
             <Editions list={[lookup.edition]} picked={book.meta?.edition} onPick={(e) => use(lookup.work, e)} />
           </View>
         ) : null}

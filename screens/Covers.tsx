@@ -1,5 +1,6 @@
 // Change a book's cover to one of its official published covers. Never an upload.
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '../components/controls';
 import { CoverChoice } from '../components/CoverChoice';
@@ -28,6 +29,9 @@ function Picker({ book }: { book: Book }) {
   const router = useRouter();
   const work = book.meta?.work;
   const covers = useAsync(work ? () => catalog.covers(work) : null, work ?? '');
+  // Covers that turn out not to exist when they load (a dead link, Google's stand-in) leave the grid.
+  const [gone, setGone] = useState<string[]>([]);
+  const shown = (covers.data ?? []).filter((o) => !gone.includes(o.cover));
 
   return (
     <Sheet title="Change cover" subtitle={book.title}>
@@ -40,26 +44,26 @@ function Picker({ book }: { book: Book }) {
         <Loading label="Looking up covers" />
       ) : covers.error ? (
         <Problem message={covers.error} onRetry={covers.reload} />
-      ) : !covers.data?.length ? (
-        <Text color="dim">Open Library lists no official covers for this book.</Text>
+      ) : !shown.length ? (
+        <Text color="dim">Open Library and Google Books list no covers for this book.</Text>
       ) : (
         <>
-          <Text color="dim">Official covers of this book from Open Library. Choosing one changes only the cover, not your pages or progress.</Text>
+          <Text color="dim">Published covers of this book's editions, from Open Library and Google Books. Choosing one changes only the cover, not your pages or progress.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-            {covers.data.map((o) => {
-              const now = book.cover === `ol:${o.id}`;
+            {shown.map((o) => {
+              const now = book.cover === o.cover;
               return (
                 <Press
-                  key={o.id}
+                  key={o.cover}
                   onPress={() => {
-                    useOfficialCover(book.id, o.id);
+                    useOfficialCover(book.id, o.cover);
                     haptic.tap();
                     close();
                   }}
                   accessibilityLabel={`${now ? 'Current cover' : 'Cover'}${o.label ? `: ${o.label}` : ''}`}
                   style={{ width: 100, gap: space.xs, alignItems: 'center', justifyContent: 'flex-start', minHeight: 0, minWidth: 0 }}
                 >
-                  <CoverChoice book={{ title: book.title, cover: `ol:${o.id}` }} current={now} />
+                  <CoverChoice book={{ title: book.title, cover: o.cover }} current={now} onMissing={() => setGone((g) => [...g, o.cover])} />
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     {now ? <Icon name="check" size={12} color={c.accent} /> : null}
                     <Text variant="caption" numberOfLines={2} style={{ textAlign: 'center' }}>
