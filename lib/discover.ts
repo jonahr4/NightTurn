@@ -58,7 +58,10 @@ export async function search(catalog: Catalog, lib: Library, text: string, page 
     const hit = await catalog.byIsbn(digits.toUpperCase());
     return hit ? shelve([hit], lib) : [];
   }
-  return shelve(relevant(await catalog.query({ q, page: String(page) }), q), lib);
+  const found = relevant(await catalog.query({ q, page: String(page) }), q);
+  // English books only, unless the search finds nothing else (someone looking for a title in another language).
+  const inEnglish = found.filter(english);
+  return shelve(inEnglish.length ? inEnglish : found, lib);
 }
 
 export async function browse(catalog: Catalog, lib: Library, { subject, author, sort = 'popular', page = 1 }: { subject?: string; author?: string; sort?: Sort; page?: number }): Promise<Shown[]> {

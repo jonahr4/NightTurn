@@ -14,8 +14,31 @@ export const googleKey = () => process.env.EXPO_PUBLIC_GOOGLE_BOOKS_KEY || '';
  */
 export const googleCoverUrl = (isbn: string) => `https://books.google.com/books/content?vid=ISBN${isbn}&printsec=frontcover&img=1&zoom=1&fife=w400-h600`;
 
-/** Google's stand-in for a missing cover, recognised by its size once loaded. */
+/**
+ * Google's stand-ins for a missing cover, recognised by their size once loaded. There are two: a PNG
+ * "image not available" (128x170) and a grey JPEG with striped bars (128x184). Real covers come back 300 or more wide.
+ */
 export const isGooglePlaceholder = (width: number, height: number) => width > 0 && width < 200 && height < 200;
+
+/** Width and height from the first bytes of a PNG or JPEG, or null when they can't be read. */
+export function imageSize(b: Uint8Array): { width: number; height: number } | null {
+  if (b.length >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+    return { width: (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19], height: (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23] };
+  }
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) return null;
+    const marker = b[i + 1];
+    const len = (b[i + 2] << 8) | b[i + 3];
+    // Start-of-frame markers carry the size (C0-CF, except DHT C4, JPG C8 and DAC CC).
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { height: (b[i + 5] << 8) | b[i + 6], width: (b[i + 7] << 8) | b[i + 8] };
+    }
+    i += 2 + len;
+  }
+  return null;
+}
 
 /** One printing as Google lists it. */
 export type Volume = {

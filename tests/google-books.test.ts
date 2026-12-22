@@ -10,7 +10,20 @@ const memory = (): CatalogCache & { keys: () => string[] } => {
 };
 
 type Answer = unknown | { status: number } | { image: string };
-/** A fetch that answers by URL. `{ image: type }` answers a HEAD for a cover with that content type. */
+
+/** The first bytes of a PNG of this size. */
+const pngBytes = (w: number, h: number) => {
+  const b = new Uint8Array(24);
+  b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  b.set([w >>> 24, (w >> 16) & 255, (w >> 8) & 255, w & 255, h >>> 24, (h >> 16) & 255, (h >> 8) & 255, h & 255], 16);
+  return b;
+};
+/** The first bytes of a JPEG of this size: an APP0 segment, then the frame header. */
+const jpegBytes = (w: number, h: number) => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 17, 8, h >> 8, h & 255, w >> 8, w & 255, 3, 0, 0]);
+/** What Google's cover endpoint sends: a real cover, its PNG stand-in, or its grey JPEG stand-in. */
+const IMAGES: Record<string, Uint8Array> = { 'image/jpeg': jpegBytes(300, 466), 'image/png': pngBytes(128, 170), 'image/grey': jpegBytes(128, 184) };
+
+/** A fetch that answers by URL. `{ image: kind }` answers a cover request with that kind of image. */
 function server(routes: [RegExp, Answer][]) {
   const seen: string[] = [];
   const fetcher = (async (url: string) => {
@@ -19,7 +32,7 @@ function server(routes: [RegExp, Answer][]) {
     if (!hit) return new Response('', { status: 404 });
     const body = hit[1] as any;
     if (body && typeof body === 'object' && 'status' in body) return new Response('', { status: body.status });
-    if (body && typeof body === 'object' && 'image' in body) return new Response('', { headers: { 'content-type': body.image } });
+    if (body && typeof body === 'object' && 'image' in body) return new Response(IMAGES[body.image] as any, { headers: { 'content-type': body.image === 'image/png' ? 'image/png' : 'image/jpeg' } });
     return new Response(JSON.stringify(body));
   }) as unknown as typeof fetch;
   return { fetcher, seen };
@@ -96,7 +109,7 @@ describe('a scanned ISBN finds that exact printing', () => {
       [/googleapis.*isbn%3A9780345539793/, { items: [item('g1', '9780345539793')] }],
     ]);
     const c = (await createCatalog({ cache: memory(), fetcher }).byIsbn('9780345539793'))!;
-    expect(c).toMatchObject({ work: 'OL1W', edition: 'OL9M', isbn: '9780345539793', pages: 382, publisher: 'Del Rey', coverId: null, cover: 'gb:9780345539793' });
+    expect(c).toMatchObject({ work: 'OL1W', edition: 'OL9M', isbn: '9780345539793', pages: 382, publisher: 'Del Rey', coverId: 7, cover: 'gb:9780345539793' });
     expect(coverRef(c)).toBe('gb:9780345539793');
     expect(c.ratings!.map((r) => r.source)).toEqual(['Google Books', 'Open Library']);
   });
@@ -108,7 +121,7 @@ describe('a scanned ISBN finds that exact printing', () => {
       [/googleapis/, { status: 429 }],
     ];
     const jpeg = server([...routes, [/books\.google\.com\/books\/content/, { image: 'image/jpeg' }]]);
-    expect(await createCatalog({ cache: memory(), fetcher: jpeg.fetcher }).byIsbn('9780345539793')).toMatchObject({ cover: 'gb:9780345539793', coverId: null });
+    expect(await createCatalog({ cache: memory(), fetcher: jpeg.fetcher }).byIsbn('9780345539793')).toMatchObject({ cover: 'gb:9780345539793', coverId: 7 });
     const png = server([...routes, [/books\.google\.com\/books\/content/, { image: 'image/png' }]]);
     expect(await createCatalog({ cache: memory(), fetcher: png.fetcher }).byIsbn('9780345539793')).toMatchObject({ cover: '', coverId: 7 });
   });

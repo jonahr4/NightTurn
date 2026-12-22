@@ -3,7 +3,8 @@
 // when Open Library has none, and a second, labelled set of reader ratings.
 // Answers are cached and a stale copy is served when the network is down.
 import { bookKey, splitSeries } from './csv';
-import { GOOGLE_API, googleCoverUrl, googleKey, rankRatings, starCounts, toVolume, toVolumes, volumesUrl, type SourceRating, type Volume } from './google';
+import { englishPart } from './english';
+import { GOOGLE_API, googleCoverUrl, googleKey, imageSize, isGooglePlaceholder, rankRatings, starCounts, toVolume, toVolumes, volumesUrl, type SourceRating, type Volume } from './google';
 import type { Series } from './types';
 
 const HOUR = 36e5;
@@ -64,6 +65,17 @@ export type Edition = {
 
 /** The stored form of what a card or edition shows as its cover: '' when there is none. */
 export const coverRef = (x: { cover?: string; coverId: number | null }) => x.cover || (x.coverId ? `ol:${x.coverId}` : '');
+
+/**
+ * What to show as a cover, best first. A printing with an ISBN shows the publisher's image from Google (sharper, and
+ * never a photo of someone's copy with a price sticker), with Open Library's image of it as the fallback for when
+ * Google has none. Display only: books store one cover (coverRef).
+ */
+export function shownCover(x: { cover?: string; coverId: number | null; isbn?: string }): { cover: string; fallback: string } {
+  const ol = x.coverId ? `ol:${x.coverId}` : '';
+  const cover = x.cover || (x.isbn ? `gb:${x.isbn}` : '') || ol;
+  return { cover, fallback: cover === ol ? '' : ol };
+}
 
 /** Google-only works and editions carry this prefix in place of an Open Library key. */
 export const GB = 'gb_';
@@ -220,25 +232,27 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
   }
 
   /**
-   * Whether Google has a real cover for this ISBN. A missing cover comes back as a small PNG, a real one as a JPEG.
-   * null when it can't be told (offline, or the browser preview, where Google doesn't allow the check).
+   * Whether Google has a real cover for this ISBN. A missing cover comes back as one of Google's small stand-ins
+   * (a PNG, or a grey JPEG), so the image's size decides, not its type. null when it can't be told (offline, or the
+   * browser preview, where Google doesn't allow the check).
    */
   async function googleHasCover(isbn: string): Promise<boolean | null> {
-    const url = `gb-cover:${isbn}`;
+    const url = `gb-cover2:${isbn}`;
     const old = cache.get(url);
     if (old && now() - old.at < 720 * HOUR) return old.body === '1';
     try {
-      const type = await slot(async () => {
+      const size = await slot(async () => {
         const stop = new AbortController();
         const timer = setTimeout(() => stop.abort(), 10000);
         try {
-          const res = await fetcher(googleCoverUrl(isbn), { method: 'HEAD', headers: { 'User-Agent': AGENT }, signal: stop.signal });
-          return res.ok ? res.headers.get('content-type') || '' : 'missing';
+          const res = await fetcher(googleCoverUrl(isbn), { headers: { 'User-Agent': AGENT }, signal: stop.signal });
+          return res.ok ? imageSize(new Uint8Array(await res.arrayBuffer())) : { width: 0, height: 0 };
         } finally {
           clearTimeout(timer);
         }
       });
-      const has = /jpe?g/i.test(type);
+      if (!size) return null;
+      const has = size.width > 0 && !isGooglePlaceholder(size.width, size.height);
       cache.set(url, has ? '1' : '0', now());
       return has;
     } catch {
@@ -252,6 +266,11 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     const has = vol?.hasCover || (await googleHasCover(isbn));
     // Unknown (browser preview, offline) counts as a yes: the cover view hides Google's stand-in if that is what loads.
     return has !== false ? `gb:${isbn}` : '';
+  }
+
+  /** Google's publisher image of a printing Open Library already has a picture of: only when Google surely has one. */
+  async function publisherCover(isbn: string): Promise<string> {
+    return isbn && (await googleHasCover(isbn)) === true ? `gb:${isbn}` : '';
   }
 
   /** The Open Library work a Google printing belongs to, matched strictly on title and author. */
@@ -286,7 +305,8 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     const vol = c.isbn ? await volumeByIsbn(c.isbn) : null;
     const rating = ratings?.summary?.average || c.rating || 0;
     const count = ratings?.summary?.count || c.ratings_count || 0;
-    const description = tidy(typeof info?.description === 'string' ? info.description : info?.description?.value) || tidy(vol?.description);
+    // Open Library sometimes files a translation's blurb under the work: only English is shown.
+    const description = tidy(englishPart(typeof info?.description === 'string' ? info.description : info?.description?.value)) || tidy(englishPart(vol?.description || ''));
     return {
       ...c,
       description,
@@ -335,9 +355,10 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
       ? vols.filter((v) => v.isbn && v.english && !isbns.has(v.isbn) && (v.hasCover || v.pages) && sameBook({ title: v.title, author: v.authors.join(', ') }, c)).map(googleEdition)
       : [];
     const all = [...filled, ...extra];
-    // Untagged editions are often translations: show them only when tagged English ones are scarce.
-    const english = all.filter((e) => e.languages.includes('eng'));
-    return (english.length >= 3 ? english : all.filter((e) => !e.languages.length || e.languages.includes('eng')))
+    // Untagged editions are often translations: one is kept only when its title is the English title.
+    const englishTitle = c ? plain(c.title) : '';
+    const inEnglish = all.filter((e) => e.languages.includes('eng') || (!e.languages.length && (!englishTitle || plain(e.title || c!.title).startsWith(englishTitle))));
+    return inEnglish
       .sort((a, b) => score(b) - score(a) || String(b.year).localeCompare(String(a.year)))
       .slice(0, 40);
   }
@@ -367,7 +388,8 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
       if (failed) throw failed;
       return null;
     }
-    const cover = ed?.coverId ? '' : await exactCover(isbn, vol);
+    // The publisher's image of this printing when Google has one; Open Library's (often a photo of a used copy) when not.
+    const cover = ed?.coverId ? await publisherCover(isbn) : await exactCover(isbn, vol);
     const ratings = rankRatings([c.rating ? { source: 'Open Library', average: c.rating, count: c.ratings_count, url: `${OL}/works/${c.work}` } : null, googleRating(vol), ...(c.ratings ?? [])]);
     const exact: Edition | undefined = ed
       ? { ...ed, isbn, pages: ed.pages || vol?.pages || 0, ...(cover ? { cover } : {}) }
@@ -379,11 +401,11 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
       isbn,
       edition: exact?.key || c.edition,
       pages: exact?.pages || c.pages,
-      // Another printing's cover only when this one has none anywhere.
-      coverId: ed?.coverId || (cover ? null : c.coverId),
+      // The printing's own picture, else the work's: shown only when Google turns out to have no cover of this printing.
+      coverId: ed?.coverId || c.coverId,
       cover: cover || (c.coverId ? '' : c.cover || ''),
       publisher: exact?.publisher || '',
-      description: c.description || tidy(vol?.description),
+      description: c.description || tidy(englishPart(vol?.description || '')),
       ratings,
       ...(exact ? { exact } : {}),
     };
@@ -428,7 +450,17 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
   /** What people are reading on Open Library this week: its public trending list. Refreshed every few hours. */
   async function trending(limit = 30): Promise<Card[]> {
     const data = await json(`${OL}/trending/weekly.json?limit=${limit}`, 6 * HOUR);
-    return (data?.works || []).map(toCard).filter(Boolean) as Card[];
+    const list = (data?.works || []).map(toCard).filter(Boolean) as Card[];
+    if (!list.length) return list;
+    // The trending list names no ISBNs. One search for the same works brings each one's English printing and its
+    // ISBN, so the shelf can show the publisher's cover.
+    const q = `key:(${list.map((c) => `"/works/${c.work}"`).join(' OR ')})`;
+    const found = await query({ q, limit: String(list.length) }, 6 * HOUR).catch(() => [] as Card[]);
+    const byWork = new Map(found.map((c) => [c.work, c]));
+    return list.map((c) => {
+      const f = byWork.get(c.work);
+      return f ? { ...c, isbn: f.isbn, edition: f.edition || c.edition, coverId: f.coverId || c.coverId } : c;
+    });
   }
 
   return { query, detail, editions, byIsbn, editionByIsbn, covers, trending, volumeByIsbn };

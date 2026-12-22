@@ -15,7 +15,7 @@ const gbFile = (isbn: string) => new File(folder(), `gb-${isbn}.jpg`);
 /** Google answers a missing cover with a small PNG stand-in: anything this small is not a cover. */
 const TOO_SMALL = 3000;
 
-export function coverSource(cover: string): ImageSource | number | null {
+export function coverSource(cover: string, large = false): ImageSource | number | null {
   if (cover.startsWith('file:')) {
     const f = new File(folder(), cover.slice(5));
     return f.exists ? { uri: f.uri } : null;
@@ -29,7 +29,7 @@ export function coverSource(cover: string): ImageSource | number | null {
   const id = cover.slice(3);
   const kept = olFile(id);
   if (kept.exists) return { uri: kept.uri };
-  return seedCovers()[id] ?? { uri: coverUrl(id) };
+  return seedCovers()[id] ?? { uri: coverUrl(id, large ? 'L' : 'M') };
 }
 
 const fetching = new Set<string>();

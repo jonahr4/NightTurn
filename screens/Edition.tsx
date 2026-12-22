@@ -9,7 +9,7 @@ import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
 import { useClose } from '../hooks';
 import { useAsync } from '../hooks/useAsync';
-import { coverRef, type Card, type Edition } from '../lib/catalog';
+import { shownCover, type Card, type Edition } from '../lib/catalog';
 import { cardOf } from '../lib/editions';
 import { updateBook } from '../lib/db/write';
 import { search } from '../lib/discover';
@@ -72,7 +72,7 @@ function Picker({ book }: { book: Book }) {
         <>
           <Text color="dim">Which book is it?</Text>
           {results.data.slice(0, 8).map((c) => (
-            <Row key={c.work} onPress={() => { setMatched(c); setSearching(false); }} label={`${c.title} by ${c.author}`} leading={<Cover book={{ title: c.title, cover: coverRef(c) }} />} chevron>
+            <Row key={c.work} onPress={() => { setMatched(c); setSearching(false); }} label={`${c.title} by ${c.author}`} leading={<Cover book={{ title: c.title, ...shownCover(c) }} />} chevron>
               <Text variant="heading">{c.title}</Text>
               <Text variant="caption">{[c.author, c.year || ''].filter(Boolean).join(', ')}</Text>
             </Row>

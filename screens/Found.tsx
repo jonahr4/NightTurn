@@ -11,7 +11,7 @@ import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
 import { useAsync } from '../hooks/useAsync';
 import { cards } from '../lib/cards';
-import { coverRef, type Card, type Edition } from '../lib/catalog';
+import { coverRef, shownCover, type Card, type Edition } from '../lib/catalog';
 import { rankRatings } from '../lib/google';
 import { ownedBook } from '../lib/discover';
 import { addFromCatalog, catalog } from '../lib/library';
@@ -32,7 +32,7 @@ export default function Found() {
         isbn: seen.isbn || full.data?.isbn || '',
         edition: seen.edition || full.data?.edition || '',
         publisher: seen.publisher || full.data?.publisher,
-        coverId: seen.cover ? null : seen.coverId || full.data?.coverId || null,
+        coverId: seen.coverId || full.data?.coverId || null,
         cover: seen.cover || full.data?.cover,
         ratings: rankRatings([...(seen.ratings ?? []), ...(full.data?.ratings ?? [])]),
         exact: seen.exact,
@@ -71,7 +71,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   return (
     <Sheet title={card.title} subtitle={card.author} footer={picked && picked.key !== card.exact?.key && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
       <View style={{ flexDirection: 'row', gap: space.lg }}>
-        <Cover book={{ title: card.title, cover: (shown && coverRef(shown)) || coverRef(card) }} size="xl" />
+        <Cover book={{ title: card.title, ...shownCover(shown && coverRef(shown) ? { ...shown, coverId: shown.coverId || card.coverId } : card) }} size="xl" />
         <View style={{ flex: 1, gap: space.sm }}>
           {card.series ? (
             <Text variant="label" color="accent">

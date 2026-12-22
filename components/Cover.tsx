@@ -11,15 +11,18 @@ const SIZES = { s: [40, 60], m: [52, 78], l: [92, 138], xl: [128, 192] } as cons
 
 /**
  * A book's cover, or a plain clothbound stand-in with its title. A cover that fails to load, or turns out to be
- * Google's "image not available" picture, shows the stand-in and tells onMissing.
+ * Google's "image not available" picture, gives way to the fallback (Open Library's image of the same printing);
+ * with neither, the stand-in shows and onMissing is told.
  */
-export function Cover({ book, size = 'm', width: w, onMissing }: { book: { title: string; cover: string }; size?: keyof typeof SIZES; width?: number; onMissing?: () => void }) {
+export function Cover({ book, size = 'm', width: w, onMissing }: { book: { title: string; cover: string; fallback?: string }; size?: keyof typeof SIZES; width?: number; onMissing?: () => void }) {
   const [width, height] = w ? [w, coverHeight(w)] : SIZES[size];
-  const [missing, setMissing] = useState('');
-  const source = missing === book.cover ? null : coverSource(book.cover);
+  const [missing, setMissing] = useState<string[]>([]);
+  const current = [book.cover, book.fallback || ''].find((x) => x && !missing.includes(x)) || '';
+  // Open Library's medium images are 180 wide: blurry on a big cover, so those ask for the large one.
+  const source = current ? coverSource(current, width > 60) : null;
   const lost = () => {
-    setMissing(book.cover);
-    onMissing?.();
+    setMissing((m) => [...m, current]);
+    if (!book.fallback || current === book.fallback) onMissing?.();
   };
   const color = cloth[book.title.length % cloth.length];
   return (
@@ -40,9 +43,9 @@ export function Cover({ book, size = 'm', width: w, onMissing }: { book: { title
           style={{ width, height }}
           contentFit="cover"
           transition={120}
-          recyclingKey={book.cover}
+          recyclingKey={current}
           onError={lost}
-          onLoad={book.cover.startsWith('gb:') ? (e) => isGooglePlaceholder(e.source.width, e.source.height) && lost() : undefined}
+          onLoad={current.startsWith('gb:') ? (e) => isGooglePlaceholder(e.source.width, e.source.height) && lost() : undefined}
         />
       ) : null}
     </View>
