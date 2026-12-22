@@ -96,12 +96,13 @@ export function stopSuggestions(l: Live, totalPages: number, now: number) {
   const lapped = currentPage(l);
   const target = lapTarget(l, totalPages);
   const out: { page: number; label: string }[] = [];
-  if (l.splits.length) out.push({ page: lapped, label: 'at the last lap' });
+  if (l.splits.length) out.push({ page: lapped, label: 'Where your last lap ended' });
   if (target) {
     const next = lapped + target;
-    out.push({ page: next, label: 'finished this lap' });
     const guess = l.par ? Math.min(next, lapped + Math.round(lapMs(l, now) / 1000 / l.par)) : 0;
-    if (guess > lapped && guess < next) out.push({ page: guess, label: 'about, by your pace' });
+    if (guess > lapped && guess < next) out.push({ page: guess, label: 'About here, going by your pace' });
+    out.push({ page: next, label: 'The end of this lap' });
   }
-  return out;
+  // In page order, so the list reads like the book.
+  return out.sort((a, b) => a.page - b.page);
 }

@@ -67,7 +67,7 @@ buttons and segmented controls capped at 1.4.
 ## Space, shape, surface
 
 - 4pt grid: 4, 8, 12, 16, 24, 32, 48. Screen side padding 20.
-- Radius by role: control 12, panel 16, primary action 20, cover 4, spine 2.
+- Radius by role: controls, panels, menus and primary actions 20 (the round corner of Discover's search field), cover 4, spine 2.
 - Cards are rare. Sections are separated by space and a hairline. A filled surface means
   "this is one tappable object" (current book, live timer bar).
 - No shadows except the book cover (one elevation token). No gradients, except the short fade under the pinned top bar into the page colour. No blur.

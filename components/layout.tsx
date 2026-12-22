@@ -42,18 +42,22 @@ export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close',
   return (
     <View style={{ flex: 1, backgroundColor: c.surface, paddingBottom: keyboard }}>
       {hero ? (
-        <View style={[styles.column, { paddingHorizontal: space.side, paddingTop: space.xl, alignItems: 'flex-end' }]}>
+        <View style={[styles.column, { paddingHorizontal: space.side, paddingTop: space.lg, alignItems: 'flex-end' }]}>
           <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
       ) : (
+        // The close button has the top row to itself; the title starts below it, so a long title
+        // never runs up beside the button.
         <View style={[styles.sheetHead, styles.column]}>
-          <View style={{ flex: 1 }}>
+          <View style={{ alignItems: 'flex-end' }}>
+            <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          </View>
+          <View style={{ gap: 2 }}>
             <Text variant="title" accessibilityRole="header">
               {title}
             </Text>
             {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
           </View>
-          <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
       )}
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, styles.column]}>
@@ -172,6 +176,6 @@ export function Panel({ children, style }: ViewProps) {
 
 const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
-  sheetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.md },
+  sheetHead: { gap: space.xs, paddingHorizontal: space.side, paddingTop: space.lg, paddingBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: space.sm },
 });

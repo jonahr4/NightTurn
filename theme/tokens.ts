@@ -18,7 +18,8 @@ export const cloth = ['#5C2E2A', '#2F4638', '#2C3A55', '#5A4423', '#43304F', '#2
 export const clothInk = '#F6F0E2';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48, side: 20 } as const;
-export const radius = { cover: 4, spine: 2, control: 12, panel: 16, action: 20 } as const;
+// Boxes are round, like Discover's search field: controls, panels and actions share one 20 point corner.
+export const radius = { cover: 4, spine: 2, control: 20, panel: 20, action: 20, menu: 20 } as const;
 export const TARGET = 44;
 
 export const serif = Platform.select({ ios: 'ui-serif', android: 'serif', default: 'ui-serif, "New York", "Iowan Old Style", Georgia, serif' });

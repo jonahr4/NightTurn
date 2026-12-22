@@ -6,7 +6,7 @@ import { Platform, View } from 'react-native';
 import { fromWheel, toWheel } from '../lib/duration';
 import { clock, duration } from '../lib/format';
 import { haptic } from '../lib/haptics';
-import { space, TARGET, useColors, useLight } from '../theme';
+import { radius, space, TARGET, useColors, useLight } from '../theme';
 import { Button } from './controls';
 import { DurationText, type DurationProps } from './DurationText';
 import { Press } from './Press';
@@ -31,7 +31,7 @@ export function DurationField(props: DurationProps) {
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TARGET, gap: space.md }}
       >
         <Text variant="label">{label}</Text>
-        <View style={{ backgroundColor: c.raised, borderRadius: 8, paddingHorizontal: space.md, paddingVertical: space.xs }}>
+        <View style={{ backgroundColor: c.raised, borderRadius: radius.control, paddingHorizontal: space.md, paddingVertical: space.xs }}>
           <Text variant="heading" color={open ? 'accent' : seconds ? 'ink' : 'dim'}>
             {seconds ? clock(seconds) : placeholder}
           </Text>

@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Columns } from '../components/charts';
-import { MenuPicker } from '../components/OptionList';
+import { MenuPicker } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { Icon } from '../components/Icon';
 import { Figures, Panel, Screen, Section } from '../components/layout';
@@ -57,7 +57,6 @@ export default function Year() {
   const router = useRouter();
   const c = useColors();
   const [year, setYear] = useState(params.year);
-  const [yearMenu, setYearMenu] = useState(false);
   const all = years(lib);
   const y = yearReview(lib, year);
   const story = yearStory(y);
@@ -76,7 +75,7 @@ export default function Year() {
   return (
     <Screen>
       <Stack.Screen options={{ title: `${year} in review` }} />
-      {all.length > 1 ? <MenuPicker first label="Year" options={all.map((a) => [a, a])} value={year} onChange={setYear} open={yearMenu} onToggle={() => setYearMenu(!yearMenu)} /> : null}
+      {all.length > 1 ? <MenuPicker label="Year" options={all.map((a) => [a, a])} value={year} onChange={setYear} /> : null}
 
       <View style={{ gap: 2 }}>
         <Text variant="display" color="accent">

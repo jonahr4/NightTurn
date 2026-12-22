@@ -52,7 +52,7 @@ export function Reach({ m, delay = 0, size = 84 }: { m: Milestone; delay?: numbe
         onPressIn={tilt.onPressIn}
         onPressOut={tilt.onPressOut}
         scale={0.95}
-        style={{ alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs, minHeight: 0 }}
+        style={{ alignItems: 'center', justifyContent: 'flex-start', gap: space.xs, paddingHorizontal: space.xs, minHeight: 0 }}
       >
         <Animated.View style={tilt.style}>
           <BadgePage kind={face.kind} value={face.value} unit={face.unit} pct={pct} earned={false} book={book} size={size} delay={delay} />
@@ -71,7 +71,7 @@ export function Reach({ m, delay = 0, size = 84 }: { m: Milestone; delay?: numbe
 /** Three across, the nearest first, each the same width as the earned badges below. */
 export function ReachGrid({ list }: { list: Milestone[] }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', rowGap: space.lg }}>
       {list.map((m, i) => (
         <Reach key={m.id} m={m} delay={Math.min(i, 9) * 45} />
       ))}

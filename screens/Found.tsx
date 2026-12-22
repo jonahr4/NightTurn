@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '../components/controls';
-import { TagLinks } from '../components/OptionList';
+import { TagLinks } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { Editions } from '../components/Editions';
 import { AddButton, readerRating, useTimeToRead } from '../components/FoundRow';

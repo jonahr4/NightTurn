@@ -4,7 +4,7 @@ import { parsePage, percentOf } from '../lib/format';
 import type { Book } from '../lib/types';
 import { space } from '../theme';
 import { Field, Segments } from './controls';
-import { MenuPicker } from './OptionList';
+import { MenuPicker } from './Menu';
 import { Text } from './Text';
 
 export type PageValue = { text: string; unit: 'page' | 'percent' };
@@ -56,7 +56,6 @@ export function readWhole(text: string, label: string): number {
 export function BookPicker({ books, value, onChange }: { books: Book[]; value: string; onChange: (id: string) => void }) {
   // The chosen book leads the list.
   const [first] = useState(value);
-  const [open, setOpen] = useState(false);
   const ordered = [...books].sort((a, b) => Number(b.id === first) - Number(a.id === first));
-  return <MenuPicker first label="Book" options={ordered.map((b) => [b.id, b.title])} value={value} onChange={onChange} open={open} onToggle={() => setOpen(!open)} />;
+  return <MenuPicker label="Book" options={ordered.map((b) => [b.id, b.title])} value={value} onChange={onChange} />;
 }

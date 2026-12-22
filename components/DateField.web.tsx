@@ -1,7 +1,7 @@
 // Browser preview only.
 import { createElement } from 'react';
 import { View } from 'react-native';
-import { space, TARGET, useColors } from '../theme';
+import { radius, space, TARGET, useColors } from '../theme';
 import { Text } from './Text';
 
 export function DateField({ label, value, onChange, min, max }: { label: string; value: string; onChange: (day: string) => void; min?: string; max?: string }) {
@@ -16,7 +16,7 @@ export function DateField({ label, value, onChange, min, max }: { label: string;
         max,
         'aria-label': label,
         onChange: (e: { target: { value: string } }) => onChange(e.target.value),
-        style: { background: c.raised, color: c.ink, border: 0, borderRadius: 8, padding: 10, font: 'inherit', colorScheme: 'dark' },
+        style: { background: c.raised, color: c.ink, border: 0, borderRadius: radius.control, padding: 10, font: 'inherit', colorScheme: 'dark' },
       })}
     </View>
   );

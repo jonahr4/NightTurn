@@ -9,7 +9,7 @@ import type { Earned } from '../lib/trends';
 import { addDays, dayOf, weekdayName } from '../lib/dates';
 import { orderLines, streakLine, type RecapLine } from '../lib/insights';
 import type { Book } from '../lib/types';
-import { space, useColors } from '../theme';
+import { radius, space, useColors } from '../theme';
 import { BadgePage } from './BadgePage';
 import { Icon, type IconName } from './Icon';
 import { Figures, Panel, Section } from './layout';
@@ -77,7 +77,7 @@ export function RecapLines({ lines }: { lines: RecapLine[] }) {
 export function StreakNote({ streak, today }: { streak: Streak; today: string }) {
   const c = useColors();
   return (
-    <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} style={{ gap: space.md, padding: space.lg, borderRadius: 16, backgroundColor: c.raised }} accessible accessibilityLabel={streakLine(streak)}>
+    <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} style={{ gap: space.md, padding: space.lg, borderRadius: radius.panel, backgroundColor: c.raised }} accessible accessibilityLabel={streakLine(streak)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Icon name="moon" size={20} color={c.accent} />
         <Text weight="600" style={{ flex: 1 }}>
@@ -107,9 +107,10 @@ export function NewBadges({ fresh, book }: { fresh: Earned[]; book: Book }) {
   if (!fresh.length) return null;
   return (
     <Section title={fresh.length === 1 ? 'A new badge' : `${fresh.length} new badges`}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.lg }}>
+      {/* Badges line up along their tops; a name that wraps to two lines pushes only its own text down. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-start', columnGap: space.md, rowGap: space.lg }}>
         {fresh.slice(0, 3).map((b, i) => (
-          <Press key={b.id} accessibilityLabel={`New badge: ${b.text}. Opens the badge`} onPress={() => router.push(`/badge/${encodeURIComponent(b.id)}`)} style={{ alignItems: 'center', gap: space.xs, minHeight: 0 }}>
+          <Press key={b.id} accessibilityLabel={`New badge: ${b.text}. Opens the badge`} onPress={() => router.push(`/badge/${encodeURIComponent(b.id)}`)} style={{ width: 104, alignItems: 'center', justifyContent: 'flex-start', gap: space.xs, minHeight: 0 }}>
             <BadgePage kind={b.kind} value={b.value} pct={100} earned book={b.kind === 'finished' ? book : undefined} size={80} delay={250 + i * 220} celebrate={i === 0} />
             <Text variant="caption" center numberOfLines={2} style={{ maxWidth: 104 }}>
               {badgeLabel(b)}

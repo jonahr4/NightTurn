@@ -5,7 +5,7 @@ import { BadgeRow, cellOfEarned, cellOfTile } from '../components/Badges';
 import { bookStatus, seriesText } from '../components/BookRow';
 import { LineChart } from '../components/charts';
 import { Button, Segments, Stars } from '../components/controls';
-import { TagLinks } from '../components/OptionList';
+import { TagLinks } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Empty, Figures, Row, Screen, Section } from '../components/layout';

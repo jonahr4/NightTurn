@@ -11,6 +11,7 @@ const ICONS = {
   pencil: ['pencil', 'edit'],
   restart: ['arrow.counterclockwise', 'restart_alt'],
   down: ['chevron.down', 'keyboard_arrow_down'],
+  updown: ['chevron.up.chevron.down', 'unfold_more'],
   up: ['chevron.up', 'keyboard_arrow_up'],
   chevron: ['chevron.right', 'chevron_right'],
   back: ['chevron.left', 'chevron_left'],

@@ -104,8 +104,12 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
   return (
     <View style={{ flex: 1, backgroundColor: pushed ? c.bg : c.surface }}>
       {pushed ? null : (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xs }}>
-          <View style={{ flex: 1 }}>
+        // The same head as every sheet: Close alone on the top row, the title below it.
+        <View style={{ gap: space.xs, paddingHorizontal: space.side, paddingTop: space.lg, paddingBottom: space.xs }}>
+          <View style={{ alignItems: 'flex-end' }}>
+            <IconButton icon="close" label="Close" filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          </View>
+          <View>
             <Text variant="label" color="accent">
               Goals
             </Text>
@@ -113,7 +117,6 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
               How many books in {year}?
             </Text>
           </View>
-          <IconButton icon="close" label="Close" filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
       )}
 
