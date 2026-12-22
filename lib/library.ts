@@ -51,7 +51,7 @@ async function record(card: Card, edition?: Edition) {
 const adding = new Set<string>();
 
 /** One tap: the book lands on a shelf with its cover and details. */
-export async function addFromCatalog(card: Card, edition?: Edition, shelf: Shelf = 'want'): Promise<string | null> {
+export async function addFromCatalog(card: Card, edition: Edition | undefined = card.exact, shelf: Shelf = 'want'): Promise<string | null> {
   const owned = ownedBook(useStore.getState().lib.books, card);
   if (owned || adding.has(card.work)) return owned?.id ?? null;
   adding.add(card.work);

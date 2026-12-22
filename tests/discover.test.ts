@@ -2,7 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 import { createCatalog, type CatalogCache } from '../lib/catalog';
 import { importLibrary } from '../lib/db/import';
 import { readLibrary } from '../lib/db/read';
-import { forYou, search, weight } from '../lib/discover';
+import { forYou, popularNow, search, weight } from '../lib/discover';
 import { memoryDb, seed } from './sqlite';
 
 const doc = (n: number, over: object = {}) => ({ key: `/works/OL${n}W`, title: `Book ${n}`, author_name: ['Pierce Brown'], author_key: ['OL7621609A'], cover_i: n, language: ['eng'], ratings_average: 4.2, ratings_count: 40, ...over });
@@ -26,6 +26,17 @@ describe('discovery', () => {
     const titles = picks.sections.flatMap((s) => s.cards.map((c) => c.title));
     expect(titles).toContain('Morning Star');
     expect(titles).not.toContain('Golden Son');
+  });
+
+  test('popular right now comes from the trending list, in English with covers, minus books already shelved', async () => {
+    const works = [doc(11, { title: 'Golden Son' }), doc(12, { title: 'Atomic Habits' }), doc(13, { title: 'No Cover', cover_i: undefined }), doc(14, { title: 'Ein Buch', language: ['ger'] })];
+    const fetcher = (async (url: string) => {
+      expect(String(url)).toContain('/trending/weekly.json');
+      return new Response(JSON.stringify({ works }));
+    }) as unknown as typeof fetch;
+    const shelf = await popularNow(createCatalog({ cache: memory(), fetcher }), lib());
+    expect(shelf).toMatchObject({ kind: 'popular', title: 'Popular right now' });
+    expect(shelf.cards.map((c) => c.title)).toEqual(['Atomic Habits']);
   });
 
   test('a stale answer is served when the network is gone', async () => {

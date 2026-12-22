@@ -4,7 +4,8 @@ import { Figures, Sheet } from '../components/layout';
 import { View } from 'react-native';
 import { BadgePage } from '../components/BadgePage';
 import { Press } from '../components/Press';
-import { RecapLines } from '../components/RecapLines';
+import { RecapLines, StreakNote } from '../components/RecapLines';
+import { dayOf } from '../lib/dates';
 import { Text } from '../components/Text';
 import { badgeLabel, newlyEarned } from '../lib/badges';
 import { space } from '../theme';
@@ -53,6 +54,7 @@ export default function Recap() {
           </View>
         </View>
       ) : null}
+      {r.streak ? <StreakNote streak={r.streak} today={dayOf()} /> : null}
       <RecapLines lines={r.lines} />
     </Sheet>
   );

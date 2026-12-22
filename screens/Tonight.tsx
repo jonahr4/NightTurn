@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { BookCards } from '../components/BookCards';
 import { Button, Chips } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
@@ -18,9 +19,11 @@ import { exportLibrary } from '../lib/db/import';
 import { shareText } from '../lib/files';
 import { addDays, shortDate, weekdayName } from '../lib/dates';
 import { clock, duration, percentOf, plural } from '../lib/format';
-import { insights, type Insight } from '../lib/insights';
+import { forecast, insights, quietWeek, type Insight } from '../lib/insights';
+import { updateBook } from '../lib/db/write';
 import { act, useLib, useLive, useStore } from '../lib/store';
 import { averagePace, currentBooks, dayTotals, streaks, targetPlan } from '../lib/stats';
+import type { Book } from '../lib/types';
 import { sessionMs } from '../lib/timer';
 import { space, useColors } from '../theme';
 
@@ -30,21 +33,23 @@ export default function Tonight() {
   const router = useRouter();
   const c = useColors();
   const today = useToday();
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState(0);
   const [startRoom, setStartRoom] = useState(120);
 
   const books = currentBooks(lib);
-  const book = books.find((b) => b.id === picked) ?? books[0];
+  const book = books[Math.min(picked, books.length - 1)];
   const streak = streaks(lib.sessions, today);
   const todays = dayTotals(lib.sessions, today);
   const pace = averagePace(lib.sessions);
   const plan = book ? targetPlan(book, today) : null;
   const lines = insights(lib, book, today);
   const note = book ? [...lib.notes].reverse().find((n) => n.book_id === book.id) : undefined;
-  const left = book ? Math.max(0, book.total_pages - book.current_page) : 0;
   const size = lib.settings.lap_pages;
   const waiting = lib.books.filter((b) => b.shelf === 'want').slice(0, 3);
   const backup = backupStatus(lib.sessions, lib.settings.backup, today);
+  const quiet = quietWeek(lib, book, today);
+  const finishAround = book && plan?.overdue ? forecast(lib, book, today)?.date : null;
+  const setTarget = (day: string) => book && act((db) => updateBook(db, book.id, { target_date: day }));
 
   const backUp = async () => {
     try {
@@ -67,49 +72,10 @@ export default function Tonight() {
       <Screen contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingTop: space.xl, paddingBottom: startRoom + space.lg }}>
         <PageTitle label={`${weekdayName(today)}, ${shortDate(today)}`} title="Tonight" />
 
-        {books.length > 1 ? <Chips options={books.map((b) => [b.id, b.title])} value={book.id} onChange={setPicked} /> : null}
-
-        {book ? (
-          <Press accessibilityLabel={`${book.title} by ${book.author}. Page ${book.current_page} of ${book.total_pages}. Open book`} onPress={() => router.push(`/book/${book.id}`)} scale={0.985}>
-            <Panel>
-              <View style={{ flexDirection: 'row', gap: space.lg }}>
-                <Cover book={book} size="l" />
-                <View style={{ flex: 1, justifyContent: 'space-between', gap: space.sm }}>
-                  <View>
-                    <Text variant="title" numberOfLines={3}>
-                      {book.title}
-                    </Text>
-                    <Text variant="label" numberOfLines={1}>
-                      {book.author}
-                    </Text>
-                  </View>
-                  {book.total_pages ? (
-                    <Text variant="display" color="accent">
-                      {percentOf(book.current_page, book.total_pages)}
-                      <Text variant="title" color="accent">%</Text>
-                    </Text>
-                  ) : (
-                    <Text variant="caption">Add the page count to see progress.</Text>
-                  )}
-                </View>
-              </View>
-              {book.total_pages ? <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} /> : null}
-              <View style={styles.between}>
-                <Text variant="caption">
-                  Page{' '}
-                  <Text variant="label" color="ink" weight="700">
-                    {book.current_page}
-                  </Text>
-                  {book.total_pages ? ` of ${book.total_pages}` : ''}
-                </Text>
-                {book.total_pages && left ? (
-                  <Text variant="caption">
-                    {left} left{pace ? `, about ${duration(left * pace)}` : ''}
-                  </Text>
-                ) : null}
-              </View>
-            </Panel>
-          </Press>
+        {books.length > 1 ? (
+          <BookCards items={books} index={Math.min(picked, books.length - 1)} onIndex={setPicked} label={(b) => b.title} render={(b) => <NowReading book={b} pace={pace} />} />
+        ) : book ? (
+          <NowReading book={book} pace={pace} />
         ) : (
           <Empty title="Nothing on the nightstand" body={waiting.length ? 'Pick one up from your list, or find something new.' : 'Find your next book, or add one you have.'}>
             {waiting.map((b) => (
@@ -123,45 +89,68 @@ export default function Tonight() {
           </Empty>
         )}
 
-        <Section first>
-          <Figures
-            items={[
-              { label: 'Pages today', value: String(todays.pages) },
-              { label: 'Time today', value: duration(todays.seconds) },
-              { label: streak.current === 1 ? 'Night streak' : 'Nights in a row', value: String(streak.current), tone: streak.current ? 'accent' : undefined },
-            ]}
-          />
-          <Press accessibilityLabel={`Last seven nights, ${plural([0, 1, 2, 3, 4, 5, 6].filter((i) => streak.days.has(addDays(today, -i))).length, 'night')} read. Open the calendar`} onPress={() => router.push({ pathname: '/progress', params: { view: 'habit' } })}>
-            <View style={styles.between}>
-              {[6, 5, 4, 3, 2, 1, 0].map((i) => {
-                const day = addDays(today, -i);
-                const read = streak.days.has(day);
-                return (
-                  <View key={day} style={{ alignItems: 'center', gap: space.xs, minWidth: 28 }}>
-                    <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: read ? c.accent : c.raised, borderWidth: i === 0 ? 2 : 0, borderColor: i === 0 ? c.ink : undefined }} />
-                    <Text variant="caption" allowFontScaling={false}>
-                      {weekdayName(day)[0]}
-                    </Text>
-                  </View>
-                );
-              })}
+        {quiet ? (
+          <Section first>
+            <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
+              <Icon name="moon" size={22} color={c.accent} />
+              <View style={{ flex: 1, gap: space.xs }}>
+                <Text variant="heading">{quiet.title}</Text>
+                <Text color="dim">{quiet.body}</Text>
+              </View>
             </View>
-          </Press>
-          <Text variant="caption" center>
-            {streak.readToday ? 'Today is counted.' : streak.current ? 'Read tonight to keep your streak.' : 'One session tonight starts a new streak.'}
-          </Text>
-        </Section>
+          </Section>
+        ) : (
+          <Section first>
+            <Figures
+              items={[
+                { label: 'Pages today', value: String(todays.pages) },
+                { label: 'Time today', value: duration(todays.seconds) },
+                { label: streak.current === 1 ? 'Night streak' : 'Nights in a row', value: String(streak.current), tone: streak.current ? 'accent' : undefined },
+              ]}
+            />
+            <Press accessibilityLabel={`Last seven nights, ${plural([0, 1, 2, 3, 4, 5, 6].filter((i) => streak.days.has(addDays(today, -i))).length, 'night')} read. Open the calendar`} onPress={() => router.push({ pathname: '/progress', params: { view: 'habit' } })}>
+              <View style={styles.between}>
+                {[6, 5, 4, 3, 2, 1, 0].map((i) => {
+                  const day = addDays(today, -i);
+                  const read = streak.days.has(day);
+                  return (
+                    <View key={day} style={{ alignItems: 'center', gap: space.xs, minWidth: 28 }}>
+                      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: read ? c.accent : c.raised, borderWidth: i === 0 ? 2 : 0, borderColor: i === 0 ? c.ink : undefined }} />
+                      <Text variant="caption" allowFontScaling={false}>
+                        {weekdayName(day)[0]}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </Press>
+            <Text variant="caption" center>
+              {streak.readToday ? 'Today is counted.' : streak.current ? 'Read tonight to keep your streak.' : 'One session tonight starts a new streak.'}
+            </Text>
+          </Section>
+        )}
 
         {book && plan && plan.left ? (
-          <Section title={plan.overdue ? `Your ${shortDate(book.target_date)} target has passed` : `Finish by ${shortDate(book.target_date)}`}>
-            {plan.overdue ? (
-              <Row onPress={() => router.push(`/book/${book.id}`)} label="Pick a new finish date" chevron>
-                <Text>{plural(plan.left, 'page')} left. Pick a new date.</Text>
-              </Row>
-            ) : (
+          plan.overdue ? (
+            <Section title="Your finish date has passed">
+              <Text>
+                You planned to finish {book.title} by {shortDate(book.target_date)}. {plural(plan.left, 'page')} to go.
+              </Text>
+              <View style={{ gap: space.sm }}>
+                <Text variant="label">Pick a new date</Text>
+                <Chips
+                  options={[...(finishAround ? [[finishAround, `${shortDate(finishAround)}, your pace`] as [string, string]] : []), [addDays(today, 7), 'In a week'], [addDays(today, 14), 'In 2 weeks'], [addDays(today, 30), 'In a month']]}
+                  value={null}
+                  onChange={setTarget}
+                />
+              </View>
+              <Button kind="text" title="Remove the date" onPress={() => setTarget('')} style={{ alignSelf: 'flex-start' }} />
+            </Section>
+          ) : (
+            <Section title={`Finish by ${shortDate(book.target_date)}`}>
               <Figures items={[{ label: 'Pages a day', value: String(plan.perDay) }, { label: 'Pages left', value: String(plan.left) }, { label: plan.days === 1 ? 'Day' : 'Days', value: String(plan.days) }]} />
-            )}
-          </Section>
+            </Section>
+          )
         ) : null}
 
         {lines.length ? (
@@ -233,6 +222,54 @@ export default function Tonight() {
         </View>
       </Floating>
     </View>
+  );
+}
+
+/** The book being read: cover, title, how far, and the fore-edge. Tapping it opens the book. */
+function NowReading({ book, pace }: { book: Book; pace: number | null }) {
+  const router = useRouter();
+  const left = Math.max(0, book.total_pages - book.current_page);
+  return (
+    <Press accessibilityLabel={`${book.title} by ${book.author}. Page ${book.current_page} of ${book.total_pages}. Open book`} onPress={() => router.push(`/book/${book.id}`)} scale={0.985}>
+      <Panel>
+        <View style={{ flexDirection: 'row', gap: space.lg }}>
+          <Cover book={book} size="l" />
+          <View style={{ flex: 1, justifyContent: 'space-between', gap: space.sm }}>
+            <View>
+              <Text variant="title" numberOfLines={3}>
+                {book.title}
+              </Text>
+              <Text variant="label" numberOfLines={1}>
+                {book.author}
+              </Text>
+            </View>
+            {book.total_pages ? (
+              <Text variant="display" color="accent">
+                {percentOf(book.current_page, book.total_pages)}
+                <Text variant="title" color="accent">%</Text>
+              </Text>
+            ) : (
+              <Text variant="caption">Add the page count to see progress.</Text>
+            )}
+          </View>
+        </View>
+        {book.total_pages ? <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} /> : null}
+        <View style={styles.between}>
+          <Text variant="caption">
+            Page{' '}
+            <Text variant="label" color="ink" weight="700">
+              {book.current_page}
+            </Text>
+            {book.total_pages ? ` of ${book.total_pages}` : ''}
+          </Text>
+          {book.total_pages && left ? (
+            <Text variant="caption">
+              {left} left{pace ? `, about ${duration(left * pace)}` : ''}
+            </Text>
+          ) : null}
+        </View>
+      </Panel>
+    </Press>
   );
 }
 

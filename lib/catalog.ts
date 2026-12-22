@@ -34,6 +34,8 @@ export type Card = {
   series_key: string;
   publisher?: string;
   description?: string;
+  /** The exact printing a scanned or typed ISBN names. Adding the card adds this edition. */
+  exact?: Edition;
 };
 
 export type Edition = { key: string; title: string; publisher: string; year: string; pages: number; isbn: string; coverId: number | null; format: string; audio: boolean; languages: string[] };
@@ -144,12 +146,17 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
       .slice(0, 30);
   }
 
+  /** The book an ISBN names, shown as that exact edition: its cover, page count and publisher. */
   async function byIsbn(isbn: string): Promise<Card | null> {
-    const found = await query({ q: `isbn:${isbn}`, limit: '1' });
-    if (!found.length) return null;
-    const ed = toEdition(await json(`${OL}/isbn/${isbn}.json`, 720 * HOUR).catch(() => null));
-    const c = found[0];
-    return { ...c, isbn, edition: ed?.key || c.edition, pages: ed?.pages || c.pages, coverId: ed?.coverId || c.coverId, publisher: ed?.publisher || '' };
+    const [found, raw] = await Promise.all([query({ q: `isbn:${isbn}`, limit: '1' }), json(`${OL}/isbn/${isbn}.json`, 720 * HOUR).catch(() => null)]);
+    const ed = toEdition(raw);
+    // The search index lags new printings; the edition record still names its work.
+    const work = /OL\d+W/.exec(raw?.works?.[0]?.key || '')?.[0];
+    const c = found[0] || (work ? await detail(work).catch(() => null) : null);
+    if (!c) return null;
+    if (!ed) return { ...c, isbn, publisher: '' };
+    const exact = { ...ed, isbn };
+    return { ...c, isbn, edition: ed.key, pages: ed.pages || c.pages, coverId: ed.coverId || c.coverId, publisher: ed.publisher, exact };
   }
 
   /** One printed edition by its ISBN, and the work it belongs to. */
@@ -166,7 +173,13 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     return officialCovers(list, info?.covers);
   }
 
-  return { query, detail, editions, byIsbn, editionByIsbn, covers };
+  /** What people are reading on Open Library this week: its public trending list. Refreshed every few hours. */
+  async function trending(limit = 30): Promise<Card[]> {
+    const data = await json(`${OL}/trending/weekly.json?limit=${limit}`, 6 * HOUR);
+    return (data?.works || []).map(toCard).filter(Boolean) as Card[];
+  }
+
+  return { query, detail, editions, byIsbn, editionByIsbn, covers, trending };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;

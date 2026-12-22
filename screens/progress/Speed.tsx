@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Bars, Columns, LineChart } from '../../components/charts';
 import { Chips } from '../../components/controls';
 import { Icon } from '../../components/Icon';
+import { BadgeShelf } from '../../components/BadgeShelf';
 import { Figures, Row, Section } from '../../components/layout';
 import { Press } from '../../components/Press';
 import { SessionPoint } from '../../components/SessionPoint';
@@ -190,6 +191,8 @@ export function Speed({ today }: { today: string }) {
           <Bars rows={hours.rows.map((x) => ({ label: `${x.label[0].toUpperCase()}${x.label.slice(1)}`, sub: plural(x.sessions, 'session'), width: (quickest / x.pace) * 100, value: `${paceText(x.pace)} s/page` }))} />
         </Section>
       ) : null}
+
+      <BadgeShelf families={['quick', 'sitting', 'hours', 'laps']} today={today} note="Timed reading: quicker sessions, long sittings, hours and laps." />
     </>
   );
 }

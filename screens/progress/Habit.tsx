@@ -5,12 +5,12 @@ import { Calendar, type CalendarMode } from '../../components/Calendar';
 import { Cover } from '../../components/Cover';
 import { MonthStrip, stripName, stripTitle } from '../../components/MonthStrip';
 import { Columns } from '../../components/charts';
-import { HabitMedal } from '../../components/HabitMedal';
+import { BadgeShelf } from '../../components/BadgeShelf';
 import { Pill } from '../../components/Pill';
 import { Figures, Row, Section } from '../../components/layout';
 import type { ReactNode } from 'react';
 import { Text } from '../../components/Text';
-import { longDate, monthShort, shortDate, weekdayName } from '../../lib/dates';
+import { addDays, monthShort, shortDate, weekdayName } from '../../lib/dates';
 import { duration, plural } from '../../lib/format';
 import { byDay } from '../../lib/insights';
 import { useLib } from '../../lib/store';
@@ -23,6 +23,7 @@ export function Habit({ today }: { today: string }) {
   const lib = useLib();
   const router = useRouter();
   const [day, setDay] = useState<string | null>(null);
+  const [week, setWeek] = useState<string | null>(null);
   // One lens for the whole view: what the calendar shades and the months count.
   const [measure, setMeasure] = useState<Lens>('pages');
   const [mode, setMode] = useState<CalendarMode>('month');
@@ -46,8 +47,12 @@ export function Habit({ today }: { today: string }) {
       ? 'One session tonight starts a new one.'
       : 'Your first session lights the first square.';
 
-  const daySessions = day ? lib.sessions.filter((l) => l.date === day) : [];
+  // The sessions under the calendar: the day tapped, else (in the year view) the week opened.
+  const weekEnd = week ? addDays(week, 6) : '';
+  const range = day ?? (mode === 'year' && week ? week : null);
+  const daySessions = day ? lib.sessions.filter((l) => l.date === day) : range ? lib.sessions.filter((l) => l.date >= week! && l.date <= weekEnd) : [];
   const dayTotal = totals(daySessions);
+  const rangeHead = day ? `Sessions on ${weekdayName(day)}, ${shortDate(day)}` : range ? `Sessions, ${shortDate(week!)} to ${shortDate(weekEnd)}` : '';
 
   // Every month from January of the year reading began (at least six), so the strip can be dragged back.
   const span = first ? (Number(today.slice(0, 4)) - Number(first.slice(0, 4))) * 12 + Number(today.slice(5, 7)) : 6;
@@ -59,7 +64,7 @@ export function Habit({ today }: { today: string }) {
   const cards = habitCards(lib.sessions, today, measure);
   const name = stripName;
   const yearOf = (k: string) => k.slice(0, 4);
-  const range = yearOf(months[0].key) === yearOf(months[5].key)
+  const span6 = yearOf(months[0].key) === yearOf(months[5].key)
     ? `${monthShort(`${months[0].key}-01`)} to ${monthShort(`${months[5].key}-01`)} ${yearOf(months[5].key)}`
     : `${monthShort(`${months[0].key}-01`)} ${yearOf(months[0].key)} to ${monthShort(`${months[5].key}-01`)} ${yearOf(months[5].key)}`;
   const tracked = months.filter((m) => m.tracked);
@@ -108,30 +113,34 @@ export function Habit({ today }: { today: string }) {
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' }}>
-        <Pill label="Calendar view" options={[['month', 'Month'], ['year', 'Year']]} value={mode} onChange={setMode} />
+        <Pill label="Calendar view" options={[['month', 'Month'], ['year', 'Year']]} value={mode} onChange={(m) => { setMode(m); setWeek(null); setDay(null); }} />
         <Pill label="Measure in" options={[['pages', 'Pages'], ['sessions', 'Sessions']]} value={measure} onChange={setMeasure} />
       </View>
 
       <Section first title={first ? `${plural(perDay.size, 'night')} of reading since ${shortDate(first)}` : 'Every night you read lights a square'}>
-        <Calendar mode={mode} lens={measure} perDay={measure === 'pages' ? perDay : sessionsPerDay} today={today} first={first} selected={day} onSelect={(d) => setDay(d === day ? null : d)} />
-        {day ? (
-          <View>
-            <Text variant="heading">{`${weekdayName(day)}, ${longDate(day)}`}</Text>
-            <Text variant="caption">{daySessions.length ? `${plural(dayTotal.pages, 'page')}${dayTotal.seconds ? `, ${duration(dayTotal.seconds)}` : ''}` : 'No reading logged'}</Text>
+        <Calendar mode={mode} lens={measure} perDay={measure === 'pages' ? perDay : sessionsPerDay} today={today} first={first} selected={day} onSelect={(d) => setDay(d === day ? null : d)} onWeek={(w) => { setWeek(w); setDay(null); }} />
+        {range ? (
+          <View style={{ gap: space.xs }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm }}>
+              <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>
+                {rangeHead}
+              </Text>
+              <Text variant="caption">{daySessions.length ? `${plural(dayTotal.pages, 'page')}${dayTotal.seconds ? `, ${duration(dayTotal.seconds)}` : ''}` : 'None logged'}</Text>
+            </View>
             {daySessions.map((l) => {
               const book = lib.books.find((b) => b.id === l.book_id);
               const title = book?.title ?? 'Unknown book';
               return (
                 <Row key={l.id} onPress={() => router.push(`/session/${l.id}`)} label={`${title}, ${plural(l.pages, 'page')}`} chevron leading={book ? <Cover book={book} size="s" /> : undefined}>
                   <Text>{title}</Text>
-                  <Text variant="caption">{plural(l.pages, 'page')}</Text>
+                  <Text variant="caption">{day ? plural(l.pages, 'page') : `${weekdayName(l.date)}, ${plural(l.pages, 'page')}`}</Text>
                 </Row>
               );
             })}
           </View>
         ) : (
           <Text variant="caption" center>
-            {mode === 'year' ? 'Tap a week, then a day, to see what you read.' : 'Tap a day to see what you read. Swipe or use the arrows to move through time.'}
+            {mode === 'year' ? 'Tap a week, then a day, to see what you read.' : 'Tap a day to see what you read. Swipe for other months.'}
           </Text>
         )}
       </Section>
@@ -144,7 +153,7 @@ export function Habit({ today }: { today: string }) {
               measure={measure}
               start={start}
               onStart={setStartAt}
-              range={range}
+              range={span6}
             />
           </Block>
           <Block label="Weeks" head={weekHead} note={`Nights read each week. ${weeks[11].nights >= 3 ? 'Three or more this week: that is a habit.' : `${plural(3 - weeks[11].nights, 'more night')} this week makes three.`}`}>
@@ -171,15 +180,12 @@ export function Habit({ today }: { today: string }) {
       </Block>
 
       {cards.length ? (
-        <Section>
-          <Text variant="title" color="accent" accessibilityRole="header">Medals</Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.md }} accessibilityLabel={`Medals. ${cards.map((h) => h.text).join(' ')}`}>
-            {cards.map((h, i) => (
-              <HabitMedal key={`${measure}-${h.kicker}`} kicker={h.kicker} value={h.value} detail={h.detail} delay={i * 60} />
-            ))}
-          </View>
-        </Section>
+        <Block label="Records" head="Your best so far" note={measure === 'pages' ? 'Counted in pages. Switch to Sessions above for sessions.' : 'Counted in sessions.'}>
+          <Figures items={cards.map((h) => ({ label: `${h.kicker}, ${h.detail.replace(', and it is this month', ' (this month)')}`, value: h.value.split(' ')[0], unit: h.value.split(' ').slice(1).join(' ') }))} />
+        </Block>
       ) : null}
+
+      <BadgeShelf families={['streak', 'nights']} today={today} note="Nights in a row and nights read. Tap one for the story." />
     </>
   );
 }

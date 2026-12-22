@@ -134,7 +134,8 @@ app/
   session/[id]                 sheet: detail, edit, delete
   log                          sheet: log pages by hand
   note                         sheet: new or edit note/quote
-  goals, benchmark             sheets
+  goals                        sheet from Progress (rounded page sheet, X)
+  settings-goals, benchmark    push from Settings, Reading (back arrow), same content as the sheet
   year/[year]                  push: year in review
   privacy, support             web pages (native opens the hosted URL)
 ```
