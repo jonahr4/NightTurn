@@ -20,6 +20,8 @@ type Props = { mode?: CalendarMode; lens: CalendarLens; perDay: Map<string, numb
 const GAP = 3;
 /** Height of the row of a week's days under the year grid: weekday, square, date. */
 const DAYS_ROW = 80;
+/** Space kept around the year grid so the chosen week's ring (margin -3.5, border 1.5) is never clipped. */
+const RING_ROOM = 5;
 
 /** A month at a time, paged with arrows or a swipe. Days shade by pages read, or by sessions logged. */
 export function Calendar(props: Props) {
@@ -150,7 +152,8 @@ function Year({ lens, perDay, today, selected, onSelect, onWeek, width }: Props 
               );
             })}
           </View>
-          <View style={{ flexDirection: 'row', gap: GAP }}>
+          {/* Room above and below for the chosen week's ring, which stands 3.5pt proud of the cells; without it the scroller clips the ring's bottom edge. */}
+          <View style={{ flexDirection: 'row', gap: GAP, paddingVertical: RING_ROOM }}>
             {Array.from({ length: weeks }, (_, w) => {
               const mine = days(w);
               const nights = mine.filter((d) => perDay.has(d)).length;
@@ -161,7 +164,7 @@ function Year({ lens, perDay, today, selected, onSelect, onWeek, width }: Props 
                   accessibilityState={{ selected: week === w }}
                   onPress={() => { haptic.select(); pickWeek(week === w ? null : w); }}
                   // The chosen week is ringed in the accent on a lifted column, so it is plain which one is open.
-                  style={{ gap: GAP, minWidth: size, minHeight: size, padding: 2, margin: -3.5, borderRadius: 6, borderWidth: 1.5, borderColor: week === w ? c.accent : 'transparent', backgroundColor: week === w ? c.surface : undefined, opacity: week === null || week === w ? 1 : 0.5 }}
+                  style={{ gap: GAP, minWidth: size, minHeight: size, padding: 2, margin: -3.5, borderRadius: 6, borderWidth: 1.5, borderColor: week === w ? c.accent : 'transparent', backgroundColor: week === w ? c.surface : undefined, zIndex: week === w ? 1 : 0, opacity: week === null || week === w ? 1 : 0.5 }}
                 >
                   {mine.map((d) =>
                     d > today || !d.startsWith(year) ? (
