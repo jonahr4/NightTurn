@@ -64,6 +64,18 @@ describe('addFromCatalog', () => {
     expect(b.meta?.pages_estimated).toBeUndefined();
   });
 
+  test('a scanned book is added as the edition scanned, not the catalogue\'s usual one', async () => {
+    // The work's search entry points at a different printing than the barcode.
+    routes = workRoutes();
+    routes[2] = [/search\.json/, { docs: [{ key: '/works/OL50W', title: 'Morning Star', author_name: ['Pierce Brown'], cover_i: 501, number_of_pages_median: 525, language: ['eng'], editions: { docs: [{ key: '/books/OL1M', cover_i: 501, isbn: ['9780000000001'], language: ['eng'] }] } }] }];
+    const scanned: Card = { ...card(), edition: edition.key, isbn: edition.isbn, pages: edition.pages, coverId: edition.coverId, publisher: edition.publisher, exact: edition };
+    const id = (await L.addFromCatalog(scanned))!;
+    const b = lib().books.find((x) => x.id === id)!;
+    expect(b).toMatchObject({ total_pages: 544, cover: 'ol:502' });
+    expect(b.meta).toMatchObject({ edition: 'OL51M', isbn: '9780345539847', publisher: 'Del Rey' });
+    expect(b.meta?.pages_estimated).toBeUndefined();
+  });
+
   test('a book already on a shelf is not added again', async () => {
     const owned = lib().books.find((b) => b.id === 'b3')!;
     expect(await L.addFromCatalog(card({ key: `/works/${owned.meta!.work}`, title: 'Golden Son' }))).toBe('b3');

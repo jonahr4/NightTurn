@@ -20,8 +20,10 @@ export default function Found() {
   const { work } = useLocalSearchParams<{ work: string }>();
   const full = useAsync(() => catalog.detail(work), work);
   const seen = cards.get(work);
+  // A card found by ISBN keeps that printing's cover and details over the work's usual ones.
+  const exact = seen?.exact ? { coverId: seen.coverId, edition: seen.edition, isbn: seen.isbn, publisher: seen.publisher } : {};
   const card: Card | null = seen
-    ? { ...seen, ...(full.data ?? {}), series: seen.series || full.data?.series || null, pages: seen.pages || full.data?.pages || 0 }
+    ? { ...seen, ...(full.data ?? {}), ...exact, series: seen.series || full.data?.series || null, pages: seen.pages || full.data?.pages || 0 }
     : full.data;
   if (!card) {
     return (
@@ -36,7 +38,7 @@ export default function Found() {
 function Detail({ card, loading, failed }: { card: Card; loading: boolean; failed: boolean }) {
   const lib = useLib();
   const router = useRouter();
-  const [picked, setPicked] = useState<Edition | null>(null);
+  const [picked, setPicked] = useState<Edition | null>(card.exact ?? null);
   const [showEditions, setShowEditions] = useState(false);
   const [busy, setBusy] = useState(false);
   const editions = useAsync(showEditions ? () => catalog.editions(card.work) : null, showEditions ? card.work : '');
@@ -74,9 +76,12 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
       ) : null}
       {card.author_keys[0] ? <Button icon="search" title={`More by ${author}`} onPress={() => { router.dismissAll(); router.push({ pathname: '/discover', params: { author: card.author_keys[0], name: author } }); }} /> : null}
       {!owned ? (
-        <Section title="Editions" note="Pick yours to get its cover and page count.">
+        <Section title="Editions" note={card.exact ? 'The edition that ISBN belongs to. Pick another if yours is different.' : 'Pick yours to get its cover and page count.'}>
           {!showEditions ? (
-            <Button title="Show editions" onPress={() => setShowEditions(true)} />
+            <>
+              {card.exact ? <Editions list={[card.exact]} picked={picked?.key} onPick={setPicked} /> : null}
+              <Button title={card.exact ? 'Show other editions' : 'Show editions'} onPress={() => setShowEditions(true)} />
+            </>
           ) : editions.loading ? (
             <Loading label="Looking up editions" rows={2} />
           ) : editions.error ? (

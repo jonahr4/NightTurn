@@ -160,6 +160,26 @@ describe('byIsbn', () => {
     expect(await createCatalog({ cache: memory(), fetcher }).byIsbn('9780000000000')).toBeNull();
   });
 
+  test('the scanned edition rides along, with the ISBN that was scanned even when the record lists another first', async () => {
+    const { fetcher } = server([
+      [/search\.json/, { docs: [doc(1, { title: 'Red Rising', editions: { docs: [{ key: '/books/OL1M', cover_i: 11, isbn: ['9780000000001'], language: ['eng'] }] } })] }],
+      [/isbn\/9780345539786/, { key: '/books/OL9M', title: 'Red Rising', number_of_pages: 400, covers: [99], publishers: ['Del Rey'], publish_date: '2014', physical_format: 'Paperback', isbn_13: ['9780345539793', '9780345539786'], works: [{ key: '/works/OL1W' }] }],
+    ]);
+    const c = (await createCatalog({ cache: memory(), fetcher }).byIsbn('9780345539786'))!;
+    expect(c).toMatchObject({ edition: 'OL9M', isbn: '9780345539786', coverId: 99, pages: 400 });
+    expect(c.exact).toMatchObject({ key: 'OL9M', isbn: '9780345539786', publisher: 'Del Rey', year: '2014', pages: 400, coverId: 99, format: 'Paperback' });
+  });
+
+  test('an ISBN the search index has not caught up with is still found through its edition record', async () => {
+    const { fetcher } = server([
+      [/search\.json\?.*q=isbn/, { docs: [] }],
+      [/search\.json/, { docs: [doc(1, { title: 'Red Rising' })] }],
+      [/works\/OL1W\.json/, { title: 'Red Rising' }],
+      [/isbn\/9780345539786/, { key: '/books/OL9M', number_of_pages: 400, covers: [99], publishers: ['Del Rey'], works: [{ key: '/works/OL1W' }] }],
+    ]);
+    expect(await createCatalog({ cache: memory(), fetcher }).byIsbn('9780345539786')).toMatchObject({ work: 'OL1W', title: 'Red Rising', edition: 'OL9M', isbn: '9780345539786', coverId: 99, pages: 400 });
+  });
+
   test('without the edition record, the search entry is enough', async () => {
     const { fetcher } = server([[/search\.json/, { docs: [doc(1, { number_of_pages_median: 380 })] }]]);
     expect(await createCatalog({ cache: memory(), fetcher }).byIsbn('9780345539786')).toMatchObject({ work: 'OL1W', pages: 380, publisher: '' });

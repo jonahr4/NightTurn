@@ -124,12 +124,14 @@ export function FoundRow({ card, onHide }: { card: Card; onHide?: () => void }) 
   const router = useRouter();
   const time = useTimeToRead(card.pages);
   const series = card.series ? `${card.series.name}${card.series.position ? ` #${card.series.position}` : ''}` : '';
-  const facts = [card.year || '', card.pages ? `${card.pages} pages` : ''].filter(Boolean).join(', ');
+  // Found by ISBN: the printing's year sits in its own line, so the work's first year would only confuse.
+  const facts = [card.exact ? '' : card.year || '', card.pages ? `${card.pages} pages` : ''].filter(Boolean).join(', ');
+  const edition = card.exact ? `This edition: ${[card.exact.publisher, card.exact.year, card.exact.format.toLowerCase()].filter(Boolean).join(', ') || card.exact.isbn}` : '';
   // One unit: cover, the words centred on it, and the shelf buttons at the right edge.
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm }}>
       <Press
-        accessibilityLabel={`${card.title} by ${card.author}. ${series} ${facts}. ${readerRating(card)}. ${time}. More about this book`}
+        accessibilityLabel={`${card.title} by ${card.author}. ${series} ${facts}. ${edition ? `${edition}. ` : ''}${readerRating(card)}. ${time}. More about this book`}
         onPress={() => router.push(`/found/${card.work}`)}
         scale={0.985}
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }}
@@ -148,6 +150,11 @@ export function FoundRow({ card, onHide }: { card: Card; onHide?: () => void }) 
             </Text>
           ) : null}
           {facts ? <Text variant="caption">{facts}</Text> : null}
+          {edition ? (
+            <Text variant="caption" numberOfLines={2}>
+              {edition}
+            </Text>
+          ) : null}
           <Text variant="caption">{readerRating(card)}</Text>
           {time ? <Text variant="caption">{time}</Text> : null}
         </View>
