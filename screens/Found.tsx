@@ -6,11 +6,13 @@ import { Cover } from '../components/Cover';
 import { Editions } from '../components/Editions';
 import { AddButton, readerRating, useTimeToRead } from '../components/FoundRow';
 import { Section, Sheet } from '../components/layout';
+import { Ratings } from '../components/Ratings';
 import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
 import { useAsync } from '../hooks/useAsync';
 import { cards } from '../lib/cards';
-import type { Card, Edition } from '../lib/catalog';
+import { coverRef, type Card, type Edition } from '../lib/catalog';
+import { rankRatings } from '../lib/google';
 import { ownedBook } from '../lib/discover';
 import { addFromCatalog, catalog } from '../lib/library';
 import { useLib } from '../lib/store';
@@ -20,15 +22,26 @@ export default function Found() {
   const { work } = useLocalSearchParams<{ work: string }>();
   const full = useAsync(() => catalog.detail(work), work);
   const seen = cards.get(work);
-  // A card found by ISBN keeps that printing's cover and details over the work's usual ones.
-  const exact = seen?.exact ? { coverId: seen.coverId, edition: seen.edition, isbn: seen.isbn, publisher: seen.publisher } : {};
+  // The work's details, but the seen card's own printing: a scanned ISBN keeps its edition, cover and publisher.
   const card: Card | null = seen
-    ? { ...seen, ...(full.data ?? {}), ...exact, series: seen.series || full.data?.series || null, pages: seen.pages || full.data?.pages || 0 }
+    ? {
+        ...seen,
+        ...(full.data ?? {}),
+        series: seen.series || full.data?.series || null,
+        pages: seen.pages || full.data?.pages || 0,
+        isbn: seen.isbn || full.data?.isbn || '',
+        edition: seen.edition || full.data?.edition || '',
+        publisher: seen.publisher || full.data?.publisher,
+        coverId: seen.cover ? null : seen.coverId || full.data?.coverId || null,
+        cover: seen.cover || full.data?.cover,
+        ratings: rankRatings([...(seen.ratings ?? []), ...(full.data?.ratings ?? [])]),
+        exact: seen.exact,
+      }
     : full.data;
   if (!card) {
     return (
       <Sheet title="Looking it up">
-        {full.error ? <Problem message={full.error} onRetry={full.reload} /> : <Loading label="Asking Open Library" rows={1} />}
+        {full.error ? <Problem message={full.error} onRetry={full.reload} /> : <Loading label="Looking up the book" rows={1} />}
       </Sheet>
     );
   }
@@ -58,7 +71,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   return (
     <Sheet title={card.title} subtitle={card.author} footer={picked && picked.key !== card.exact?.key && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
       <View style={{ flexDirection: 'row', gap: space.lg }}>
-        <Cover book={{ title: card.title, cover: shown?.coverId ? `ol:${shown.coverId}` : card.coverId ? `ol:${card.coverId}` : '' }} size="xl" />
+        <Cover book={{ title: card.title, cover: (shown && coverRef(shown)) || coverRef(card) }} size="xl" />
         <View style={{ flex: 1, gap: space.sm }}>
           {card.series ? (
             <Text variant="label" color="accent">
@@ -76,6 +89,9 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
       {card.subjects.length ? (
         <Chips options={card.subjects.slice(0, 6).map((s) => [s, s])} value={null} onChange={(subject) => { router.dismissAll(); router.push({ pathname: '/discover', params: { subject } }); }} />
       ) : null}
+      <Section title="Ratings and reviews">
+        {loading && !card.ratings?.length ? <Loading label="Asking for ratings" rows={1} /> : <Ratings book={card} ratings={card.ratings} stars={card.stars} />}
+      </Section>
       {card.author_keys[0] ? <Button icon="search" title={`More by ${author}`} onPress={() => { router.dismissAll(); router.push({ pathname: '/discover', params: { author: card.author_keys[0], name: author } }); }} /> : null}
       {!owned ? (
         <Section title="Editions" note={card.exact ? 'The edition that ISBN belongs to. Pick another if yours is different.' : 'Pick yours to get its cover and page count.'}>

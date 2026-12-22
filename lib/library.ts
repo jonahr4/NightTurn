@@ -1,11 +1,12 @@
 // Catalogue lookups that end in a change to the library.
-import { createCatalog, type Card, type Edition } from './catalog';
+import { coverRef, createCatalog, type Card, type Edition } from './catalog';
 import { uid } from './clean';
 import { dayOf } from './dates';
 import { one, run } from './db/driver';
 import { addBook, enrichBook, setEdition, updateBook, type Found } from './db/write';
 import { match, ownedBook } from './discover';
 import { keepCover } from './covers';
+import { rankRatings } from './google';
 import { act, database, useStore } from './store';
 import type { BookMeta, Shelf } from './types';
 
@@ -19,7 +20,10 @@ export const catalog = createCatalog({
   },
 });
 
-const metaFrom = (c: Card, edition?: Edition): BookMeta => ({
+const metaFrom = (c: Card, edition?: Edition): BookMeta => {
+  // The most-rated source, named, so the book page can say whose readers these are.
+  const top = c.ratings?.[0];
+  return {
   work: c.work,
   edition: edition?.key || c.edition,
   isbn: edition?.isbn || c.isbn,
@@ -28,21 +32,25 @@ const metaFrom = (c: Card, edition?: Edition): BookMeta => ({
   description: c.description || '',
   subjects: c.subjects,
   author_keys: c.author_keys,
-  rating: c.rating,
-  ratings_count: c.ratings_count,
+  rating: top?.average ?? c.rating,
+  ratings_count: top?.count ?? c.ratings_count,
+  rating_source: top?.source ?? (c.rating ? 'Open Library' : undefined),
   series_key: c.series_key,
-});
+  };
+};
 
 async function record(card: Card, edition?: Edition) {
   // Details are a bonus: with a patchy connection the card itself is enough.
   const full = await catalog.detail(card.work).catch(() => null);
-  const c = { ...card, ...(full || {}) };
-  const coverId = edition?.coverId || card.coverId || c.coverId;
+  // The work's details, but the card's own printing (a scanned ISBN's edition, publisher and ratings).
+  const c = { ...card, ...(full || {}), isbn: card.isbn || full?.isbn || '', edition: card.edition || full?.edition || '', publisher: card.publisher || full?.publisher };
+  // The chosen printing's cover, else the card's (an ISBN hit's is its own printing's), else the work's.
+  const cover = (edition && coverRef(edition)) || coverRef(card) || coverRef(c);
   return {
-    meta: metaFrom(c, edition),
+    meta: metaFrom({ ...c, ratings: rankRatings([...(card.ratings ?? []), ...(full?.ratings ?? [])]) }, edition),
     series: card.series || c.series,
     pages: edition?.pages || card.pages || c.pages || 0,
-    cover: coverId ? `ol:${coverId}` : '',
+    cover,
     title: card.title || c.title,
     author: card.author || c.author,
   };
@@ -100,7 +108,7 @@ export async function enrich(limit = 12) {
     for (const b of books) keepCover(b.cover);
     for (const book of books.filter((b) => !b.meta?.work && !((b.meta?.checked ?? '') >= month)).slice(0, limit)) {
       const found = await match(catalog, book);
-      const cover = found?.coverId && !book.cover ? `ol:${found.coverId}` : '';
+      const cover = found && !book.cover ? coverRef(found) : '';
       act((db) =>
         enrichBook(db, book.id, found ? { meta: { ...metaFrom(found), checked: dayOf() }, cover, total_pages: found.pages, series: found.series, author: found.author } : { meta: { checked: dayOf() } }),
       );
@@ -114,8 +122,7 @@ export async function enrich(limit = 12) {
 }
 
 /** Use one of the book's official published covers. Only the cover changes: pages, progress and history stay as they are. */
-export function useOfficialCover(bookId: string, coverId: number) {
-  const cover = `ol:${coverId}`;
+export function useOfficialCover(bookId: string, cover: string) {
   act((db) => updateBook(db, bookId, { cover }));
   keepCover(cover);
 }

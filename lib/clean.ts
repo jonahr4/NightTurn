@@ -12,6 +12,8 @@ export const uid = (prefix: string) => prefix + Date.now().toString(36) + Math.r
 
 const list = (v: unknown, n: number, max: number) => (Array.isArray(v) ? v.map((x) => text(x, max)).filter(Boolean).slice(0, n) : []);
 export const olKey = (v: unknown, letter: 'W' | 'M' | 'A' | 'L') => (typeof v === 'string' && new RegExp(`^OL\\d+${letter}$`).test(v) ? v : '');
+/** A work or edition key: Open Library's, or 'gb_<volume id>' for a printing only Google Books lists. */
+export const bookRef = (v: unknown, letter: 'W' | 'M') => olKey(v, letter) || (typeof v === 'string' && /^gb_[\w-]{4,24}$/.test(v) ? v : '');
 
 /** Pre-app history is the reader's own record, so it is kept as given, never reshaped. */
 export function cleanHistory(h: unknown): BookHistory | undefined {
@@ -33,8 +35,8 @@ export function cleanMeta(m: any): BookMeta | undefined {
     if (v && (!Array.isArray(v) || v.length)) out[k] = v;
   };
   put('history', cleanHistory(m.history));
-  put('work', olKey(m.work, 'W'));
-  put('edition', olKey(m.edition, 'M'));
+  put('work', bookRef(m.work, 'W'));
+  put('edition', bookRef(m.edition, 'M'));
   put('isbn', /^(\d{9}[\dX]|\d{13})$/.test(m.isbn || '') ? m.isbn : '');
   put('year', isInt(m.year, 1, 3000) ? m.year : 0);
   put('publisher', text(m.publisher, 120));
@@ -43,6 +45,7 @@ export function cleanMeta(m: any): BookMeta | undefined {
   put('author_keys', list(m.author_keys, 6, 20).filter((k) => olKey(k, 'A')));
   put('rating', m.rating > 0 && m.rating <= 5 ? round2(m.rating) : 0);
   put('ratings_count', isInt(m.ratings_count, 1, 1e8) ? m.ratings_count : 0);
+  put('rating_source', m.rating_source === 'Open Library' || m.rating_source === 'Google Books' ? m.rating_source : '');
   put('series_key', olKey(m.series_key, 'L'));
   put('pages_estimated', m.pages_estimated === true);
   put('checked', isDay(m.checked) ? m.checked : '');
@@ -56,10 +59,10 @@ export function cleanSeries(s: any): Series | undefined {
   return { name, position: Number.isFinite(position) && position > 0 && position < 1000 ? position : null };
 }
 
-/** Stored covers are '', 'ol:<id>' or 'file:<name>'. Also accepts the web app's /covers/ paths. */
+/** Stored covers are '', 'ol:<id>', 'gb:<ISBN-13>' (Google's cover of that printing) or 'file:<name>'. Also accepts the web app's /covers/ paths. */
 export function cleanCover(v: unknown): string {
   if (typeof v !== 'string' || !v) return '';
-  if (/^ol:\d{1,12}$/.test(v) || /^file:[\w-]+\.(jpg|jpeg|png|webp)$/.test(v)) return v;
+  if (/^ol:\d{1,12}$/.test(v) || /^gb:97[89]\d{10}$/.test(v) || /^file:[\w-]+\.(jpg|jpeg|png|webp)$/.test(v)) return v;
   const web = /^\/covers\/ol-(\d{1,12})\.(jpg|png|webp)$/.exec(v);
   return web ? `ol:${web[1]}` : '';
 }

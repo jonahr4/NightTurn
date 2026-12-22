@@ -1,6 +1,9 @@
-// Open Library (keyless): the only thing this app ever talks to. Answers are cached
-// and a stale copy is served when the network is down.
-import { splitSeries } from './csv';
+// Book data. Open Library (keyless) is the catalogue: works, editions, series, subjects.
+// Google Books fills its gaps: the exact printing behind a scanned ISBN, that printing's cover
+// when Open Library has none, and a second, labelled set of reader ratings.
+// Answers are cached and a stale copy is served when the network is down.
+import { bookKey, splitSeries } from './csv';
+import { GOOGLE_API, googleCoverUrl, googleKey, rankRatings, starCounts, toVolume, toVolumes, volumesUrl, type SourceRating, type Volume } from './google';
 import type { Series } from './types';
 
 const HOUR = 36e5;
@@ -36,26 +39,111 @@ export type Card = {
   description?: string;
   /** The exact printing a scanned or typed ISBN names. Adding the card adds this edition. */
   exact?: Edition;
+  /** The exact printing's cover when it is not an Open Library image ('gb:<ISBN-13>'). Wins over coverId. */
+  cover?: string;
+  /** Reader ratings by source, most-rated first. Only on looked-up details and ISBN hits. */
+  ratings?: SourceRating[];
+  /** Open Library's star counts, 1 star first. */
+  stars?: number[] | null;
 };
 
-export type Edition = { key: string; title: string; publisher: string; year: string; pages: number; isbn: string; coverId: number | null; format: string; audio: boolean; languages: string[] };
+export type Edition = {
+  key: string;
+  title: string;
+  publisher: string;
+  year: string;
+  pages: number;
+  isbn: string;
+  coverId: number | null;
+  format: string;
+  audio: boolean;
+  languages: string[];
+  /** Google's cover of this printing ('gb:<ISBN-13>'), for editions Open Library has no image of. */
+  cover?: string;
+};
+
+/** The stored form of what a card or edition shows as its cover: '' when there is none. */
+export const coverRef = (x: { cover?: string; coverId: number | null }) => x.cover || (x.coverId ? `ol:${x.coverId}` : '');
+
+/** Google-only works and editions carry this prefix in place of an Open Library key. */
+export const GB = 'gb_';
+export const isGoogleRef = (key: string) => key.startsWith(GB);
 
 /** One published cover image, and the printing it comes from when that is known. */
-export type OfficialCover = { id: number; label: string };
+export type OfficialCover = { cover: string; label: string };
 
-/** The covers of the English print editions (they say which printing), each image once. The work's own covers, which mix in translations, are used only when no edition has one. Bad ids (Open Library uses -1) are dropped. */
+const label = (e: Edition) => [e.publisher, e.year].filter(Boolean).join(', ') || e.title;
+
+/**
+ * Every real cover of the English print editions, each image once: Open Library's images first, then Google's
+ * for the printings Open Library has no image of. The work's own covers, which mix in translations, are used only
+ * when no edition has one. Bad ids (Open Library uses -1) are dropped.
+ */
 export function officialCovers(list: Edition[], workCovers: unknown): OfficialCover[] {
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   const out: OfficialCover[] = [];
-  const add = (id: unknown, label: string) => {
-    if (typeof id !== 'number' || !Number.isInteger(id) || id <= 0 || seen.has(id)) return;
-    seen.add(id);
-    out.push({ id, label });
+  const add = (cover: string, name: string) => {
+    if (!cover || seen.has(cover)) return;
+    seen.add(cover);
+    out.push({ cover, label: name });
   };
-  for (const e of list) add(e.coverId, [e.publisher, e.year].filter(Boolean).join(', ') || e.title);
-  if (!out.length && Array.isArray(workCovers)) for (const id of workCovers) add(id, '');
+  const ol = (id: unknown) => (typeof id === 'number' && Number.isInteger(id) && id > 0 ? `ol:${id}` : '');
+  for (const e of list) add(ol(e.coverId), label(e));
+  for (const e of list) if (!ol(e.coverId) && e.cover) add(e.cover, label(e));
+  if (!out.length && Array.isArray(workCovers)) for (const id of workCovers) add(ol(id), '');
   return out;
 }
+
+const plain = (s: string) => bookKey(String(s).split(/[:(]/)[0], '');
+const surname = (author: string) => bookKey(String(author).split(',')[0].trim().split(/\s+/).pop() || '', '');
+const quote = (s: string) => `"${String(s).replace(/["\\]/g, ' ').trim()}"`;
+const sameBook = (a: { title: string; author: string }, b: { title: string; author: string }) =>
+  plain(a.title) === plain(b.title) && (!a.author || !b.author || surname(a.author.split(',')[0]) === surname(b.author.split(',')[0]));
+
+/** A card for a printing only Google Books knows. */
+export function googleCard(v: Volume): Card {
+  const { title, series } = splitSeries(v.title);
+  return {
+    work: `${GB}${v.id}`,
+    title,
+    author: v.authors.slice(0, 2).join(', '),
+    author_keys: [],
+    year: Number(v.year) || 0,
+    pages: v.pages,
+    rating: 0,
+    ratings_count: 0,
+    readers: 0,
+    editions: 1,
+    coverId: null,
+    cover: v.hasCover && v.isbn ? `gb:${v.isbn}` : '',
+    edition: `${GB}${v.id}`,
+    isbn: v.isbn,
+    languages: v.english ? ['eng'] : [],
+    foreign: !v.english,
+    subjects: subjectsOf(v.categories),
+    series: series ?? null,
+    series_key: '',
+    publisher: v.publisher,
+    description: tidy(v.description),
+    ratings: rankRatings([googleRating(v)]),
+  };
+}
+
+export const googleEdition = (v: Volume): Edition => ({
+  key: `${GB}${v.id}`,
+  title: v.title,
+  publisher: v.publisher,
+  year: v.year,
+  pages: v.pages,
+  isbn: v.isbn,
+  coverId: null,
+  format: '',
+  audio: false,
+  languages: v.english ? ['eng'] : [],
+  ...(v.hasCover && v.isbn ? { cover: `gb:${v.isbn}` } : {}),
+});
+
+const googleRating = (v: Volume | null): SourceRating | null => (v && v.rating ? { source: 'Google Books', average: v.rating, count: v.ratings_count, url: v.link } : null);
 
 export class Unreachable extends Error {
   constructor() {
@@ -85,8 +173,10 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     slot(async () => {
       const stop = new AbortController();
       const timer = setTimeout(() => stop.abort(), 15000);
+      // The key is added here, so cached answers are filed under the URL without it.
+      const key = url.startsWith(GOOGLE_API) && googleKey();
       try {
-        const res = await fetcher(url, { headers: { 'User-Agent': AGENT, Accept: 'application/json' }, signal: stop.signal });
+        const res = await fetcher(key ? `${url}&key=${encodeURIComponent(key)}` : url, { headers: { 'User-Agent': AGENT, Accept: 'application/json' }, signal: stop.signal });
         if (res.status === 404) return null;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.text();
@@ -110,6 +200,68 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     }
   }
 
+  // Google is a complement: when it fails (no connection, or the keyless daily quota is used up) the app
+  // carries on with Open Library and leaves Google alone for ten minutes.
+  let googleQuietUntil = 0;
+  async function google(url: string, maxAge = 168 * HOUR): Promise<any> {
+    if (now() < googleQuietUntil && !cache.get(url)) return null;
+    try {
+      return await json(url, maxAge);
+    } catch {
+      googleQuietUntil = now() + 10 * 60e3;
+      return null;
+    }
+  }
+
+  /** The printing Google lists under this ISBN, if any. */
+  async function volumeByIsbn(isbn: string): Promise<Volume | null> {
+    const list = toVolumes(await google(volumesUrl(`isbn:${isbn}`, 3)));
+    return list.find((v) => v.isbn === isbn) || list[0] || null;
+  }
+
+  /**
+   * Whether Google has a real cover for this ISBN. A missing cover comes back as a small PNG, a real one as a JPEG.
+   * null when it can't be told (offline, or the browser preview, where Google doesn't allow the check).
+   */
+  async function googleHasCover(isbn: string): Promise<boolean | null> {
+    const url = `gb-cover:${isbn}`;
+    const old = cache.get(url);
+    if (old && now() - old.at < 720 * HOUR) return old.body === '1';
+    try {
+      const type = await slot(async () => {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), 10000);
+        try {
+          const res = await fetcher(googleCoverUrl(isbn), { method: 'HEAD', headers: { 'User-Agent': AGENT }, signal: stop.signal });
+          return res.ok ? res.headers.get('content-type') || '' : 'missing';
+        } finally {
+          clearTimeout(timer);
+        }
+      });
+      const has = /jpe?g/i.test(type);
+      cache.set(url, has ? '1' : '0', now());
+      return has;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Google's cover of one printing, for when Open Library has no image of it. '' when Google says it has none. */
+  async function exactCover(isbn: string, vol: Volume | null): Promise<string> {
+    if (!isbn) return '';
+    const has = vol?.hasCover || (await googleHasCover(isbn));
+    // Unknown (browser preview, offline) counts as a yes: the cover view hides Google's stand-in if that is what loads.
+    return has !== false ? `gb:${isbn}` : '';
+  }
+
+  /** The Open Library work a Google printing belongs to, matched strictly on title and author. */
+  async function workFor(v: Volume): Promise<Card | null> {
+    const title = v.title.split(':')[0];
+    const found = await query({ q: `title:${quote(title)}${v.authors[0] ? ` author:${quote(v.authors[0])}` : ''}`, limit: '10' }).catch(() => [] as Card[]);
+    const author = v.authors.join(', ');
+    return found.find((c) => sameBook(c, { title: v.title, author })) || null;
+  }
+
   async function query(params: Record<string, string>, maxAge = 24 * HOUR): Promise<Card[]> {
     const q = Object.entries({ lang: 'en', fields: FIELDS, limit: '24', ...params })
       .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
@@ -119,6 +271,10 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
   }
 
   async function detail(work: string): Promise<Card | null> {
+    if (isGoogleRef(work)) {
+      const v = toVolume(await google(`${GOOGLE_API}/volumes/${encodeURIComponent(work.slice(GB.length))}?projection=full`));
+      return v && googleCard(v);
+    }
     const [info, ratings, found] = await Promise.all([
       json(`${OL}/works/${work}.json`, 720 * HOUR),
       json(`${OL}/works/${work}/ratings.json`, 168 * HOUR).catch(() => null),
@@ -126,51 +282,147 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     ]);
     if (!info && !found.length) return null;
     const c: Card = found[0] || { ...toCard({ key: `/works/${work}`, title: info.title })! };
+    // Google's ratings and description are per printing: ask about the edition this card shows.
+    const vol = c.isbn ? await volumeByIsbn(c.isbn) : null;
+    const rating = ratings?.summary?.average || c.rating || 0;
+    const count = ratings?.summary?.count || c.ratings_count || 0;
+    const description = tidy(typeof info?.description === 'string' ? info.description : info?.description?.value) || tidy(vol?.description);
     return {
       ...c,
-      description: tidy(typeof info?.description === 'string' ? info.description : info?.description?.value),
+      description,
       subjects: subjectsOf(info?.subjects?.length ? info.subjects : c.subjects),
-      rating: ratings?.summary?.average || c.rating || 0,
-      ratings_count: ratings?.summary?.count || c.ratings_count || 0,
+      rating,
+      ratings_count: count,
       coverId: c.coverId || info?.covers?.find((n: number) => n > 0) || null,
+      ratings: rankRatings([rating ? { source: 'Open Library', average: rating, count, url: `${OL}/works/${work}` } : null, googleRating(vol)]),
+      stars: starCounts(ratings),
     };
   }
 
-  async function editions(work: string): Promise<Edition[]> {
-    const data = await json(`${OL}/works/${work}/editions.json?limit=100`, 168 * HOUR);
-    const all = ((data?.entries || []).map(toEdition).filter(Boolean) as Edition[]).filter((e) => !e.audio && (e.coverId || e.pages));
+  /**
+   * A work's English print editions. Open Library's list, with Google's cover on the printings Open Library has no
+   * image of, Google's page count where Open Library has none, and the printings only Google lists.
+   */
+  async function editions(work: string, forCovers = false): Promise<Edition[]> {
+    if (isGoogleRef(work)) {
+      const v = toVolume(await google(`${GOOGLE_API}/volumes/${encodeURIComponent(work.slice(GB.length))}?projection=full`));
+      return v ? [googleEdition(v)] : [];
+    }
+    const [data, about] = await Promise.all([
+      json(`${OL}/works/${work}/editions.json?limit=100`, 168 * HOUR),
+      query({ q: `key:/works/${work}`, limit: '1' }, 168 * HOUR).catch(() => [] as Card[]),
+    ]);
+    const known = ((data?.entries || []).map(toEdition).filter(Boolean) as Edition[]).filter((e) => !e.audio);
+    const c = about[0];
+    const vols = c ? toVolumes(await google(`${volumesUrl(`intitle:${quote(c.title.split(':')[0])}${c.author ? ` inauthor:${quote(c.author.split(',')[0])}` : ''}`, 40)}&langRestrict=en`)) : [];
+    const byIsbn = new Map(vols.filter((v) => v.isbn).map((v) => [v.isbn, v]));
+    const filled = known.flatMap((e) => {
+      const v = e.isbn ? byIsbn.get(e.isbn) : undefined;
+      // A printing with no cover, no page count and nothing from Google says too little to offer as an edition.
+      // The cover picker still asks Google about its ISBN.
+      if (!e.coverId && !e.pages && !v?.hasCover && !v?.pages && !(forCovers && e.isbn && !vols.length)) return [];
+      return [
+        {
+          ...e,
+          pages: e.pages || v?.pages || 0,
+          // Without a Google list (no key, quota used up) every ISBN is a candidate: the pickers drop Google's stand-in.
+          ...(!e.coverId && e.isbn && (v ? v.hasCover : !vols.length) ? { cover: `gb:${e.isbn}` } : {}),
+        },
+      ];
+    });
+    const isbns = new Set(known.map((e) => e.isbn).filter(Boolean));
+    const extra = c
+      ? vols.filter((v) => v.isbn && v.english && !isbns.has(v.isbn) && (v.hasCover || v.pages) && sameBook({ title: v.title, author: v.authors.join(', ') }, c)).map(googleEdition)
+      : [];
+    const all = [...filled, ...extra];
     // Untagged editions are often translations: show them only when tagged English ones are scarce.
     const english = all.filter((e) => e.languages.includes('eng'));
     return (english.length >= 3 ? english : all.filter((e) => !e.languages.length || e.languages.includes('eng')))
       .sort((a, b) => score(b) - score(a) || String(b.year).localeCompare(String(a.year)))
-      .slice(0, 30);
+      .slice(0, 40);
   }
 
-  /** The book an ISBN names, shown as that exact edition: its cover, page count and publisher. */
+  /**
+   * The exact printing behind an ISBN (a scan or a typed number), as a card. Open Library and Google are asked
+   * together. The card keeps Open Library's work (for editions, series, subjects) whenever one matches, but its
+   * cover, page count and publisher are that printing's own, and `exact` carries the printing so adding the card
+   * adds it.
+   */
   async function byIsbn(isbn: string): Promise<Card | null> {
-    const [found, raw] = await Promise.all([query({ q: `isbn:${isbn}`, limit: '1' }), json(`${OL}/isbn/${isbn}.json`, 720 * HOUR).catch(() => null)]);
+    let failed: unknown = null;
+    const [found, raw, vol] = await Promise.all([
+      query({ q: `isbn:${isbn}`, limit: '1' }).catch((e) => {
+        failed = e;
+        return [] as Card[];
+      }),
+      json(`${OL}/isbn/${isbn}.json`, 720 * HOUR).catch(() => null),
+      volumeByIsbn(isbn),
+    ]);
     const ed = toEdition(raw);
     // The search index lags new printings; the edition record still names its work.
-    const work = /OL\d+W/.exec(raw?.works?.[0]?.key || '')?.[0];
-    const c = found[0] || (work ? await detail(work).catch(() => null) : null);
-    if (!c) return null;
-    if (!ed) return { ...c, isbn, publisher: '' };
-    const exact = { ...ed, isbn };
-    return { ...c, isbn, edition: ed.key, pages: ed.pages || c.pages, coverId: ed.coverId || c.coverId, publisher: ed.publisher, exact };
+    const olWork = /OL\d+W/.exec(raw?.works?.[0]?.key || '')?.[0];
+    let c: Card | null = found[0] || (olWork ? await detail(olWork).catch(() => null) : null);
+    if (!c && vol) c = (await workFor(vol)) || googleCard(vol);
+    if (!c) {
+      if (failed) throw failed;
+      return null;
+    }
+    const cover = ed?.coverId ? '' : await exactCover(isbn, vol);
+    const ratings = rankRatings([c.rating ? { source: 'Open Library', average: c.rating, count: c.ratings_count, url: `${OL}/works/${c.work}` } : null, googleRating(vol), ...(c.ratings ?? [])]);
+    const exact: Edition | undefined = ed
+      ? { ...ed, isbn, pages: ed.pages || vol?.pages || 0, ...(cover ? { cover } : {}) }
+      : vol
+        ? { ...googleEdition(vol), isbn }
+        : undefined;
+    return {
+      ...c,
+      isbn,
+      edition: exact?.key || c.edition,
+      pages: exact?.pages || c.pages,
+      // Another printing's cover only when this one has none anywhere.
+      coverId: ed?.coverId || (cover ? null : c.coverId),
+      cover: cover || (c.coverId ? '' : c.cover || ''),
+      publisher: exact?.publisher || '',
+      description: c.description || tidy(vol?.description),
+      ratings,
+      ...(exact ? { exact } : {}),
+    };
   }
 
-  /** One printed edition by its ISBN, and the work it belongs to. */
+  /** One printed edition by its ISBN, and the work it belongs to. Open Library first; Google for printings it lacks. */
   async function editionByIsbn(isbn: string): Promise<{ work: string; edition: Edition } | null> {
-    const raw = await json(`${OL}/isbn/${isbn}.json`, 720 * HOUR);
+    let raw: any = null;
+    let failed: unknown = null;
+    try {
+      raw = await json(`${OL}/isbn/${isbn}.json`, 720 * HOUR);
+    } catch (e) {
+      failed = e;
+    }
     const edition = toEdition(raw);
-    if (!edition) return null;
-    return { work: /OL\d+W/.exec(raw.works?.[0]?.key || '')?.[0] || '', edition: { ...edition, isbn: edition.isbn || isbn } };
+    if (edition) {
+      const vol = edition.coverId && edition.pages ? null : await volumeByIsbn(isbn);
+      const cover = edition.coverId ? '' : await exactCover(isbn, vol);
+      return {
+        work: /OL\d+W/.exec(raw.works?.[0]?.key || '')?.[0] || '',
+        edition: { ...edition, isbn: edition.isbn || isbn, pages: edition.pages || vol?.pages || 0, ...(cover ? { cover } : {}) },
+      };
+    }
+    const vol = await volumeByIsbn(isbn);
+    if (!vol) {
+      if (failed) throw failed;
+      return null;
+    }
+    const work = await workFor(vol);
+    return { work: work?.work || '', edition: googleEdition(vol) };
   }
 
   /** Every official published cover of a work's English editions. One per image, never an upload. */
   async function covers(work: string): Promise<OfficialCover[]> {
-    const [list, info] = await Promise.all([editions(work), json(`${OL}/works/${work}.json`, 720 * HOUR).catch(() => null)]);
-    return officialCovers(list, info?.covers);
+    const [list, info] = await Promise.all([editions(work, true), isGoogleRef(work) ? null : json(`${OL}/works/${work}.json`, 720 * HOUR).catch(() => null)]);
+    const all = officialCovers(list, info?.covers);
+    // Check Google's candidates where that is possible, so the grid doesn't fill with stand-ins.
+    const checks = await Promise.all(all.map((o) => (o.cover.startsWith('gb:') ? googleHasCover(o.cover.slice(3)) : true)));
+    return all.filter((_, i) => checks[i] !== false);
   }
 
   /** What people are reading on Open Library this week: its public trending list. Refreshed every few hours. */
@@ -179,12 +431,12 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     return (data?.works || []).map(toCard).filter(Boolean) as Card[];
   }
 
-  return { query, detail, editions, byIsbn, editionByIsbn, covers, trending };
+  return { query, detail, editions, byIsbn, editionByIsbn, covers, trending, volumeByIsbn };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;
 
-const score = (e: Edition) => (e.coverId ? 4 : 0) + (e.pages ? 3 : 0) + (e.languages.includes('eng') ? 2 : 0) + (e.isbn ? 1 : 0);
+const score = (e: Edition) => (isGoogleRef(e.key) ? -1 : 0) + (e.coverId ? 4 : e.cover ? 3 : 0) + (e.pages ? 3 : 0) + (e.languages.includes('eng') ? 2 : 0) + (e.isbn ? 1 : 0);
 
 function toEdition(e: any): Edition | null {
   if (!e?.key) return null;

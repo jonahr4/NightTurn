@@ -192,7 +192,7 @@ export async function match(catalog: Catalog, book: Book): Promise<Card | null> 
     const hit = await catalog.byIsbn(book.meta.isbn);
     if (hit) {
       const full = await catalog.detail(hit.work);
-      return full && { ...full, isbn: hit.isbn, edition: hit.edition, coverId: hit.coverId, pages: hit.pages };
+      return full && { ...full, isbn: hit.isbn, edition: hit.edition, coverId: hit.coverId, cover: hit.cover, pages: hit.pages, publisher: hit.publisher, ratings: hit.ratings };
     }
   }
   const title = book.title.split(':')[0];

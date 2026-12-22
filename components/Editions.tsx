@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import type { Edition } from '../lib/catalog';
+import { coverRef, type Edition } from '../lib/catalog';
 import { useColors } from '../theme';
 import { Cover } from './Cover';
 import { Icon } from './Icon';
@@ -19,7 +19,7 @@ export function Editions({ list, picked, onPick }: { list: Edition[]; picked?: s
             key={e.key}
             onPress={() => onPick(e)}
             label={`${e.key === picked ? 'Selected edition: ' : 'Edition: '}${name}, ${facts}`}
-            leading={<Cover book={{ title: e.title || '?', cover: e.coverId ? `ol:${e.coverId}` : '' }} size="m" />}
+            leading={<Cover book={{ title: e.title || '?', cover: coverRef(e) }} size="m" />}
             trailing={e.key === picked ? <Icon name="check" color={c.accent} /> : null}
           >
             <Text variant="label" color="ink">

@@ -32,6 +32,8 @@ export type BookMeta = {
   author_keys?: string[];
   rating?: number;
   ratings_count?: number;
+  /** Who the rating and count above come from. Older records have none: those were Open Library's. */
+  rating_source?: 'Open Library' | 'Google Books';
   series_key?: string;
   pages_estimated?: boolean;
   checked?: string;
@@ -45,7 +47,7 @@ export type Book = {
   current_page: number;
   shelf: Shelf;
   rating: number;
-  /** '' | 'ol:<cover id>' | 'file:<name in covers dir>' */
+  /** '' | 'ol:<cover id>' | 'gb:<ISBN-13>' | 'file:<name in covers dir>' */
   cover: string;
   target_date: string;
   added: string;
