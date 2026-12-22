@@ -38,11 +38,13 @@ export default function Found() {
 function Detail({ card, loading, failed }: { card: Card; loading: boolean; failed: boolean }) {
   const lib = useLib();
   const router = useRouter();
-  const [picked, setPicked] = useState<Edition | null>(card.exact ?? null);
+  const [picked, setPicked] = useState<Edition | null>(null);
+  // Found by ISBN, that printing is the one shown and added until another is picked.
+  const shown = picked ?? card.exact ?? null;
   const [showEditions, setShowEditions] = useState(false);
   const [busy, setBusy] = useState(false);
   const editions = useAsync(showEditions ? () => catalog.editions(card.work) : null, showEditions ? card.work : '');
-  const pages = picked?.pages || card.pages;
+  const pages = shown?.pages || card.pages;
   const time = useTimeToRead(pages);
   const owned = ownedBook(lib.books, card);
   const author = card.author.split(',')[0];
@@ -54,9 +56,9 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   };
 
   return (
-    <Sheet title={card.title} subtitle={card.author} footer={picked && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
+    <Sheet title={card.title} subtitle={card.author} footer={picked && picked.key !== card.exact?.key && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
       <View style={{ flexDirection: 'row', gap: space.lg }}>
-        <Cover book={{ title: card.title, cover: picked?.coverId ? `ol:${picked.coverId}` : card.coverId ? `ol:${card.coverId}` : '' }} size="xl" />
+        <Cover book={{ title: card.title, cover: shown?.coverId ? `ol:${shown.coverId}` : card.coverId ? `ol:${card.coverId}` : '' }} size="xl" />
         <View style={{ flex: 1, gap: space.sm }}>
           {card.series ? (
             <Text variant="label" color="accent">
@@ -66,7 +68,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
           ) : null}
           <Text variant="caption">{readerRating(card)}</Text>
           {card.year ? <Text variant="caption">First published {card.year}</Text> : null}
-          {pages ? <Text variant="caption">{picked?.pages ? `${pages} pages in this edition` : `About ${pages} pages`}</Text> : null}
+          {pages ? <Text variant="caption">{shown?.pages ? `${pages} pages in this edition` : `About ${pages} pages`}</Text> : null}
           {time ? <Text variant="label">{time}</Text> : null}
         </View>
       </View>
@@ -79,7 +81,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
         <Section title="Editions" note={card.exact ? 'The edition that ISBN belongs to. Pick another if yours is different.' : 'Pick yours to get its cover and page count.'}>
           {!showEditions ? (
             <>
-              {card.exact ? <Editions list={[card.exact]} picked={picked?.key} onPick={setPicked} /> : null}
+              {card.exact ? <Editions list={[card.exact]} picked={shown?.key} onPick={setPicked} /> : null}
               <Button title={card.exact ? 'Show other editions' : 'Show editions'} onPress={() => setShowEditions(true)} />
             </>
           ) : editions.loading ? (
@@ -87,7 +89,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
           ) : editions.error ? (
             <Problem message={editions.error} onRetry={editions.reload} />
           ) : (
-            <Editions list={editions.data ?? []} picked={picked?.key} onPick={setPicked} />
+            <Editions list={editions.data ?? []} picked={shown?.key} onPick={setPicked} />
           )}
         </Section>
       ) : null}
