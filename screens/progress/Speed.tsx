@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Bars, Columns, LineChart } from '../../components/charts';
-import { Chips } from '../../components/controls';
+import { MenuPicker } from '../../components/OptionList';
 import { Icon } from '../../components/Icon';
 import { BadgeShelf } from '../../components/BadgeShelf';
 import { Figures, Row, Section } from '../../components/layout';
@@ -30,6 +30,7 @@ export function Speed({ today }: { today: string }) {
   const [pickAll, setPickAll] = useState<string | null>(null);
   const [pickBook, setPickBook] = useState<string | null>(null);
   const [chartBook, setChartBook] = useState<string | null>(null);
+  const [bookMenu, setBookMenu] = useState(false);
 
   const r = records(lib.sessions);
   const timed = chronological(lib.sessions).filter((l) => l.pace);
@@ -64,7 +65,7 @@ export function Speed({ today }: { today: string }) {
     const points = mine.map((l) => point(l, Math.min(1, (l.end_page ?? (run += l.pages)) / total))).sort((a, b) => a.x - b.x);
     through = (
       <Section title={`Speed through ${book.title}`} note="Pages a minute, by how far in you were.">
-        {withData.length > 1 ? <Chips options={withData.map((b) => [b.id, b.title])} value={book.id} onChange={(id) => { setChartBook(id); setPickBook(null); }} /> : null}
+        {withData.length > 1 ? <MenuPicker first label="Book" options={withData.map((b) => [b.id, b.title])} value={book.id} onChange={(id) => { setChartBook(id); setPickBook(null); }} open={bookMenu} onToggle={() => setBookMenu(!bookMenu)} /> : null}
         <LineChart points={points} average={rate(mine)} selected={pickBook} onSelect={setPickBook} edges={['Start', 'Halfway', 'End']} label={`Speed through ${book.title}`} />
         <SessionPoint id={mine.some((l) => l.id === pickBook) ? pickBook : null} />
       </Section>

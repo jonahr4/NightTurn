@@ -25,6 +25,7 @@ const ICONS = {
   import: ['square.and.arrow.down', 'download'],
   external: ['arrow.up.right', 'north_east'],
   asterisk: ['asterisk', 'emergency'],
+  medal: ['medal.fill', 'military_tech'],
   timer: ['stopwatch', 'timer'],
   barcode: ['barcode.viewfinder', 'barcode_scanner'],
   grid: ['square.grid.3x2', 'grid_view'],

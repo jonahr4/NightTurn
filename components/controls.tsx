@@ -1,6 +1,6 @@
 import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { segmentRadius } from '../lib/platform';
 import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLight } from '../theme';
@@ -108,24 +108,6 @@ export function Toggle({ label, note, value, onChange }: { label: string; note?:
 }
 
 /** A horizontal row of choices when there are too many for a segmented control. */
-export function Chips<T extends string>({ options, value, onChange, inset = space.side }: { options: [T, string][]; value: T | null; onChange: (v: T) => void; inset?: number }) {
-  const c = useColors();
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -inset, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: inset, gap: space.sm }}>
-      {options.map(([id, label]) => {
-        const on = id === value;
-        return (
-          <Press key={id} accessibilityState={{ selected: on }} onPress={() => onChange(id)} style={[styles.chip, { borderColor: on ? c.accent : c.line }]}>
-            <Text variant="label" color={on ? 'accent' : 'ink'} maxFontSizeMultiplier={CHROME_SCALE}>
-              {label}
-            </Text>
-          </Press>
-        );
-      })}
-    </ScrollView>
-  );
-}
-
 export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; hint?: string; error?: string; trailing?: ReactNode }>(function Field(
   { label, hint, error, trailing, style, multiline, ...rest },
   ref,
@@ -195,6 +177,5 @@ export function Stars({ rating, onChange, size = 28 }: { rating: number; onChang
 const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.control },
   iconButton: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center', justifyContent: 'center' },
-  chip: { minHeight: TARGET, paddingHorizontal: space.lg, borderRadius: radius.control, borderWidth: 1, alignItems: 'center' },
   input: { flex: 1, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
 });

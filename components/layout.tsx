@@ -30,23 +30,46 @@ export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollVie
  * The body of a sheet or modal: title, Close, scrolling content, and an optional
  * footer that stays above the keyboard.
  */
-export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close' }: { title: string; subtitle?: string; children?: ReactNode; footer?: ReactNode; closeLabel?: string }) {
+/**
+ * A sheet: title, close button, scrolling body, optional footer. `hero` is for the moments after a
+ * session (Logged, You finished it): the title sits lower and centred, over centred figures.
+ */
+export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close', hero }: { title: string; subtitle?: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; hero?: boolean }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const keyboard = useKeyboardHeight();
   return (
     <View style={{ flex: 1, backgroundColor: c.surface, paddingBottom: keyboard }}>
-      <View style={[styles.sheetHead, styles.column]}>
-        <View style={{ flex: 1 }}>
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
+      {hero ? (
+        <View style={[styles.column, { paddingHorizontal: space.side, paddingTop: space.xl, alignItems: 'flex-end' }]}>
+          <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
-        <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      </View>
+      ) : (
+        <View style={[styles.sheetHead, styles.column]}>
+          <View style={{ flex: 1 }}>
+            <Text variant="title" accessibilityRole="header">
+              {title}
+            </Text>
+            {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
+          </View>
+          <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        </View>
+      )}
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, styles.column]}>
+        {hero ? (
+          // Lower and centred, and it scrolls away with the page so the figures and lines get the room.
+          <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.xs }}>
+            <Text variant="display" accessibilityRole="header" center>
+              {title}
+            </Text>
+            {subtitle ? (
+              <Text variant="label" color="dim" center>
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         {children}
       </ScrollView>
       {footer ? <View style={[{ paddingHorizontal: space.side, paddingTop: space.md, paddingBottom: keyboard ? space.md : Math.max(insets.bottom, space.md), gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }, styles.column]}>{footer}</View> : null}
@@ -76,16 +99,16 @@ export function Section({ title, note, action, children, first }: { title?: stri
 }
 
 /** Numbers side by side, each with the word that explains it. */
-export function Figures({ items, maxScale }: { items: { label: string; value: string; unit?: string; tone?: 'good' | 'bad' | 'accent' }[]; maxScale?: number }) {
+export function Figures({ items, maxScale, center }: { items: { label: string; value: string; unit?: string; tone?: 'good' | 'bad' | 'accent' }[]; maxScale?: number; center?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>
       {items.map((i) => (
-        <View key={i.label} style={{ flex: 1, minWidth: 92 }} accessible accessibilityLabel={`${i.label}: ${i.value} ${i.unit ?? ''}`}>
-          <Text variant="figure" color={i.tone ?? 'ink'} numberOfLines={1} adjustsFontSizeToFit>
+        <View key={i.label} style={{ flex: 1, minWidth: 92, alignItems: center ? 'center' : undefined }} accessible accessibilityLabel={`${i.label}: ${i.value} ${i.unit ?? ''}`}>
+          <Text variant="figure" color={i.tone ?? 'ink'} numberOfLines={1} adjustsFontSizeToFit center={center}>
             {i.value}
             {i.unit ? <Text variant="caption"> {i.unit}</Text> : null}
           </Text>
-          <Text variant="caption" maxFontSizeMultiplier={maxScale}>
+          <Text variant="caption" maxFontSizeMultiplier={maxScale} center={center}>
             {i.label}
           </Text>
         </View>

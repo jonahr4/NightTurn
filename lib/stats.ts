@@ -72,13 +72,6 @@ export function records(sessions: Session[]): { fastest: Record_ | null; best: R
 
 export const dayTotals = (sessions: Session[], day = dayOf()) => totals(sessions.filter((l) => l.date === day));
 
-export function targetPlan(book: Book, today = dayOf()) {
-  if (!book.target_date || !book.total_pages) return null;
-  const left = Math.max(0, book.total_pages - book.current_page);
-  const days = daysBetween(today, book.target_date) + 1; // today and the target day both count
-  return { left, days, perDay: days > 0 ? Math.ceil(left / days) : null, overdue: days <= 0 };
-}
-
 /** Current-shelf books, most recently read (or added) first. */
 export function currentBooks(lib: Pick<Library, 'books' | 'sessions'>): Book[] {
   const last = (b: Book) => lib.sessions.reduce((m, l) => (l.book_id === b.id && l.at > m ? l.at : m), '');

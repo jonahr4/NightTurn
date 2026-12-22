@@ -1,4 +1,4 @@
-// Sorting and filtering a shelf, modelled on how Goodreads lets you order "My Books": pick a column to
+// Sorting and filtering a shelf. The logic follows how Goodreads orders "My Books": pick a column to
 // sort by, pick it again to reverse it, and narrow the Read shelf by the year you read a book.
 // Only the logic is borrowed; the look is the app's own.
 import type { Book, Session, Shelf } from './types';

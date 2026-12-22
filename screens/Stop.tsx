@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chips, Field } from '../components/controls';
+import { Button, Field } from '../components/controls';
+import { OptionList } from '../components/OptionList';
 import { PageField, pageValue, readPage } from '../components/forms';
 import { Sheet } from '../components/layout';
 import { Text } from '../components/Text';
@@ -75,7 +76,7 @@ export default function Stop() {
       }
     >
       <PageField label="Stopped on" value={end} onChange={setEnd} total={total} autoFocus />
-      <Chips options={suggestions.map((s) => [String(s.page), `p. ${s.page}, ${s.label}`])} value={end.unit === 'page' ? end.text : null} onChange={(p) => setEnd(pageValue(Number(p)))} />
+      {suggestions.length ? <OptionList options={suggestions.map((s) => [String(s.page), `Page ${s.page}, ${s.label}`])} value={end.unit === 'page' ? end.text : null} onChange={(p) => setEnd(pageValue(Number(p)))} /> : null}
       <Text variant="heading" accessibilityLiveRegion="polite">
         {built
           ? `${plural(built.pages, 'page')} in ${clock(seconds)}, ${(seconds / built.pages).toFixed(1)} s/page`

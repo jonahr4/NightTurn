@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BookCards } from '../components/BookCards';
-import { Button, Chips } from '../components/controls';
+import { Button } from '../components/controls';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Icon } from '../components/Icon';
@@ -19,10 +19,9 @@ import { exportLibrary } from '../lib/db/import';
 import { shareText } from '../lib/files';
 import { addDays, shortDate, weekdayName } from '../lib/dates';
 import { clock, duration, percentOf, plural } from '../lib/format';
-import { forecast, insights, quietWeek, type Insight } from '../lib/insights';
-import { updateBook } from '../lib/db/write';
+import { insights, quietWeek, type Insight } from '../lib/insights';
 import { act, useLib, useLive, useStore } from '../lib/store';
-import { averagePace, currentBooks, dayTotals, streaks, targetPlan } from '../lib/stats';
+import { averagePace, currentBooks, dayTotals, streaks } from '../lib/stats';
 import type { Book } from '../lib/types';
 import { sessionMs } from '../lib/timer';
 import { space, useColors } from '../theme';
@@ -41,15 +40,12 @@ export default function Tonight() {
   const streak = streaks(lib.sessions, today);
   const todays = dayTotals(lib.sessions, today);
   const pace = averagePace(lib.sessions);
-  const plan = book ? targetPlan(book, today) : null;
   const lines = insights(lib, book, today);
   const note = book ? [...lib.notes].reverse().find((n) => n.book_id === book.id) : undefined;
   const size = lib.settings.lap_pages;
   const waiting = lib.books.filter((b) => b.shelf === 'want').slice(0, 3);
   const backup = backupStatus(lib.sessions, lib.settings.backup, today);
   const quiet = quietWeek(lib, book, today);
-  const finishAround = book && plan?.overdue ? forecast(lib, book, today)?.date : null;
-  const setTarget = (day: string) => book && act((db) => updateBook(db, book.id, { target_date: day }));
 
   const backUp = async () => {
     try {
@@ -102,6 +98,7 @@ export default function Tonight() {
         ) : (
           <Section first>
             <Figures
+              center
               items={[
                 { label: 'Pages today', value: String(todays.pages) },
                 { label: 'Time today', value: duration(todays.seconds) },
@@ -130,31 +127,20 @@ export default function Tonight() {
           </Section>
         )}
 
-        {book && plan && plan.left ? (
-          plan.overdue ? (
-            <Section title="Your finish date has passed">
-              <Text>
-                You planned to finish {book.title} by {shortDate(book.target_date)}. {plural(plan.left, 'page')} to go.
-              </Text>
-              <View style={{ gap: space.sm }}>
-                <Text variant="label">Pick a new date</Text>
-                <Chips
-                  options={[...(finishAround ? [[finishAround, `${shortDate(finishAround)}, your pace`] as [string, string]] : []), [addDays(today, 7), 'In a week'], [addDays(today, 14), 'In 2 weeks'], [addDays(today, 30), 'In a month']]}
-                  value={null}
-                  onChange={setTarget}
-                />
-              </View>
-              <Button kind="text" title="Remove the date" onPress={() => setTarget('')} style={{ alignSelf: 'flex-start' }} />
-            </Section>
-          ) : (
-            <Section title={`Finish by ${shortDate(book.target_date)}`}>
-              <Figures items={[{ label: 'Pages a day', value: String(plan.perDay) }, { label: 'Pages left', value: String(plan.left) }, { label: plan.days === 1 ? 'Day' : 'Days', value: String(plan.days) }]} />
-            </Section>
-          )
-        ) : null}
-
         {lines.length ? (
-          <Section title="Right now">
+          <Section>
+            {book ? (
+              <Text variant="heading" accessibilityRole="header">
+                Right now for{' '}
+                <Text variant="heading" color="accent">
+                  {book.title}
+                </Text>
+              </Text>
+            ) : (
+              <Text variant="heading" accessibilityRole="header">
+                Right now
+              </Text>
+            )}
             <Panel style={{ paddingVertical: space.xs, gap: 0 }}>
               {lines.map((i) => (
                 <Row key={i.kind + i.text} onPress={() => open(i.go)} label={`${i.kind}: ${i.text}`} chevron>

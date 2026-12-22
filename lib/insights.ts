@@ -1,7 +1,7 @@
 // Everything the app works out from the log: forecasts, goals, milestones, recaps.
 import { addDays, dayOf, daysBetween, longDate, shortDate, weekdayName } from './dates';
 import { clock, count, duration, percentOf, plural } from './format';
-import { averagePace, isTimed, records, streaks, targetPlan, totals } from './stats';
+import { averagePace, isTimed, records, streaks, totals } from './stats';
 import { chronological, HOUR_MARKS, PAGE_MARKS, thenNow } from './trends';
 import type { Book, Library, Session } from './types';
 
@@ -65,6 +65,21 @@ export function forecastLine(f: Forecast | null): string {
 export function forecastShort(f: Forecast | null): string {
   if (!f || !f.nights || !f.date) return '';
   return f.basis === 'rhythm' ? `Done around ${shortDate(f.date)} at your recent pace.` : `About ${plural(f.nights, 'more night')}. Done around ${shortDate(f.date)}.`;
+}
+
+/**
+ * The forecast as its own small section after a session: the date, then the reasoning behind it,
+ * so "Done around Dec 25" is never a bare claim. Null when there is nothing to go on yet.
+ */
+export function finishEstimate(f: Forecast | null): { when: string; why: string[] } | null {
+  if (!f || !f.nights || !f.date) return null;
+  const why = [`${plural(f.left, 'page')} left${f.seconds ? `, about ${duration(f.seconds)} of reading at your pace in this book` : ''}.`];
+  why.push(
+    f.basis === 'rhythm'
+      ? 'Going by how often you have read over the last two weeks.'
+      : `${plural(f.nights, 'more night')} at your usual ${plural(Math.round(f.perNight!), 'page')} a night.`,
+  );
+  return { when: `Around ${weekdayName(f.date)}, ${shortDate(f.date)}`, why };
 }
 
 const BUCKETS: [string, string, (h: number) => boolean][] = [
@@ -269,15 +284,7 @@ export function insights(lib: Library, book: Book | undefined, today = dayOf()):
   const goals = goalStatus(lib, today);
   if (book) {
     const f = forecast(lib, book, today);
-    const plan = targetPlan(book, today);
-    if (plan && plan.left && !plan.overdue && f?.date) {
-      const late = daysBetween(book.target_date, f.date);
-      out.push(
-        late > 0
-          ? { kind: 'Behind', tone: 'bad', text: `About ${plural(late, 'day')} late for ${shortDate(book.target_date)}.`, go: { to: 'book', id: book.id } }
-          : { kind: 'On pace', tone: 'good', text: `On track to finish by ${shortDate(book.target_date)}.`, go: { to: 'book', id: book.id } },
-      );
-    } else if (f?.nights) out.push({ kind: 'Finish line', text: forecastShort(f), go: { to: 'book', id: book.id } });
+    if (f?.nights) out.push({ kind: 'Finish line', text: forecastShort(f), go: { to: 'book', id: book.id } });
   }
   if (goals.pages) {
     const p = goals.pages;
@@ -326,11 +333,9 @@ export function recap(before: Library, after: Library, sessionId: string, today 
   const s1 = streaks(after.sessions, today);
   // The streak is told in its own sentence under the figures (streakLine), not as one more bullet.
   const streak = s1.current > s0.current || (!s0.readToday && s1.readToday) ? { current: s1.current, record: s1.current > s0.longest && s0.longest > 0, days: s1.days } : null;
-  if (book.total_pages && book.shelf !== 'read') {
-    lines.push({ text: `${book.title}: ${percentOf(old.current_page, book.total_pages)}% to ${percentOf(book.current_page, book.total_pages)}%.` });
-    const f = forecastShort(forecast(after, book, today));
-    if (f) lines.push({ text: f });
-  }
+  // How far the book moved and when it should be done are told at the top and in their own section, not as bullets.
+  const progress = book.total_pages && book.shelf !== 'read' ? { from: percentOf(old.current_page, book.total_pages), to: percentOf(book.current_page, book.total_pages) } : null;
+  const finish = progress ? finishEstimate(forecast(after, book, today)) : null;
   const g0 = goalStatus(before, today).pages;
   const g1 = goalStatus(after, today).pages;
   if (g1 && !g1.left && g0?.left) lines.push({ tone: 'good', text: `Tonight's ${g1.goal} page goal is done.` });
@@ -338,7 +343,7 @@ export function recap(before: Library, after: Library, sessionId: string, today 
   const p1 = totals(after.sessions).pages;
   const mark = PAGE_MARKS.filter((m) => p0 < m && p1 >= m).pop();
   if (mark) lines.push({ tone: 'record', text: `You passed ${count(mark)} pages logged.` });
-  return { session, book, lines, streak };
+  return { session, book, lines, streak, progress, finish };
 }
 
 /** The streak after a session, in words that read as a sentence: "3 nights in a row. Your longest yet." */

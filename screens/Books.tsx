@@ -4,7 +4,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { BookRow } from '../components/BookRow';
-import { Button, Chips, Field, IconButton, Segments } from '../components/controls';
+import { Button, Field, IconButton, Segments } from '../components/controls';
+import { MenuRow, OptionList } from '../components/OptionList';
 import { Cover } from '../components/Cover';
 import { Icon } from '../components/Icon';
 import { Empty, Meter } from '../components/layout';
@@ -60,6 +61,9 @@ export default function Books() {
   const [shelf, setShelf] = useState<Shelf>('current');
   const [views, setViews] = useState<Partial<Record<Shelf, ShelfView>>>(lastViews);
   const [options, setOptions] = useState(false);
+  // Which setting's choices are open in the sort and filter panel; one at a time.
+  const [menu, setMenu] = useState<'sort' | 'year' | 'stars' | 'length' | null>(null);
+  const toggleMenu = (m: NonNullable<typeof menu>) => setMenu(menu === m ? null : m);
   const [query, setQuery] = useState('');
   const [look, setLookState] = useState<Look>(lastLook);
   const setLook = (l: Look) => {
@@ -127,25 +131,24 @@ export default function Books() {
             ) : null}
             {options && onShelf.length ? (
               <Animated.View entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(120).reduceMotion(ReduceMotion.System)} style={[styles.panel, { backgroundColor: c.surface }]}>
-                <View style={{ gap: space.sm }}>
-                  <Text variant="label">Sort by. Pick it again to reverse.</Text>
-                  <Chips inset={space.lg} options={SORTS[shelf].map((k) => [k, k === view.sort ? `${SORT_NAMES[k]} ${view.order === 'asc' ? '↑' : '↓'}` : SORT_NAMES[k]])} value={view.sort} onChange={(k) => setView(pickSort(view, k))} />
-                </View>
-                {years.length ? (
-                  <View style={{ gap: space.sm }}>
-                    <Text variant="label">Year read</Text>
-                    <Chips inset={space.lg} options={[['', 'All years'], ...years.map((y) => [y, y] as [string, string])]} value={view.year} onChange={(year) => setView({ ...view, year })} />
-                  </View>
-                ) : null}
-                {shelf === 'read' ? (
-                  <View style={{ gap: space.sm }}>
-                    <Text variant="label">My rating</Text>
-                    <Chips inset={space.lg} options={STARS} value={view.stars} onChange={(stars) => setView({ ...view, stars })} />
-                  </View>
-                ) : null}
-                <View style={{ gap: space.sm }}>
-                  <Text variant="label">Length</Text>
-                  <Chips inset={space.lg} options={LENGTHS} value={view.length} onChange={(length) => setView({ ...view, length })} />
+                {/* Letterboxd's shape: one row per setting with its current value; tap it for the choices. */}
+                <View>
+                  <MenuRow first label="Sort by" value={`${SORT_NAMES[view.sort]}, ${orderWords(view.sort, view.order).toLowerCase()}`} open={menu === 'sort'} onPress={() => toggleMenu('sort')} />
+                  {menu === 'sort' ? <OptionList options={SORTS[shelf].map((k) => [k, SORT_NAMES[k]])} value={view.sort} onChange={(k) => setView(pickSort(view, k))} note={() => `${orderWords(view.sort, view.order)}. Tap again to reverse.`} /> : null}
+                  {years.length ? (
+                    <>
+                      <MenuRow label="Year read" value={view.year || 'All years'} open={menu === 'year'} onPress={() => toggleMenu('year')} />
+                      {menu === 'year' ? <OptionList options={[['', 'All years'], ...years.map((y) => [y, y] as [string, string])]} value={view.year} onChange={(year) => setView({ ...view, year })} /> : null}
+                    </>
+                  ) : null}
+                  {shelf === 'read' ? (
+                    <>
+                      <MenuRow label="My rating" value={STARS.find(([k]) => k === view.stars)![1]} open={menu === 'stars'} onPress={() => toggleMenu('stars')} />
+                      {menu === 'stars' ? <OptionList options={STARS} value={view.stars} onChange={(stars) => setView({ ...view, stars })} /> : null}
+                    </>
+                  ) : null}
+                  <MenuRow label="Length" value={LENGTHS.find(([k]) => k === view.length)![1]} open={menu === 'length'} onPress={() => toggleMenu('length')} />
+                  {menu === 'length' ? <OptionList options={LENGTHS} value={view.length} onChange={(length) => setView({ ...view, length })} /> : null}
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Text variant="caption">{shown.length === onShelf.length ? plural(onShelf.length, 'book') : `${shown.length} of ${plural(onShelf.length, 'book')}`}</Text>
@@ -191,7 +194,7 @@ export default function Books() {
         }
       />
       <ThumbBar action={{ icon: 'plus', label: 'Add a book', onPress: () => router.push('/add') }}>
-        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { setShelf(s); setQuery(''); setOptions(false); }} />
+        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { setShelf(s); setQuery(''); setOptions(false); setMenu(null); }} />
       </ThumbBar>
     </View>
   );
@@ -203,5 +206,5 @@ function SegmentsShelf({ shelf, count, onChange }: { shelf: Shelf; count: (s: Sh
 
 const styles = StyleSheet.create({
   sortButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.control, borderWidth: StyleSheet.hairlineWidth },
-  panel: { borderRadius: radius.panel, padding: space.lg, gap: space.lg, overflow: 'hidden' },
+  panel: { borderRadius: radius.panel, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.sm, overflow: 'hidden' },
 });
