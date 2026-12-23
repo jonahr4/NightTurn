@@ -19,7 +19,7 @@ import { Text } from '../components/Text';
 import { FLOOR, TabFloor } from '../components/ThumbBar';
 import { useAsync } from '../hooks/useAsync';
 import { remember } from '../lib/cards';
-import { shownCover } from '../lib/catalog';
+import { cardCover } from '../lib/catalog';
 import { hideRec, unhideAll } from '../lib/db/write';
 import { browse, forYou, popularNow, search, shelfSignature, type PickSection, type Shown, type Sort } from '../lib/discover';
 import { haptic } from '../lib/haptics';
@@ -252,7 +252,7 @@ function ShelfCard({ card, onOpen, onHide }: { card: Shown; onOpen: () => void; 
       scale={0.97}
       style={{ width: CARD, gap: space.xs, justifyContent: 'flex-start' }}
     >
-      <Cover book={{ title: card.title, ...shownCover(card) }} width={CARD} />
+      <Cover book={cardCover(card)} width={CARD} />
       <Text variant="label" color="ink" numberOfLines={2} style={{ marginTop: space.xs }}>
         {card.title}
       </Text>

@@ -2,7 +2,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { shownCover, type Card } from '../lib/catalog';
+import { cardCover, type Card } from '../lib/catalog';
 import { ownedBook } from '../lib/discover';
 import { duration } from '../lib/format';
 import { haptic } from '../lib/haptics';
@@ -140,7 +140,7 @@ export function FoundRow({ card, onHide }: { card: Card; onHide?: () => void }) 
         scale={0.985}
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }}
       >
-        <Cover book={{ title: card.title, ...shownCover(card) }} size="l" />
+        <Cover book={cardCover(card)} size="l" />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="heading" numberOfLines={3}>
             {card.title}

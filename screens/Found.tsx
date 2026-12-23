@@ -11,7 +11,7 @@ import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
 import { useAsync } from '../hooks/useAsync';
 import { cards } from '../lib/cards';
-import { coverRef, shownCover, type Card, type Edition } from '../lib/catalog';
+import { cardCover, coverRef, shownCover, type Card, type Edition } from '../lib/catalog';
 import { rankRatings } from '../lib/google';
 import { ownedBook } from '../lib/discover';
 import { addFromCatalog, catalog } from '../lib/library';
@@ -60,6 +60,13 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   const pages = shown?.pages || card.pages;
   const time = useTimeToRead(pages);
   const owned = ownedBook(lib.books, card);
+  // A shelved book looks as it does on the shelf. Otherwise a printing in hand (scanned or picked) shows its own
+  // cover, and anything else the book's default, as on every other screen.
+  const cover = owned
+    ? owned
+    : shown && coverRef(shown)
+      ? { title: card.title, fixed: true, ...shownCover({ ...shown, coverId: shown.coverId || card.coverId }) }
+      : cardCover({ ...card, exact: undefined });
   const author = card.author.split(',')[0];
 
   const addPicked = async () => {
@@ -71,7 +78,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   return (
     <Sheet title={card.title} subtitle={card.author} footer={picked && picked.key !== card.exact?.key && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
       <View style={{ flexDirection: 'row', gap: space.lg }}>
-        <Cover book={{ title: card.title, ...shownCover(shown && coverRef(shown) ? { ...shown, coverId: shown.coverId || card.coverId } : card) }} size="xl" />
+        <Cover book={cover} size="xl" />
         <View style={{ flex: 1, gap: space.sm }}>
           {card.series ? (
             <Text variant="label" color="accent">

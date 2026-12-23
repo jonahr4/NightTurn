@@ -252,6 +252,23 @@ export function enrichBook(db: Db, id: string, found: Found) {
   });
 }
 
+/** The reader's own pick of cover, in place of the book's default; null goes back to the default. */
+export function chooseCover(db: Db, id: string, cover: string | null) {
+  transaction(db, () => {
+    const book = getBook(db, id);
+    const meta: BookMeta = { ...book.meta };
+    if (cover === null) delete meta.cover_chosen;
+    else {
+      const clean = cleanCover(cover);
+      need(clean, "That isn't a cover the app can show.");
+      book.cover = clean;
+      meta.cover_chosen = true;
+    }
+    book.meta = Object.keys(meta).length ? meta : undefined;
+    saveBook(db, book);
+  });
+}
+
 /** A chosen edition does replace cover, length and catalogue facts. */
 export function setEdition(db: Db, id: string, chosen: Found) {
   transaction(db, () => {

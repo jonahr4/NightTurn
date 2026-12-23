@@ -54,7 +54,7 @@
 | **Crash-Safe Sessions** | The running timer is saved on every lap and when the app goes to the background. A killed session is offered back. |
 | **iCloud Sync** | Your library syncs between your own devices through your private iCloud database, with no account or server of ours. |
 
-> No account, no server, no analytics, no ads. Your library lives on your iPhone. Book searches and covers come from [Open Library](https://openlibrary.org), with [Google Books](https://developers.google.com/books) for exact editions, missing covers and a second set of ratings. Those lookups are the only thing the app sends.
+> No account, no server, no analytics, no ads. Your library lives on your iPhone. Book searches and covers come from [Open Library](https://openlibrary.org), with [Google Books](https://developers.google.com/books) for exact editions, missing covers and a second set of ratings, and Apple's book search for publishers' cover art. Those lookups are the only thing the app sends.
 
 ---
 
@@ -67,7 +67,7 @@
 | **Storage** | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/), with versioned migrations |
 | **State** | [Zustand](https://zustand.docs.pmnd.rs/) |
 | **Sync** | CloudKit private database, via a local Expo module in Swift (`modules/marginalia-sync`) |
-| **Book Data** | [Open Library](https://openlibrary.org/developers/api), plus the [Google Books API](https://developers.google.com/books/docs/v1/using). Optional `EXPO_PUBLIC_GOOGLE_BOOKS_KEY` at build time: without it the Volumes API shares a public daily quota and the app falls back to Open Library when that runs out. Covers by ISBN need no key. Goodreads closed its API in 2020, so the app links out for reviews. |
+| **Book Data** | [Open Library](https://openlibrary.org/developers/api), plus the [Google Books API](https://developers.google.com/books/docs/v1/using). Optional `EXPO_PUBLIC_GOOGLE_BOOKS_KEY` at build time: without it the Volumes API shares a public daily quota and the app falls back to Open Library when that runs out. Covers by ISBN need no key. A book's default cover is the publisher's artwork from the [iTunes Search API](https://performance-partners.apple.com/search-api) (no key), then Google's, then Open Library's. Goodreads closed its API in 2020, so the app links out for reviews. |
 | **Charts** | [react-native-svg](https://github.com/software-mansion/react-native-svg) |
 | **Testing** | [Jest](https://jestjs.io/) with jest-expo |
 | **Build** | [EAS Build](https://docs.expo.dev/build/introduction/) |

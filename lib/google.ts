@@ -14,11 +14,15 @@ export const googleKey = () => process.env.EXPO_PUBLIC_GOOGLE_BOOKS_KEY || '';
  */
 export const googleCoverUrl = (isbn: string) => `https://books.google.com/books/content?vid=ISBN${isbn}&printsec=frontcover&img=1&zoom=1&fife=w400-h600`;
 
+/** The front cover of one Google volume ('gv:<id>'): the one Google's own search shows. Needs no key. */
+export const googleVolumeCoverUrl = (id: string) => `https://books.google.com/books/content?id=${encodeURIComponent(id)}&printsec=frontcover&img=1&zoom=1&fife=w600-h900`;
+
 /**
  * Google's stand-ins for a missing cover, recognised by their size once loaded. There are two: a PNG
  * "image not available" (128x170) and a grey JPEG with striped bars (128x184). Real covers come back 300 or more wide.
  */
 export const isGooglePlaceholder = (width: number, height: number) => width > 0 && width < 200 && height < 200;
+export const isGoogleCover = (cover: string) => cover.startsWith('gb:') || cover.startsWith('gv:');
 
 /** Width and height from the first bytes of a PNG or JPEG, or null when they can't be read. */
 export function imageSize(b: Uint8Array): { width: number; height: number } | null {

@@ -49,6 +49,7 @@ export function cleanMeta(m: any): BookMeta | undefined {
   put('series_key', olKey(m.series_key, 'L'));
   put('pages_estimated', m.pages_estimated === true);
   put('checked', isDay(m.checked) ? m.checked : '');
+  put('cover_chosen', m.cover_chosen === true);
   return Object.keys(out).length ? (out as BookMeta) : undefined;
 }
 
@@ -59,10 +60,14 @@ export function cleanSeries(s: any): Series | undefined {
   return { name, position: Number.isFinite(position) && position > 0 && position < 1000 ? position : null };
 }
 
-/** Stored covers are '', 'ol:<id>', 'gb:<ISBN-13>' (Google's cover of that printing) or 'file:<name>'. Also accepts the web app's /covers/ paths. */
+/**
+ * Stored covers are '', 'ol:<id>', 'gb:<ISBN-13>' (Google's cover of that printing), 'gv:<Google volume id>',
+ * 'ap:<Apple artwork path>' or 'file:<name>'. Also accepts the web app's /covers/ paths.
+ */
 export function cleanCover(v: unknown): string {
   if (typeof v !== 'string' || !v) return '';
-  if (/^ol:\d{1,12}$/.test(v) || /^gb:97[89]\d{10}$/.test(v) || /^file:[\w-]+\.(jpg|jpeg|png|webp)$/.test(v)) return v;
+  if (/^ol:\d{1,12}$/.test(v) || /^gb:97[89]\d{10}$/.test(v) || /^gv:[\w-]{4,24}$/.test(v) || /^file:[\w-]+\.(jpg|jpeg|png|webp)$/.test(v)) return v;
+  if (/^ap:[\w./-]{8,240}\.(jpg|jpeg|png)$/.test(v) && !v.includes('..')) return v;
   const web = /^\/covers\/ol-(\d{1,12})\.(jpg|png|webp)$/.exec(v);
   return web ? `ol:${web[1]}` : '';
 }

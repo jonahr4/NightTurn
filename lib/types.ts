@@ -37,6 +37,8 @@ export type BookMeta = {
   series_key?: string;
   pages_estimated?: boolean;
   checked?: string;
+  /** The reader picked this book's cover or edition: it shows `cover`, not the default every other book follows. */
+  cover_chosen?: boolean;
 };
 
 export type Book = {
@@ -47,7 +49,7 @@ export type Book = {
   current_page: number;
   shelf: Shelf;
   rating: number;
-  /** '' | 'ol:<cover id>' | 'gb:<ISBN-13>' | 'file:<name in covers dir>' */
+  /** '' | 'ol:<cover id>' | 'gb:<ISBN-13>' | 'gv:<Google volume id>' | 'ap:<Apple artwork path>' | 'file:<name in covers dir>' */
   cover: string;
   target_date: string;
   added: string;

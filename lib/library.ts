@@ -3,12 +3,13 @@ import { coverRef, createCatalog, type Card, type Edition } from './catalog';
 import { uid } from './clean';
 import { dayOf } from './dates';
 import { one, run } from './db/driver';
-import { addBook, enrichBook, setEdition, updateBook, type Found } from './db/write';
+import { addBook, chooseCover, enrichBook, setEdition, type Found } from './db/write';
 import { match, ownedBook } from './discover';
 import { keepCover } from './covers';
 import { rankRatings } from './google';
 import { act, database, useStore } from './store';
-import type { BookMeta, Shelf } from './types';
+import { coverKey, createDefaultCovers, useDefaultCoverFrom, type CoverAsk } from './defaultCovers';
+import type { Book, BookMeta, Shelf } from './types';
 
 export const catalog = createCatalog({
   cache: {
@@ -36,6 +37,8 @@ const metaFrom = (c: Card, edition?: Edition): BookMeta => {
   ratings_count: top?.count ?? c.ratings_count,
   rating_source: top?.source ?? (c.rating ? 'Open Library' : undefined),
   series_key: c.series_key,
+  // A chosen edition (picked, or the one scanned) brings its own cover in place of the default.
+  cover_chosen: !!edition && !!coverRef(edition),
   };
 };
 
@@ -44,7 +47,8 @@ async function record(card: Card, edition?: Edition) {
   const full = await catalog.detail(card.work).catch(() => null);
   // The work's details, but the card's own printing (a scanned ISBN's edition, publisher and ratings).
   const c = { ...card, ...(full || {}), isbn: card.isbn || full?.isbn || '', edition: card.edition || full?.edition || '', publisher: card.publisher || full?.publisher };
-  // The chosen printing's cover, else the card's (an ISBN hit's is its own printing's), else the work's.
+  // A chosen or scanned printing's own cover. Otherwise the book shows its default (defaultCovers.ts), and this
+  // Open Library picture stands in only when no store has one.
   const cover = (edition && coverRef(edition)) || coverRef(card) || coverRef(c);
   return {
     meta: metaFrom({ ...c, ratings: rankRatings([...(card.ratings ?? []), ...(full?.ratings ?? [])]) }, edition),
@@ -121,8 +125,40 @@ export async function enrich(limit = 12) {
   }
 }
 
-/** Use one of the book's official published covers. Only the cover changes: pages, progress and history stay as they are. */
+/** Use one of the book's official published covers in place of its default. Only the cover changes: pages, progress and history stay as they are. */
 export function useOfficialCover(bookId: string, cover: string) {
-  act((db) => updateBook(db, bookId, { cover }));
+  act((db) => chooseCover(db, bookId, cover));
   keepCover(cover);
+}
+
+/** Go back to the default cover, the one every other screen shows for this book. */
+export function useDefaultCoverAgain(bookId: string) {
+  act((db) => chooseCover(db, bookId, null));
+}
+
+const shelfAsk = (b: Book): CoverAsk => ({ key: coverKey({ work: b.meta?.work, title: b.title, author: b.author }), title: b.title, author: b.author });
+
+export const defaultCovers = createDefaultCovers({
+  load: () => database().getAllSync<{ key: string; cover: string; at: number }>('SELECT key, cover, at FROM default_covers', []),
+  save: (key, cover, at) => run(database(), 'INSERT OR REPLACE INTO default_covers (key, cover, at) VALUES (?,?,?)', [key, cover, at]),
+  lookup: (b) => catalog.bestCover(b),
+  known: (b) => catalog.appleKnown(b),
+  // A shelved book's default is copied onto the phone, so the shelves look right offline.
+  onFound: (key, cover) => {
+    if (useStore.getState().lib.books.some((b) => !b.meta?.cover_chosen && shelfAsk(b).key === key)) keepCover(cover);
+  },
+});
+
+/** The default cover for one book (see defaultCovers.ts); null asks for nothing. */
+export const useDefaultCover = (ask: CoverAsk | null) => useDefaultCoverFrom(defaultCovers, ask);
+
+/** Work out the default of every shelved book that has none yet, behind whatever is on screen. */
+export function warmShelves() {
+  for (const b of useStore.getState().lib.books) {
+    if (b.meta?.cover_chosen) continue;
+    const ask = shelfAsk(b);
+    const known = defaultCovers.peek(ask.key);
+    if (known) keepCover(known);
+    else defaultCovers.request(ask, false);
+  }
 }

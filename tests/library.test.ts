@@ -26,6 +26,7 @@ beforeAll(() => {
   globalThis.fetch = (async (url: string) => {
     if (!online) throw new TypeError('Network request failed');
     const hit = routes.find(([re]) => re.test(String(url)));
+    if (hit && typeof hit[1] === 'number') return new Response('', { status: hit[1] });
     return hit ? new Response(JSON.stringify(hit[1])) : new Response('', { status: 404 });
   }) as typeof fetch;
   L = require('../lib/library');
@@ -114,6 +115,38 @@ describe('applyEdition', () => {
   test('a missing book is an error', async () => {
     routes = workRoutes();
     await expect(L.applyEdition('nope', card(), edition)).rejects.toThrow(/no longer exists/);
+  });
+});
+
+describe('chosen covers', () => {
+  test('a book added from search follows the default; its Open Library picture only stands in', async () => {
+    routes = workRoutes();
+    const id = await L.addFromCatalog(card());
+    const b = lib().books.find((x) => x.id === id)!;
+    expect(b.cover).toBe('ol:501');
+    expect(b.meta?.cover_chosen).toBeUndefined();
+  });
+
+  test('a picked or scanned edition is the reader\'s choice: its cover shows, not the default', async () => {
+    routes = workRoutes();
+    const picked = lib().books.find((x) => x.id === 'b2')!;
+    await L.applyEdition(picked.id, card({ key: '/works/OL1W', title: 'Small Fry' }), edition);
+    expect(lib().books.find((x) => x.id === 'b2')).toMatchObject({ cover: 'ol:502', meta: { cover_chosen: true } });
+    const scanned: Card = { ...card(), edition: edition.key, isbn: edition.isbn, coverId: edition.coverId, exact: edition };
+    const id = (await L.addFromCatalog(scanned))!;
+    expect(lib().books.find((x) => x.id === id)!.meta?.cover_chosen).toBe(true);
+  });
+
+  test('a cover picked in Change cover replaces the default; going back to the default keeps everything else', async () => {
+    routes = workRoutes();
+    const id = (await L.addFromCatalog(card()))!;
+    const before = lib().books.find((x) => x.id === id)!;
+    L.useOfficialCover(id, 'ap:Publication1/v4/aa/x.jpg');
+    expect(lib().books.find((x) => x.id === id)).toMatchObject({ cover: 'ap:Publication1/v4/aa/x.jpg', meta: { cover_chosen: true } });
+    L.useDefaultCoverAgain(id);
+    const after = lib().books.find((x) => x.id === id)!;
+    expect(after.meta?.cover_chosen).toBeUndefined();
+    expect({ ...after, cover: before.cover }).toEqual(before);
   });
 });
 
