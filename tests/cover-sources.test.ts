@@ -70,6 +70,22 @@ describe('telling the book from things about it', () => {
     expect(isTheBook(BOOK, { title: 'A Game of Thrones Summary', author: 'George R. R. Martin' })).toBe(false);
     expect(isTheBook(BOOK, { title: 'A Game of Thrones: The Graphic Novel', author: 'George R. R. Martin' })).toBe(false);
     expect(isTheBook({ title: 'The Collection', author: 'A. Writer' }, { title: 'The Collection', author: 'A. Writer' })).toBe(true);
+    expect(isTheBook({ title: 'Watchmen', author: 'Alan Moore' }, { title: 'Watchmen (1986-) #1', author: 'Alan Moore & Dave Gibbons' })).toBe(false);
+  });
+
+  test('any credited author counts, however the store joins the names', () => {
+    const w = { title: 'Watchmen', author: 'Alan Moore' };
+    expect(isTheBook(w, { title: 'Watchmen (2019 Edition)', author: 'Alan Moore & Dave Gibbons' })).toBe(true);
+    expect(isTheBook(w, { title: 'Watchmen', author: 'Dave Gibbons and Alan Moore' })).toBe(true);
+    expect(isTheBook(w, { title: 'Watchmen', author: 'Dave Gibbons' })).toBe(false);
+  });
+
+  test('the listing titled exactly as the book comes first', async () => {
+    const { fetcher } = server([
+      [APPLE, { results: [ebook('Watchmen: The Annotated Edition', 'Alan Moore, Leslie S. Klinger & Dave Gibbons', ART.replace('9780593135211', 'annotated')), ebook('Watchmen', 'Alan Moore & Dave Gibbons')] }],
+      [GOOGLE, { items: [] }],
+    ]);
+    expect(await createCatalog({ cache: memory(), fetcher }).bestCover({ title: 'Watchmen', author: 'Alan Moore' })).toBe(`ap:${PATH}`);
   });
 });
 
@@ -102,8 +118,15 @@ describe('the default cover', () => {
   });
 
   test("nothing when neither store has it, so Open Library's cover stays", async () => {
-    const { fetcher } = server([]);
+    const { fetcher } = server([[APPLE, { results: [] }], [GOOGLE, { items: [] }]]);
     expect(await createCatalog({ cache: memory(), fetcher }).bestCover(BOOK)).toBe('');
+  });
+
+  test("null when neither store could be asked, and with strict, when either couldn't", async () => {
+    expect(await createCatalog({ cache: memory(), fetcher: server([[APPLE, 503], [GOOGLE, 503]]).fetcher }).bestCover(BOOK)).toBeNull();
+    const half = server([[APPLE, 503], [GOOGLE, { items: [volume('g1', 'A Game of Thrones', 'George R. R. Martin')] }]]).fetcher;
+    expect(await createCatalog({ cache: memory(), fetcher: half }).bestCover(BOOK)).toBe('gv:g1');
+    expect(await createCatalog({ cache: memory(), fetcher: half }).bestCover(BOOK, true)).toBeNull();
   });
 
   test('Apple is never sent the Google key', async () => {

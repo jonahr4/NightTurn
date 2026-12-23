@@ -114,10 +114,20 @@ const quote = (s: string) => `"${String(s).replace(/["\\]/g, ' ').trim()}"`;
 const sameBook = (a: { title: string; author: string }, b: { title: string; author: string }) =>
   plain(a.title) === plain(b.title) && (!a.author || !b.author || surname(a.author.split(',')[0]) === surname(b.author.split(',')[0]));
 
-const BUNDLE = /\b(summary|study guide|analysis|sparknotes|cliffs ?notes|workbook|box(ed)? set|collection|omnibus|trilogy|books? \d+\s*[-–]\s*\d+|graphic novel|colou?ring book|companion)\b/i;
-/** A store listing of this very book by its author: not a guide to it, a summary or a box set it is part of. */
+const BUNDLE = /\b(summary|study guide|analysis|sparknotes|cliffs ?notes|workbook|box(ed)? set|collection|omnibus|trilogy|books? \d+\s*[-–]\s*\d+|graphic novel|colou?ring book|companion)\b|#\s?\d/i;
+/** Every surname a store credits ("Alan Moore & Dave Gibbons", "A, B and C"). */
+const surnames = (author: string) => author.split(/,|&|\band\b/i).map((a) => surname(a)).filter(Boolean);
+/** A store listing of this very book by its author: not a guide to it, a summary, a single issue or a box set it is part of. */
 export const isTheBook = (book: { title: string; author: string }, x: { title: string; author: string }) =>
-  !!x.author && sameBook(book, x) && (!BUNDLE.test(x.title) || BUNDLE.test(book.title));
+  !!x.author &&
+  plain(book.title) === plain(x.title) &&
+  (!book.author || surnames(x.author).includes(surname(book.author.split(',')[0]))) &&
+  (!BUNDLE.test(x.title) || BUNDLE.test(book.title));
+/** Store listings in their order, but the one titled exactly as the book first ("Watchmen" before "Watchmen: The Annotated Edition"). */
+const exactFirst = <T extends { title: string }>(book: { title: string }, list: T[]) => {
+  const exact = (x: T) => bookKey(x.title, '') === bookKey(book.title, '');
+  return [...list.filter(exact), ...list.filter((x) => !exact(x))];
+};
 
 /** Google's search for a book by title and author. Editions and covers ask the same question, so it is cached once. */
 const titleSearch = (b: { title: string; author: string }) =>
@@ -250,25 +260,33 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
 
   /**
    * The publishers' own artwork for one book, best first: Apple Books', then Google's. Never a photo of a used copy,
-   * a summary's cover or a box set. Empty offline, or when neither store lists the book under that title and author.
+   * a summary's cover or a box set. Empty when neither store lists the book under that title and author; null when
+   * neither could be asked (offline), or with `strict`, when either couldn't.
    */
-  async function publisherCovers(book: { title: string; author: string }): Promise<OfficialCover[]> {
+  async function publisherCovers(book: { title: string; author: string }, strict = false): Promise<OfficialCover[] | null> {
     if (!book.title) return [];
     const [ap, gb] = await Promise.all([apple(appleSearchUrl(book.title, book.author)), google(titleSearch(book))]);
-    const fromApple = toAppleBooks(ap)
-      .filter((x) => isTheBook(book, x))
+    if (strict ? ap === null || gb === null : ap === null && gb === null) return null;
+    const fromApple = exactFirst(book, toAppleBooks(ap).filter((x) => isTheBook(book, x)))
       .slice(0, 3)
       .map((x) => ({ cover: x.cover, label: 'Apple Books' }));
-    const fromGoogle = toVolumes(gb)
-      .filter((v) => v.hasCover && v.english && isTheBook(book, { title: v.title, author: v.authors.join(', ') }))
+    const fromGoogle = exactFirst(
+      book,
+      toVolumes(gb).filter((v) => v.hasCover && v.english && isTheBook(book, { title: v.title, author: v.authors.join(', ') })),
+    )
       .slice(0, 3)
       .map((v) => ({ cover: `gv:${v.id}`, label: 'Google Books', isbn: v.isbn }));
     return [...fromApple, ...fromGoogle];
   }
 
-  /** The cover a book gets when no particular printing was chosen: Apple's, else Google's, else '' (Open Library's then). */
-  async function bestCover(book: { title: string; author: string }): Promise<string> {
-    return (await publisherCovers(book))[0]?.cover || '';
+  /**
+   * The cover a book gets when no particular printing was chosen: Apple's, else Google's, else '' (Open Library's
+   * then). null when neither store could be asked; with `strict`, when either couldn't, so a store that is briefly
+   * down never decides a cover for good.
+   */
+  async function bestCover(book: { title: string; author: string }, strict = false): Promise<string | null> {
+    const all = await publisherCovers(book, strict);
+    return all && (all[0]?.cover || '');
   }
 
   /** The printing Google lists under this ISBN, if any. */
@@ -492,7 +510,7 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     const [list, info, top] = await Promise.all([
       editions(work, true),
       isGoogleRef(work) ? null : json(`${OL}/works/${work}.json`, 720 * HOUR).catch(() => null),
-      book ? publisherCovers(book) : [],
+      book ? publisherCovers(book).then((x) => x ?? []) : [],
     ]);
     const all = officialCovers(list, info?.covers);
     // Check Google's candidates where that is possible, so the grid doesn't fill with stand-ins.

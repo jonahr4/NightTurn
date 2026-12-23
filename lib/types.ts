@@ -105,6 +105,8 @@ export type Settings = {
   outliers_ok?: string[];
   /** The first-run welcome was finished or skipped. */
   welcomed?: boolean;
+  /** Which order of default covers every shelved book has been brought up to. Missing means none. */
+  covers_v?: number;
   /** Overlapping session pairs the reader looked at and kept as both ("a|b", ids sorted). */
   overlaps_ok?: string[];
 };

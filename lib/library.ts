@@ -1,9 +1,9 @@
 // Catalogue lookups that end in a change to the library.
 import { coverRef, createCatalog, type Card, type Edition } from './catalog';
-import { uid } from './clean';
+import { cleanCover, uid } from './clean';
 import { dayOf } from './dates';
 import { one, run } from './db/driver';
-import { addBook, enrichBook, setEdition, updateBook, type Found } from './db/write';
+import { addBook, enrichBook, setEdition, setSetting, updateBook, type Found } from './db/write';
 import { match, ownedBook } from './discover';
 import { keepCover } from './covers';
 import { rankRatings } from './google';
@@ -46,7 +46,7 @@ async function record(card: Card, edition?: Edition) {
   const c = { ...card, ...(full || {}), isbn: card.isbn || full?.isbn || '', edition: card.edition || full?.edition || '', publisher: card.publisher || full?.publisher };
   // A chosen or scanned printing keeps its own cover. Otherwise the publisher's artwork (Apple Books, then Google),
   // and only then Open Library's.
-  const best = edition ? '' : await catalog.bestCover(c);
+  const best = edition ? '' : cleanCover(await catalog.bestCover(c));
   const cover = (edition && coverRef(edition)) || best || coverRef(card) || coverRef(c);
   return {
     meta: metaFrom({ ...c, ratings: rankRatings([...(card.ratings ?? []), ...(full?.ratings ?? [])]) }, edition),
@@ -110,7 +110,7 @@ export async function enrich(limit = 12) {
     for (const b of books) keepCover(b.cover);
     for (const book of books.filter((b) => !b.meta?.work && !((b.meta?.checked ?? '') >= month)).slice(0, limit)) {
       const found = await match(catalog, book);
-      const cover = found && !book.cover ? (await catalog.bestCover(found)) || coverRef(found) : '';
+      const cover = found && !book.cover ? cleanCover(await catalog.bestCover(found)) || coverRef(found) : '';
       act((db) =>
         enrichBook(db, book.id, found ? { meta: { ...metaFrom(found), checked: dayOf() }, cover, total_pages: found.pages, series: found.series, author: found.author } : { meta: { checked: dayOf() } }),
       );
@@ -120,6 +120,38 @@ export async function enrich(limit = 12) {
     // Offline, or the book vanished meanwhile: next launch.
   } finally {
     enriching = false;
+  }
+}
+
+/** 2: Apple Books, then Google, then Open Library. Raising it walks every shelved book through the new order once. */
+export const COVERS_VERSION = 2;
+let refreshing = false;
+/**
+ * Bring every shelved book's cover up to the current default order, one book every few seconds (Apple answers
+ * about 20 lookups a minute). Only the cover changes. A book neither store lists keeps the cover it has. Offline,
+ * or interrupted, it starts over next launch; lookups already made come from the cache.
+ */
+export async function refreshCovers(pause = 3000, wait = (ms: number) => new Promise((r) => setTimeout(r, ms))) {
+  if (refreshing || (useStore.getState().lib.settings.covers_v ?? 0) >= COVERS_VERSION) return;
+  refreshing = true;
+  try {
+    let unknown = false;
+    for (const { id } of useStore.getState().lib.books) {
+      const book = useStore.getState().lib.books.find((b) => b.id === id);
+      if (!book) continue;
+      const best = await catalog.bestCover({ title: book.title, author: book.author }, true);
+      if (best === null) unknown = true;
+      else if (cleanCover(best) && best !== book.cover) {
+        act((db) => updateBook(db, id, { cover: best }));
+        keepCover(best);
+      }
+      await wait(pause);
+    }
+    if (!unknown) act((db) => setSetting(db, 'covers_v', COVERS_VERSION));
+  } catch {
+    // A book vanished meanwhile, or the database was busy: next launch.
+  } finally {
+    refreshing = false;
   }
 }
 

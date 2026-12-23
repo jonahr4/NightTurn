@@ -26,6 +26,7 @@ beforeAll(() => {
   globalThis.fetch = (async (url: string) => {
     if (!online) throw new TypeError('Network request failed');
     const hit = routes.find(([re]) => re.test(String(url)));
+    if (hit && typeof hit[1] === 'number') return new Response('', { status: hit[1] });
     return hit ? new Response(JSON.stringify(hit[1])) : new Response('', { status: 404 });
   }) as typeof fetch;
   L = require('../lib/library');
@@ -114,6 +115,72 @@ describe('applyEdition', () => {
   test('a missing book is an error', async () => {
     routes = workRoutes();
     await expect(L.applyEdition('nope', card(), edition)).rejects.toThrow(/no longer exists/);
+  });
+});
+
+describe('refreshCovers', () => {
+  const ART = 'https://is1-ssl.mzstatic.com/image/thumb/Publication1/v4/aa/bb/x/9780345539793.jpg/100x100bb.jpg';
+  const shelf = () => {
+    mockState.db = memoryDb();
+    W.addBook(mockState.db, { id: 'rr', title: 'Red Rising', author: 'Pierce Brown', cover: 'ol:7', total_pages: 382, shelf: 'current' });
+    W.addBook(mockState.db, { id: 'pz', title: 'Planning and zoning for farmland protection', author: 'Tom Daniels', cover: '' });
+    W.addBook(mockState.db, { id: 'gw', title: 'Good Wives', author: 'Louisa May Alcott', cover: 'ol:9' });
+  };
+  const stores = (apple: unknown = { results: [{ trackName: 'Red Rising', artistName: 'Pierce Brown', artworkUrl100: ART }] }): [RegExp, unknown][] => [
+    [/itunes\.apple\.com/, apple],
+    [/googleapis\.com.*Good%20Wives/, { items: [{ id: 'gw1AAAAAAAAJ', volumeInfo: { title: 'Good Wives', authors: ['Louisa May Alcott'], language: 'en', imageLinks: { thumbnail: 'x' } } }] }],
+    [/googleapis\.com/, { items: [] }],
+  ];
+  const covers = () => Object.fromEntries(lib().books.map((b) => [b.id, b.cover]));
+  const quick = { pause: 0, wait: async () => {} };
+  // An earlier offline test leaves Apple and Google resting for ten minutes: each test gets a fresh catalogue.
+  let R: typeof import('../lib/library');
+  beforeEach(() => {
+    jest.isolateModules(() => {
+      R = require('../lib/library');
+    });
+  });
+
+  test('every book gets the new default; a book neither store lists keeps its cover; only covers change', async () => {
+    shelf();
+    routes = stores();
+    await R.refreshCovers(quick.pause, quick.wait);
+    expect(covers()).toEqual({ rr: 'ap:Publication1/v4/aa/bb/x/9780345539793.jpg', pz: '', gw: 'gv:gw1AAAAAAAAJ' });
+    expect(lib().books.find((b) => b.id === 'rr')).toMatchObject({ title: 'Red Rising', total_pages: 382, shelf: 'current' });
+    expect(lib().settings.covers_v).toBe(R.COVERS_VERSION);
+  });
+
+  test('done once: a cover picked afterwards is left alone', async () => {
+    shelf();
+    routes = stores();
+    await R.refreshCovers(quick.pause, quick.wait);
+    W.updateBook(mockState.db!, 'rr', { cover: 'ol:7' });
+    await R.refreshCovers(quick.pause, quick.wait);
+    expect(covers().rr).toBe('ol:7');
+  });
+
+  test('while Apple is down nothing is decided for the books it would have answered, and it runs again next time', async () => {
+    shelf();
+    routes = stores(503);
+    await R.refreshCovers(quick.pause, quick.wait);
+    expect(covers()).toEqual({ rr: 'ol:7', pz: '', gw: 'ol:9' });
+    expect(lib().settings.covers_v).toBeUndefined();
+  });
+
+  test('offline, nothing changes', async () => {
+    shelf();
+    online = false;
+    await R.refreshCovers(quick.pause, quick.wait);
+    expect(covers()).toEqual({ rr: 'ol:7', pz: '', gw: 'ol:9' });
+    expect(lib().settings.covers_v).toBeUndefined();
+  });
+
+  test('waits between books, to stay inside Apple\'s limit', async () => {
+    shelf();
+    routes = stores();
+    const waits: number[] = [];
+    await R.refreshCovers(3000, async (ms) => void waits.push(ms));
+    expect(waits).toEqual([3000, 3000, 3000]);
   });
 });
 
