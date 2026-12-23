@@ -5,22 +5,28 @@ export type Box = { x: number; y: number; width: number; height: number };
 export type Room = { width: number; height: number; top: number; bottom: number };
 export type Placement = { left: number; width: number; top?: number; bottom?: number; maxHeight: number };
 
-export const MENU = { margin: 12, gap: 6, minWidth: 220, maxWidth: 300, row: 44, title: 30, divider: 8, pad: 6 } as const;
+export const MENU = { margin: 12, gap: 6, minWidth: 220, holdWidth: 270, maxWidth: 300, row: 44, title: 30, divider: 8, pad: 6 } as const;
 
-/** The height a menu would need with every row showing: rows, group titles and the dividers between groups. */
-export function menuHeight(groups: { title?: string; options: unknown[] }[], extraRows = 0): number {
+/**
+ * The height a menu would need with every row showing: rows, group titles and the dividers between
+ * groups. `extraRows` are the commands under the choices; `heading` is a title line over the whole
+ * menu (the book a long press opened it on), with a divider under it.
+ */
+export function menuHeight(groups: { title?: string; options: unknown[] }[], extraRows = 0, heading = false): number {
   const rows = groups.reduce((n, g) => n + g.options.length, 0) + extraRows;
-  const titles = groups.filter((g) => g.title).length;
-  return rows * MENU.row + titles * MENU.title + Math.max(0, groups.length - 1 + (extraRows ? 1 : 0)) * MENU.divider + MENU.pad * 2;
+  const titles = groups.filter((g) => g.title).length + (heading ? 1 : 0);
+  const sections = groups.length + (extraRows ? 1 : 0) + (heading ? 1 : 0);
+  return rows * MENU.row + titles * MENU.title + Math.max(0, sections - 1) * MENU.divider + MENU.pad * 2;
 }
 
 /**
  * A narrow button gets a menu starting at its left edge; a full-width row gets one at its right
  * edge, under the value it shows. The menu opens down unless it would not fit and there is more
- * room above. `maxHeight` is what it may use before it scrolls.
+ * room above. `maxHeight` is what it may use before it scrolls. A long-press menu asks for a wider
+ * `minWidth`, so its commands fit on one line even over a narrow cover.
  */
-export function placeMenu(anchor: Box, room: Room, needed: number): Placement {
-  const { margin, gap, minWidth, maxWidth } = MENU;
+export function placeMenu(anchor: Box, room: Room, needed: number, minWidth: number = MENU.minWidth): Placement {
+  const { margin, gap, maxWidth } = MENU;
   const width = Math.min(Math.max(anchor.width, minWidth), maxWidth, room.width - margin * 2);
   const leftEdge = anchor.width > maxWidth ? anchor.x + anchor.width - width : anchor.x;
   const left = Math.min(Math.max(leftEdge, margin), room.width - margin - width);

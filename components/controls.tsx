@@ -142,6 +142,34 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
   );
 });
 
+/**
+ * A search box that sits in a row of buttons: the same height, corner and outline as the pop-up
+ * buttons beside it, with a magnifier in place of a label above it.
+ */
+export function SearchBox({ label, style, ...rest }: TextInputProps & { label: string }) {
+  const c = useColors();
+  const light = useLight();
+  const { body } = useFaces();
+  return (
+    <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.line }, style]}>
+      <Icon name="search" size={16} color={c.dim} />
+      <TextInput
+        accessibilityLabel={label}
+        placeholder={label}
+        placeholderTextColor={c.dim}
+        selectionColor={c.accent}
+        keyboardAppearance={light ? 'light' : 'dark'}
+        autoCorrect={false}
+        returnKeyType="search"
+        clearButtonMode="while-editing"
+        {...rest}
+        // The box draws the outline; on web the input's own focus ring would sit inside it.
+        style={[type.body, body ? { fontFamily: body } : null, { flex: 1, minHeight: 46, lineHeight: undefined, color: c.ink, paddingVertical: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+      />
+    </View>
+  );
+}
+
 export function Stars({ rating, onChange, size = 28 }: { rating: number; onChange?: (n: number) => void; size?: number }) {
   const c = useColors();
   if (!onChange) {
@@ -177,5 +205,6 @@ export function Stars({ rating, onChange, size = 28 }: { rating: number; onChang
 const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.control },
   iconButton: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center', justifyContent: 'center' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
   input: { flex: 1, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
 });

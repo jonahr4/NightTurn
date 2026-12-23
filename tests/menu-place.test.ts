@@ -48,3 +48,27 @@ describe('menuHeight', () => {
     expect(menuHeight([{ options: [1] }], 1)).toBe(2 * MENU.row + MENU.divider + MENU.pad * 2);
   });
 });
+
+describe('menuHeight with a heading (the long-press book menu)', () => {
+  test('the book title over the menu adds a title line and a divider', () => {
+    const groups = [{ title: 'Move to', options: [1, 2, 3] }];
+    expect(menuHeight(groups, 2, true) - menuHeight(groups, 2)).toBe(MENU.title + MENU.divider);
+  });
+  test('Move to (3 shelves) plus Edit details and Remove: every row counted', () => {
+    const h = menuHeight([{ title: 'Move to', options: [1, 2, 3] }], 2, true);
+    expect(h).toBe(5 * MENU.row + 2 * MENU.title + 2 * MENU.divider + MENU.pad * 2);
+  });
+});
+
+describe('long-press menus are wider', () => {
+  test('over a narrow cover, the menu is wide enough for "Remove from bookshelf" on one line', () => {
+    const p = placeMenu({ x: 20, y: 200, width: 105, height: 160 }, phone, 340, MENU.holdWidth);
+    expect(p.width).toBe(MENU.holdWidth);
+    expect(p.left).toBe(20);
+  });
+  test('a cover in the right-hand column keeps the wider menu on screen', () => {
+    const p = placeMenu({ x: 265, y: 200, width: 105, height: 160 }, phone, 340, MENU.holdWidth);
+    expect(p.left + p.width).toBe(phone.width - MENU.margin);
+  });
+});
+

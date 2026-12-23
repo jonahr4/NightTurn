@@ -226,6 +226,19 @@ export function deleteBook(db: Db, id: string) {
   });
 }
 
+/**
+ * Take a book off your bookshelf for good: the book, its reading sessions (and their laps) and its
+ * notes. Unlike deleteBook, it does not refuse a book you have read; the confirmation says what goes
+ * with it. A book with the timer running on it stays.
+ */
+export function removeBook(db: Db, id: string) {
+  transaction(db, () => {
+    need(!one(db, 'SELECT 1 AS x FROM live_session WHERE book_id = ? LIMIT 1', [id]), 'The timer is running on this book. Stop it first.');
+    run(db, 'DELETE FROM sessions WHERE book_id = ?', [id]);
+    run(db, 'DELETE FROM books WHERE id = ?', [id]);
+  });
+}
+
 export type Found = { meta?: BookMeta; cover?: string; total_pages?: number; series?: Series | null; author?: string };
 
 /** Catalogue facts only: history belongs to the reader, never to a lookup. */

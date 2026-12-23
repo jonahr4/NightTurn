@@ -1,5 +1,5 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BadgeRow, cellOfEarned, cellOfTile } from '../components/Badges';
 import { bookStatus, seriesText } from '../components/BookRow';
@@ -18,8 +18,9 @@ import { useToday } from '../hooks';
 import { badgesOnBook, badgeTile } from '../lib/badges';
 import { bookKey } from '../lib/csv';
 import { longDate, shortDate } from '../lib/dates';
-import { deleteBook, moveBook, updateBook } from '../lib/db/write';
-import { confirmDestructive } from '../lib/confirm';
+import { moveBook, updateBook } from '../lib/db/write';
+import { REMOVE_LABEL } from '../lib/remove';
+import { confirmRemove } from '../components/BookActions';
 import { clock, duration, paceText, percentOf, plural } from '../lib/format';
 import { forecast, forecastLine, paceFor } from '../lib/insights';
 import { act, useLib, useLive } from '../lib/store';
@@ -38,6 +39,16 @@ export default function BookScreen() {
   const [all, setAll] = useState(false);
   const [more, setMore] = useState(false);
   const book = lib.books.find((b) => b.id === id);
+  // Removed (here, from Edit details on top of this page, or on another device): leave the page
+  // once it is in front, instead of showing an empty one.
+  const had = useRef(false);
+  if (book) had.current = true;
+  const gone = !book && had.current;
+  useFocusEffect(
+    useCallback(() => {
+      if (gone && router.canGoBack()) router.back();
+    }, [gone, router]),
+  );
 
   if (!book) {
     return (
@@ -247,18 +258,8 @@ export default function BookScreen() {
         {meta.author_keys?.[0] ? <Button icon="search" title={`Find more by ${author}`} onPress={() => router.push({ pathname: '/discover', params: { author: meta.author_keys![0], name: author } })} /> : null}
         <Button title="Edit details" onPress={() => router.push(`/edit-book/${book.id}`)} />
         <Button title={meta.work ? 'Change edition and cover' : 'Find cover and details'} onPress={() => router.push(`/edition/${book.id}`)} />
-        {!mine.length ? (
-          <Button
-            kind="danger"
-            title="Remove this book"
-            onPress={() =>
-              confirmDestructive('Remove this book?', notes.length ? `${book.title} and its ${plural(notes.length, 'note')} will be removed.` : `${book.title} will be removed.`, 'Remove book', () => {
-                router.back();
-                act((db) => deleteBook(db, book.id));
-              })
-            }
-          />
-        ) : null}
+        {/* The same remove as Edit details and the long press on Books: it works on a book you have read too, and says what goes with it. */}
+        {live?.bookId !== book.id ? <Button kind="danger" title={REMOVE_LABEL} onPress={() => confirmRemove(book)} /> : null}
       </Section>
     </Screen>
   );
