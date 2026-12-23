@@ -27,6 +27,7 @@ third-party SDKs, or other external vendors whose code you've added to your app.
 | No analytics, advertising, crash or attribution SDKs in `package.json` | No partner receives anything |
 | Book search, genres, suggestions and covers are requested from openlibrary.org and covers.openlibrary.org | Sends search words, titles, authors, subjects or ISBNs, plus the IP address any request carries. Open Library has no code in the app and you cannot access its logs |
 | Exact editions by ISBN, missing covers and a second set of ratings are requested from Google Books (googleapis.com, books.google.com) | Sends titles, authors or ISBNs, plus the IP address. No Google SDK in the app, only plain web requests, so nothing is collected by you |
+| A book's default cover is the publisher's artwork from Apple's iTunes Search API (itunes.apple.com, images from mzstatic.com) | Sends a title and author, plus the IP address. Plain web requests with no Apple account or SDK involved, so nothing is collected by you |
 | "Read reviews on Goodreads" opens goodreads.com in an in-app Safari view when tapped | Sends the ISBN or title in the link, nothing else |
 | Export and import use the share sheet and the Files picker | The reader decides where the file goes |
 | iCloud or computer backups may include the app's data | Managed by the reader and Apple, not collected by you |

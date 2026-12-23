@@ -47,7 +47,7 @@ export type Book = {
   current_page: number;
   shelf: Shelf;
   rating: number;
-  /** '' | 'ol:<cover id>' | 'gb:<ISBN-13>' | 'file:<name in covers dir>' */
+  /** '' | 'ol:<cover id>' | 'gb:<ISBN-13>' | 'gv:<Google volume id>' | 'ap:<Apple artwork path>' | 'file:<name in covers dir>' */
   cover: string;
   target_date: string;
   added: string;

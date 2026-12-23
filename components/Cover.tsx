@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { coverSource } from '../lib/covers';
 import { coverHeight } from '../lib/coverSize';
-import { isGooglePlaceholder } from '../lib/google';
+import { isGoogleCover, isGooglePlaceholder } from '../lib/google';
 import { cloth, clothInk, radius, serif } from '../theme';
 import { Text } from './Text';
 
@@ -45,7 +45,7 @@ export function Cover({ book, size = 'm', width: w, onMissing }: { book: { title
           transition={120}
           recyclingKey={current}
           onError={lost}
-          onLoad={current.startsWith('gb:') ? (e) => isGooglePlaceholder(e.source.width, e.source.height) && lost() : undefined}
+          onLoad={isGoogleCover(current) ? (e) => isGooglePlaceholder(e.source.width, e.source.height) && lost() : undefined}
         />
       ) : null}
     </View>

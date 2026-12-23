@@ -57,6 +57,16 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   const [showEditions, setShowEditions] = useState(false);
   const [busy, setBusy] = useState(false);
   const editions = useAsync(showEditions ? () => catalog.editions(card.work) : null, showEditions ? card.work : '');
+  // With no printing in hand, the cover is the one adding the book would give it: the publisher's artwork first.
+  const best = useAsync(shown ? null : () => catalog.bestCover(card), shown ? '' : card.work);
+  const cover =
+    shown && coverRef(shown)
+      ? shownCover({ ...shown, coverId: shown.coverId || card.coverId })
+      : best.loading
+        ? { cover: '' }
+        : best.data
+          ? { cover: best.data, fallback: shownCover(card).cover }
+          : shownCover(card);
   const pages = shown?.pages || card.pages;
   const time = useTimeToRead(pages);
   const owned = ownedBook(lib.books, card);
@@ -71,7 +81,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   return (
     <Sheet title={card.title} subtitle={card.author} footer={picked && picked.key !== card.exact?.key && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
       <View style={{ flexDirection: 'row', gap: space.lg }}>
-        <Cover book={{ title: card.title, ...shownCover(shown && coverRef(shown) ? { ...shown, coverId: shown.coverId || card.coverId } : card) }} size="xl" />
+        <Cover book={{ title: card.title, ...cover }} size="xl" />
         <View style={{ flex: 1, gap: space.sm }}>
           {card.series ? (
             <Text variant="label" color="accent">

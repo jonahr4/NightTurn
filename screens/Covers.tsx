@@ -28,7 +28,7 @@ function Picker({ book }: { book: Book }) {
   const close = useClose();
   const router = useRouter();
   const work = book.meta?.work;
-  const covers = useAsync(work ? () => catalog.covers(work) : null, work ?? '');
+  const covers = useAsync(work ? () => catalog.covers(work, { title: book.title, author: book.author ?? '' }) : null, work ?? '');
   // Covers that turn out not to exist when they load (a dead link, Google's stand-in) leave the grid.
   const [gone, setGone] = useState<string[]>([]);
   const shown = (covers.data ?? []).filter((o) => !gone.includes(o.cover));
@@ -45,10 +45,10 @@ function Picker({ book }: { book: Book }) {
       ) : covers.error ? (
         <Problem message={covers.error} onRetry={covers.reload} />
       ) : !shown.length ? (
-        <Text color="dim">Open Library and Google Books list no covers for this book.</Text>
+        <Text color="dim">Apple Books, Google Books and Open Library list no covers for this book.</Text>
       ) : (
         <>
-          <Text color="dim">Published covers of this book's editions, from Open Library and Google Books. Choosing one changes only the cover, not your pages or progress.</Text>
+          <Text color="dim">Published covers of this book, from Apple Books, Google Books and Open Library. Choosing one changes only the cover, not your pages or progress.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
             {shown.map((o) => {
               const now = book.cover === o.cover;

@@ -1,8 +1,9 @@
 // Covers of shelved books are copied onto the phone, so shelves look right offline.
 import { Directory, File, Paths } from 'expo-file-system';
 import type { ImageSource } from 'expo-image';
+import { appleCoverUrl } from './apple';
 import { coverUrl } from './catalog';
-import { googleCoverUrl } from './google';
+import { googleCoverUrl, googleVolumeCoverUrl } from './google';
 import { seedCovers } from './seed';
 
 const folder = () => {
@@ -10,56 +11,54 @@ const folder = () => {
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   return dir;
 };
-const olFile = (id: string) => new File(folder(), `ol-${id}.jpg`);
-const gbFile = (isbn: string) => new File(folder(), `gb-${isbn}.jpg`);
 /** Google answers a missing cover with a small PNG stand-in: anything this small is not a cover. */
 const TOO_SMALL = 3000;
+
+/** A short, stable file name for an Apple artwork path. */
+function hash(s: string) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/** Where a catalogue cover lives online, and the file it is kept in on the phone. */
+function remote(cover: string, large = true): { url: string; file: string; google: boolean } | null {
+  const v = cover.slice(3);
+  if (cover.startsWith('ol:')) return { url: coverUrl(v, large ? 'L' : 'M'), file: `ol-${v}.jpg`, google: false };
+  if (cover.startsWith('gb:')) return { url: googleCoverUrl(v), file: `gb-${v}.jpg`, google: true };
+  if (cover.startsWith('gv:')) return { url: googleVolumeCoverUrl(v), file: `gv-${v}.jpg`, google: true };
+  if (cover.startsWith('ap:')) return { url: appleCoverUrl(v, large), file: `ap-${hash(v)}.jpg`, google: false };
+  return null;
+}
 
 export function coverSource(cover: string, large = false): ImageSource | number | null {
   if (cover.startsWith('file:')) {
     const f = new File(folder(), cover.slice(5));
     return f.exists ? { uri: f.uri } : null;
   }
-  if (cover.startsWith('gb:')) {
-    const isbn = cover.slice(3);
-    const kept = gbFile(isbn);
-    return kept.exists ? { uri: kept.uri } : { uri: googleCoverUrl(isbn) };
-  }
-  if (!cover.startsWith('ol:')) return null;
-  const id = cover.slice(3);
-  const kept = olFile(id);
+  const r = remote(cover, large);
+  if (!r) return null;
+  const kept = new File(folder(), r.file);
   if (kept.exists) return { uri: kept.uri };
-  return seedCovers()[id] ?? { uri: coverUrl(id, large ? 'L' : 'M') };
+  return (cover.startsWith('ol:') && seedCovers()[cover.slice(3)]) || { uri: r.url };
 }
 
 const fetching = new Set<string>();
 /** Keep a local copy of a catalogue cover. Quietly does nothing when offline. */
 export async function keepCover(cover: string) {
-  if (cover.startsWith('gb:')) return keepGoogleCover(cover.slice(3));
-  if (!cover.startsWith('ol:')) return;
-  const id = cover.slice(3);
-  if (fetching.has(id) || seedCovers()[id] || olFile(id).exists) return;
-  fetching.add(id);
+  const r = remote(cover);
+  if (!r || fetching.has(r.file) || (cover.startsWith('ol:') && seedCovers()[cover.slice(3)])) return;
+  const file = new File(folder(), r.file);
+  if (file.exists) return;
+  fetching.add(r.file);
   try {
-    await File.downloadFileAsync(coverUrl(id), olFile(id), { idempotent: true });
+    // Open Library's medium image is what the shelves have always kept.
+    const got = await File.downloadFileAsync(cover.startsWith('ol:') ? coverUrl(cover.slice(3)) : r.url, file, { idempotent: true });
+    if (r.google && got.size < TOO_SMALL) got.delete();
   } catch {
     // Try again another time.
   } finally {
-    fetching.delete(id);
-  }
-}
-
-async function keepGoogleCover(isbn: string) {
-  const file = gbFile(isbn);
-  if (fetching.has(`gb${isbn}`) || file.exists) return;
-  fetching.add(`gb${isbn}`);
-  try {
-    const got = await File.downloadFileAsync(googleCoverUrl(isbn), file, { idempotent: true });
-    if (got.size < TOO_SMALL) got.delete();
-  } catch {
-    // Try again another time.
-  } finally {
-    fetching.delete(`gb${isbn}`);
+    fetching.delete(r.file);
   }
 }
 

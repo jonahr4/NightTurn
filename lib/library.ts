@@ -44,8 +44,10 @@ async function record(card: Card, edition?: Edition) {
   const full = await catalog.detail(card.work).catch(() => null);
   // The work's details, but the card's own printing (a scanned ISBN's edition, publisher and ratings).
   const c = { ...card, ...(full || {}), isbn: card.isbn || full?.isbn || '', edition: card.edition || full?.edition || '', publisher: card.publisher || full?.publisher };
-  // The chosen printing's cover, else the card's (an ISBN hit's is its own printing's), else the work's.
-  const cover = (edition && coverRef(edition)) || coverRef(card) || coverRef(c);
+  // A chosen or scanned printing keeps its own cover. Otherwise the publisher's artwork (Apple Books, then Google),
+  // and only then Open Library's.
+  const best = edition ? '' : await catalog.bestCover(c);
+  const cover = (edition && coverRef(edition)) || best || coverRef(card) || coverRef(c);
   return {
     meta: metaFrom({ ...c, ratings: rankRatings([...(card.ratings ?? []), ...(full?.ratings ?? [])]) }, edition),
     series: card.series || c.series,
@@ -108,7 +110,7 @@ export async function enrich(limit = 12) {
     for (const b of books) keepCover(b.cover);
     for (const book of books.filter((b) => !b.meta?.work && !((b.meta?.checked ?? '') >= month)).slice(0, limit)) {
       const found = await match(catalog, book);
-      const cover = found && !book.cover ? coverRef(found) : '';
+      const cover = found && !book.cover ? (await catalog.bestCover(found)) || coverRef(found) : '';
       act((db) =>
         enrichBook(db, book.id, found ? { meta: { ...metaFrom(found), checked: dayOf() }, cover, total_pages: found.pages, series: found.series, author: found.author } : { meta: { checked: dayOf() } }),
       );
