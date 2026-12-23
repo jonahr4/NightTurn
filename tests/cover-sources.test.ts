@@ -106,15 +106,25 @@ describe('the default cover', () => {
     expect(await createCatalog({ cache: memory(), fetcher }).bestCover(BOOK)).toBe('gv:g1');
   });
 
-  test("Google's when Apple fails, and Apple is then left alone for a while", async () => {
+  test("undecided while Apple can't be asked: a store that is briefly down never settles a cover", async () => {
     const { fetcher, seen } = server([
       [APPLE, 503],
       [GOOGLE, { items: [volume('g1', 'A Game of Thrones', 'George R. R. Martin')] }],
     ]);
     const cat = createCatalog({ cache: memory(), fetcher });
-    expect(await cat.bestCover(BOOK)).toBe('gv:g1');
-    expect(await cat.bestCover({ title: 'Dune', author: 'Frank Herbert' })).toBe('');
+    expect(await cat.bestCover(BOOK)).toBeNull();
+    expect(await cat.bestCover({ title: 'Dune', author: 'Frank Herbert' })).toBeNull();
+    // Apple is left alone for a while after failing, and Google is never asked in its place.
     expect(seen.filter((u) => APPLE.test(u))).toHaveLength(1);
+    expect(seen.filter((u) => GOOGLE.test(u))).toHaveLength(0);
+  });
+
+  test('Google is asked only when Apple has nothing, and undecided if Google then fails', async () => {
+    const { fetcher, seen } = server([[APPLE, { results: [ebook('A Game of Thrones', 'George R. R. Martin')] }]]);
+    expect(await createCatalog({ cache: memory(), fetcher }).bestCover(BOOK)).toBe(`ap:${PATH}`);
+    expect(seen.filter((u) => GOOGLE.test(u))).toHaveLength(0);
+    const down = server([[APPLE, { results: [] }], [GOOGLE, 503]]).fetcher;
+    expect(await createCatalog({ cache: memory(), fetcher: down }).bestCover(BOOK)).toBeNull();
   });
 
   test("nothing when neither store has it, so Open Library's cover stays", async () => {
@@ -122,17 +132,10 @@ describe('the default cover', () => {
     expect(await createCatalog({ cache: memory(), fetcher }).bestCover(BOOK)).toBe('');
   });
 
-  test("null when neither store could be asked, and with strict, when either couldn't", async () => {
-    expect(await createCatalog({ cache: memory(), fetcher: server([[APPLE, 503], [GOOGLE, 503]]).fetcher }).bestCover(BOOK)).toBeNull();
-    const half = server([[APPLE, 503], [GOOGLE, { items: [volume('g1', 'A Game of Thrones', 'George R. R. Martin')] }]]).fetcher;
-    expect(await createCatalog({ cache: memory(), fetcher: half }).bestCover(BOOK)).toBe('gv:g1');
-    expect(await createCatalog({ cache: memory(), fetcher: half }).bestCover(BOOK, true)).toBeNull();
-  });
-
   test('Apple is never sent the Google key', async () => {
     process.env.EXPO_PUBLIC_GOOGLE_BOOKS_KEY = 'k';
     try {
-      const { fetcher, seen } = server([]);
+      const { fetcher, seen } = server([[APPLE, { results: [] }]]);
       await createCatalog({ cache: memory(), fetcher }).bestCover(BOOK);
       expect(seen.find((u) => APPLE.test(u))).not.toMatch(/key=/);
       expect(seen.find((u) => GOOGLE.test(u))).toMatch(/key=k/);

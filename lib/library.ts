@@ -1,14 +1,15 @@
 // Catalogue lookups that end in a change to the library.
 import { coverRef, createCatalog, type Card, type Edition } from './catalog';
-import { cleanCover, uid } from './clean';
+import { uid } from './clean';
 import { dayOf } from './dates';
 import { one, run } from './db/driver';
-import { addBook, enrichBook, setEdition, setSetting, updateBook, type Found } from './db/write';
+import { addBook, chooseCover, enrichBook, setEdition, type Found } from './db/write';
 import { match, ownedBook } from './discover';
 import { keepCover } from './covers';
 import { rankRatings } from './google';
 import { act, database, useStore } from './store';
-import type { BookMeta, Shelf } from './types';
+import { coverKey, createDefaultCovers, useDefaultCoverFrom, type CoverAsk } from './defaultCovers';
+import type { Book, BookMeta, Shelf } from './types';
 
 export const catalog = createCatalog({
   cache: {
@@ -36,6 +37,8 @@ const metaFrom = (c: Card, edition?: Edition): BookMeta => {
   ratings_count: top?.count ?? c.ratings_count,
   rating_source: top?.source ?? (c.rating ? 'Open Library' : undefined),
   series_key: c.series_key,
+  // A chosen edition (picked, or the one scanned) brings its own cover in place of the default.
+  cover_chosen: !!edition && !!coverRef(edition),
   };
 };
 
@@ -44,10 +47,9 @@ async function record(card: Card, edition?: Edition) {
   const full = await catalog.detail(card.work).catch(() => null);
   // The work's details, but the card's own printing (a scanned ISBN's edition, publisher and ratings).
   const c = { ...card, ...(full || {}), isbn: card.isbn || full?.isbn || '', edition: card.edition || full?.edition || '', publisher: card.publisher || full?.publisher };
-  // A chosen or scanned printing keeps its own cover. Otherwise the publisher's artwork (Apple Books, then Google),
-  // and only then Open Library's.
-  const best = edition ? '' : cleanCover(await catalog.bestCover(c));
-  const cover = (edition && coverRef(edition)) || best || coverRef(card) || coverRef(c);
+  // A chosen or scanned printing's own cover. Otherwise the book shows its default (defaultCovers.ts), and this
+  // Open Library picture stands in only when no store has one.
+  const cover = (edition && coverRef(edition)) || coverRef(card) || coverRef(c);
   return {
     meta: metaFrom({ ...c, ratings: rankRatings([...(card.ratings ?? []), ...(full?.ratings ?? [])]) }, edition),
     series: card.series || c.series,
@@ -110,7 +112,7 @@ export async function enrich(limit = 12) {
     for (const b of books) keepCover(b.cover);
     for (const book of books.filter((b) => !b.meta?.work && !((b.meta?.checked ?? '') >= month)).slice(0, limit)) {
       const found = await match(catalog, book);
-      const cover = found && !book.cover ? cleanCover(await catalog.bestCover(found)) || coverRef(found) : '';
+      const cover = found && !book.cover ? coverRef(found) : '';
       act((db) =>
         enrichBook(db, book.id, found ? { meta: { ...metaFrom(found), checked: dayOf() }, cover, total_pages: found.pages, series: found.series, author: found.author } : { meta: { checked: dayOf() } }),
       );
@@ -123,40 +125,40 @@ export async function enrich(limit = 12) {
   }
 }
 
-/** 2: Apple Books, then Google, then Open Library. Raising it walks every shelved book through the new order once. */
-export const COVERS_VERSION = 2;
-let refreshing = false;
-/**
- * Bring every shelved book's cover up to the current default order, one book every few seconds (Apple answers
- * about 20 lookups a minute). Only the cover changes. A book neither store lists keeps the cover it has. Offline,
- * or interrupted, it starts over next launch; lookups already made come from the cache.
- */
-export async function refreshCovers(pause = 3000, wait = (ms: number) => new Promise((r) => setTimeout(r, ms))) {
-  if (refreshing || (useStore.getState().lib.settings.covers_v ?? 0) >= COVERS_VERSION) return;
-  refreshing = true;
-  try {
-    let unknown = false;
-    for (const { id } of useStore.getState().lib.books) {
-      const book = useStore.getState().lib.books.find((b) => b.id === id);
-      if (!book) continue;
-      const best = await catalog.bestCover({ title: book.title, author: book.author }, true);
-      if (best === null) unknown = true;
-      else if (cleanCover(best) && best !== book.cover) {
-        act((db) => updateBook(db, id, { cover: best }));
-        keepCover(best);
-      }
-      await wait(pause);
-    }
-    if (!unknown) act((db) => setSetting(db, 'covers_v', COVERS_VERSION));
-  } catch {
-    // A book vanished meanwhile, or the database was busy: next launch.
-  } finally {
-    refreshing = false;
-  }
+/** Use one of the book's official published covers in place of its default. Only the cover changes: pages, progress and history stay as they are. */
+export function useOfficialCover(bookId: string, cover: string) {
+  act((db) => chooseCover(db, bookId, cover));
+  keepCover(cover);
 }
 
-/** Use one of the book's official published covers. Only the cover changes: pages, progress and history stay as they are. */
-export function useOfficialCover(bookId: string, cover: string) {
-  act((db) => updateBook(db, bookId, { cover }));
-  keepCover(cover);
+/** Go back to the default cover, the one every other screen shows for this book. */
+export function useDefaultCoverAgain(bookId: string) {
+  act((db) => chooseCover(db, bookId, null));
+}
+
+const shelfAsk = (b: Book): CoverAsk => ({ key: coverKey({ work: b.meta?.work, title: b.title, author: b.author }), title: b.title, author: b.author });
+
+export const defaultCovers = createDefaultCovers({
+  load: () => database().getAllSync<{ key: string; cover: string; at: number }>('SELECT key, cover, at FROM default_covers', []),
+  save: (key, cover, at) => run(database(), 'INSERT OR REPLACE INTO default_covers (key, cover, at) VALUES (?,?,?)', [key, cover, at]),
+  lookup: (b) => catalog.bestCover(b),
+  known: (b) => catalog.appleKnown(b),
+  // A shelved book's default is copied onto the phone, so the shelves look right offline.
+  onFound: (key, cover) => {
+    if (useStore.getState().lib.books.some((b) => !b.meta?.cover_chosen && shelfAsk(b).key === key)) keepCover(cover);
+  },
+});
+
+/** The default cover for one book (see defaultCovers.ts); null asks for nothing. */
+export const useDefaultCover = (ask: CoverAsk | null) => useDefaultCoverFrom(defaultCovers, ask);
+
+/** Work out the default of every shelved book that has none yet, behind whatever is on screen. */
+export function warmShelves() {
+  for (const b of useStore.getState().lib.books) {
+    if (b.meta?.cover_chosen) continue;
+    const ask = shelfAsk(b);
+    const known = defaultCovers.peek(ask.key);
+    if (known) keepCover(known);
+    else defaultCovers.request(ask, false);
+  }
 }

@@ -37,6 +37,8 @@ export type BookMeta = {
   series_key?: string;
   pages_estimated?: boolean;
   checked?: string;
+  /** The reader picked this book's cover or edition: it shows `cover`, not the default every other book follows. */
+  cover_chosen?: boolean;
 };
 
 export type Book = {
@@ -105,8 +107,6 @@ export type Settings = {
   outliers_ok?: string[];
   /** The first-run welcome was finished or skipped. */
   welcomed?: boolean;
-  /** Which order of default covers every shelved book has been brought up to. Missing means none. */
-  covers_v?: number;
   /** Overlapping session pairs the reader looked at and kept as both ("a|b", ids sorted). */
   overlaps_ok?: string[];
 };

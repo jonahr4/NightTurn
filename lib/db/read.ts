@@ -40,7 +40,6 @@ export function readSettings(db: Db): Settings {
   if (out.theme === 'custom' && !out.custom) out.custom = { ...DEFAULT_LOOK };
   if (map.backup && typeof map.backup === 'object') out.backup = { last: String(map.backup.last || ''), snoozed: String(map.backup.snoozed || '') };
   if (map.welcomed === true) out.welcomed = true;
-  if (Number.isInteger(map.covers_v) && map.covers_v > 0) out.covers_v = map.covers_v;
   return out;
 }
 

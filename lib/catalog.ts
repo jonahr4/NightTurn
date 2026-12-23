@@ -1,7 +1,8 @@
 // Book data. Open Library (keyless) is the catalogue: works, editions, series, subjects.
 // Google Books fills its gaps: the exact printing behind a scanned ISBN, that printing's cover
-// when Open Library has none, and a second, labelled set of reader ratings. A book's own default cover is the
-// publisher's artwork from Apple Books, else Google's, and only then Open Library's (often a photo of a used copy).
+// when Open Library has none, and a second, labelled set of reader ratings. A book's default cover is the publisher's
+// artwork from Apple Books, else Google's, and only then Open Library's (often a photo of a used copy): see
+// defaultCovers.ts.
 // Answers are cached and a stale copy is served when the network is down.
 import { appleSearchUrl, toAppleBooks } from './apple';
 import { bookKey, splitSeries } from './csv';
@@ -78,6 +79,13 @@ export function shownCover(x: { cover?: string; coverId: number | null; isbn?: s
   const cover = x.cover || (x.isbn ? `gb:${x.isbn}` : '') || ol;
   return { cover, fallback: cover === ol ? '' : ol };
 }
+
+/**
+ * How a catalogue card is drawn. A card for one exact printing (a scanned ISBN) shows that printing's cover; any other
+ * shows the book's default cover (looked up by work, see defaultCovers.ts), with its Open Library picture until then.
+ */
+export const cardCover = (c: Card) =>
+  c.exact ? { title: c.title, author: c.author, fixed: true, ...shownCover(c) } : { title: c.title, author: c.author, work: c.work, cover: coverRef(c) };
 
 /** Google-only works and editions carry this prefix in place of an Open Library key. */
 export const GB = 'gb_';
@@ -258,36 +266,45 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     }
   }
 
-  /**
-   * The publishers' own artwork for one book, best first: Apple Books', then Google's. Never a photo of a used copy,
-   * a summary's cover or a box set. Empty when neither store lists the book under that title and author; null when
-   * neither could be asked (offline), or with `strict`, when either couldn't.
-   */
-  async function publisherCovers(book: { title: string; author: string }, strict = false): Promise<OfficialCover[] | null> {
-    if (!book.title) return [];
-    const [ap, gb] = await Promise.all([apple(appleSearchUrl(book.title, book.author)), google(titleSearch(book))]);
-    if (strict ? ap === null || gb === null : ap === null && gb === null) return null;
-    const fromApple = exactFirst(book, toAppleBooks(ap).filter((x) => isTheBook(book, x)))
+  // The publishers' own artwork for one book from each store, best first. Never a photo of a used copy, a summary's
+  // cover, a single issue or a box set.
+  const appleCovers = (book: { title: string; author: string }, data: unknown): OfficialCover[] =>
+    exactFirst(book, toAppleBooks(data).filter((x) => isTheBook(book, x)))
       .slice(0, 3)
       .map((x) => ({ cover: x.cover, label: 'Apple Books' }));
-    const fromGoogle = exactFirst(
+  const googleCovers = (book: { title: string; author: string }, data: unknown): OfficialCover[] =>
+    exactFirst(
       book,
-      toVolumes(gb).filter((v) => v.hasCover && v.english && isTheBook(book, { title: v.title, author: v.authors.join(', ') })),
+      toVolumes(data).filter((v) => v.hasCover && v.english && isTheBook(book, { title: v.title, author: v.authors.join(', ') })),
     )
       .slice(0, 3)
       .map((v) => ({ cover: `gv:${v.id}`, label: 'Google Books', isbn: v.isbn }));
-    return [...fromApple, ...fromGoogle];
+
+  /** Every store cover of a book, for the Change cover grid: Apple's, then Google's. Empty when neither can be asked. */
+  async function publisherCovers(book: { title: string; author: string }): Promise<OfficialCover[]> {
+    if (!book.title) return [];
+    const [ap, gb] = await Promise.all([apple(appleSearchUrl(book.title, book.author)), google(titleSearch(book))]);
+    return [...appleCovers(book, ap), ...googleCovers(book, gb)];
   }
 
   /**
-   * The cover a book gets when no particular printing was chosen: Apple's, else Google's, else '' (Open Library's
-   * then). null when neither store could be asked; with `strict`, when either couldn't, so a store that is briefly
-   * down never decides a cover for good.
+   * A book's default cover: Apple's artwork, else Google's, else '' (the book's Open Library picture stands in).
+   * Google is only asked when Apple has none, to spare the shared Google quota. null when a store that had to be
+   * asked couldn't be, so a store that is briefly down never decides a cover for good.
    */
-  async function bestCover(book: { title: string; author: string }, strict = false): Promise<string | null> {
-    const all = await publisherCovers(book, strict);
-    return all && (all[0]?.cover || '');
+  async function bestCover(book: { title: string; author: string }): Promise<string | null> {
+    if (!book.title) return '';
+    const ap = await apple(appleSearchUrl(book.title, book.author));
+    if (ap === null) return null;
+    const fromApple = appleCovers(book, ap)[0];
+    if (fromApple) return fromApple.cover;
+    const gb = await google(titleSearch(book));
+    if (gb === null) return null;
+    return googleCovers(book, gb)[0]?.cover || '';
   }
+
+  /** Whether Apple's answer for this book is already on the phone, so asking again costs nothing against its limit. */
+  const appleKnown = (book: { title: string; author: string }) => !!cache.get(appleSearchUrl(book.title, book.author));
 
   /** The printing Google lists under this ISBN, if any. */
   async function volumeByIsbn(isbn: string): Promise<Volume | null> {
@@ -510,7 +527,7 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     const [list, info, top] = await Promise.all([
       editions(work, true),
       isGoogleRef(work) ? null : json(`${OL}/works/${work}.json`, 720 * HOUR).catch(() => null),
-      book ? publisherCovers(book).then((x) => x ?? []) : [],
+      book ? publisherCovers(book) : [],
     ]);
     const all = officialCovers(list, info?.covers);
     // Check Google's candidates where that is possible, so the grid doesn't fill with stand-ins.
@@ -537,7 +554,7 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     });
   }
 
-  return { query, detail, editions, byIsbn, editionByIsbn, covers, bestCover, trending, volumeByIsbn };
+  return { query, detail, editions, byIsbn, editionByIsbn, covers, bestCover, appleKnown, trending, volumeByIsbn };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;

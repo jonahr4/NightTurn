@@ -6,7 +6,7 @@ import { Appearance, AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Button } from '../components/controls';
 import { Empty } from '../components/layout';
-import { enrich, refreshCovers } from '../lib/library';
+import { enrich, warmShelves } from '../lib/library';
 import { boot, setLive, useStore } from '../lib/store';
 import { startCloudSync } from '../lib/sync/live';
 import { shouldWelcome } from '../lib/welcome';
@@ -34,7 +34,7 @@ export default function RootLayout() {
     if (ready || failed) SplashScreen.hideAsync().catch(() => {});
     if (!ready) return;
     enrich().catch(() => {});
-    refreshCovers().catch(() => {});
+    warmShelves();
     startCloudSync();
   }, [ready, failed]);
 
