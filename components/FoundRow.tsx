@@ -2,7 +2,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import type { Card } from '../lib/catalog';
+import { cardCover, type Card } from '../lib/catalog';
 import { ownedBook } from '../lib/discover';
 import { duration } from '../lib/format';
 import { haptic } from '../lib/haptics';
@@ -15,12 +15,16 @@ import { Button } from './controls';
 import { Cover } from './Cover';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
+import { ratingLine } from './Ratings';
 import { Text } from './Text';
 
 const ON_SHELF: Record<Shelf, string> = { want: 'On your list', current: 'Reading now', read: 'You read it' };
 
-export const readerRating = (c: Pick<Card, 'rating' | 'ratings_count'>) =>
-  c.rating && c.ratings_count ? `Readers: ${c.rating.toFixed(1)} of 5 from ${c.ratings_count.toLocaleString('en-US')}` : 'No reader ratings yet';
+/** The most-rated source's readers, named. Search results only carry Open Library's. */
+export const readerRating = (c: Pick<Card, 'rating' | 'ratings_count' | 'ratings'>) => {
+  const top = c.ratings?.[0] ?? (c.rating && c.ratings_count ? { source: 'Open Library' as const, average: c.rating, count: c.ratings_count, url: '' } : undefined);
+  return top ? `Readers: ${ratingLine(top)}` : 'No reader ratings yet';
+};
 
 export function useTimeToRead(pages: number) {
   const pace = averagePace(useLib().sessions);
@@ -136,7 +140,7 @@ export function FoundRow({ card, onHide }: { card: Card; onHide?: () => void }) 
         scale={0.985}
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }}
       >
-        <Cover book={{ title: card.title, cover: card.coverId ? `ol:${card.coverId}` : '' }} size="l" />
+        <Cover book={cardCover(card)} size="l" />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="heading" numberOfLines={3}>
             {card.title}

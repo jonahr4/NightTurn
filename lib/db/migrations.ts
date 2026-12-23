@@ -135,6 +135,11 @@ export const MIGRATIONS: string[] = [
   CREATE TRIGGER sync_laps_insert AFTER INSERT ON laps WHEN ${quiet} BEGIN ${mark('session', 'NEW.session_id', 'NOT EXISTS (SELECT 1 FROM sessions WHERE id = NEW.session_id)')} END;
   CREATE TRIGGER sync_laps_delete AFTER DELETE ON laps WHEN ${quiet} BEGIN ${mark('session', 'OLD.session_id', 'NOT EXISTS (SELECT 1 FROM sessions WHERE id = OLD.session_id)')} END;
   `,
+  // 3: each book's default cover, worked out once and shown the same on every screen (lib/defaultCovers.ts).
+  // A lookup answer, not the reader's data: never synced or exported.
+  `
+  CREATE TABLE default_covers (key TEXT PRIMARY KEY NOT NULL, cover TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
+  `,
 ];
 
 export function migrate(db: Db, steps = MIGRATIONS) {

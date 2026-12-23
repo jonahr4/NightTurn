@@ -57,8 +57,8 @@ export default function Settings() {
         title="About"
         note={
           cloud
-            ? 'No account, no server, no analytics. Your library goes only to your own private iCloud, which no one else can read, and book lookups go to Open Library.'
-            : 'No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library.'
+            ? 'No account, no server, no analytics. Your library goes only to your own private iCloud, which no one else can read, and book lookups go to Open Library, Google Books and Apple Books.'
+            : 'No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library, Google Books and Apple Books.'
         }
       >
         <View>
@@ -69,7 +69,7 @@ export default function Settings() {
             <Text>Support</Text>
           </Row>
           <Row onPress={() => openBrowserAsync('https://openlibrary.org')} label="Open Library, opens in the browser" chevron>
-            <Text>Book details and covers from Open Library</Text>
+            <Text>Book details and covers from Open Library, Google Books and Apple Books</Text>
           </Row>
           <Row onPress={() => router.push('/welcome')} label="Redo Onboarding" chevron>
             <Text>Redo Onboarding</Text>

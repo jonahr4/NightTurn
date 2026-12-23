@@ -9,6 +9,8 @@ import { TagLinks } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Empty, Figures, Row, Screen, Section } from '../components/layout';
+import { openBrowserAsync } from 'expo-web-browser';
+import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
@@ -116,7 +118,7 @@ export default function BookScreen() {
           {meta.rating ? (
             <Text variant="caption">
               Readers rate it {meta.rating.toFixed(1)}
-              {meta.ratings_count ? ` (${plural(meta.ratings_count, 'rating')})` : ''}
+              {meta.ratings_count ? ` (${plural(meta.ratings_count, 'rating')} on ${meta.rating_source ?? 'Open Library'})` : ''}
             </Text>
           ) : null}
         </View>
@@ -226,6 +228,13 @@ export default function BookScreen() {
           {meta.subjects?.length ? <TagLinks label="Subjects" tags={meta.subjects.slice(0, 8)} onPress={(subject) => router.push({ pathname: '/discover', params: { subject } })} /> : null}
         </Section>
       ) : null}
+
+      <View>
+        <Row onPress={() => openBrowserAsync(goodreadsUrl({ isbn: meta.isbn, title: book.title, author: book.author }))} label="Read reviews on Goodreads, opens in the browser" chevron>
+          <Text>Read reviews on Goodreads</Text>
+          <Text variant="caption">{meta.isbn ? 'Opens your edition' : 'Opens a search for this book'}</Text>
+        </Row>
+      </View>
 
       {related.length ? (
         <Section title={book.series && related.some((x) => x.series?.name === book.series!.name) ? `More of ${book.series.name} on your shelves` : `More by ${author} on your shelves`}>

@@ -10,6 +10,7 @@ expo-env.d.ts
 
 # Release builds and secrets
 *.ipa
+builds/
 .env
 .env.*
 
