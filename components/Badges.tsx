@@ -48,14 +48,14 @@ export function BadgeCell({ cell, size = 84, delay = 0, width }: { cell: Cell; s
   const book = useLib().books.find((b) => b.id === cell.bookId);
   const tilt = usePagePress();
   return (
-    <View style={{ width, alignItems: 'center' }}>
+    <View style={{ width, alignItems: 'center', justifyContent: 'flex-start' }}>
       <Press
         accessibilityLabel={`${cell.a11y}. Opens the badge`}
         onPress={() => router.push(`/badge/${encodeURIComponent(cell.id)}`)}
         onPressIn={tilt.onPressIn}
         onPressOut={tilt.onPressOut}
         scale={0.95}
-        style={{ alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs, minHeight: 0 }}
+        style={{ alignItems: 'center', justifyContent: 'flex-start', gap: space.xs, paddingHorizontal: space.xs, minHeight: 0 }}
       >
         <Animated.View style={tilt.style}>
           <BadgePage kind={cell.kind} value={cell.value} pct={cell.pct} earned={cell.earned} book={book} size={size} delay={delay} />
@@ -77,7 +77,7 @@ export function BadgeGrid({ cells, fold = false }: { cells: Cell[]; fold?: boole
   const shown = fold && !all ? cells.slice(0, FIRST) : cells;
   return (
     <View style={{ gap: space.md }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', rowGap: space.lg }}>
         {shown.map((cell, i) => (
           <BadgeCell key={cell.id} cell={cell} width="33.33%" delay={Math.min(i, 9) * 45} />
         ))}
@@ -90,7 +90,7 @@ export function BadgeGrid({ cells, fold = false }: { cells: Cell[]; fold?: boole
 /** One row that scrolls sideways, for a book's badges and the closest ones. */
 export function BadgeRow({ cells, size = 76 }: { cells: Cell[]; size?: number }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingTop: space.xs }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingTop: space.xs, alignItems: 'flex-start' }}>
       {cells.map((cell, i) => (
         <BadgeCell key={cell.id} cell={cell} size={size} delay={i * 60} width={size + 28} />
       ))}

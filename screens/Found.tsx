@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chips } from '../components/controls';
+import { Button } from '../components/controls';
+import { TagLinks } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { Editions } from '../components/Editions';
 import { AddButton, readerRating, useTimeToRead } from '../components/FoundRow';
@@ -94,7 +95,7 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
       </View>
       {card.description ? <Text>{card.description}</Text> : <Text color="dim">{loading ? 'Fetching the description.' : failed ? 'Description unavailable right now.' : 'The catalogue has no description for this one.'}</Text>}
       {card.subjects.length ? (
-        <Chips options={card.subjects.slice(0, 6).map((s) => [s, s])} value={null} onChange={(subject) => { router.dismissAll(); router.push({ pathname: '/discover', params: { subject } }); }} />
+        <TagLinks label="Subjects" tags={card.subjects.slice(0, 6)} onPress={(subject) => { router.dismissAll(); router.push({ pathname: '/discover', params: { subject } }); }} />
       ) : null}
       <Section title="Ratings and reviews">
         {loading && !card.ratings?.length ? <Loading label="Asking for ratings" rows={1} /> : <Ratings book={card} ratings={card.ratings} stars={card.stars} />}

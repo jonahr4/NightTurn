@@ -1,5 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
+import { confirmRemove, useTimed } from '../components/BookActions';
 import { Button, Field } from '../components/controls';
 import { DateField } from '../components/DateField';
 import { PageField, pageValue, readPage, readWhole } from '../components/forms';
@@ -8,9 +10,12 @@ import { Text } from '../components/Text';
 import { useAttempt, useClose } from '../hooks';
 import { dayOf } from '../lib/dates';
 import { updateBook } from '../lib/db/write';
+import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
-import { act, useBook } from '../lib/store';
+import { REMOVE_LABEL } from '../lib/remove';
+import { act, useBook, useLib } from '../lib/store';
 import type { Book } from '../lib/types';
+import { space } from '../theme';
 
 export default function EditBook() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,8 +23,13 @@ export default function EditBook() {
   return book ? <Form book={book} /> : <Sheet title="That book is gone" />;
 }
 
+/** Under the button: what removing does, before you press it. */
+const removeNote = (sessions: number) => (sessions ? `Takes it out of your library, with its ${plural(sessions, 'reading session')} and notes.` : 'Takes it out of your library, with any notes.');
+
 function Form({ book }: { book: Book }) {
   const close = useClose();
+  const lib = useLib();
+  const timed = useTimed(book);
   const { error, attempt } = useAttempt();
   const [title, setTitle] = useState(book.title);
   const [author, setAuthor] = useState(book.author);
@@ -72,6 +82,13 @@ function Form({ book }: { book: Book }) {
       <Field label="Series" value={series} onChangeText={setSeries} placeholder="None" />
       <Field label="Book number in the series" value={position} onChangeText={setPosition} keyboardType="decimal-pad" />
       {book.shelf === 'read' ? <DateField label={finished ? 'Finished on' : 'Finished on (not recorded)'} value={finished} max={dayOf()} onChange={setFinished} /> : null}
+      {/* The one way off the shelf, the same as the long press on Books and the book page. */}
+      <View style={{ gap: space.xs, paddingTop: space.lg }}>
+        <Button kind="danger" title={REMOVE_LABEL} disabled={timed} onPress={() => confirmRemove(book, close)} />
+        <Text variant="caption" center>
+          {timed ? 'The timer is running on this book. Stop it to remove the book.' : removeNote(lib.sessions.filter((s) => s.book_id === book.id).length)}
+        </Text>
+      </View>
     </Sheet>
   );
 }

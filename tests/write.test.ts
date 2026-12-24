@@ -282,6 +282,35 @@ describe('deleteBook', () => {
   });
 });
 
+describe('removeBook', () => {
+  test('takes a read book off the shelf with its sessions, laps and notes', () => {
+    const db = loaded();
+    log(db, { splits: [{ pages: 10, seconds: 600 }, { pages: 10, seconds: 600 }] });
+    W.addNote(db, { id: 'n1', book_id: 'b1', kind: 'quote', text: 'Break the chains.', page: 12, at: at(7) });
+    W.removeBook(db, 'b1');
+    const lib = readLibrary(db);
+    expect(lib.books.map((b) => b.id)).toEqual(['b2', 'b3']);
+    expect(lib.sessions.filter((s) => s.book_id === 'b1')).toEqual([]);
+    expect(lib.notes).toEqual([]);
+    expect(one(db, 'SELECT COUNT(*) AS n FROM laps')).toEqual({ n: 0 });
+  });
+  test('a book never read goes the same way deleteBook would take it', () => {
+    const db = loaded();
+    W.removeBook(db, 'b2');
+    expect(readLibrary(db).books.map((b) => b.id)).toEqual(['b1', 'b3']);
+  });
+  test('the book with the timer running on it stays', () => {
+    const db = loaded();
+    db.runSync("INSERT INTO live_session (id, session_id, book_id, start_page, lap_pages, started_at, running_since, accum_ms, splits, par, saved_at) VALUES (1, 'live', 'b1', 286, 0, 0, 0, 0, '[]', NULL, 0)", []);
+    nothingChanged(db, () => W.removeBook(db, 'b1'));
+  });
+  test('a missing book is a no-op', () => {
+    const db = loaded();
+    W.removeBook(db, 'nope');
+    expect(readLibrary(db).books).toHaveLength(3);
+  });
+});
+
 describe('notes', () => {
   const note = (over: Partial<W.NewNote> = {}): W.NewNote => ({ id: 'n1', book_id: 'b1', kind: 'quote', text: ' Break the chains. ', page: 12, at: at(6), ...over });
   test('addNote stores it trimmed, dated by its time', () => {

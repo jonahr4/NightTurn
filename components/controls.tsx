@@ -1,6 +1,6 @@
 import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { segmentRadius } from '../lib/platform';
 import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLight } from '../theme';
@@ -108,24 +108,6 @@ export function Toggle({ label, note, value, onChange }: { label: string; note?:
 }
 
 /** A horizontal row of choices when there are too many for a segmented control. */
-export function Chips<T extends string>({ options, value, onChange, inset = space.side }: { options: [T, string][]; value: T | null; onChange: (v: T) => void; inset?: number }) {
-  const c = useColors();
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -inset, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: inset, gap: space.sm }}>
-      {options.map(([id, label]) => {
-        const on = id === value;
-        return (
-          <Press key={id} accessibilityState={{ selected: on }} onPress={() => onChange(id)} style={[styles.chip, { borderColor: on ? c.accent : c.line }]}>
-            <Text variant="label" color={on ? 'accent' : 'ink'} maxFontSizeMultiplier={CHROME_SCALE}>
-              {label}
-            </Text>
-          </Press>
-        );
-      })}
-    </ScrollView>
-  );
-}
-
 export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; hint?: string; error?: string; trailing?: ReactNode }>(function Field(
   { label, hint, error, trailing, style, multiline, ...rest },
   ref,
@@ -159,6 +141,34 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
     </View>
   );
 });
+
+/**
+ * A search box that sits in a row of buttons: the same height, corner and outline as the pop-up
+ * buttons beside it, with a magnifier in place of a label above it.
+ */
+export function SearchBox({ label, style, ...rest }: TextInputProps & { label: string }) {
+  const c = useColors();
+  const light = useLight();
+  const { body } = useFaces();
+  return (
+    <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.line }, style]}>
+      <Icon name="search" size={16} color={c.dim} />
+      <TextInput
+        accessibilityLabel={label}
+        placeholder={label}
+        placeholderTextColor={c.dim}
+        selectionColor={c.accent}
+        keyboardAppearance={light ? 'light' : 'dark'}
+        autoCorrect={false}
+        returnKeyType="search"
+        clearButtonMode="while-editing"
+        {...rest}
+        // The box draws the outline; on web the input's own focus ring would sit inside it.
+        style={[type.body, body ? { fontFamily: body } : null, { flex: 1, minHeight: 46, lineHeight: undefined, color: c.ink, paddingVertical: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+      />
+    </View>
+  );
+}
 
 export function Stars({ rating, onChange, size = 28 }: { rating: number; onChange?: (n: number) => void; size?: number }) {
   const c = useColors();
@@ -195,6 +205,6 @@ export function Stars({ rating, onChange, size = 28 }: { rating: number; onChang
 const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.control },
   iconButton: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center', justifyContent: 'center' },
-  chip: { minHeight: TARGET, paddingHorizontal: space.lg, borderRadius: radius.control, borderWidth: 1, alignItems: 'center' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
   input: { flex: 1, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
 });

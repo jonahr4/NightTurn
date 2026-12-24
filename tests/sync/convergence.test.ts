@@ -233,4 +233,15 @@ describe('clock skew between devices', () => {
     // "phone" sorts after "ipad", so the phone's edit stands on both.
     for (const d of [phone, ipad]) expect(readLibrary(d.db).books.find((b) => b.id === 'b3')!.rating).toBe(3);
   });
+
+  test('a book removed from the shelf with its reading goes on the other device too', async () => {
+    const { phone, ipad } = await phoneAndIpad();
+    edit(phone, T + MIN, () => W.removeBook(phone.db, 'b1'));
+    await settle([phone, ipad], T + 2 * MIN);
+    for (const d of [phone, ipad]) {
+      expect(readLibrary(d.db).books.map((b) => b.id)).not.toContain('b1');
+      expect(readLibrary(d.db).sessions.filter((s) => s.book_id === 'b1')).toEqual([]);
+    }
+    expect(snapshot(ipad.db)).toEqual(snapshot(phone.db));
+  });
 });

@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { View } from 'react-native';
 import { coverKey } from '../lib/defaultCovers';
 import { coverSource } from '../lib/covers';
@@ -10,6 +10,9 @@ import { cloth, clothInk, radius, serif } from '../theme';
 import { Text } from './Text';
 
 const SIZES = { s: [40, 60], m: [52, 78], l: [92, 138], xl: [128, 192] } as const;
+
+/** Covers inside draw at once instead of fading in: for a copy of something already on screen, where a fade reads as a blink. */
+export const StillCovers = createContext(false);
 
 /**
  * What a cover is drawn from. A book (on a shelf, or found in the catalogue) names its author: it shows the book's
@@ -35,6 +38,7 @@ export const followsDefault = (book: CoverBook) => book.author !== undefined && 
 export function Cover({ book, size = 'm', width: w, onMissing }: { book: CoverBook; size?: keyof typeof SIZES; width?: number; onMissing?: () => void }) {
   const [width, height] = w ? [w, coverHeight(w)] : SIZES[size];
   const [missing, setMissing] = useState<string[]>([]);
+  const still = useContext(StillCovers);
   const ask = followsDefault(book) ? { key: coverKey({ work: book.work ?? book.meta?.work, title: book.title, author: book.author }), title: book.title, author: book.author ?? '' } : null;
   const def = useDefaultCover(ask);
   const plan = coverPlan(book, ask ? def : null);
@@ -64,7 +68,7 @@ export function Cover({ book, size = 'm', width: w, onMissing }: { book: CoverBo
           source={source}
           style={{ width, height }}
           contentFit="cover"
-          transition={120}
+          transition={still ? 0 : 120}
           recyclingKey={current}
           onError={lost}
           onLoad={isGoogleCover(current) ? (e) => isGooglePlaceholder(e.source.width, e.source.height) && lost() : undefined}
