@@ -4,6 +4,7 @@ import { describe, expect, jest, test } from '@jest/globals';
 import { exportLibrary, importLibrary } from '../lib/db/import';
 import { readLibrary, readSettings } from '../lib/db/read';
 import * as W from '../lib/db/write';
+import { cloudBuildOf, type CloudBuild } from '../lib/sync/build';
 import { agoLine, syncView } from '../lib/syncStatus';
 import { benchmarkFigures, benchmarkOf, benchmarkOff, booksByYear, comeback } from '../lib/trends';
 import { DEFAULT_SETTINGS, FONT_NAMES, lapChoices } from '../lib/types';
@@ -217,5 +218,39 @@ describe('iCloud status', () => {
     expect(syncView({ cloud: true, report: report('partial', 1), syncedAt: now, now }).detail).toMatch(/1 change will go on the next try/);
     expect(syncView({ cloud: true, report: report('accountChanged'), syncedAt: null, now }).title).toMatch(/account changed/);
     expect(syncView({ cloud: true, report: report('restricted'), syncedAt: null, now }).title).toMatch(/restricted/);
+  });
+
+  test('a build without iCloud says which kind, since each has a different fix', () => {
+    const view = (build: CloudBuild) => syncView({ cloud: false, build, report: null, syncedAt: null, now });
+    expect(view('expoGo')).toMatchObject({ title: 'Not available in Expo Go', tone: 'dim' });
+    expect(view('expoGo').detail).toMatch(/build from EAS/);
+    expect(view('noModule')).toMatchObject({ title: 'This build has no iCloud module', tone: 'bad' });
+    expect(view('noModule').detail).toMatch(/Install a fresh build/);
+    expect(view('noContainer')).toMatchObject({ title: 'This build has no iCloud container', tone: 'bad' });
+    expect(view('otherPlatform').title).toBe('Not available in this build');
+    for (const b of ['expoGo', 'noModule', 'noContainer', 'otherPlatform'] as CloudBuild[]) expect(view(b).detail).toMatch(/keep a backup/);
+  });
+
+  test('which kind of build, from the facts the app can see', () => {
+    const ios = { os: 'ios', expoGo: false, module: true, container: true };
+    expect(cloudBuildOf(ios)).toBe('ready');
+    expect(cloudBuildOf({ ...ios, os: 'web' })).toBe('otherPlatform');
+    expect(cloudBuildOf({ ...ios, os: 'android' })).toBe('otherPlatform');
+    expect(cloudBuildOf({ ...ios, expoGo: true, module: false, container: false })).toBe('expoGo');
+    expect(cloudBuildOf({ ...ios, module: false, container: false })).toBe('noModule');
+    expect(cloudBuildOf({ ...ios, container: false })).toBe('noContainer');
+  });
+
+  test('setup and account problems are never shown as waiting for a connection', () => {
+    const r = (state: any, error?: string) => ({ ...report(state), error });
+    expect(syncView({ cloud: true, report: r('unavailable'), syncedAt: null, now })).toMatchObject({ title: 'iCloud needs you to sign in again', tone: 'bad' });
+    const notSetUp = syncView({ cloud: true, report: r('notSetUp', 'Bad Container'), syncedAt: null, now });
+    expect(notSetUp).toMatchObject({ title: 'iCloud is not set up for NightTurn', tone: 'bad' });
+    expect(notSetUp.detail).toMatch(/iCloud said: "Bad Container"/);
+    const failed = syncView({ cloud: true, report: r('failed', 'Server rejected request'), syncedAt: now, now });
+    expect(failed).toMatchObject({ title: 'iCloud refused the sync', tone: 'bad' });
+    expect(failed.detail).toMatch(/Server rejected request.*It will try again/);
+    expect(syncView({ cloud: true, report: { ...report('partial', 2), error: 'Cannot create new type Book' }, syncedAt: now, now }).detail).toMatch(/2 changes will go on the next try\. iCloud said: "Cannot create new type Book"/);
+    expect(syncView({ cloud: true, report: r('noAccount'), syncedAt: null, now }).detail).toMatch(/iCloud is on for NightTurn/);
   });
 });

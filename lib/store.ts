@@ -6,6 +6,7 @@ import { readLive, saveLive } from './db/live';
 import { openLibraryDb } from './db/open';
 import { readLibrary } from './db/read';
 import { stampChanges } from './sync/clock';
+import type { CloudBuild } from './sync/build';
 import type { SyncReport } from './sync/types';
 import type { Live, Verdict } from './timer';
 import { DEFAULT_SETTINGS, type Library } from './types';
@@ -25,13 +26,15 @@ type State = {
   sync: SyncReport | null;
   /** True once this build has an iCloud transport running. */
   cloud: boolean;
+  /** Whether this build can sync at all, and if not, why (Expo Go, no module, no container). */
+  build: CloudBuild;
   /** When a sync round last finished (ms), from the engine. Null before the first. */
   syncedAt: number | null;
 };
 
 const empty: Library = { books: [], sessions: [], notes: [], hidden: [], settings: DEFAULT_SETTINGS };
 
-export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null, cloud: false, syncedAt: null }));
+export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null, cloud: false, build: 'otherPlatform', syncedAt: null }));
 
 let db: Db | null = null;
 export function database(): Db {
