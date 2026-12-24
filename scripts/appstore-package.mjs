@@ -7,6 +7,8 @@
 //   npm run appstore:package -- --compose         rebuild from appstore/package/raw/ without recapturing
 //   npm run appstore:package -- --compose --set paper   one set only (also: lamplight, callout, overlay)
 //   npm run appstore:package -- --video-only      recapture only the preview footage
+//   npm run appstore:package -- --size ipad-13,iphone-duo-inner   only these sizes (names in SIZES); leaves the
+//                                                 other sizes, the banners and the preview mockup alone
 //
 // Every word on the images is in SHOTS, BANNER and SCENES below; the order of the frames is the order of
 // SHOTS. Change a line and run with --compose. Output: appstore/package/ (see its README).
@@ -34,15 +36,30 @@ const base = join(root, 'appstore', 'package');
 const rawDir = join(base, 'raw');
 const composeOnly = process.argv.includes('--compose');
 const onlySet = process.argv.includes('--set') ? process.argv[process.argv.indexOf('--set') + 1] : null;
+const onlySizes = process.argv.includes('--size') ? process.argv[process.argv.indexOf('--size') + 1].split(',') : null;
 const PORT = 8136;
 const CLOCK = '2026-12-10T21:41:00-05:00';
 const STATUS_TIME = '9:41';
+const STATUS_DATE = 'Thu Dec 10';
 // Apple requires "iPhone with Dynamic Island (medium display)" (1206 x 2622 is one accepted size); the large
 // display set (1320 x 2868) is optional. See RESEARCH.md.
 const SIZES = [
   { name: 'iphone-6.3', width: 402, height: 874 },
   { name: 'iphone-6.9', width: 440, height: 956 },
+  // iPad 13" display: 2064 x 2752, required because the app runs on iPad. The app keeps its 640 pt column.
+  { name: 'ipad-13', label: 'iPad 13"', width: 1032, height: 1376, scale: 2, wide: true, device: 'ipad', status: 32, foot: 20, corner: 30, bezel: 26 },
+  // iPhone Duo, open and upright: 2007 x 2853. The inner camera is hidden when it is off, so there is no island.
+  { name: 'iphone-duo-inner', label: 'iPhone Duo, inner', width: 669, height: 951, wide: true, device: 'duo', status: 44, foot: 24, corner: 48, bezel: 11 },
+  // iPhone Duo's outer display slot: 1398 x 2034. The picture is this size, but the device on it is the Duo held
+  // open (the inner captures): closed, iOS moves the bars to the side, which the web preview cannot show.
+  { name: 'iphone-duo-outer', label: 'iPhone Duo, outer', width: 466, height: 678, wide: true, shows: 'iphone-duo-inner' },
 ];
+if (onlySizes) for (const n of onlySizes) if (!SIZES.some((s) => s.name === n)) throw new Error(`No size called ${n}`);
+const picked = (size) => !onlySizes || onlySizes.includes(size.name);
+/** The size whose screen is captured and drawn for `size` (itself, except for the Duo's outer slot). */
+const deviceOf = (size) => (size.shows ? SIZES.find((s) => s.name === size.shows) : size);
+const statusOf = (size) => size.status ?? STATUS;
+const footOf = (size) => size.foot ?? FOOT;
 const MIN = 60_000;
 const C = { bg: '#151310', deep: '#0E0C0A', raised: '#2A2621', ink: '#F6F0E2', dim: '#ADA392', accent: '#E9912D', paper: '#F3EDE1', paperInk: '#221D16', paperDim: '#6B6152', paperAccent: '#B9600E' };
 
@@ -83,8 +100,9 @@ const SHOTS = [
     eyebrow: 'Tonight',
     headline: ['Build a nightly', 'reading streak'],
     sub: 'Your book, your pages and your streak, one tap from reading.',
-    spot: { from: 'Pages today', to: 'keep your streak', padTop: 64 },
-    capture: async (p) => p.open('/', 'Nights in a row'),
+    spot: { from: 'Pages today', to: 'keep your streak', padTop: 64, wideCanvas: { padTop: 42 } },
+    // The taller screens (iPad, Duo) also show the backup reminder, which says "on this phone": Not now, as a reader would.
+    capture: async (p, size) => { await p.open('/', 'Nights in a row'); if (size.wide) { await p.scrollTo('Keep a copy of your reading', 200); await p.tap('not now'); await p.open('/', 'Nights in a row'); } },
   },
   {
     file: '05-months',
@@ -107,7 +125,7 @@ const SHOTS = [
     eyebrow: 'Speed',
     headline: ['Watch yourself', 'read faster'],
     sub: 'Your first sessions in a book against your latest.',
-    spot: { from: 'Your last', to: 'for 10 pages', toNth: 1, padBottom: 16 },
+    spot: { from: 'Your last', to: 'for 10 pages', toNth: 1, padBottom: 16, wideCanvas: { padBottom: 26 } },
     capture: async (p) => p.open('/progress?view=speed', 'Records'),
   },
 ];
@@ -140,8 +158,9 @@ async function warmCovers(p) {
 }
 
 async function captureStills() {
-  const spots = {};
-  for (const size of SIZES) {
+  const spotsFile = join(rawDir, 'spots.json');
+  const spots = onlySizes && existsSync(spotsFile) ? JSON.parse(readFileSync(spotsFile, 'utf8')) : {};
+  for (const size of SIZES.filter((s) => picked(s) && !s.shows)) {
     const p = await appBrowser(size, { port: PORT, clock: CLOCK });
     spots[size.name] = {};
     try {
@@ -151,7 +170,7 @@ async function captureStills() {
       // The timer goes last: while a session runs, the app opens on it.
       for (const shot of [...SHOTS.slice(1), SHOTS[0]]) {
         if (shot.file === '01-timer') await startTimerWithLaps(p);
-        await shot.capture(p);
+        await shot.capture(p, size);
         await p.covers();
         await p.settle();
         spots[size.name][shot.file] = shot.spot ? await p.box(shot.spot) : null;
@@ -162,7 +181,7 @@ async function captureStills() {
       await p.b.close();
     }
   }
-  writeFileSync(join(rawDir, 'spots.json'), JSON.stringify(spots, null, 1) + '\n');
+  writeFileSync(spotsFile, JSON.stringify(spots, null, 1) + '\n');
 }
 
 // Preview footage: real screens, each held for some 30 fps frames.
@@ -236,13 +255,24 @@ async function captureVideo() {
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
+// Signal, Wi-Fi and battery, in a 68 x 13 box.
+const STATUS_ICONS = `<rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/>
+<path d="M31 12l-2.6-3.1a4 4 0 0 1 5.2 0zM26.2 6.4a7.4 7.4 0 0 1 9.6 0l-1.4 1.7a5.2 5.2 0 0 0-6.8 0zM23.6 3.3a11.4 11.4 0 0 1 14.8 0L37 5a9.2 9.2 0 0 0-12 0z"/>
+<rect x="42" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#F6F0E2" stroke-opacity=".45"/><rect x="44" y="2.5" width="16" height="8" rx="2"/><rect x="66" y="4.5" width="1.6" height="4" rx=".8" fill-opacity=".5"/>`;
+
 /** Status bar and home indicator drawn over a captured screen, in final pixels (`pt` = 1 point). */
-function chrome(pt) {
+function chrome(pt, size = SIZES[0]) {
+  if (size.device) {
+    // iPad and the open Duo: no island. iPad shows the date by the time, and Wi-Fi and battery only.
+    const h = statusOf(size), ipad = size.device === 'ipad', side = ipad ? 26 : 34, font = ipad ? 14 : 16;
+    const x0 = ipad ? 22 : 0;
+    return `<div class="status" style="height:${h * pt}px;font:600 ${font * pt}px/${h * pt}px -apple-system,system-ui"><span class="time" style="left:${side * pt}px;top:${3 * pt}px;white-space:nowrap">${STATUS_TIME}${ipad ? `<span style="margin-left:${9 * pt}px">${STATUS_DATE}</span>` : ''}</span>
+<svg viewBox="${x0} 0 ${68 - x0} 13" style="right:${side * pt}px;top:${(h / 2 - 6.5 + 3) * pt}px;width:${(68 - x0) * pt}px;height:${13 * pt}px">${STATUS_ICONS}</svg></div>
+<div class="home" style="bottom:${7 * pt}px;width:${(ipad ? 280 : 180) * pt}px;margin-left:${(ipad ? -140 : -90) * pt}px;height:${5 * pt}px;border-radius:${3 * pt}px"></div>`;
+  }
   return `<div class="status" style="height:${62 * pt}px;font:600 ${17 * pt}px/${62 * pt}px -apple-system,system-ui"><span class="time" style="left:${30 * pt}px;width:${80 * pt}px;top:${2 * pt}px">${STATUS_TIME}</span>
 <span class="island" style="top:${14 * pt}px;width:${125 * pt}px;height:${37 * pt}px;margin-left:${-62.5 * pt}px;border-radius:${19 * pt}px"></span>
-<svg viewBox="0 0 68 13" style="right:${32 * pt}px;top:${26 * pt}px;width:${68 * pt}px;height:${13 * pt}px"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/>
-<path d="M31 12l-2.6-3.1a4 4 0 0 1 5.2 0zM26.2 6.4a7.4 7.4 0 0 1 9.6 0l-1.4 1.7a5.2 5.2 0 0 0-6.8 0zM23.6 3.3a11.4 11.4 0 0 1 14.8 0L37 5a9.2 9.2 0 0 0-12 0z"/>
-<rect x="42" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#F6F0E2" stroke-opacity=".45"/><rect x="44" y="2.5" width="16" height="8" rx="2"/><rect x="66" y="4.5" width="1.6" height="4" rx=".8" fill-opacity=".5"/></svg></div>
+<svg viewBox="0 0 68 13" style="right:${32 * pt}px;top:${26 * pt}px;width:${68 * pt}px;height:${13 * pt}px">${STATUS_ICONS}</svg></div>
 <div class="home" style="bottom:${8 * pt}px;width:${140 * pt}px;margin-left:${-70 * pt}px;height:${5 * pt}px;border-radius:${3 * pt}px"></div>`;
 }
 
@@ -261,18 +291,21 @@ function spotBox(size, spot) {
 /** The phone screen (capture `raw` with status bar), `screenW` final pixels wide, shown as the app draws it. */
 function screen(size, raw, screenW) {
   const pt = screenW / size.width;
-  return { pt, height: size.height * pt, html: `<div class="screen" style="width:${screenW}px;height:${size.height * pt}px;border-radius:${55 * pt}px"><img src="${pathToFileURL(raw)}" style="top:${STATUS * pt}px;height:${(size.height - STATUS - FOOT) * pt}px">${chrome(pt)}</div>` };
+  return { pt, height: size.height * pt, html: `<div class="screen" style="width:${screenW}px;height:${size.height * pt}px;border-radius:${(size.corner ?? 55) * pt}px"><img src="${pathToFileURL(raw)}" style="top:${statusOf(size) * pt}px;height:${(size.height - statusOf(size) - footOf(size)) * pt}px">${chrome(pt, size)}</div>` };
 }
 
-/** A modern phone: thin dark bezel with a fine metal edge, around `screen`. */
+/** A modern phone (or iPad, or open Duo): dark bezel with a fine metal edge, around `screen`. */
 function phone(size, raw, screenW) {
   const s = screen(size, raw, screenW);
-  const bezel = 11 * s.pt;
+  const bezel = (size.bezel ?? 11) * s.pt;
+  const radius = (size.corner ?? 55) * s.pt + bezel;
   return {
     width: screenW + bezel * 2,
     height: s.height + bezel * 2,
     pt: s.pt,
-    html: `<div class="phone" style="padding:${bezel}px;border-radius:${55 * s.pt + bezel}px;box-shadow:inset 0 0 0 ${1.2 * s.pt}px #6A6056, inset 0 0 0 ${3 * s.pt}px #1B1815">${s.html}</div>`,
+    bezel,
+    radius,
+    html: `<div class="phone" style="padding:${bezel}px;border-radius:${radius}px;box-shadow:inset 0 0 0 ${1.2 * s.pt}px #6A6056, inset 0 0 0 ${3 * s.pt}px #1B1815">${s.html}</div>`,
   };
 }
 
@@ -306,21 +339,38 @@ function lamp(i, W, H, rgb = '233,145,45', k = 1) {
   return lights.map(([x, y, r, a]) => `radial-gradient(circle at ${x * W - x0}px ${y * H}px, rgba(${rgb},${a * k}) 0, rgba(${rgb},${a * k * 0.3}) ${r * W * 0.4}px, rgba(${rgb},0) ${r * W}px)`).join(',');
 }
 
-const raws = (size, f) => join(rawDir, size.name, `${f}.png`);
+const raws = (size, f) => join(rawDir, deviceOf(size).name, `${f}.png`);
+
+/** The app's own column, with a little air: all there is to see on a screen wider than this. */
+const COLUMN = 680;
+
+/**
+ * Where things go on one canvas. Phones: the words take the top 700 units and the phone runs off the bottom.
+ * Wide canvases (iPad, Duo) are much less tall for their width, so the headline takes one line instead of two,
+ * the words move up, and the device gets the height that frees.
+ */
+function layout(size) {
+  const W = size.width * (size.scale ?? 3), H = size.height * (size.scale ?? 3);
+  if (!size.wide) { const u = W / 1206; return { W, H, u, left: 96 * u, text: 170 * u, stage: 700 * u, hero: 750 * u, drop: 190 * u, device: 0.78 }; }
+  const u = W / 1474;
+  return { W, H, u, left: 96 * u, text: 118 * u, stage: 462 * u, hero: 430 * u, drop: 170 * u, device: 0.88 };
+}
 
 /** The hero's two phones: the timer in front, Discover's shelves of covers behind it. Flat, no tilt. */
 function heroPhones(size, W, u, top, shadow) {
+  const { drop } = layout(size);
+  size = deviceOf(size);
   const back = phone(size, raws(size, '03-discover'), W * 0.57);
   const front = phone(size, raws(size, '01-timer'), W * 0.64);
-  return `<div class="ph" style="position:absolute;left:${20 * u}px;top:${top + 190 * u}px">${back.html}</div>
+  return `<div class="ph" style="position:absolute;left:${20 * u}px;top:${top + drop}px">${back.html}</div>
 <div class="ph" style="position:absolute;right:${20 * u}px;top:${top}px">${front.html}</div>
 <style>.ph .phone{box-shadow:inset 0 0 0 ${1.2 * front.pt}px #6A6056, inset 0 0 0 ${3 * front.pt}px #1B1815, ${shadow}}</style>`;
 }
 
 /** Text block: the eyebrow (not on the hero), then headline and line. */
-function words(shot, hero, u, ink, dim, accent, { center = false } = {}) {
+function words(shot, hero, u, ink, dim, accent, { center = false, oneLine = false } = {}) {
   const head = shot.eyebrow ? `<div style="font:600 ${34 * u}px/1 -apple-system,system-ui;letter-spacing:.16em;text-transform:uppercase;color:${accent};margin-bottom:${32 * u}px">${esc(shot.eyebrow)}</div>` : '';
-  return `${head}<h1 style="margin:0;font:500 ${(hero ? 112 : 100) * u}px/1.06 NY,serif;color:${ink};letter-spacing:-0.018em">${shot.headline.map((l) => `<b style="display:block;font-weight:500;white-space:nowrap">${esc(l)}</b>`).join('')}</h1>
+  return `${head}<h1 style="margin:0;font:500 ${(oneLine ? 90 : hero ? 112 : 100) * u}px/1.06 NY,serif;color:${ink};letter-spacing:-0.018em">${(oneLine ? [shot.headline.join(' ')] : shot.headline).map((l) => `<b style="display:block;font-weight:500;white-space:nowrap">${esc(l)}</b>`).join('')}</h1>
 <p style="margin:${28 * u}px 0 0;font:400 ${37 * u}px/1.35 -apple-system,system-ui;color:${dim};max-width:${1000 * u}px;${center ? 'margin-left:auto;margin-right:auto' : ''}">${esc(shot.sub)}</p>`;
 }
 
@@ -328,30 +378,30 @@ function words(shot, hero, u, ink, dim, accent, { center = false } = {}) {
 
 /** Lamplight: dark, upright phone, one warm glow across frames 1-3. */
 function lamplight(size, shot, i) {
-  const W = size.width * 3, H = size.height * 3, u = W / 1206;
+  const { W, H, u, left, text: textTop, stage: stageTop, hero: heroTop, device } = layout(size);
   const hero = i === 0;
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
+  const text = `<div style="position:absolute;left:${left}px;right:${80 * u}px;top:${textTop}px">${words(shot, hero, u, C.ink, C.dim, C.accent, { oneLine: size.wide })}</div>`;
   const shadow = `0 ${40 * u}px ${120 * u}px rgba(0,0,0,.7)`;
   let stage;
-  if (hero) stage = heroPhones(size, W, u, 750 * u, shadow);
+  if (hero) stage = heroPhones(size, W, u, heroTop, shadow);
   else {
-    const ph = phone(size, raws(size, shot.file), W * 0.78);
-    stage = `<div style="position:absolute;left:0;right:0;top:${700 * u}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow}">${ph.html}</div></div>`;
+    const ph = phone(deviceOf(size), raws(size, shot.file), W * device);
+    stage = `<div style="position:absolute;left:0;right:0;top:${stageTop}px;display:flex;justify-content:center"><div style="border-radius:${ph.radius}px;box-shadow:${shadow}">${ph.html}</div></div>`;
   }
   return page(W, H, C.bg, `${text}${stage}`, `body{background-image:${lamp(i, W, H)}}`);
 }
 
 /** Paper (the shipping set): cream paper and dark ink, the dark phone upright on it with a soft warm shadow. */
 function paper(size, shot, i) {
-  const W = size.width * 3, H = size.height * 3, u = W / 1206;
+  const { W, H, u, left, text: textTop, stage: stageTop, hero: heroTop, device } = layout(size);
   const hero = i === 0;
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.paperInk, C.paperDim, C.paperAccent)}</div>`;
+  const text = `<div style="position:absolute;left:${left}px;right:${80 * u}px;top:${textTop}px">${words(shot, hero, u, C.paperInk, C.paperDim, C.paperAccent, { oneLine: size.wide })}</div>`;
   const shadow = `0 ${50 * u}px ${110 * u}px rgba(70,45,20,.32), 0 ${12 * u}px ${28 * u}px rgba(70,45,20,.22)`;
   let stage;
-  if (hero) stage = heroPhones(size, W, u, 750 * u, shadow);
+  if (hero) stage = heroPhones(size, W, u, heroTop, shadow);
   else {
-    const ph = phone(size, raws(size, shot.file), W * 0.78);
-    stage = `<div style="position:absolute;left:0;right:0;top:${700 * u}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow}">${ph.html}</div></div>`;
+    const ph = phone(deviceOf(size), raws(size, shot.file), W * device);
+    stage = `<div style="position:absolute;left:0;right:0;top:${stageTop}px;display:flex;justify-content:center"><div style="border-radius:${ph.radius}px;box-shadow:${shadow}">${ph.html}</div></div>`;
   }
   const grain = `radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 55%), radial-gradient(circle at 90% 80%, rgba(185,96,14,.08), rgba(185,96,14,0) 60%)`;
   return page(W, H, C.paper, `${text}${stage}`, `body{background-image:${grain}}`);
@@ -359,28 +409,29 @@ function paper(size, shot, i) {
 
 /** Callout: the proof lifted out of the screen, larger, floating over a quieter phone. No tilt. */
 function callout(size, shot, i, spot) {
-  const W = size.width * 3, H = size.height * 3, u = W / 1206;
+  const { W, H, u, left, text: textTop, stage: stageTop, hero: heroTop, device } = layout(size);
   const hero = i === 0;
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
+  const text = `<div style="position:absolute;left:${left}px;right:${80 * u}px;top:${textTop}px">${words(shot, hero, u, C.ink, C.dim, C.accent, { oneLine: size.wide })}</div>`;
   const shadow = `0 ${40 * u}px ${120 * u}px rgba(0,0,0,.7)`;
   if (hero || !spot) {
     const stage = hero
-      ? heroPhones(size, W, u, 750 * u, shadow)
-      : (() => { const ph = phone(size, raws(size, shot.file), W * 0.8); return `<div style="position:absolute;left:0;right:0;top:${700 * u}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow}">${ph.html}</div></div>`; })();
+      ? heroPhones(size, W, u, heroTop, shadow)
+      : (() => { const ph = phone(deviceOf(size), raws(size, shot.file), W * (size.wide ? device : 0.8)); return `<div style="position:absolute;left:0;right:0;top:${stageTop}px;display:flex;justify-content:center"><div style="border-radius:${ph.radius}px;box-shadow:${shadow}">${ph.html}</div></div>`; })();
     return page(W, H, C.bg, `${text}${stage}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.7)}}`);
   }
-  const top = 700 * u;
-  const ph = phone(size, raws(size, shot.file), W * 0.8);
-  const box = spotBox(size, spot);
-  const scale = 1.13;
-  const sw = W * 0.8; // screen width in final pixels
-  const lw = sw * scale, lh = box.h * ph.pt * scale;
-  const screenTop = top + 11 * ph.pt; // capture y = -STATUS lands here
-  const cy = screenTop + (STATUS + box.y + box.h / 2) * ph.pt;
+  const top = stageTop;
+  const ph = phone(deviceOf(size), raws(size, shot.file), W * (size.wide ? device : 0.8));
+  const dev = deviceOf(size);
+  const box = spotBox(dev, spot);
+  const seen = Math.min(dev.width, COLUMN); // the lifted part is as wide as the app's column
+  const scale = (W * 0.8 * 1.13) / (seen * ph.pt);
+  const lw = seen * ph.pt * scale, lh = box.h * ph.pt * scale;
+  const screenTop = top + ph.bezel; // capture y = -status lands here
+  const cy = Math.max(screenTop + (statusOf(dev) + box.y + box.h / 2) * ph.pt, size.wide ? top + lh / 2 : 0);
   const lift = `<div style="position:absolute;left:${(W - lw) / 2}px;top:${cy - lh / 2}px;width:${lw}px;height:${lh}px;overflow:hidden;border-radius:${26 * u}px;background:${C.bg};
 box-shadow:0 0 0 ${2 * u}px rgba(246,240,226,.08), 0 ${50 * u}px ${110 * u}px rgba(0,0,0,.8), 0 ${10 * u}px ${24 * u}px rgba(0,0,0,.5)">
-<img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:0;width:${lw}px;top:${-box.y * ph.pt * scale}px"></div>`;
-  const stage = `<div style="position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow};filter:brightness(.55) saturate(.8)">${ph.html}</div></div>`;
+<img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:${(-(dev.width - seen) / 2) * ph.pt * scale}px;width:${dev.width * ph.pt * scale}px;top:${-box.y * ph.pt * scale}px"></div>`;
+  const stage = `<div style="position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center"><div style="border-radius:${ph.radius}px;box-shadow:${shadow};filter:brightness(.55) saturate(.8)">${ph.html}</div></div>`;
   return page(W, H, C.bg, `${text}${stage}${lift}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.7)}}`);
 }
 
@@ -389,27 +440,29 @@ box-shadow:0 0 0 ${2 * u}px rgba(246,240,226,.08), 0 ${50 * u}px ${110 * u}px rg
  * headline (the app's own header is left out), with a short fade where it meets the words.
  */
 function overlay(size, shot, i, spot) {
-  const W = size.width * 3, H = size.height * 3, u = W / 1206;
+  const { W, H, u, left, text: textTop, stage: stageTop, hero: heroTop, device } = layout(size);
   const hero = i === 0;
-  const pt = W / size.width;
-  const top = (hero ? 750 : 700) * u; // where the screen starts
+  const dev = deviceOf(size);
+  const seen = Math.min(dev.width, COLUMN); // edge to edge means the app's column, not the empty page beside it
+  const pt = W / seen;
+  const top = hero ? heroTop : stageTop; // where the screen starts
   const room = (H - top) / pt; // points of screen that fit below
-  const content = size.height - STATUS - FOOT;
-  const box = spotBox(size, spot);
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
+  const content = dev.height - statusOf(dev) - footOf(dev);
+  const box = spotBox(dev, spot);
+  const text = `<div style="position:absolute;left:${left}px;right:${80 * u}px;top:${textTop}px">${words(shot, hero, u, C.ink, C.dim, C.accent, { oneLine: size.wide })}</div>`;
   if (!box) {
     // Nothing singled out (the hero, Discover): the whole screen, below its header, as one card.
     const head = 50; // the app's masthead row, left out
-    const k = Math.min(W * 0.86 / size.width, (H - top - 60 * u) / (content - head));
-    const cw = size.width * k, ch = (content - head) * k;
+    const k = Math.min(W * 0.86 / dev.width, (H - top - 60 * u) / (content - head));
+    const cw = dev.width * k, ch = (content - head) * k;
     const card = `<div style="position:absolute;left:${(W - cw) / 2}px;top:${top}px;width:${cw}px;height:${ch}px;overflow:hidden;border-radius:${40 * u}px;box-shadow:0 0 0 ${2 * u}px rgba(246,240,226,.08), 0 ${40 * u}px ${120 * u}px rgba(0,0,0,.7)">
 <img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:0;top:${-head * k}px;width:${cw}px;height:${content * k}px"></div>`;
     return page(W, H, C.bg, `${card}${text}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.6)}}`);
   }
-  const crop = Math.max(0, Math.min(content - room, box.y - 4));
+  const crop = Math.max(0, Math.min(content - room, box.y - (size.wide ? 24 : 4))); // wide canvases enlarge less, so the fade below covers more points
   const shotHtml = `<div style="position:absolute;left:0;top:${top}px;width:${W}px;height:${H - top}px;overflow:hidden">
-<img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:0;top:${-crop * pt}px;width:${W}px;height:${content * pt}px">
-<div style="position:absolute;left:0;right:0;top:0;height:${70 * u}px;background:linear-gradient(${C.bg} 40%, rgba(21,19,16,0))"></div></div>`;
+<img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:${(-(dev.width - seen) / 2) * pt}px;top:${-crop * pt}px;width:${dev.width * pt}px;height:${content * pt}px">
+<div style="position:absolute;left:0;right:0;top:0;height:${(size.shows ? 100 : 70) * u}px;background:linear-gradient(${C.bg} ${size.wide ? 74 : 40}%, rgba(21,19,16,0))"></div></div>`;
   return page(W, H, C.bg, `${shotHtml}${text}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.6)}}`);
 }
 
@@ -533,6 +586,10 @@ async function render(b, work, name, W, H, html) {
 
 const strip = (files, w, h, gap = 36) => `<!doctype html><style>html,body{margin:0;background:#0c0b09}.r{display:flex;gap:${gap}px;padding:48px}img{width:${w}px;height:${h}px;border-radius:18px}</style><div class="r">${files.map((f) => `<img src="${pathToFileURL(f)}">`).join('')}</div>`;
 
+// Review strips: one per shape. The first iPhone size keeps the plain names; 6.9" looks the same, so it has none.
+const suffix = (size) => (size === SIZES[0] ? '' : `-${size.name}`);
+const overviews = SIZES.filter((s) => picked(s) && (s === SIZES[0] || s.wide));
+
 async function compose() {
   const spots = JSON.parse(readFileSync(join(rawDir, 'spots.json'), 'utf8'));
   const work = mkdtempSync(join(tmpdir(), 'nightturn-package-frames-'));
@@ -540,25 +597,33 @@ async function compose() {
   try {
     for (const [name, set] of Object.entries(SETS)) {
       if (onlySet && onlySet !== name) continue;
-      for (const size of SIZES) {
+      for (const size of SIZES.filter(picked)) {
+        const { W, H } = layout(size);
         const out = join(base, 'screenshots', name, size.name);
         mkdirSync(out, { recursive: true });
         for (const [i, shot] of SHOTS.entries()) {
           if (!existsSync(raws(size, shot.file))) throw new Error(`Missing ${raws(size, shot.file)}; run without --compose first`);
-          const found = spots[size.name][shot.file];
-          const spot = shot.spot && found ? { ...found, padTop: shot.spot.padTop, padBottom: shot.spot.padBottom, wide: shot.spot.wide } : null;
-          writeFileSync(join(out, `${shot.file}.png`), await render(b, work, 'shot', size.width * 3, size.height * 3, set.frame(size, shot, i, spot)));
+          const found = spots[deviceOf(size).name][shot.file];
+          const spot = shot.spot && found ? { ...found, padTop: shot.spot.padTop, padBottom: shot.spot.padBottom, wide: shot.spot.wide, ...(size.wide ? shot.spot.wideCanvas : null) } : null;
+          writeFileSync(join(out, `${shot.file}.png`), await render(b, work, 'shot', W, H, set.frame(size, shot, i, spot)));
         }
         console.log(`composed screenshots/${name}/${size.name}`);
       }
-      const files = SHOTS.map((s) => join(base, 'screenshots', name, SIZES[0].name, `${s.file}.png`));
-      writeFileSync(join(base, 'screenshots', name, 'overview.png'), await render(b, work, 'strip', 96 + files.length * 402 + (files.length - 1) * 36, 874 + 96, strip(files, 402, 874)));
+      for (const size of overviews) {
+        const files = SHOTS.map((s) => join(base, 'screenshots', name, size.name, `${s.file}.png`));
+        const w = size.wide ? 520 : 402, h = Math.round((w * size.height) / size.width);
+        writeFileSync(join(base, 'screenshots', name, `overview${suffix(size)}.png`), await render(b, work, 'strip', 96 + files.length * w + (files.length - 1) * 36, h + 96, strip(files, w, h)));
+      }
     }
     if (onlySet) return;
     // All four sets' first three frames, stacked: the comparison that matters (search shows frames 1 to 3).
-    const rows = Object.keys(SETS).map((n) => SHOTS.slice(0, 3).map((s) => join(base, 'screenshots', n, SIZES[0].name, `${s.file}.png`)));
-    const cmp = `<!doctype html><style>html,body{margin:0;background:#0c0b09;font:600 30px -apple-system;color:#ADA392}.r{display:flex;gap:24px;padding:0 40px 40px;align-items:center}.r span{width:170px}img{width:300px;height:652px;border-radius:14px}</style><div style="height:40px"></div>${rows.map((r, k) => `<div class="r"><span>${Object.values(SETS)[k].title.split(' ')[0]}</span>${r.map((f) => `<img src="${pathToFileURL(f)}">`).join('')}</div>`).join('')}`;
-    writeFileSync(join(base, 'screenshots', 'compare-first-three.png'), await render(b, work, 'cmp', 40 + 170 + 24 + 3 * 300 + 2 * 24 + 40, 40 + rows.length * (652 + 40), cmp));
+    for (const size of overviews) {
+      const w = size.wide ? 420 : 300, h = Math.round((w * size.height) / size.width);
+      const rows = Object.keys(SETS).map((n) => SHOTS.slice(0, 3).map((s) => join(base, 'screenshots', n, size.name, `${s.file}.png`)));
+      const cmp = `<!doctype html><style>html,body{margin:0;background:#0c0b09;font:600 30px -apple-system;color:#ADA392}.r{display:flex;gap:24px;padding:0 40px 40px;align-items:center}.r span{width:170px}img{width:${w}px;height:${h}px;border-radius:14px}</style><div style="height:40px"></div>${rows.map((r, k) => `<div class="r"><span>${Object.values(SETS)[k].title.split(' ')[0]}</span>${r.map((f) => `<img src="${pathToFileURL(f)}">`).join('')}</div>`).join('')}`;
+      writeFileSync(join(base, 'screenshots', `compare-first-three${suffix(size)}.png`), await render(b, work, 'cmp', 40 + 170 + 24 + 3 * w + 2 * 24 + 40, 40 + rows.length * (h + 40), cmp));
+    }
+    if (onlySizes) { writeFileSync(join(base, 'index.html'), gallery()); return; } // banners and preview stay as they are
     // Banners
     mkdirSync(join(base, 'header'), { recursive: true });
     for (const kind of ['header', 'universal', 'search']) {
@@ -611,7 +676,7 @@ function gallery() {
 <style>body{margin:0;padding:40px;background:#0c0b09;color:${C.ink};font:16px -apple-system,system-ui}h1,h2{font-family:Georgia,serif;font-weight:500}p{max-width:60em;color:${C.dim}}
 .row{display:flex;gap:24px;overflow-x:auto;padding:12px 0}.row img{height:620px;border-radius:14px}img.wide{width:100%;max-width:1400px;border-radius:10px}video{height:620px;border-radius:14px}</style>
 <h1>${esc(APP_NAME)}: App Store package (draft)</h1><p>Nothing here has been uploaded. Paper is the set to ship. See README.md.</p>
-${Object.entries(SETS).map(([n, s]) => `<h2>${esc(s.title)}</h2><p>${esc(s.idea)}</p><div class="row">${SHOTS.map((x) => `<img src="screenshots/${n}/iphone-6.9/${x.file}.png" alt="${esc(x.headline.join(' '))}">`).join('')}</div>`).join('\n')}
+${Object.entries(SETS).map(([n, s]) => `<h2>${esc(s.title)}</h2><p>${esc(s.idea)}</p><div class="row">${SHOTS.map((x) => `<img src="screenshots/${n}/iphone-6.9/${x.file}.png" alt="${esc(x.headline.join(' '))}">`).join('')}</div>${SIZES.filter((z) => z.wide).map((z) => `<p>${esc(z.label)}</p><div class="row">${SHOTS.map((x) => `<img src="screenshots/${n}/${z.name}/${x.file}.png" alt="${esc(x.headline.join(' '))}">`).join('')}</div>`).join('')}`).join('\n')}
 <h2>Product page header (21:9)</h2><img class="wide" src="header/header.png">
 <h2>Universal asset</h2><img class="wide" src="header/universal.png">
 <h2>Search results asset (3:2)</h2><img class="wide" src="header/search.png" style="max-width:900px">
@@ -620,6 +685,6 @@ ${Object.entries(SETS).map(([n, s]) => `<h2>${esc(s.title)}</h2><p>${esc(s.idea)
 }
 
 const videoOnly = process.argv.includes('--video-only');
-if (!composeOnly) await serveWithDemo(PORT, async () => { if (!videoOnly) await captureStills(); if (!process.argv.includes('--no-video')) await captureVideo(); });
+if (!composeOnly) await serveWithDemo(PORT, async () => { if (!videoOnly) await captureStills(); if (!onlySizes && !process.argv.includes('--no-video')) await captureVideo(); });
 await compose();
 process.exit(0);

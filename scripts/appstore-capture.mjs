@@ -45,8 +45,15 @@ export async function browser() {
     else if (d.method === 'Runtime.exceptionThrown') console.warn('page exception:', d.params.exceptionDetails.exception?.description?.slice(0, 300));
     else handlers.get(d.method)?.(d.params);
   };
+  // A browser that goes away fails the run; without this, whatever was waiting on it would wait for ever.
+  let gone = false;
+  ws.onclose = () => {
+    gone = true;
+    for (const answer of waiting.values()) answer({ error: { message: 'Chrome went away' } });
+  };
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
+      if (gone) return reject(new Error(`${method}: Chrome went away`));
       waiting.set(++id, (d) => (d.error ? reject(new Error(`${method}: ${d.error.message}`)) : resolve(d.result)));
       ws.send(JSON.stringify({ id, method, params }));
     });
@@ -116,11 +123,12 @@ function prepare(clockStart, serif) {
   });
 }
 
-/** A browser on the app preview, sized like the phone screen minus the drawn status bar and home indicator. */
+/** A browser on the app preview, sized like the device's screen minus the drawn status bar and home indicator.
+ * Always captured at 3x, also for iPad (a 2x screen), so parts of the screen can be enlarged and stay sharp. */
 export async function appBrowser(size, { port, clock }) {
   const b = await browser();
   const serif = `data:font/ttf;base64,${readFileSync(serifFile).toString('base64')}`;
-  await b.send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height - STATUS - FOOT, deviceScaleFactor: 3, mobile: true });
+  await b.send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height - (size.status ?? STATUS) - (size.foot ?? FOOT), deviceScaleFactor: 3, mobile: true });
   await b.send('Emulation.setTimezoneOverride', { timezoneId: 'America/New_York' });
   await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   await cacheCatalog(b);
