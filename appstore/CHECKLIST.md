@@ -101,6 +101,7 @@ Created 2026-12-20 with SKU `nightturn`.
 | Pricing and Availability | Price Free, countries, Mac and Vision Pro off | `LISTING.md`, Price and availability |
 | Version 1.0 | Screenshots, iPhone with Dynamic Island (medium) | `screenshots/iphone-6.3/`, 01 to 06 in order |
 | Version 1.0 | Screenshots, iPhone with Dynamic Island (large) | `screenshots/iphone-6.9/`, 01 to 06 in order |
+| Version 1.0 | Screenshots, iPad 13-inch (2064 x 2752 or 2048 x 2732, portrait) | `screenshots/ipad-13/`, 01 to 06 in order |
 | Version 1.0 | Promotional Text, Description, Keywords | `LISTING.md` |
 | Version 1.0 | Support URL, Marketing URL | `LISTING.md` |
 | Version 1.0 | Copyright, Version | `LISTING.md` |
@@ -108,7 +109,8 @@ Created 2026-12-20 with SKU `nightturn`.
 | Version 1.0 | App Review Information | `REVIEW-NOTES.md` |
 | Version 1.0 | Release | Manually release this version |
 
-No iPad screenshots: the app is iPhone only.
+iPad screenshots are required: the app runs on iPad (portrait, full screen). Once a version with
+iPad support is on the App Store, later versions can't drop it.
 
 ## 9. Submit (5 minutes; review usually takes a day or two)
 

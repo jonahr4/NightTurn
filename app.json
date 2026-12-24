@@ -12,7 +12,8 @@
     "ios": {
       "bundleIdentifier": "com.jonahrothman.nightturn",
       "buildNumber": "2",
-      "supportsTablet": false,
+      "supportsTablet": true,
+      "requireFullScreen": true,
       "config": { "usesNonExemptEncryption": false },
       "infoPlist": { "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true } },
       "privacyManifests": {

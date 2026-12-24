@@ -5,7 +5,7 @@ import { useWindowDimensions, View } from 'react-native';
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { Cover } from '../components/Cover';
-import { Empty, Panel, Row } from '../components/layout';
+import { Empty, Panel, Row, useSidePad } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { NoteRow } from '../components/NoteRow';
 import { Text } from '../components/Text';
@@ -140,7 +140,8 @@ export default function History() {
 
   const open = useCallback((id: string) => router.push(`/session/${id}`), [router]);
   const add = () => router.push(view === 'notes' ? '/note' : '/log');
-  const pad = { paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xl + room };
+  const side = useSidePad();
+  const pad = { paddingHorizontal: side, paddingTop: space.xl, paddingBottom: space.xl + room };
   const masthead = <PageTitle label={view === 'sessions' ? plural(lib.sessions.length, 'session') : plural(lib.notes.length, 'note')} title="History" />;
 
   return (

@@ -9,7 +9,7 @@ import { Button, IconButton, SearchBox, Segments } from '../components/controls'
 import { MenuRow, OptionList } from '../components/OptionList';
 import { Cover } from '../components/Cover';
 import { Icon } from '../components/Icon';
-import { Empty, Meter } from '../components/layout';
+import { COLUMN, Empty, Meter, useSidePad } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -82,7 +82,8 @@ export default function Books() {
     setViews({ ...lastViews });
   };
   const { width: screen } = useWindowDimensions();
-  const coverWidth = Math.floor((Math.min(screen, 600) - space.side * 2 - space.md * (PER_ROW - 1)) / PER_ROW);
+  const side = useSidePad();
+  const coverWidth = Math.floor((Math.min(screen, COLUMN) - space.side * 2 - space.md * (PER_ROW - 1)) / PER_ROW);
 
   const onShelf = useMemo(() => lib.books.filter((b) => b.shelf === shelf), [lib.books, shelf]);
   const arranged = useMemo(() => arrangeShelf(onShelf, view, lib.sessions), [onShelf, view, lib.sessions]);
@@ -110,7 +111,7 @@ export default function Books() {
         // Re-sorting should leave the list where it is, not chase the first visible book.
         maintainVisibleContentPosition={{ disabled: true }}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.xl + room }}
+        contentContainerStyle={{ paddingHorizontal: side, paddingTop: space.xl, paddingBottom: space.xl + room }}
         extraData={lib.sessions}
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingBottom: space.sm }}>

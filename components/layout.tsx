@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewProps, type ViewProps } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewProps, type ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { radius, space, useColors } from '../theme';
@@ -9,6 +9,18 @@ import { Icon } from './Icon';
 import type { HoldProps } from './Menu';
 import { Press } from './Press';
 import { Text } from './Text';
+
+/** The widest the page's column gets; on an iPad it sits centred with the page around it. */
+export const COLUMN = 640;
+
+/**
+ * Side padding that keeps a list's rows in the same centred column as every other screen. Lists
+ * (FlashList) ignore maxWidth on their content, so the column is made from padding instead.
+ */
+export function useSidePad() {
+  const { width } = useWindowDimensions();
+  return Math.max(space.side, (width - COLUMN) / 2 + space.side);
+}
 
 /** A scrolling screen under a native header or at the top of a tab. */
 export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollViewProps & { safeTop?: boolean; gap?: number }) {
@@ -176,7 +188,7 @@ export function Panel({ children, style }: ViewProps) {
 }
 
 const styles = StyleSheet.create({
-  column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
+  column: { width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
   sheetHead: { gap: space.xs, paddingHorizontal: space.side, paddingTop: space.lg, paddingBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: space.sm },
 });

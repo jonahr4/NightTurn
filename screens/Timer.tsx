@@ -10,7 +10,7 @@ import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanim
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton, Segments } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
-import { Empty, Figures } from '../components/layout';
+import { COLUMN, Empty, Figures } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
@@ -159,7 +159,7 @@ export default function Timer() {
         />
       </View>
 
-      <View style={{ flex: 1, minHeight: 0, paddingHorizontal: space.side, marginTop: space.md }}>
+      <View style={{ flex: 1, minHeight: 0, paddingHorizontal: space.side, marginTop: space.md, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
         {splits.length ? (
           <FlashList
             data={splits}

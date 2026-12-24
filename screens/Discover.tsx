@@ -11,7 +11,7 @@ import { Cover } from '../components/Cover';
 import { FoundRow } from '../components/FoundRow';
 import { GLASS } from '../components/glass';
 import { Icon } from '../components/Icon';
-import { Empty } from '../components/layout';
+import { Empty, useSidePad } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Loading, Problem } from '../components/states';
@@ -172,12 +172,13 @@ export default function Discover() {
   );
 
   const bottom = space.xxl + (GLASS ? insets.bottom + FLOOR : 0);
+  const side = useSidePad();
 
   return (
     <SafeAreaView edges={GLASS ? [] : ['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
       <TopBar />
       {mode.kind === 'shelves' ? (
-        <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: bottom }}>
+        <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: side, paddingTop: space.xl, paddingBottom: bottom }}>
           {header}
           {!result.loading && !result.error && !shelves.length ? <Empty title="No shelves yet" body="Add or rate a few books and shelves picked from them appear here. Search for anything meanwhile." /> : null}
           {shelves.map((s, i) => (
@@ -194,7 +195,7 @@ export default function Discover() {
                 </Text>
                 <Text variant="caption">{s.why}</Text>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.side }} contentContainerStyle={{ paddingHorizontal: space.side, gap: space.md }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -side }} contentContainerStyle={{ paddingHorizontal: side, gap: space.md }}>
                 {s.cards.map((card) => (
                   <ShelfCard key={card.work} card={card} onOpen={() => router.push(`/found/${card.work}`)} onHide={() => hide(card.work)} />
                 ))}
@@ -219,7 +220,7 @@ export default function Discover() {
           contentInsetAdjustmentBehavior="never"
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: bottom }}
+          contentContainerStyle={{ paddingHorizontal: side, paddingTop: space.xl, paddingBottom: bottom }}
           extraData={lib}
           ListHeaderComponent={header}
           renderItem={({ item }) => <FoundRow card={item} />}

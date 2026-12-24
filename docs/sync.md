@@ -220,7 +220,8 @@ Next, in order:
 
 ## Not in scope
 
-- iPad layouts. `supportsTablet` stays `false`; the iPad runs the iPhone layout for now.
+- iPad layouts. The iPad runs portrait only, with every screen in the same centred column as the
+  iPhone; no layout of its own yet.
 - The original web app. It does not sync; its library comes over once through import.
 - Any account, sign-in, or server of ours.
 
