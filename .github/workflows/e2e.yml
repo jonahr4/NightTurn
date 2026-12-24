@@ -1,8 +1,16 @@
 # Maestro flows on an Android emulator: the core journeys driven through the real UI.
-# Nightly, on demand, and on pull requests that change the flows themselves. Linux with
-# KVM, so it stays free (about 30 minutes a run; nightly is roughly 900 of the 2,000
-# included minutes a month. Turn the schedule off if other work needs the minutes).
+# On every pull request (except ones that only touch docs or App Store material), nightly,
+# and on demand. Linux with KVM, so it stays free, but it is the expensive job: about 35
+# minutes a run against the 2,000 included minutes a month. A new push to a PR cancels the
+# run already going for it.
 # Android is a test target only. The iCloud module is Apple-only, so sync is off here.
+#
+# What each run leaves behind:
+#   Summary page   every flow with pass/fail, time, and each step (failed step and message
+#                  shown), plus links to the artifacts below
+#   e2e-report     the results page (index.html), a video and screenshots of every flow,
+#                  Maestro's logs and the device log. Download, unzip, open index.html.
+#   app-android    the APK this run built and tested (x86_64: emulators, not phones)
 name: End to end
 
 on:
@@ -10,9 +18,10 @@ on:
     - cron: '17 8 * * *' # 3:17 AM Eastern
   workflow_dispatch:
   pull_request:
-    paths:
-      - '.maestro/**'
-      - '.github/workflows/e2e.yml'
+    paths-ignore:
+      - '**.md'
+      - 'appstore/**'
+      - 'docs/**'
 
 permissions:
   contents: read
@@ -62,6 +71,14 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
           rm -rf android/app/build android/build node_modules
           df -h /
+      # Uploaded before the emulator starts, so the build is there even if the flows fail.
+      - name: Upload the app build
+        id: apk
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-android
+          path: ${{ runner.temp }}/app.apk
+          retention-days: 30
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -77,12 +94,31 @@ jobs:
           # The first run timed out at the default 600 s (on a full disk); give a slow runner room.
           emulator-boot-timeout: 900
           script: bash .maestro/run.sh ${{ runner.temp }}/app.apk
-      - if: always()
+      - name: Write the report
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p e2e-results
+          node .github/scripts/e2e-report.mjs e2e-results
+          cat e2e-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        id: report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: maestro-results
-          path: |
-            maestro-report.xml
-            ~/.maestro/tests/
+          name: e2e-report
+          path: e2e-results/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
+      - name: Link the artifacts in the summary
+        if: ${{ !cancelled() }}
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+          APK_URL: ${{ steps.apk.outputs.artifact-url }}
+        run: |
+          {
+            echo
+            echo "### Artifacts"
+            [ -n "$REPORT_URL" ] && echo "- [e2e-report]($REPORT_URL): results page (index.html), videos, screenshots, logs. Unzip and open index.html."
+            [ -n "$APK_URL" ] && echo "- [app-android]($APK_URL): the APK this run built and tested (x86_64, for an emulator)."
+            true
+          } >> "$GITHUB_STEP_SUMMARY"
