@@ -1,0 +1,18 @@
+# Flows run in this order. Each starts from a fresh install with the bundled seed library.
+# Shared steps (fresh-start, to-tabs, import-file, open-downloads, log-stop) are not listed:
+# they only run inside the flows below.
+flows:
+  - timer-lap.yaml
+  - timer-note.yaml
+  - log-by-hand.yaml
+  - add-book.yaml
+  - book-actions.yaml
+  - finish-book.yaml
+  - notes-quotes.yaml
+  - shelf-sort-filter.yaml
+  - import-backup.yaml
+  - badges.yaml
+  - settings.yaml
+  - discover.yaml
+executionOrder:
+  continueOnFailure: true

@@ -1,0 +1,37 @@
+# A note written mid-session: the clock holds while writing and picks up again after Save. The
+# note belongs to that night's session and shows on Tonight.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Start reading"
+- tapOn: "Start the clock"
+- assertVisible: "Stop and log"
+- tapOn: "Note"
+- assertVisible: "Red Rising\\. The timer is paused while you write\\."
+- tapOn: "Text"
+- inputText: "Written with the clock held"
+- takeScreenshot: 01-note-on-timer
+# The keyboard covers Save on the emulator. Back with it up only closes the keyboard.
+- hideKeyboard
+- tapOn:
+    text: "Save"
+    retryTapIfNoChange: true
+# Back on the timer, running again.
+- extendedWaitUntil:
+    visible: "Stop and log"
+    timeout: 10000
+- assertVisible: "Pause"
+- assertVisible: "Lap\\. Tap when you reach page 296"
+- takeScreenshot: 02-running-again
+- tapOn: "Stop and log"
+- inputText: "290"
+- runFlow: log-stop.yaml
+- extendedWaitUntil:
+    visible: "Logged"
+    timeout: 10000
+- tapOn: "Done"
+- scrollUntilVisible:
+    element: "Edit note: Written with the clock held"
+    centerElement: true
+- assertVisible: "From your notes"
+- takeScreenshot: 03-on-tonight

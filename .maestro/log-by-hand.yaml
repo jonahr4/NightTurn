@@ -1,0 +1,37 @@
+# Pages read away from the timer: History's plus logs them by hand. The recap shows the range,
+# and the bookmark and the session count move with it.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "History"
+- assertVisible: "4 sessions"
+# One tap: a retry lands on the sheet's date row and opens the date picker.
+- tapOn:
+    text: "Log pages by hand"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Log by hand"
+    timeout: 10000
+# The book on the go is picked (the Book menu shows it), and From starts at its bookmark.
+- assertVisible: "Book: Red Rising"
+- tapOn: "To"
+- inputText: "300"
+- takeScreenshot: 01-log-form
+# The number pad covers Log pages. Back with it up only closes the keyboard.
+- hideKeyboard
+- tapOn:
+    text: "Log pages"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Logged"
+    timeout: 10000
+- assertVisible: "Red Rising, 75% to 78%"
+- assertVisible: "Pages: 14.*"
+- takeScreenshot: 02-logged
+- tapOn: "Done"
+- assertVisible: "5 sessions"
+- tapOn: "Tonight"
+- extendedWaitUntil:
+    visible: ".*Page 300 of 380.*"
+    timeout: 10000
+- takeScreenshot: 03-tonight

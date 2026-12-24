@@ -1,0 +1,54 @@
+# Keep a quote from a book's page, change it to a note, then delete it. Tonight shows the newest
+# one while it exists.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Red Rising by .*Open book"
+# The empty line sits under the section's Add button; scroll to it, then the button is in view.
+- scrollUntilVisible:
+    element: "Nothing kept from this one yet\\."
+- assertVisible: "Add a note or quote"
+- tapOn: "Add a note or quote"
+- assertVisible: "Keep something"
+- tapOn: "Quote"
+- tapOn: "Text"
+- inputText: "Maestro kept this line"
+- takeScreenshot: 01-quote-form
+# The keyboard covers Save on the emulator. Back with it up only closes the keyboard.
+- hideKeyboard
+- tapOn:
+    text: "Save"
+    retryTapIfNoChange: true
+# On the book page, at the bookmark's page.
+- scrollUntilVisible:
+    element: "quote: Maestro kept this line.*"
+- takeScreenshot: 02-quote-on-book
+- tapOn: "quote: Maestro kept this line.*"
+- assertVisible: "Edit quote"
+- tapOn: "Note"
+- tapOn:
+    text: "Save"
+    retryTapIfNoChange: true
+- scrollUntilVisible:
+    element: "note: Maestro kept this line.*"
+# Tonight shows it under the current book.
+- runFlow: to-tabs.yaml
+- tapOn: "Tonight"
+- scrollUntilVisible:
+    element: "From your notes"
+# Centred, so the tap is not under the Start reading button pinned to the foot of Tonight.
+- scrollUntilVisible:
+    element: "Edit note: Maestro kept this line"
+    centerElement: true
+# Delete it from there. The sheet's Delete and the alert's both say Delete, so the alert's
+# button is the one under its message.
+- tapOn: "Edit note: Maestro kept this line"
+- assertVisible: "Edit note"
+- tapOn: "Delete"
+- assertVisible: "It cannot be brought back from here\\."
+- takeScreenshot: 03-delete-alert
+- tapOn:
+    text: "(?i)delete"
+    below: "It cannot be brought back from here\\."
+- assertNotVisible: "From your notes"
+- assertNotVisible: ".*Maestro kept this line.*"
