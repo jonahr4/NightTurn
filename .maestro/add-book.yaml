@@ -16,7 +16,9 @@ appId: com.jonahrothman.marginalia
 - tapOn: "Total pages.*"
 - inputText: "120"
 - hideKeyboard
+- takeScreenshot: 01-form-filled
 - tapOn: "Add book"
 - extendedWaitUntil:
     visible: "Maestro Test Book"
     timeout: 10000
+- takeScreenshot: 02-on-the-shelf
