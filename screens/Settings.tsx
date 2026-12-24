@@ -19,13 +19,16 @@ export default function Settings() {
   const lib = useLib();
   const router = useRouter();
   const cloud = useStore((s) => s.cloud);
+  const build = useStore((s) => s.build);
   const sync = useStore((s) => s.sync);
   const syncedAt = useStore((s) => s.syncedAt);
   const mark = benchmarkOf(lib);
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
   const readingLine = `${lib.settings.lap_pages} pages a lap${mark.books ? '' : ', no benchmark'}`;
   const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok).length;
-  const dataLine = twice ? 'Same pages logged twice' : cloud ? syncView({ cloud, report: sync, syncedAt }).title : backup.remind ? 'Backup due' : 'Export and import';
+  // A build that should have iCloud but doesn't says so here, not only one page down.
+  const brokenBuild = build === 'noModule' || build === 'noContainer';
+  const dataLine = twice ? 'Same pages logged twice' : cloud || brokenBuild ? syncView({ cloud, build, report: sync, syncedAt }).title : backup.remind ? 'Backup due' : 'Export and import';
   const board = badgeBoard(lib, dayOf());
   const badgeLine = board.earned ? `${board.earned} of ${board.total} earned` : `${board.total} to find`;
 
@@ -42,7 +45,7 @@ export default function Settings() {
         </Row>
         <Row onPress={() => router.push('/settings-data')} label="Your data" chevron>
           <Text>Your data</Text>
-          <Text variant="caption" color={twice || (backup.remind && !cloud) ? 'accent' : 'dim'}>
+          <Text variant="caption" color={twice ? 'accent' : brokenBuild ? 'bad' : backup.remind && !cloud ? 'accent' : 'dim'}>
             {dataLine}
           </Text>
         </Row>

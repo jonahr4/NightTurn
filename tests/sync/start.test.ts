@@ -68,10 +68,18 @@ describe('iCloud off or not signed in', () => {
     expect((await phone.sync(T)).state).toBe('restricted');
   });
 
-  test('iCloud temporarily unavailable counts as offline', async () => {
+  test('iCloud temporarily unavailable (needs the password again) is its own state, not offline', async () => {
     const phone = device(new FakeCloud(), 'phone');
     phone.link.status = 'temporarilyUnavailable';
+    expect((await phone.sync(T)).state).toBe('unavailable');
+  });
+
+  test('iOS could not determine the account: offline, tried again next round', async () => {
+    const phone = device(new FakeCloud(), 'phone');
+    phone.link.status = 'couldNotDetermine';
     expect((await phone.sync(T)).state).toBe('offline');
+    phone.link.status = 'available';
+    expect((await phone.sync(T + 1000)).state).toBe('synced');
   });
 
   test('the account check itself failing counts as offline, and nothing breaks', async () => {
@@ -91,5 +99,47 @@ describe('iCloud off or not signed in', () => {
     const report = await syncOnce(phone.db, theirs, T + 1000);
     expect(report.state).toBe('accountChanged');
     expect(cloud.records.has('book:private')).toBe(false);
+  });
+});
+
+// The native module codes each CloudKit failure; Expo wraps the reason in its own sentence.
+const coded = (code: string, reason: string) => Object.assign(new Error(`Calling the 'account' function has failed\n→ Caused by: ${reason}`), { code });
+
+describe('CloudKit failures are told apart, never all shown as offline', () => {
+  test('a container or entitlement problem is notSetUp, with CloudKit’s words and nothing lost', async () => {
+    const phone = device(new FakeCloud(), 'phone');
+    W.addBook(phone.db, { id: 'a', title: 'A' });
+    phone.link.fail = coded('CLOUD_NOT_SET_UP', 'Bad Container');
+    expect(await phone.sync(T)).toMatchObject({ state: 'notSetUp', error: 'Bad Container', waiting: 1 });
+    phone.link.fail = null;
+    expect(await phone.sync(T + 1000)).toMatchObject({ state: 'synced', waiting: 0 });
+  });
+
+  test('not authenticated from CloudKit is noAccount', async () => {
+    const phone = device(new FakeCloud(), 'phone');
+    phone.link.fail = coded('CLOUD_NO_ACCOUNT', 'No iCloud account is configured');
+    expect((await phone.sync(T)).state).toBe('noAccount');
+  });
+
+  test('a coded network failure is offline', async () => {
+    const phone = device(new FakeCloud(), 'phone');
+    phone.link.fail = coded('CLOUD_OFFLINE', 'The Internet connection appears to be offline.');
+    expect(await phone.sync(T)).toMatchObject({ state: 'offline' });
+  });
+
+  test('any other CloudKit refusal is failed, with its reason', async () => {
+    const phone = device(new FakeCloud(), 'phone');
+    await phone.sync(T);
+    phone.transport.fetch = async () => {
+      throw coded('CLOUD_FAILED', 'Server rejected request');
+    };
+    expect(await phone.sync(T + 1000)).toMatchObject({ state: 'failed', error: 'Server rejected request' });
+  });
+
+  test('a record CloudKit refuses (no schema in Production, say) shows as partial with the reason', async () => {
+    const phone = device(new FakeCloud(), 'phone');
+    W.addBook(phone.db, { id: 'a', title: 'A' });
+    phone.link.failSave.add('book:a');
+    expect(await phone.sync(T)).toMatchObject({ state: 'partial', waiting: 1, error: 'zone busy' });
   });
 });

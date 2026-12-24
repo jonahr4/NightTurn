@@ -62,7 +62,8 @@ Production builds leave your library out (`EXPO_PUBLIC_INCLUDE_SEED=0` in `eas.j
 ## 6. iCloud for TestFlight and the App Store
 
 These builds use CloudKit's Production environment. Sync stays off there until the schema is
-deployed from Development in the CloudKit Console (see `docs/sync.md`).
+deployed from Development in the CloudKit Console (see `docs/sync.md`, "Check it on the phone",
+step 6). Without it, Settings shows "Synced, with changes still waiting" and iCloud's reason.
 
 **Re-take the screenshots from the phone (recommended, 30 minutes).** The current set is the real
 app rendered in a browser. On an iPhone that takes 1206 x 2622 screenshots (for example 16 Pro or

@@ -45,10 +45,10 @@ describe('pushChanges', () => {
     const { cloud, d } = await ready();
     importLibrary(d.db, seed());
     d.link.failSave.add('book:b2');
-    expect(await pushChanges(d.db, d.transport, T)).toEqual({ pushed: 7, failed: 1 });
+    expect(await pushChanges(d.db, d.transport, T)).toEqual({ pushed: 7, failed: 1, error: 'zone busy' });
     expect(queued(d)).toEqual([{ kind: 'book', id: 'b2' }]);
     d.link.failSave.clear();
-    expect(await pushChanges(d.db, d.transport, T + 1000)).toEqual({ pushed: 1, failed: 0 });
+    expect(await pushChanges(d.db, d.transport, T + 1000)).toEqual({ pushed: 1, failed: 0, error: undefined });
     expect(cloud.records.has('book:b2')).toBe(true);
   });
 

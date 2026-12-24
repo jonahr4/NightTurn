@@ -28,12 +28,13 @@ export default function SettingsData() {
   const lib = useLib();
   const c = useColors();
   const cloud = useStore((s) => s.cloud);
+  const build = useStore((s) => s.build);
   const report = useStore((s) => s.sync);
   const syncedAt = useStore((s) => s.syncedAt);
   const [notice, setNotice] = useState<Notice>(null);
   const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
-  const view = syncView({ cloud, report, syncedAt });
+  const view = syncView({ cloud, build, report, syncedAt });
   const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok);
 
   /** Runs an export, showing why it failed under the list. */

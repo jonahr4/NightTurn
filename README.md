@@ -129,7 +129,14 @@ npm run preview:app
 npm run export:web
 ```
 
-Expo Go can't load the local native modules, so iCloud sync does nothing there. Use a development build to test sync.
+Expo Go can't load the local native modules, so iCloud sync does nothing there (Settings says "Not available in Expo Go"). To test sync on a phone, use a development build made for devices:
+
+```bash
+eas device:create                                          # once, registers the iPhone
+eas build --profile development-device --platform ios      # then: npx expo start --dev-client
+```
+
+The `development` profile is for the simulator only. Full steps, and what each Settings message means: [`docs/sync.md`](docs/sync.md), "Check it on the phone".
 
 ### Building for Production
 

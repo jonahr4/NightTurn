@@ -5,7 +5,7 @@ import { one, run, transaction, type Db } from '../db/driver';
 import { clearState, getState, nextVersion, observe, setState, stampChanges } from './clock';
 import { applyRecord, readRecord } from './records';
 import { isNewer, resolve } from './resolve';
-import type { Kind, SyncRecord, SyncReport, Transport } from './types';
+import type { Kind, SyncRecord, SyncReport, SyncState, Transport } from './types';
 
 type Pending = { kind: Kind; id: string; deleted: number; changed_at: number | null };
 type Meta = { version: number; device: string; deleted: number; tag: string | null };
@@ -36,24 +36,42 @@ const remember = (db: Db, r: SyncRecord, tag: string | null | undefined) => {
 
 export const deviceId = (db: Db) => getState(db, 'device') ?? '';
 
+type Blocked = { state: SyncState; error?: string };
+
+/**
+ * What a thrown error means for Settings. The native module codes CloudKit's failures; an
+ * error with no code (a dropped connection in the fake, a timeout) counts as offline.
+ */
+export function blockedBy(e: unknown): Blocked {
+  const code = typeof e === 'object' && e !== null ? (e as { code?: unknown }).code : undefined;
+  const raw = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
+  // Expo wraps the reason as "Calling the 'fetch' function has failed\n→ Caused by: <reason>".
+  const error = raw.split('Caused by:').pop()?.trim() || undefined;
+  if (code === 'CLOUD_NO_ACCOUNT') return { state: 'noAccount', error };
+  if (code === 'CLOUD_NOT_SET_UP') return { state: 'notSetUp', error };
+  if (code === 'CLOUD_FAILED') return { state: 'failed', error };
+  return { state: 'offline' };
+}
+
 /**
  * Get ready to sync: the device gets a lasting id, and the iCloud account is checked.
  * Returns null when ready, or the reason sync can't run. Nothing local is touched either way.
  */
-export async function startSync(db: Db, transport: Transport, device?: string): Promise<SyncReport['state'] | null> {
+export async function startSync(db: Db, transport: Transport, device?: string): Promise<Blocked | null> {
   if (!deviceId(db)) setState(db, 'device', device || uid('d'));
   let account;
   try {
     account = await transport.account();
-  } catch {
-    return 'offline';
+  } catch (e) {
+    return blockedBy(e);
   }
-  if (account.status === 'noAccount') return 'noAccount';
-  if (account.status === 'restricted') return 'restricted';
-  if (account.status !== 'available' || !account.user) return 'offline';
+  if (account.status === 'noAccount') return { state: 'noAccount' };
+  if (account.status === 'restricted') return { state: 'restricted' };
+  if (account.status === 'temporarilyUnavailable') return { state: 'unavailable' };
+  if (account.status !== 'available' || !account.user) return { state: 'offline' };
   const known = getState(db, 'account');
   // This library belongs to another iCloud account. Never mix it into this one silently.
-  if (known && known !== account.user) return 'accountChanged';
+  if (known && known !== account.user) return { state: 'accountChanged' };
   if (!known) setState(db, 'account', account.user);
   return null;
 }
@@ -144,10 +162,11 @@ export async function pullChanges(db: Db, transport: Transport, wall: number): P
 }
 
 /** Send what changed here. A record the server has moved on from is resolved and sent again. */
-export async function pushChanges(db: Db, transport: Transport, wall: number, rounds = 3): Promise<{ pushed: number; failed: number }> {
+export async function pushChanges(db: Db, transport: Transport, wall: number, rounds = 3): Promise<{ pushed: number; failed: number; error?: string }> {
   stampChanges(db, wall);
   let pushed = 0;
   let failed = 0;
+  let error: string | undefined;
   for (let round = 0; round < rounds; round++) {
     const rows = db.getAllSync<Pending>('SELECT * FROM sync_outbox WHERE changed_at IS NOT NULL ORDER BY kind, id', []);
     if (!rows.length) break;
@@ -155,6 +174,7 @@ export async function pushChanges(db: Db, transport: Transport, wall: number, ro
     const records = rows.map((p) => ({ ...readRecord(db, p.kind, p.id, p.changed_at!, me), tag: metaOf(db, p.kind, p.id)?.tag ?? null }));
     const results = await transport.save(records);
     failed = 0;
+    error = undefined;
     let retry = false;
     for (const res of results) {
       const sent = records.find((r) => r.kind === res.kind && r.id === res.id)!;
@@ -166,11 +186,14 @@ export async function pushChanges(db: Db, transport: Transport, wall: number, ro
       } else if ('conflict' in res) {
         receive(db, res.conflict, wall);
         retry ||= !!pending(db, sent.kind, sent.id);
-      } else failed++;
+      } else {
+        failed++;
+        error ??= res.error;
+      }
     }
     if (!retry) break;
   }
-  return { pushed, failed };
+  return { pushed, failed, error };
 }
 
 const waiting = (db: Db) =>
@@ -215,19 +238,20 @@ export async function syncOnce(db: Db, transport: Transport, wall: number, devic
   const report: SyncReport = { state: 'synced', pulled: 0, pushed: 0, waiting: 0 };
   const blocked = await startSync(db, transport, device);
   stampChanges(db, wall);
-  if (blocked) return { ...report, state: blocked, waiting: waiting(db) };
+  if (blocked) return { ...report, ...blocked, waiting: waiting(db) };
   for (let attempt = 0; ; attempt++) {
     try {
       report.pulled += await pullChanges(db, transport, wall);
       const out = await pushChanges(db, transport, wall);
       report.pushed = out.pushed;
+      if (out.error) report.error = out.error;
       break;
     } catch (e) {
       if (attempt === 0 && isZoneReset(e)) {
         resetSync(db);
         continue;
       }
-      return { ...report, state: 'offline', waiting: waiting(db) };
+      return { ...report, ...blockedBy(e), waiting: waiting(db) };
     }
   }
   report.waiting = waiting(db);

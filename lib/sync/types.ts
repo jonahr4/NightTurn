@@ -19,7 +19,9 @@ export type SyncRecord = {
   tag?: string | null;
 };
 
-export type AccountStatus = 'available' | 'noAccount' | 'restricted' | 'temporarilyUnavailable';
+/** CloudKit's account statuses. `temporarilyUnavailable`: signed in, but iOS wants the password
+ * again. `couldNotDetermine`: iOS couldn't say this time; try again later. */
+export type AccountStatus = 'available' | 'noAccount' | 'restricted' | 'temporarilyUnavailable' | 'couldNotDetermine';
 
 export type SaveResult =
   | { kind: Kind; id: string; ok: true; tag: string }
@@ -35,7 +37,12 @@ export interface Transport {
   save(records: SyncRecord[]): Promise<SaveResult[]>;
 }
 
-export type SyncState = 'synced' | 'partial' | 'offline' | 'noAccount' | 'restricted' | 'accountChanged';
+/**
+ * How a round ended. `unavailable`: iCloud needs the reader's attention in the Settings app.
+ * `notSetUp`: the iCloud container or entitlement is wrong (an Apple Developer setup problem).
+ * `failed`: CloudKit refused for another reason. `offline` is only for network trouble.
+ */
+export type SyncState = 'synced' | 'partial' | 'offline' | 'noAccount' | 'restricted' | 'unavailable' | 'accountChanged' | 'notSetUp' | 'failed';
 
 export type SyncReport = {
   state: SyncState;
@@ -43,4 +50,6 @@ export type SyncReport = {
   pushed: number;
   /** Records still waiting: unpushed changes that failed, and fetched records not yet applied. */
   waiting: number;
+  /** CloudKit's own words for the last thing it refused, when it refused something. */
+  error?: string;
 };
