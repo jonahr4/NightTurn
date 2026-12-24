@@ -10,7 +10,7 @@ import { Press } from '../../components/Press';
 import { SessionPoint } from '../../components/SessionPoint';
 import { Text } from '../../components/Text';
 import { monthName, monthShort, shortDate } from '../../lib/dates';
-import { clock, duration, paceText, plural } from '../../lib/format';
+import { clock, duration, PACE_UNIT, paceText, paceWithUnit, plural } from '../../lib/format';
 import { timeOfDay } from '../../lib/insights';
 import { comparedLine, countWord, rereadNote, thenNowTitle } from '../../lib/speedWords';
 import { useLib } from '../../lib/store';
@@ -115,7 +115,7 @@ export function Speed({ today }: { today: string }) {
           </View>
           {r.fastest ? <Icon name="chevron" size={13} color={c.dim} /> : null}
         </Press>
-        <Figures items={[{ label: 'Best session pace', value: paceText(r.best?.value), unit: 's/page' }, { label: 'Usual pace', value: paceText(usual), unit: 's/page' }]} />
+        <Figures items={[{ label: 'Best session pace', value: paceText(r.best?.value), unit: PACE_UNIT }, { label: 'Usual pace', value: paceText(usual), unit: PACE_UNIT }]} />
         {r.best ? (
           <Row onPress={() => router.push(`/session/${r.best!.lap.id}`)} label={`Best session: ${paceText(r.best.value)} seconds a page, ${when(r.best)}. Opens the session`} chevron>
             <Text>Best session</Text>
@@ -182,13 +182,13 @@ export function Speed({ today }: { today: string }) {
 
       {books.length >= 2 ? (
         <Section title={`You move fastest through ${books[0].book.title}`} note="Book against book. Longer bars are faster.">
-          <Bars rows={books.slice(0, 6).map((b) => ({ label: b.book.title, sub: plural(b.sessions, 'session'), width: (books[0].pace / b.pace) * 100, value: `${paceText(b.pace)} s/page` }))} />
+          <Bars rows={books.slice(0, 6).map((b) => ({ label: b.book.title, sub: plural(b.sessions, 'session'), width: (books[0].pace / b.pace) * 100, value: paceWithUnit(b.pace) }))} />
         </Section>
       ) : null}
 
       {hours.rows.length ? (
         <Section title={hours.best ? `You read fastest ${hours.best.label}` : 'No favourite hour yet'} note={hours.best ? undefined : 'Two sessions each at two different times will settle it.'}>
-          <Bars rows={hours.rows.map((x) => ({ label: `${x.label[0].toUpperCase()}${x.label.slice(1)}`, sub: plural(x.sessions, 'session'), width: (quickest / x.pace) * 100, value: `${paceText(x.pace)} s/page` }))} />
+          <Bars rows={hours.rows.map((x) => ({ label: `${x.label[0].toUpperCase()}${x.label.slice(1)}`, sub: plural(x.sessions, 'session'), width: (quickest / x.pace) * 100, value: paceWithUnit(x.pace) }))} />
         </Section>
       ) : null}
 

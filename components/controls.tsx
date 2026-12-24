@@ -1,6 +1,7 @@
 import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
 import { Platform, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
+import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { segmentRadius } from '../lib/platform';
 import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLight } from '../theme';
@@ -187,7 +188,7 @@ export function Stars({ rating, onChange, size = 28 }: { rating: number; onChang
       {[1, 2, 3, 4, 5].map((n) => (
         <Press
           key={n}
-          accessibilityLabel={n === rating ? `Clear rating of ${n} stars` : `Rate ${n} star${n === 1 ? '' : 's'}`}
+          accessibilityLabel={n === rating ? `Clear rating of ${n} stars` : `Rate ${plural(n, 'star')}`}
           accessibilityState={{ selected: n <= rating }}
           onPress={() => {
             haptic.select();

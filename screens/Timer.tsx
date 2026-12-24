@@ -16,7 +16,7 @@ import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
 import { changeLapSize, discardTimer, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
-import { clock } from '../lib/format';
+import { clock, paceText } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
 import * as T from '../lib/timer';
 import { lapChoices } from '../lib/types';
@@ -153,7 +153,7 @@ export default function Timer() {
           maxScale={CHROME_SCALE}
           items={[
             { label: 'Session', value: clock(T.sessionMs(live, now) / 1000) },
-            { label: 'Seconds a page', value: pace ? (pace < 100 ? pace.toFixed(1) : String(Math.round(pace))) : '-', tone: !pace || !live.par ? undefined : pace <= live.par ? 'good' : 'bad' },
+            { label: 'Seconds a page', value: pace ? paceText(pace) : '-', tone: !pace || !live.par ? undefined : pace <= live.par ? 'good' : 'bad' },
             { label: 'Laps', value: String(live.splits.length) },
           ]}
         />

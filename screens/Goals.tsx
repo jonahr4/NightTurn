@@ -161,7 +161,7 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
                 style={[typeScale.timer, { fontFamily: display, fontSize: 72, lineHeight: undefined, height: 84, padding: 0, color: c.ink, alignSelf: 'flex-start', width: 132, borderBottomWidth: 2, borderColor: over ? c.bad : editing ? c.accent : c.line }]}
               />
               <Text variant="heading">{draft === 1 ? 'book' : draft === 0 ? 'no goal' : 'books'}</Text>
-              {draft ? <Text variant="caption">About one every {days} {days === 1 ? 'day' : 'days'}.</Text> : <Text variant="caption">Slide up the pile to pick a number.</Text>}
+              {draft ? <Text variant="caption">About one every {plural(days, 'day')}.</Text> : <Text variant="caption">Slide up the pile to pick a number.</Text>}
             </View>
             {ahead && draft ? (
               <View style={{ gap: space.xs }}>

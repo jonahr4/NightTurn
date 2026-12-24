@@ -1,6 +1,6 @@
 // Everything the app works out from the log: forecasts, goals, milestones, recaps.
 import { addDays, dayOf, daysBetween, longDate, shortDate, weekdayName } from './dates';
-import { clock, count, duration, percentOf, plural } from './format';
+import { clock, count, duration, paceWithUnit, percentOf, plural } from './format';
 import { averagePace, isTimed, records, streaks, totals } from './stats';
 import { chronological, HOUR_MARKS, PAGE_MARKS, thenNow } from './trends';
 import type { Book, Library, Session } from './types';
@@ -163,7 +163,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const need = pages - all.pages;
     out.push({
       id: 'pages', kind: 'pages', weight: need / 40, badge: `pages-${pages}`,
-      text: `${count(need)} more ${need === 1 ? 'page' : 'pages'} until ${count(pages)} pages logged`,
+      text: `${plural(need, 'more page')} until ${count(pages)} pages logged`,
       need: plural(need, 'page'), goal: `${count(pages)} pages logged`,
       of: `${count(all.pages)} of ${count(pages)} pages so far`,
       from: pi ? PAGE_MARKS[pi - 1] : 0, at: all.pages, to: pages,
@@ -323,7 +323,7 @@ export function recap(before: Library, after: Library, sessionId: string, today 
   const was = records(before.sessions);
   const now = records(after.sessions);
   if (now.fastest?.lap.id === sessionId && was.fastest) lines.push({ tone: 'record', text: `New fastest 10 pages: ${clock(now.fastest.value)}, was ${clock(was.fastest.value)}.` });
-  if (now.best?.lap.id === sessionId && was.best) lines.push({ tone: 'record', text: `New best average pace: ${now.best.value.toFixed(1)} s/page.` });
+  if (now.best?.lap.id === sessionId && was.best) lines.push({ tone: 'record', text: `New best average pace: ${paceWithUnit(now.best.value)}.` });
   const usual = averagePace(before.sessions);
   if (session.pace && usual) {
     const diff = Math.round(Math.abs(usual - session.pace) * session.pages);

@@ -2,12 +2,11 @@
 // and where to read the reviews themselves (Goodreads has the most, and no longer lets apps read them).
 import { openBrowserAsync } from 'expo-web-browser';
 import { View } from 'react-native';
+import { count, plural } from '../lib/format';
 import { goodreadsUrl, type SourceRating } from '../lib/google';
 import { space, useColors } from '../theme';
 import { Row } from './layout';
 import { Text } from './Text';
-
-const count = (n: number) => n.toLocaleString('en-US');
 
 /** The one-line summary for lists: the most-rated source, named. */
 export function ratingLine(r: SourceRating | undefined) {
@@ -46,7 +45,7 @@ export function Ratings({ book, ratings = [], stars }: { book: { isbn?: string; 
       {ratings.length ? (
         ratings.map((r) => (
           <Text key={r.source} variant="label" color="ink">
-            {r.average.toFixed(1)} of 5 <Text variant="caption">from {count(r.count)} {r.count === 1 ? 'rating' : 'ratings'} on {r.source}</Text>
+            {r.average.toFixed(1)} of 5 <Text variant="caption">from {plural(r.count, 'rating')} on {r.source}</Text>
           </Text>
         ))
       ) : (
