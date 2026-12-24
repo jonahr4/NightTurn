@@ -4,9 +4,10 @@ appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
 - tapOn: "Red Rising by .*Open book"
+# The empty line sits under the section's Add button; scroll to it, then the button is in view.
 - scrollUntilVisible:
-    element: "Add a note or quote"
-- assertVisible: "Nothing kept from this one yet\\."
+    element: "Nothing kept from this one yet\\."
+- assertVisible: "Add a note or quote"
 - tapOn: "Add a note or quote"
 - assertVisible: "Keep something"
 - tapOn: "Quote"

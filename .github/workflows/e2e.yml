@@ -136,9 +136,8 @@ jobs:
           ram-size: 4096M
           disk-size: 4G
           disable-spellchecker: true
-          # Animations off (Android's three animation scales at 0). The app's animations follow the
-          # system's reduce motion, so they are skipped and nothing waits on a fade that can stall
-          # on the emulator (seen: the hold menu and the badge's Earned on panel not showing).
+          # Animations off (Android's three animation scales at 0), so screens settle sooner and
+          # taps land on still targets.
           disable-animations: true
           # The first run timed out at the default 600 s (on a full disk); give a slow runner room.
           emulator-boot-timeout: 900

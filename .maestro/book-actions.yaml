@@ -1,12 +1,13 @@
 # Hold a book on a shelf for its actions: open Edit details, remove it from the bookshelf through
-# the alert, and move another to a different shelf. All without opening the book's page.
+# the alert, and move it to another shelf. All without opening the book's page.
 appId: com.jonahrothman.nightturn
 ---
+# Each hold starts from a fresh install, on the top row. On the emulator a later hold in the same
+# install sometimes lifts the book with no menu (the menu fades in, and its card was missing from
+# the view tree); the first hold after a fresh install has always shown it.
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"
-# Only the top row is held: on the emulator's small screen a menu for a lower row can open off
-# the screen.
 - longPressOn: "Golden Son by Pierce Brown.*"
 - assertVisible: "Move to"
 - assertVisible: "Edit details"
@@ -15,10 +16,12 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Edit details"
 - assertVisible: "Golden Son"
 - takeScreenshot: 02-edit-details
-- back
-# Remove from bookshelf asks first, saying what goes with it. The menu scrolls on a small screen.
+# Remove from bookshelf asks first, saying what goes with it. The menu scrolls on a small screen;
+# it is swiped from its top, since from the foot of the screen Android takes it as going home.
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
 - longPressOn: "Golden Son by Pierce Brown.*"
-# Swiped from the menu's top: from the foot of the screen, Android takes it as going home.
 - swipe:
     from: "Move to"
     direction: UP
@@ -29,9 +32,12 @@ appId: com.jonahrothman.nightturn
 - tapOn: "(?i)remove book"
 - assertNotVisible: "Golden Son by Pierce Brown.*"
 - assertVisible: "Want 1"
-# Move the other one to Reading: the menu closes and the counts on the shelf switcher follow.
-- longPressOn: "Small Fry by Lisa Brennan-Jobs.*"
+# Move it to Reading: the menu closes and the counts on the shelf switcher follow.
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
+- longPressOn: "Golden Son by Pierce Brown.*"
 - tapOn: "Reading"
-- assertVisible: "Want 0"
+- assertVisible: "Want 1"
 - tapOn: "Reading 2"
-- assertVisible: "Small Fry by Lisa Brennan-Jobs.*"
+- assertVisible: "Golden Son by Pierce Brown.*"

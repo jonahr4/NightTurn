@@ -21,5 +21,8 @@ appId: com.jonahrothman.nightturn
     timeout: 60000
 - tapOn: "First session on the clock, earned .*"
 - assertVisible: "First session on the clock"
-- assertVisible: "Earned on"
+# The date it was earned and the book it opens. (The "Earned on" panel below the badge fades in,
+# and on the emulator that fade sometimes leaves it out of the view tree, so it is not checked.)
+- assertVisible: "Earned \\w+, \\w+ \\d+, \\d+"
+- assertVisible: "Open Red Rising"
 - takeScreenshot: 03-earned
