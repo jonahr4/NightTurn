@@ -1,3 +1,4 @@
+import { openBrowserAsync } from 'expo-web-browser';
 import { useState } from 'react';
 import { Row, Screen, Section } from '../components/layout';
 import { Icon } from '../components/Icon';
@@ -19,6 +20,9 @@ import { act, useLib, useStore } from '../lib/store';
 import { useColors } from '../theme';
 
 type Notice = { text: string; bad?: boolean } | null;
+
+/** Goodreads' Import and export page; the library export is only offered on the website. */
+const GOODREADS_EXPORT = 'https://www.goodreads.com/review/import';
 
 export default function SettingsData() {
   const lib = useLib();
@@ -105,7 +109,11 @@ export default function SettingsData() {
         {out('Library', 'Spreadsheet (CSV)', () => send(() => shareText(name('library', 'csv'), libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')))}
         {out('Notes and quotes', 'Markdown', () => send(() => shareText(name('notes', 'md'), notesMarkdown(useStore.getState().lib), 'text/markdown', 'net.daringfireball.markdown')))}
         {into('Import a backup', 'A NightTurn JSON file', fromBackup)}
-        {into('Import from Goodreads', 'In Goodreads: My Books, Import and export, Export library. Reviews become notes.', fromGoodreads)}
+        {into('Import from Goodreads', 'Pick the file from Goodreads\u2019 Export library. Reviews become notes.', fromGoodreads)}
+        <Row onPress={() => openBrowserAsync(GOODREADS_EXPORT)} label="Get your Goodreads export, opens the Goodreads website" chevron>
+          <Text color="accent">Get your Goodreads export</Text>
+          <Text variant="caption">The Goodreads app can't export, so this opens their website. Tap Export library, wait for the link, then download the file.</Text>
+        </Row>
         {notice ? (
           <Text color={notice.bad ? 'bad' : 'good'} accessibilityLiveRegion="polite">
             {notice.text}
