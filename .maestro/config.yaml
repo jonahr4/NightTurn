@@ -6,6 +6,7 @@ flows:
   - timer-note.yaml
   - log-by-hand.yaml
   - add-book.yaml
+  - book-actions.yaml
   - finish-book.yaml
   - notes-quotes.yaml
   - shelf-sort-filter.yaml

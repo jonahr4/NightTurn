@@ -2,7 +2,8 @@
 // store on the seed library: what the Maestro timer flows do through the UI, checked here at the
 // level where a regression would start. The pure timer maths has its own tests (timer-pace,
 // timer-note, db); these cover what the actions add on top: the shelf, the verdict, the
-// finished flag, the snapshot the recap compares with, and discarding.
+// finished flag, the snapshot the recap compares with, and discarding. The Stop sheet's quick
+// picks are in stop-picks.test.ts.
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import * as T from '../lib/timer';
 
@@ -208,33 +209,5 @@ describe('discarding', () => {
     expect(state().verdict).toBeNull();
     expect(state().lib.sessions).toHaveLength(sessions);
     expect(book('b1').current_page).toBe(286);
-  });
-});
-
-describe('the Stop sheet page choices', () => {
-  const t0 = 1_000_000;
-  const base = (over: Partial<T.Live>): T.Live => ({ ...T.startLive({ sessionId: 's', bookId: 'b1', startPage: 286, lapPages: 10, par: 60 }, t0), ...over });
-
-  test('no laps yet: the end of this lap, and a guess from the pace when it falls before it', () => {
-    // 5 minutes in at 60 s a page: about page 291.
-    expect(T.stopSuggestions(base({}), 380, t0 + 300_000)).toEqual([
-      { page: 296, label: 'finished this lap' },
-      { page: 291, label: 'about, by your pace' },
-    ]);
-  });
-
-  test('after a lap: that lap first', () => {
-    const l = base({ splits: [{ pages: 10, ms: 600_000 }], runningSince: t0 + 600_000 });
-    expect(T.stopSuggestions(l, 380, t0 + 600_000)[0]).toEqual({ page: 296, label: 'at the last lap' });
-  });
-
-  test('no guess without a pace, or once the lap is already over its pages', () => {
-    expect(T.stopSuggestions(base({ par: null }), 380, t0 + 300_000)).toEqual([{ page: 296, label: 'finished this lap' }]);
-    expect(T.stopSuggestions(base({}), 380, t0 + 3_600_000)).toEqual([{ page: 296, label: 'finished this lap' }]);
-  });
-
-  test('at the end of the book only the last lap is offered', () => {
-    const l = base({ startPage: 370, splits: [{ pages: 10, ms: 600_000 }], runningSince: t0 + 600_000 });
-    expect(T.stopSuggestions(l, 380, t0 + 600_000)).toEqual([{ page: 380, label: 'at the last lap' }]);
   });
 });

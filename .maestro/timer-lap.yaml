@@ -38,12 +38,19 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Started on page 286\\. 1 lap recorded\\."
 # The stopping page field has focus when the sheet opens.
 - inputText: "296"
+# Enter puts the number pad away, so the quick picks under the field are in view: where the lap
+# ended, and the end of the next one.
+- pressKey: Enter
+- assertVisible: "Page 296\\. Where your last lap ended"
+- assertVisible: "Page 306\\. The end of this lap"
 - takeScreenshot: 03-stop-sheet
 - runFlow: log-stop.yaml
 - extendedWaitUntil:
     visible: "Logged"
     timeout: 10000
-- assertVisible: "Red Rising, pages 286 to 296"
+# The line under the title says how far the book moved (286 and 296 of 380 pages).
+- assertVisible: "Red Rising, 75% to 77%"
+- assertVisible: "Pages: 10.*"
 - takeScreenshot: 04-logged
 - tapOn: "Done"
 # The bookmark moved, and the session is in History (the seed has four).

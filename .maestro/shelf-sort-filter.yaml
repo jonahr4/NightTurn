@@ -1,5 +1,6 @@
 # Books on a full shelf: import eight finished books, then search the shelf, sort it by title
-# both ways, and narrow it by rating, length and year. Test data only, no network needed.
+# both ways, and narrow it by rating, length and year from the Sort and filter panel. Test data
+# only, no network needed.
 appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
@@ -13,37 +14,48 @@ appId: com.jonahrothman.nightturn
 - runFlow: to-tabs.yaml
 - tapOn: "Books"
 - tapOn: "Read 8"
-# Search shows once a shelf has more than six books.
+# The magnifier shows once a shelf has more than six books, and turns the row into a search box.
 - tapOn: "Search this shelf"
 - inputText: "pear"
 - assertVisible: "Driftwood Pear by Paul Okafor.*"
 - assertVisible: "Hawthorn Pear Tree by Sam Tull.*"
 - assertNotVisible: "Alder Road by Ines Marlow.*"
 - takeScreenshot: 01-search
-- eraseText: 20
-- hideKeyboard
+# Cancel clears the search and brings the whole shelf back.
+- tapOn: "Stop searching"
 - assertVisible: "Alder Road by Ines Marlow.*"
-# Sort by title, A to Z, then pick it again for Z to A. The panel is closed before each check so
-# the rows are in view.
+# Sort by title, A to Z, then pick it again for Z to A. The title option is the one in the panel
+# (below its Sort by row), not the sort button's own label. The panel is closed before each check
+# so the rows are in view.
 - tapOn: "Sort and filter\\..*"
-- tapOn: "Title"
+- tapOn: "Sort by: .*"
+- tapOn:
+    text: "Title"
+    below: "Sort by: .*"
+- assertVisible: "A to Z\\. Tap again to reverse\\."
 - tapOn: "Sort and filter\\. Sorted by Title, A to Z"
 - assertVisible:
     text: "Alder Road by Ines Marlow.*"
     above: "Birch Hollow by Ines Marlow.*"
 - takeScreenshot: 02-title-a-to-z
 - tapOn: "Sort and filter\\..*"
-- tapOn: "Title ↑"
+- tapOn:
+    text: "Title"
+    below: "Sort by: .*"
+- assertVisible: "Z to A\\. Tap again to reverse\\."
 - tapOn: "Sort and filter\\. Sorted by Title, Z to A"
 - assertVisible:
     text: "Hawthorn Pear Tree by Sam Tull.*"
     above: "Ginkgo Year by Sam Tull.*"
 # Filters: 5 stars, then under 300 pages, then the year 2025. The panel counts what is left.
 - tapOn: "Sort and filter\\..*"
+- tapOn: "My rating: Any rating"
 - tapOn: "5 stars"
 - assertVisible: "2 of 8 books"
+- tapOn: "Length: Any length"
 - tapOn: "Under 300 pages"
 - assertVisible: "2 of 8 books"
+- tapOn: "Year read: All years"
 - tapOn: "2025"
 - assertVisible: "1 of 8 books"
 - takeScreenshot: 03-filtered

@@ -7,8 +7,8 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "4 sessions"
 - tapOn: "Log pages by hand"
 - assertVisible: "Log by hand"
-# The book on the go is picked, and From starts at its bookmark.
-- assertVisible: "Red Rising"
+# The book on the go is picked (the Book menu shows it), and From starts at its bookmark.
+- assertVisible: "Book: Red Rising"
 - tapOn: "To"
 - inputText: "300"
 - takeScreenshot: 01-log-form
@@ -18,7 +18,8 @@ appId: com.jonahrothman.nightturn
 - extendedWaitUntil:
     visible: "Logged"
     timeout: 10000
-- assertVisible: "Red Rising, pages 286 to 300"
+- assertVisible: "Red Rising, 75% to 78%"
+- assertVisible: "Pages: 14.*"
 - takeScreenshot: 02-logged
 - tapOn: "Done"
 - assertVisible: "5 sessions"

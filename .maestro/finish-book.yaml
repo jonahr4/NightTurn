@@ -33,10 +33,15 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Finish the book"
 - tapOn: "Finish the book"
 - assertVisible: "Where did you stop?"
-# The stopping page field has focus when the sheet opens.
-- inputText: "10"
+# This time the page comes from a quick pick, not the keyboard: Enter puts the number pad away,
+# then the pick for where the lap ended (the last page) fills the field.
+- pressKey: Enter
+- tapOn:
+    text: "Page 10\\. Where your last lap ended"
+    retryTapIfNoChange: true
+- assertVisible: "10 pages in .*"
 - takeScreenshot: 03-stop-sheet
-- runFlow: log-stop.yaml
+- tapOn: "Log session"
 - extendedWaitUntil:
     visible: "You finished it"
     timeout: 10000

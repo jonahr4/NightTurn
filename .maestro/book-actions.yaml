@@ -1,0 +1,33 @@
+# Hold a book on a shelf for its actions: move it to another shelf, open Edit details, and remove
+# it from the bookshelf through the alert. All without opening the book's page.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
+- longPressOn: "Golden Son by Pierce Brown.*"
+- assertVisible: "Move to"
+- assertVisible: "Edit details"
+- assertVisible: "Remove from bookshelf"
+- takeScreenshot: 01-hold-menu
+# Move it to Reading: the menu closes and the counts on the shelf switcher follow.
+- tapOn: "Reading"
+- assertVisible: "Want 1"
+- tapOn: "Reading 2"
+- assertVisible: "Golden Son by Pierce Brown.*"
+# Edit details opens from the menu too.
+- longPressOn: "Golden Son by Pierce Brown.*"
+- tapOn: "Edit details"
+- assertVisible: "Edit details"
+- assertVisible: "Golden Son"
+- takeScreenshot: 02-edit-details
+- back
+# Remove from bookshelf asks first, saying what goes with it.
+- longPressOn: "Golden Son by Pierce Brown.*"
+- tapOn: "Remove from bookshelf"
+- assertVisible: "Remove from your bookshelf\\?"
+- assertVisible: "Golden Son leaves your library\\. This cannot be undone\\."
+- takeScreenshot: 03-remove-alert
+- tapOn: "(?i)remove book"
+- assertNotVisible: "Golden Son by Pierce Brown.*"
+- assertVisible: "Reading 1"
