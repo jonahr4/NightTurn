@@ -86,3 +86,30 @@ final class ZoneResetException: Exception, @unchecked Sendable {
 final class NotConfiguredException: Exception, @unchecked Sendable {
   override var reason: String { "This build has no iCloud container" }
 }
+
+// CloudKit failures, by what the reader can do about them. The code tells JavaScript which;
+// the reason carries CloudKit's own words for Settings.
+
+/// No network, or iCloud is busy. Everything stays queued for the next try.
+final class CloudOfflineException: GenericException<String>, @unchecked Sendable {
+  override var code: String { "CLOUD_OFFLINE" }
+  override var reason: String { param }
+}
+
+/// The device is not signed in to iCloud, or iCloud is off for this app.
+final class CloudNoAccountException: GenericException<String>, @unchecked Sendable {
+  override var code: String { "CLOUD_NO_ACCOUNT" }
+  override var reason: String { param }
+}
+
+/// The container or entitlement is wrong: an Apple Developer setup problem, not a network one.
+final class CloudNotSetUpException: GenericException<String>, @unchecked Sendable {
+  override var code: String { "CLOUD_NOT_SET_UP" }
+  override var reason: String { param }
+}
+
+/// Anything else CloudKit refused.
+final class CloudFailedException: GenericException<String>, @unchecked Sendable {
+  override var code: String { "CLOUD_FAILED" }
+  override var reason: String { param }
+}

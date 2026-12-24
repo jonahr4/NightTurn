@@ -54,11 +54,13 @@ actor Cloud {
 
   func account() async throws -> CloudAccount {
     let status = try await container.accountStatus()
-    var info = CloudAccount(status: "temporarilyUnavailable")
+    var info = CloudAccount(status: "couldNotDetermine")
     switch status {
     case .available: info.status = "available"
     case .noAccount: info.status = "noAccount"
     case .restricted: info.status = "restricted"
+    // Signed in, but iOS wants the password again before iCloud can be used.
+    case .temporarilyUnavailable: info.status = "temporarilyUnavailable"
     default: break
     }
     if status == .available {

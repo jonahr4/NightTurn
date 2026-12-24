@@ -1,3 +1,4 @@
+import CloudKit
 import ExpoModulesCore
 import Foundation
 
@@ -41,6 +42,24 @@ public class MarginaliaSyncModule: Module {
       return try await task()
     } catch CloudError.zoneReset {
       throw ZoneResetException()
+    } catch let error as CKError {
+      throw describe(error)
+    }
+  }
+
+  /// Tells JavaScript what kind of failure this was, so Settings never shows a broken setup
+  /// as "Waiting for a connection".
+  private static func describe(_ error: CKError) -> Exception {
+    let message = error.localizedDescription
+    switch error.code {
+    case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy:
+      return CloudOfflineException(message)
+    case .notAuthenticated:
+      return CloudNoAccountException(message)
+    case .badContainer, .missingEntitlement, .permissionFailure, .badDatabase:
+      return CloudNotSetUpException(message)
+    default:
+      return CloudFailedException(message)
     }
   }
 }

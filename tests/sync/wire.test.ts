@@ -60,8 +60,13 @@ describe('wire records', () => {
 });
 
 describe('wire transport', () => {
-  test('an unexpected account status reads as temporarily unavailable', async () => {
-    const t = wireTransport({ account: async () => ({ status: 'couldNotDetermine' }), fetch: async () => ({ records: [], token: '', more: false }), save: async () => [] });
+  test('an unexpected account status reads as could not determine (try again later)', async () => {
+    const t = wireTransport({ account: async () => ({ status: 'somethingNew' }), fetch: async () => ({ records: [], token: '', more: false }), save: async () => [] });
+    await expect(t.account()).resolves.toEqual({ status: 'couldNotDetermine', user: undefined });
+  });
+
+  test('temporarily unavailable comes through as itself, not as offline', async () => {
+    const t = wireTransport({ account: async () => ({ status: 'temporarilyUnavailable' }), fetch: async () => ({ records: [], token: '', more: false }), save: async () => [] });
     await expect(t.account()).resolves.toEqual({ status: 'temporarilyUnavailable', user: undefined });
   });
 

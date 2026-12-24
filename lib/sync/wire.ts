@@ -11,7 +11,7 @@ export interface NativeSync {
   save(records: Wire[]): Promise<WireOutcome[]>;
 }
 
-const STATUSES: AccountStatus[] = ['available', 'noAccount', 'restricted', 'temporarilyUnavailable'];
+const STATUSES: AccountStatus[] = ['available', 'noAccount', 'restricted', 'temporarilyUnavailable', 'couldNotDetermine'];
 const isKind = (k: string): k is Kind => (KINDS as string[]).includes(k);
 
 export function toWire(r: SyncRecord): Wire {
@@ -45,7 +45,7 @@ export function wireTransport(native: NativeSync): Transport {
   return {
     async account() {
       const a = await native.account();
-      const status = STATUSES.includes(a.status as AccountStatus) ? (a.status as AccountStatus) : 'temporarilyUnavailable';
+      const status = STATUSES.includes(a.status as AccountStatus) ? (a.status as AccountStatus) : 'couldNotDetermine';
       return { status, user: a.user ?? undefined };
     },
     async fetch(token) {
