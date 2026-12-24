@@ -2,7 +2,7 @@
 
 **Draft for Jonah to edit.** Nothing here has been entered in App Store Connect. The current
 draft in `../LISTING.md` is left as it was; this file is the alternative that matches the
-refreshed screenshots (timer first, then speed, then progress over time). Pick per field.
+refreshed screenshots (timer, then more books a year, Discover, the streak, and speed over time). Pick per field.
 
 Dec 24 changes: promotional text and the description now lead with the marketing angles from the
 Dec 24 call (read faster, read more every year, habits and streaks, tracking books); the target-date
@@ -50,7 +50,8 @@ Can be changed any time without a new version. It does not affect search.
 ## Description (limit 4000)
 
 The first sentence is the one people read without tapping "more" (Apple), so it says what the
-app is. Feature list order follows the screenshots.
+app is. The feature list opens with the timer like the screenshots; after that it groups by feature, not
+by frame order (Jonah's Dec 24 order: timer, books a year, Discover, streak, then the speed frames).
 
 ```
 NightTurn shows you how fast you really read, and helps you read faster and read more. Start the timer when you open the book, tap Lap every ten pages, and it tells you your real pace, how much faster you are getting, and when you will finish.

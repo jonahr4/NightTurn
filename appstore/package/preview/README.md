@@ -7,6 +7,8 @@ screen captures of the app itself", and the product page guide, previews "use fo
 the device" (RESEARCH.md, R9). It is here so you can judge the story, pacing and captions, and decide
 whether a real recording is worth making.
 
+Scene order follows the screenshots (timer, shelf, Discover, Tonight, then speed).
+
 - `preview-mockup.mp4`: 886 x 1920, 30 fps, H.264, about 25 s, no audio track.
 - `poster.png`: the first frame, the one shown when the video doesn't autoplay.
 - `storyboard.png`: the settled frame of each scene, for looking at without playing anything.
@@ -16,11 +18,11 @@ whether a real recording is worth making.
 | Time | Scene | Caption | What it shows |
 |---|---|---|---|
 | 0 to 6 s | Timer | Time every ten pages | The lap clock ticking mid lap in Sunrise on the Reaping, splits against your usual pace |
-| 6 to 11 s | Speed | Watch yourself read faster | "Your last five sessions are ...% faster than your first five" |
-| 11 to 14 s | Months | Quicker every month | A slow scroll down the same screen to the months chart |
-| 14 to 16 s | Shelf | Read more books every year | The 2026 shelf of spines and the goal forecast |
-| 16 to 20 s | Discover | Find your next great book | Popular this week, gliding down to more by an author you rated |
-| 20 to 22 s | Tonight | Keep your streak going | Tonight: the book, the streak, Start reading |
+| 6 to 8 s | Shelf | Read more books every year | The 2026 shelf of spines, two full rows, and the goal forecast |
+| 8 to 14 s | Discover | Find your next great book | Popular this week, gliding down to more by authors you rated |
+| 14 to 16 s | Tonight | Keep your streak going | Tonight: the book, the streak, Start reading |
+| 16 to 18 s | Speed | Watch yourself read faster | "Your last four sessions are ...% faster than your first four" |
+| 18 to 22 s | Months | Quicker every month | A slow scroll down the same screen to the months chart |
 | 22 to 25 s | End card | NightTurn, Read faster. Read more. | Icon and name; loops back to the timer |
 
 Crossfades between screens, no quick cuts. The captions sit in a band above the screen, so they

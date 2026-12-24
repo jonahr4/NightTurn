@@ -17,7 +17,7 @@ const dir = join(import.meta.dirname, '..', 'appstore', 'package', 'seed');
 /** The evening the screenshots are taken: the clock is pinned here (9:41 PM, Apple's usual time). */
 export const TODAY = '2026-12-10';
 
-// [title, author, pages, kind] in reading order. kind: f fiction, n nonfiction (read a little slower).
+// [title, author, pages, kind, series, rating] in reading order. kind: f fiction, n nonfiction (read a little slower).
 const READ_2025 = [
   ['Lessons in Chemistry', 'Bonnie Garmus', 390, 'f', '2025-08-14'],
   ['Remarkably Bright Creatures', 'Shelby Van Pelt', 368, 'f', '2025-09-10'],
@@ -26,24 +26,41 @@ const READ_2025 = [
   ['Project Hail Mary', 'Andy Weir', 476, 'f', '2025-12-01'],
   ['Sapiens', 'Yuval Noah Harari', 443, 'n', '2025-12-29'],
 ];
+// Thirty-two books: with the two in hand that is the 34 of the goal, which the app's shelf (17 spines a row)
+// draws as two full rows. Keep finished + in hand = GOALS.books_year, and the goal a multiple of 17.
 const READ_2026 = [
-  ['Fourth Wing', 'Rebecca Yarros', 498, 'f', { name: 'The Empyrean', position: 1 }],
-  ['James', 'Percival Everett', 303, 'f'],
-  ['The Anxious Generation', 'Jonathan Haidt', 385, 'n'],
-  ['Iron Flame', 'Rebecca Yarros', 623, 'f', { name: 'The Empyrean', position: 2 }],
-  ['Demon Copperhead', 'Barbara Kingsolver', 548, 'f'],
-  ['Outlive', 'Peter Attia', 496, 'n'],
-  ['Intermezzo', 'Sally Rooney', 448, 'f'],
-  ['The Women', 'Kristin Hannah', 471, 'f'],
-  ['The Housemaid', 'Freida McFadden', 336, 'f', { name: 'The Housemaid', position: 1 }],
-  ['Onyx Storm', 'Rebecca Yarros', 527, 'f', { name: 'The Empyrean', position: 3 }],
-  ['Abundance', 'Ezra Klein', 304, 'n'],
-  ['Martyr!', 'Kaveh Akbar', 352, 'f'],
-  ['Crying in H Mart', 'Michelle Zauner', 256, 'n'],
-  ['The God of the Woods', 'Liz Moore', 480, 'f'],
-  ['Yellowface', 'R. F. Kuang', 336, 'f'],
-  ['The Creative Act', 'Rick Rubin', 432, 'n'],
-  ['Great Big Beautiful Life', 'Emily Henry', 432, 'f'],
+  ['Fourth Wing', 'Rebecca Yarros', 498, 'f', { name: 'The Empyrean', position: 1 }, 5],
+  ['Small Things Like These', 'Claire Keegan', 128, 'f', null, 4],
+  ['James', 'Percival Everett', 303, 'f', null, 4],
+  ['The Anxious Generation', 'Jonathan Haidt', 385, 'n', null, 4],
+  ['The Midnight Library', 'Matt Haig', 304, 'f', null, 4],
+  ['Iron Flame', 'Rebecca Yarros', 623, 'f', { name: 'The Empyrean', position: 2 }, 5],
+  ['Tuesdays with Morrie', 'Mitch Albom', 192, 'n', null, 4],
+  ['Demon Copperhead', 'Barbara Kingsolver', 548, 'f', null, 4],
+  ['Piranesi', 'Susanna Clarke', 272, 'f', null, 4],
+  ['Outlive', 'Peter Attia', 496, 'n', null, 3],
+  ['The Thursday Murder Club', 'Richard Osman', 384, 'f', null, 4],
+  ['Intermezzo', 'Sally Rooney', 448, 'f', null, 4],
+  ['Orbital', 'Samantha Harvey', 144, 'f', null, 4],
+  ['The Women', 'Kristin Hannah', 471, 'f', null, 5],
+  ['Four Thousand Weeks', 'Oliver Burkeman', 288, 'n', null, 4],
+  ['The Housemaid', 'Freida McFadden', 336, 'f', { name: 'The Housemaid', position: 1 }, 4],
+  ['Before the Coffee Gets Cold', 'Toshikazu Kawaguchi', 272, 'f', null, 3],
+  ['Onyx Storm', 'Rebecca Yarros', 527, 'f', { name: 'The Empyrean', position: 3 }, 5],
+  ['Abundance', 'Ezra Klein', 304, 'n', null, 3],
+  ['Funny Story', 'Emily Henry', 400, 'f', null, 4],
+  ['Martyr!', 'Kaveh Akbar', 352, 'f', null, 4],
+  ['Klara and the Sun', 'Kazuo Ishiguro', 320, 'f', null, 4],
+  ['Crying in H Mart', 'Michelle Zauner', 256, 'n', null, 4],
+  ['Station Eleven', 'Emily St. John Mandel', 352, 'f', null, 4],
+  ['The God of the Woods', 'Liz Moore', 480, 'f', null, 5],
+  ['A Psalm for the Wild-Built', 'Becky Chambers', 160, 'f', null, 4],
+  ['Yellowface', 'R. F. Kuang', 336, 'f', null, 4],
+  ['The Let Them Theory', 'Mel Robbins', 320, 'n', null, 3],
+  ['The Vanishing Half', 'Brit Bennett', 352, 'f', null, 4],
+  ['The Creative Act', 'Rick Rubin', 432, 'n', null, 4],
+  ['The Wedding People', 'Alison Espach', 384, 'f', null, 4],
+  ['Great Big Beautiful Life', 'Emily Henry', 432, 'f', null, 4],
 ];
 // Being read tonight. The first is the evening book the screenshots follow; the second is read in the mornings.
 const CURRENT = [
@@ -57,8 +74,7 @@ const WANT = [
   ['Theo of Golden', 'Allen Levi', 476],
   ['Wind and Truth', 'Brandon Sanderson', 1344],
 ];
-const RATINGS = [5, 4, 4, 5, 4, 3, 4, 5, 4, 5, 3, 4, 4, 5, 4, 4, 5, 4, 5, 4];
-const GOALS = { books_year: 18, pages_day: 25 };
+const GOALS = { books_year: 34, pages_day: 25 };
 // Discover's "Popular right now" is Open Library's live weekly list (cached in raw/net/ at capture). These are
 // recommendations the reader has hidden with the app's own Hide button: covers that are photos of used copies
 // with shop or library stickers, adult titles, and a title shown in another language. Check the list after a
@@ -134,36 +150,43 @@ const book = (title, author, pages, shelf, extra = {}) => {
   return b;
 };
 
-/** One sitting: laps of ten pages (the rest in the last), each a little different. */
-function sit(b, date, from, pages, pace, hour) {
+/** One sitting: laps of ten pages (the rest in the last), each a little different. Untimed sittings are what the
+ * app calls logging pages by hand: they count for pages, streaks and finishes, and stay off the speed charts. */
+function sit(b, date, from, pages, pace, hour, timed = true) {
   const splits = [];
   for (let p = 0; p < pages; p += 10) {
     const k = Math.min(10, pages - p);
     splits.push({ pages: k, seconds: Math.round(k * pace * between(0.9, 1.1)) });
   }
-  const seconds = splits.reduce((t, s) => t + s.seconds, 0);
+  const seconds = timed ? splits.reduce((t, s) => t + s.seconds, 0) : null;
   laps.push({
     id: `s${String(laps.length + 1).padStart(4, '0')}`, date, at: at(date, hour, Math.floor(between(0, 59))), book_id: b.id, pages,
-    start_page: from, end_page: from + pages, seconds, pace: Math.round((seconds / pages) * 100) / 100, splits,
+    start_page: from, end_page: from + pages, seconds, pace: timed ? Math.round((seconds / pages) * 100) / 100 : null, ...(timed ? { splits } : {}),
   });
 }
 
 for (const [title, author, pages, , finished] of READ_2025) book(title, author, pages, 'read', { added: addDays(finished, -30), finished, rating: 4 });
 
 // 2026: books one after another, a sitting most evenings, the habit firming up as the year goes on.
+// The reader times about two evenings a month (TIMED_EVERY) and logs the rest by hand, so "every session" is a line
+// of about thirty points the eye can follow, not hundreds on top of each other.
+const TIMED_EVERY = 16; // days
+let lastTimed = '2025-12-01';
 let date = '2026-01-02';
-for (const [i, [title, author, pages, kind, series]] of READ_2026.entries()) {
-  const b = book(title, author, pages, 'read', { added: addDays(date, -2), rating: RATINGS[i], ...(series ? { series } : {}) });
+for (const [title, author, pages, kind, series, rating] of READ_2026) {
+  const b = book(title, author, pages, 'read', { added: addDays(date, -2), rating, ...(series ? { series } : {}) });
   let page = 0;
   let first = true;
   while (page < pages) {
     const t = yearFrac(date);
     const skip = date >= '2026-10-20' ? false : rnd() < 0.28 - 0.22 * t; // more nights read as the year goes on; none missed since Oct 20
     if (skip && !first) { date = addDays(date, 1); continue; }
-    const want = Math.round(between(14, 30) + 8 * t);
+    const want = Math.round(between(32, 48) + 10 * t);
     const read = Math.min(pages - page, want);
     const warm = page < pages * 0.15 ? 1.06 : 1; // the first chapters of a book go slower
-    sit(b, date, page, read, paceAt(t) * (kind === 'n' ? 1.1 : 1) * warm * between(0.94, 1.06), Math.floor(between(21, 23)));
+    const timed = read >= 20 && Date.parse(date) - Date.parse(lastTimed) >= TIMED_EVERY * 864e5;
+    if (timed) lastTimed = date;
+    sit(b, date, page, read, paceAt(t) * (kind === 'n' ? 1.04 : 1) * warm * between(0.98, 1.02), Math.floor(between(21, 23)), timed);
     page += read;
     first = false;
     date = addDays(date, 1);
@@ -183,7 +206,7 @@ const [evening, morning] = CURRENT.map(([title, author, pages, , series, added])
   const plan = Array.from({ length: nights }, (_, k) => Math.round((242 / nights) * (0.8 + 0.4 * (k / Math.max(1, nights - 1))) * between(0.9, 1.1)));
   for (const [k, read] of plan.entries()) {
     const t = k / (plan.length - 1);
-    sit(evening, d, page, read, (49 - 11 * t) * between(0.97, 1.03), Math.floor(between(21, 23)));
+    sit(evening, d, page, read, (47 - 7 * t) * between(0.97, 1.03), Math.floor(between(21, 23)), k % 2 === 0 || k === plan.length - 1);
     page += read;
     d = addDays(d, 1);
   }
@@ -193,7 +216,7 @@ const [evening, morning] = CURRENT.map(([title, author, pages, , series, added])
   for (let d2 = CURRENT[1][5]; d2 < TODAY; d2 = addDays(d2, 1)) {
     if (rnd() < 0.45) continue;
     const read = Math.round(between(10, 18));
-    sit(morning, d2, mp, read, paceAt(yearFrac(d2)) * 1.18 * between(0.95, 1.05), 7);
+    sit(morning, d2, mp, read, paceAt(yearFrac(d2)) * 1.18 * between(0.95, 1.05), 7, false);
     mp += read;
   }
   morning.current_page = mp;
@@ -204,4 +227,5 @@ laps.sort((a, b) => a.at.localeCompare(b.at));
 const lib = { settings: { lap_pages: 10, goals: GOALS }, books, laps, notes: [], hidden: HIDDEN, version: 2 };
 writeFileSync(join(dir, 'library.json'), JSON.stringify(lib, null, 1) + '\n');
 const y26 = books.filter((b) => b.finished.startsWith('2026')).length;
-console.log(`${books.length} books (${y26} finished in 2026), ${laps.length} sessions, last on ${laps.at(-1).date}; evening book at page ${evening.current_page}`);
+console.log(`${books.length} books (${y26} finished in 2026), ${laps.length} sessions (${laps.filter((l) => l.pace).length} timed), last on ${laps.at(-1).date}; evening book at page ${evening.current_page}`);
+if (y26 + CURRENT.length !== GOALS.books_year) throw new Error('the shelf would not be full rows: finished + in hand must equal the goal');

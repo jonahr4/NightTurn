@@ -1,11 +1,11 @@
-// App Store package (Dec 24 refresh): four screenshot sets (Lamplight, paper, callout, overlay), the product
+// App Store package (Dec 24 refresh): four screenshot sets (paper, Lamplight, callout, overlay), the product
 // page header, search and universal art, and an app preview mockup, all drawn from the real app showing a demo
 // library of popular books. Draft only; nothing here is uploaded anywhere.
 //
 //   node scripts/appstore-seed.mjs                (only after changing the demo library)
 //   npm run appstore:package                      capture the app, then build everything
 //   npm run appstore:package -- --compose         rebuild from appstore/package/raw/ without recapturing
-//   npm run appstore:package -- --compose --set lamplight   one set only (also: paper, callout, overlay)
+//   npm run appstore:package -- --compose --set paper   one set only (also: lamplight, callout, overlay)
 //   npm run appstore:package -- --video-only      recapture only the preview footage
 //
 // Every word on the images is in SHOTS, BANNER and SCENES below; the order of the frames is the order of
@@ -50,52 +50,36 @@ const C = { bg: '#151310', deep: '#0E0C0A', raised: '#2A2621', ink: '#F6F0E2', d
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#151310"/><path d="M725.3 567.5C661.0 678.2 522.7 721.1 407.1 666.3C291.5 611.4 237.2 477.1 282.3 357.4C327.4 237.6 456.7 172.4 579.8 207.4C537.2 272.1 529.1 353.7 558.2 425.6C587.2 497.4 649.7 550.5 725.3 567.5Z" fill="#E9912D"/><path d="M512.0 536.0C392.3 497.2 272.6 462.0 170.0 462.0L170.0 750.0C272.6 750.0 392.3 785.2 512.0 824.0Z" fill="#151310"/><path d="M512.0 536.0C631.7 497.2 751.4 462.0 854.0 462.0L854.0 750.0C751.4 750.0 631.7 785.2 512.0 824.0Z" fill="#151310"/><path d="M499.0 560.0C394.4 526.0 289.7 494.0 200.0 494.0L200.0 732.0C289.7 732.0 394.4 764.0 499.0 798.0Z" fill="#F6F0E2"/><path d="M525.0 560.0C629.6 526.0 734.3 494.0 824.0 494.0L824.0 732.0C734.3 732.0 629.6 764.0 525.0 798.0Z" fill="#F6F0E2"/></svg>`;
 
 // ---- the screenshot set, in store order. `eyebrow` names the feature, `headline` says the benefit (two lines),
-// `sub` is one supporting line. `spot` marks the part of the real screen that backs the headline: from the line
-// with text `from` to the line with text `to` (the `toNth` match at or after it), padded. `lift` (callout set)
-// is the same box unless given. Numbers in the copy are never typed here: they are on the captured screen.
+// `sub` is one supporting line. `spot` is the part of the real screen that backs the headline: from the line with
+// text `from` to the line with text `to` (the `toNth` match at or after it), padded. Nothing is outlined or dimmed
+// around it (Jonah, Dec 24: no highlights); the callout set lifts it out and the overlay set crops to it. Numbers in the copy are never typed here: they are on the captured screen.
 const SHOTS = [
   {
     file: '01-timer',
-    eyebrow: null, // the first frame carries the icon and name instead
+    eyebrow: null, // the first frame opens straight on the headline: no logo, no label (Jonah, Dec 24)
     headline: ['Know your real', 'reading speed'],
     sub: 'Time every ten pages and see each split.',
     spot: null,
     capture: async (p) => p.advance(7 * MIN + 12_000), // the timer was started with two laps beforehand
   },
   {
-    file: '02-faster',
-    eyebrow: 'Speed',
-    headline: ['Watch yourself', 'read faster'],
-    sub: 'Your first sessions in a book against your latest.',
-    spot: { from: 'Your last', to: 'for 10 pages', toNth: 1, padBottom: 16 },
-    capture: async (p) => p.open('/progress?view=speed', 'Records'),
-  },
-  {
-    file: '03-months',
-    eyebrow: 'Month by month',
-    headline: ['Get quicker', 'every month'],
-    sub: 'Pages a minute, month after month.',
-    spot: { from: 'than November', to: 'Dec', toNth: 1 },
-    capture: async (p) => { await p.open('/progress?view=speed', 'Records'); await p.scrollTo('than November', 28); },
-  },
-  {
-    file: '04-sessions',
-    eyebrow: 'Every session',
-    headline: ['Every night', 'against your best'],
-    sub: 'Each session on one chart, with your records.',
-    spot: { from: 'Your latest session', to: 'Best of its' },
-    capture: async (p) => { await p.open('/progress?view=speed', 'Records'); await p.scrollTo('Your latest session', 40); },
-  },
-  {
-    file: '05-finish',
+    file: '02-finish',
     eyebrow: 'Goals',
     headline: ['Read more books', 'every year'],
     sub: 'A spine for every book of your goal. Fill the shelf.',
-    spot: { from: '2026 shelf', to: 'book to go in', wide: true },
+    spot: { from: '2026 shelf', to: 'to go in', wide: true },
     capture: async (p) => p.open('/progress?view=books', 'books in 2026'),
   },
   {
-    file: '06-tonight',
+    file: '03-discover',
+    eyebrow: 'Discover',
+    headline: ['Find your', 'next great book'],
+    sub: 'Popular this week, your series, authors you love.',
+    spot: null,
+    capture: async (p) => { await p.open('/discover', 'Popular right now'); await sleep(45_000); }, // let the default covers arrive
+  },
+  {
+    file: '04-tonight',
     eyebrow: 'Tonight',
     headline: ['Build a nightly', 'reading streak'],
     sub: 'Your book, your pages and your streak, one tap from reading.',
@@ -103,12 +87,28 @@ const SHOTS = [
     capture: async (p) => p.open('/', 'Nights in a row'),
   },
   {
-    file: '07-discover',
-    eyebrow: 'Discover',
-    headline: ['Find your', 'next great book'],
-    sub: 'Popular this week, your series, authors you love.',
-    spot: null,
-    capture: async (p) => { await p.open('/discover', 'Popular right now'); await sleep(45_000); }, // let the default covers arrive
+    file: '05-months',
+    eyebrow: 'Month by month',
+    headline: ['Get quicker', 'every month'],
+    sub: 'Pages a minute, month after month.',
+    spot: { from: 'than November', to: 'Dec', toNth: 1 },
+    capture: async (p) => { await p.open('/progress?view=speed', 'Records'); await p.scrollTo('than November', 28); },
+  },
+  {
+    file: '06-sessions',
+    eyebrow: 'Every session',
+    headline: ['Every night', 'against your best'],
+    sub: 'Each session on one chart, with your records.',
+    spot: { from: 'Your latest session', to: 'Best of its' },
+    capture: async (p) => { await p.open('/progress?view=speed', 'Records'); await p.scrollTo('Your latest session', 40); },
+  },
+  {
+    file: '07-faster',
+    eyebrow: 'Speed',
+    headline: ['Watch yourself', 'read faster'],
+    sub: 'Your first sessions in a book against your latest.',
+    spot: { from: 'Your last', to: 'for 10 pages', toNth: 1, padBottom: 16 },
+    capture: async (p) => p.open('/progress?view=speed', 'Records'),
   },
 ];
 
@@ -132,10 +132,11 @@ async function startTimerWithLaps(p) {
 async function warmCovers(p) {
   await p.open('/books', 'Last read');
   await p.covers(30_000);
-  await sleep(8_000);
+  await sleep(15_000);
   await p.tap('read');
+  const { books } = JSON.parse(readFileSync(join(base, 'seed', 'library.json'), 'utf8'));
+  await sleep(books.length * 3_500); // the whole queue, at the app's own pace
   await p.covers(90_000);
-  await sleep(20_000);
 }
 
 async function captureStills() {
@@ -155,7 +156,7 @@ async function captureStills() {
         await p.settle();
         spots[size.name][shot.file] = shot.spot ? await p.box(shot.spot) : null;
         writeFileSync(join(rawDir, size.name, `${shot.file}.png`), await p.b.shot());
-        console.log(`captured ${size.name}/${shot.file}`, !shot.spot || spots[size.name][shot.file] ? '' : '(spotlight text not on screen)');
+        console.log(`captured ${size.name}/${shot.file}`, !shot.spot || spots[size.name][shot.file] ? '' : '(spot text not on screen)');
       }
     } finally {
       await p.b.close();
@@ -226,7 +227,7 @@ async function captureVideo() {
   } finally {
     await p.b.close();
   }
-  const order = ['timer', 'faster', 'months', 'finish', 'discover', 'tonight'];
+  const order = ['timer', 'finish', 'discover', 'tonight', 'faster', 'months']; // the screenshots' order
   seq.sort((x, y) => order.indexOf(x.scene) - order.indexOf(y.scene));
   writeFileSync(join(dir, 'sequence.json'), JSON.stringify(seq, null, 1) + '\n');
 }
@@ -245,7 +246,7 @@ function chrome(pt) {
 <div class="home" style="bottom:${8 * pt}px;width:${140 * pt}px;margin-left:${-70 * pt}px;height:${5 * pt}px;border-radius:${3 * pt}px"></div>`;
 }
 
-/** The lit box for a spot, in capture points, or null. */
+/** The padded box for a spot, in capture points, or null. */
 function spotBox(size, spot) {
   if (!spot) return null;
   const pad = 10;
@@ -257,19 +258,15 @@ function spotBox(size, spot) {
   return { x, y, w, h };
 }
 
-/** The phone screen (capture `raw` with status bar), `screenW` final pixels wide, with an optional spotlight. */
-function screen(size, raw, screenW, spot, { dim = 0.5, ring = 'rgba(233,145,45,.9)', radius = 55 } = {}) {
+/** The phone screen (capture `raw` with status bar), `screenW` final pixels wide, shown as the app draws it. */
+function screen(size, raw, screenW) {
   const pt = screenW / size.width;
-  const box = spotBox(size, spot);
-  const light = box
-    ? `<div class="spot" style="left:${box.x * pt}px;top:${(STATUS + box.y) * pt}px;width:${box.w * pt}px;height:${box.h * pt}px;border-radius:${16 * pt}px;border:${1.6 * pt}px solid ${ring};box-shadow:0 0 0 ${2000 * pt}px rgba(8,7,5,${dim}), 0 0 ${30 * pt}px rgba(233,145,45,.25)"></div>`
-    : '';
-  return { pt, height: size.height * pt, html: `<div class="screen" style="width:${screenW}px;height:${size.height * pt}px;border-radius:${radius * pt}px"><img src="${pathToFileURL(raw)}" style="top:${STATUS * pt}px;height:${(size.height - STATUS - FOOT) * pt}px">${light}${chrome(pt)}</div>` };
+  return { pt, height: size.height * pt, html: `<div class="screen" style="width:${screenW}px;height:${size.height * pt}px;border-radius:${55 * pt}px"><img src="${pathToFileURL(raw)}" style="top:${STATUS * pt}px;height:${(size.height - STATUS - FOOT) * pt}px">${chrome(pt)}</div>` };
 }
 
 /** A modern phone: thin dark bezel with a fine metal edge, around `screen`. */
-function phone(size, raw, screenW, spot, opts) {
-  const s = screen(size, raw, screenW, spot, opts);
+function phone(size, raw, screenW) {
+  const s = screen(size, raw, screenW);
   const bezel = 11 * s.pt;
   return {
     width: screenW + bezel * 2,
@@ -282,7 +279,6 @@ function phone(size, raw, screenW, spot, opts) {
 const BASE_CSS = `.phone{position:relative;box-sizing:content-box;background:#060504}
 .screen{position:relative;overflow:hidden;background:${C.bg}}
 .screen img{position:absolute;left:0;width:100%}
-.spot{position:absolute;box-sizing:border-box;pointer-events:none}
 .status{position:absolute;inset:0 0 auto 0;color:${C.ink}}
 .time{position:absolute;text-align:center}
 .island{position:absolute;left:50%;background:#000}
@@ -314,49 +310,47 @@ const raws = (size, f) => join(rawDir, size.name, `${f}.png`);
 
 /** The hero's two phones: the timer in front, Discover's shelves of covers behind it. Flat, no tilt. */
 function heroPhones(size, W, u, top, shadow) {
-  const back = phone(size, raws(size, '07-discover'), W * 0.54, null, {});
-  const front = phone(size, raws(size, '01-timer'), W * 0.64, null, {});
-  return `<div class="ph" style="position:absolute;left:${36 * u}px;top:${top + 190 * u}px">${back.html}</div>
-<div class="ph" style="position:absolute;right:${36 * u}px;top:${top}px">${front.html}</div>
+  const back = phone(size, raws(size, '03-discover'), W * 0.57);
+  const front = phone(size, raws(size, '01-timer'), W * 0.64);
+  return `<div class="ph" style="position:absolute;left:${20 * u}px;top:${top + 190 * u}px">${back.html}</div>
+<div class="ph" style="position:absolute;right:${20 * u}px;top:${top}px">${front.html}</div>
 <style>.ph .phone{box-shadow:inset 0 0 0 ${1.2 * front.pt}px #6A6056, inset 0 0 0 ${3 * front.pt}px #1B1815, ${shadow}}</style>`;
 }
 
-/** Text block: icon and name on the hero, the eyebrow elsewhere, then headline and line. */
+/** Text block: the eyebrow (not on the hero), then headline and line. */
 function words(shot, hero, u, ink, dim, accent, { center = false } = {}) {
-  const head = hero
-    ? `<div class="lockup" style="gap:${24 * u}px;font:500 ${50 * u}px/1 NY,serif;color:${ink};margin-bottom:${44 * u}px;${center ? 'justify-content:center' : ''}"><span style="width:${96 * u}px;height:${96 * u}px;border-radius:${22 * u}px;overflow:hidden;box-shadow:0 0 0 ${2 * u}px rgba(246,240,226,.14)">${ICON_SVG}</span><span>${esc(APP_NAME)}</span></div>`
-    : `<div style="font:600 ${34 * u}px/1 -apple-system,system-ui;letter-spacing:.16em;text-transform:uppercase;color:${accent};margin-bottom:${32 * u}px">${esc(shot.eyebrow)}</div>`;
+  const head = shot.eyebrow ? `<div style="font:600 ${34 * u}px/1 -apple-system,system-ui;letter-spacing:.16em;text-transform:uppercase;color:${accent};margin-bottom:${32 * u}px">${esc(shot.eyebrow)}</div>` : '';
   return `${head}<h1 style="margin:0;font:500 ${(hero ? 112 : 100) * u}px/1.06 NY,serif;color:${ink};letter-spacing:-0.018em">${shot.headline.map((l) => `<b style="display:block;font-weight:500;white-space:nowrap">${esc(l)}</b>`).join('')}</h1>
 <p style="margin:${28 * u}px 0 0;font:400 ${37 * u}px/1.35 -apple-system,system-ui;color:${dim};max-width:${1000 * u}px;${center ? 'margin-left:auto;margin-right:auto' : ''}">${esc(shot.sub)}</p>`;
 }
 
 // ---- the four sets
 
-/** Lamplight (lead): dark, upright phone, the proof lit and the rest dimmed, one warm glow across frames 1-3. */
-function lamplight(size, shot, i, spot) {
+/** Lamplight: dark, upright phone, one warm glow across frames 1-3. */
+function lamplight(size, shot, i) {
   const W = size.width * 3, H = size.height * 3, u = W / 1206;
   const hero = i === 0;
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${(hero ? 150 : 170) * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
+  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
   const shadow = `0 ${40 * u}px ${120 * u}px rgba(0,0,0,.7)`;
   let stage;
-  if (hero) stage = heroPhones(size, W, u, 800 * u, shadow);
+  if (hero) stage = heroPhones(size, W, u, 750 * u, shadow);
   else {
-    const ph = phone(size, raws(size, shot.file), W * 0.78, spot, {});
+    const ph = phone(size, raws(size, shot.file), W * 0.78);
     stage = `<div style="position:absolute;left:0;right:0;top:${700 * u}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow}">${ph.html}</div></div>`;
   }
   return page(W, H, C.bg, `${text}${stage}`, `body{background-image:${lamp(i, W, H)}}`);
 }
 
-/** Paper: cream paper and dark ink, the dark phone upright on it with a soft warm shadow. Same spotlight. */
-function paper(size, shot, i, spot) {
+/** Paper (the shipping set): cream paper and dark ink, the dark phone upright on it with a soft warm shadow. */
+function paper(size, shot, i) {
   const W = size.width * 3, H = size.height * 3, u = W / 1206;
   const hero = i === 0;
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${(hero ? 150 : 170) * u}px">${words(shot, hero, u, C.paperInk, C.paperDim, C.paperAccent)}</div>`;
+  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.paperInk, C.paperDim, C.paperAccent)}</div>`;
   const shadow = `0 ${50 * u}px ${110 * u}px rgba(70,45,20,.32), 0 ${12 * u}px ${28 * u}px rgba(70,45,20,.22)`;
   let stage;
-  if (hero) stage = heroPhones(size, W, u, 800 * u, shadow);
+  if (hero) stage = heroPhones(size, W, u, 750 * u, shadow);
   else {
-    const ph = phone(size, raws(size, shot.file), W * 0.78, spot, { dim: 0.42 });
+    const ph = phone(size, raws(size, shot.file), W * 0.78);
     stage = `<div style="position:absolute;left:0;right:0;top:${700 * u}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow}">${ph.html}</div></div>`;
   }
   const grain = `radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 55%), radial-gradient(circle at 90% 80%, rgba(185,96,14,.08), rgba(185,96,14,0) 60%)`;
@@ -367,16 +361,16 @@ function paper(size, shot, i, spot) {
 function callout(size, shot, i, spot) {
   const W = size.width * 3, H = size.height * 3, u = W / 1206;
   const hero = i === 0;
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${(hero ? 150 : 170) * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
+  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
   const shadow = `0 ${40 * u}px ${120 * u}px rgba(0,0,0,.7)`;
   if (hero || !spot) {
     const stage = hero
-      ? heroPhones(size, W, u, 800 * u, shadow)
-      : (() => { const ph = phone(size, raws(size, shot.file), W * 0.8, null, {}); return `<div style="position:absolute;left:0;right:0;top:${700 * u}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow}">${ph.html}</div></div>`; })();
+      ? heroPhones(size, W, u, 750 * u, shadow)
+      : (() => { const ph = phone(size, raws(size, shot.file), W * 0.8); return `<div style="position:absolute;left:0;right:0;top:${700 * u}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow}">${ph.html}</div></div>`; })();
     return page(W, H, C.bg, `${text}${stage}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.7)}}`);
   }
   const top = 700 * u;
-  const ph = phone(size, raws(size, shot.file), W * 0.8, null, {});
+  const ph = phone(size, raws(size, shot.file), W * 0.8);
   const box = spotBox(size, spot);
   const scale = 1.13;
   const sw = W * 0.8; // screen width in final pixels
@@ -384,7 +378,7 @@ function callout(size, shot, i, spot) {
   const screenTop = top + 11 * ph.pt; // capture y = -STATUS lands here
   const cy = screenTop + (STATUS + box.y + box.h / 2) * ph.pt;
   const lift = `<div style="position:absolute;left:${(W - lw) / 2}px;top:${cy - lh / 2}px;width:${lw}px;height:${lh}px;overflow:hidden;border-radius:${26 * u}px;background:${C.bg};
-box-shadow:0 0 0 ${2.5 * u}px rgba(233,145,45,.75), 0 ${50 * u}px ${110 * u}px rgba(0,0,0,.8), 0 ${10 * u}px ${24 * u}px rgba(0,0,0,.5)">
+box-shadow:0 0 0 ${2 * u}px rgba(246,240,226,.08), 0 ${50 * u}px ${110 * u}px rgba(0,0,0,.8), 0 ${10 * u}px ${24 * u}px rgba(0,0,0,.5)">
 <img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:0;width:${lw}px;top:${-box.y * ph.pt * scale}px"></div>`;
   const stage = `<div style="position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center"><div style="border-radius:${66 * ph.pt}px;box-shadow:${shadow};filter:brightness(.55) saturate(.8)">${ph.html}</div></div>`;
   return page(W, H, C.bg, `${text}${stage}${lift}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.7)}}`);
@@ -398,11 +392,11 @@ function overlay(size, shot, i, spot) {
   const W = size.width * 3, H = size.height * 3, u = W / 1206;
   const hero = i === 0;
   const pt = W / size.width;
-  const top = (hero ? 800 : 700) * u; // where the screen starts
+  const top = (hero ? 750 : 700) * u; // where the screen starts
   const room = (H - top) / pt; // points of screen that fit below
   const content = size.height - STATUS - FOOT;
   const box = spotBox(size, spot);
-  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${(hero ? 150 : 170) * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
+  const text = `<div style="position:absolute;left:${96 * u}px;right:${80 * u}px;top:${170 * u}px">${words(shot, hero, u, C.ink, C.dim, C.accent)}</div>`;
   if (!box) {
     // Nothing singled out (the hero, Discover): the whole screen, below its header, as one card.
     const head = 50; // the app's masthead row, left out
@@ -412,19 +406,16 @@ function overlay(size, shot, i, spot) {
 <img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:0;top:${-head * k}px;width:${cw}px;height:${content * k}px"></div>`;
     return page(W, H, C.bg, `${card}${text}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.6)}}`);
   }
-  const crop = Math.max(0, Math.min(content - room, box.y - 24));
-  const light = box
-    ? `<div class="spot" style="left:${box.x * pt}px;top:${(box.y - crop) * pt}px;width:${box.w * pt}px;height:${box.h * pt}px;border-radius:${16 * pt}px;border:${1.6 * pt}px solid rgba(233,145,45,.9);box-shadow:0 0 0 ${2000 * pt}px rgba(8,7,5,.5), 0 0 ${30 * pt}px rgba(233,145,45,.25)"></div>`
-    : '';
+  const crop = Math.max(0, Math.min(content - room, box.y - 4));
   const shotHtml = `<div style="position:absolute;left:0;top:${top}px;width:${W}px;height:${H - top}px;overflow:hidden">
-<img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:0;top:${-crop * pt}px;width:${W}px;height:${content * pt}px">${light}
-<div style="position:absolute;left:0;right:0;top:0;height:${70 * u}px;background:linear-gradient(${C.bg}, rgba(21,19,16,0))"></div></div>`;
+<img src="${pathToFileURL(raws(size, shot.file))}" style="position:absolute;left:0;top:${-crop * pt}px;width:${W}px;height:${content * pt}px">
+<div style="position:absolute;left:0;right:0;top:0;height:${70 * u}px;background:linear-gradient(${C.bg} 40%, rgba(21,19,16,0))"></div></div>`;
   return page(W, H, C.bg, `${shotHtml}${text}`, `body{background-image:${lamp(i, W, H, '233,145,45', 0.6)}}`);
 }
 
 const SETS = {
-  lamplight: { title: 'Lamplight (lead)', idea: 'Dark, upright phone, the part of the screen that backs the headline lit and the rest dimmed. One warm glow runs across frames 1 to 3, which show side by side in search.', frame: lamplight },
-  paper: { title: 'Paper', idea: 'Cream paper and dark ink with the dark phone upright on it. Stands apart from dark store pages; same spotlight as Lamplight.', frame: paper },
+  paper: { title: 'Paper (the shipping set)', idea: 'Cream paper and dark ink with the dark phone upright on it. Stands apart from dark store pages.', frame: paper },
+  lamplight: { title: 'Lamplight', idea: 'Dark, upright phone. One warm glow runs across frames 1 to 3, which show side by side in search.', frame: lamplight },
   callout: { title: 'Callout', idea: 'The proof lifted out of the screen, larger, floating over a dimmed phone. Leads hardest with the numbers.', frame: callout },
   overlay: { title: 'Overlay', idea: 'No device: the real screen runs edge to edge under the words, cropped to the part that backs the headline.', frame: overlay },
 };
@@ -432,6 +423,10 @@ const SETS = {
 // ---- banners: product page header (21:9), search results (3:2), universal (one asset for both)
 
 const BANNER = { name: APP_NAME, line: TAGLINE, sub: TAGLINE_LONG };
+
+/** The phones on the banners are their own captures (raw/banner/, Dec 24, first round), kept apart from the
+ * screenshots' so the approved banners stay exactly as they are when the screenshots are captured again. */
+const bannerRaw = (f) => join(rawDir, 'banner', `${f}.png`);
 
 function banner(kind) {
   // Sizes and art safe areas from Apple's creative asset specifications; see RESEARCH.md.
@@ -449,10 +444,10 @@ function banner(kind) {
   if (kind === 'search') {
     // Everything inside the safe area: name on the left, three phones on the right.
     const pw = safe.h * 0.43;
-    const shots = ['02-faster', '01-timer', '07-discover'];
+    const shots = ['faster', 'timer', 'discover'];
     const mid = safe.x + safe.w * 0.7;
     phones = shots.map((f, k) => {
-      const ph = phone(size, raws(size, f), pw, null, {});
+      const ph = phone(size, bannerRaw(f), pw);
       const left = mid + (k - 1) * pw * 1.12 - ph.width / 2;
       const top = safe.y + (safe.h - ph.height) / 2 + (k === 1 ? -safe.h * 0.0 : safe.h * 0.045);
       return `<div style="position:absolute;left:${left}px;top:${top}px;z-index:${k === 1 ? 2 : 1};border-radius:${66 * ph.pt}px;box-shadow:${shadow(s)}">${ph.html}</div>`;
@@ -463,10 +458,10 @@ function banner(kind) {
     // Wide canvases: the name in the safe area, phones flanking it (atmosphere that may crop on narrow screens).
     const pw = H * 0.4;
     const gap = W * 0.03;
-    const left = [['07-discover', 2], ['02-faster', 1]];
-    const right = [['06-tonight', 1], ['03-months', 2]];
+    const left = [['discover', 2], ['faster', 1]];
+    const right = [['tonight', 1], ['months', 2]];
     const place = (f, side, rank) => {
-      const ph = phone(size, raws(size, f), pw, null, {});
+      const ph = phone(size, bannerRaw(f), pw);
       const x = side < 0 ? safe.x - gap - rank * (ph.width + gap * 0.7) + gap * 0.7 : safe.x + safe.w + gap + (rank - 1) * (ph.width + gap * 0.7);
       const y = H * (rank === 1 ? 0.18 : 0.3);
       return `<div style="position:absolute;left:${x}px;top:${y}px;border-radius:${66 * ph.pt}px;box-shadow:${shadow(s)};opacity:${rank === 1 ? 1 : 0.8}">${ph.html}</div>`;
@@ -615,7 +610,7 @@ function gallery() {
   return `<!doctype html><meta charset="utf-8"><title>${esc(APP_NAME)} App Store package</title>
 <style>body{margin:0;padding:40px;background:#0c0b09;color:${C.ink};font:16px -apple-system,system-ui}h1,h2{font-family:Georgia,serif;font-weight:500}p{max-width:60em;color:${C.dim}}
 .row{display:flex;gap:24px;overflow-x:auto;padding:12px 0}.row img{height:620px;border-radius:14px}img.wide{width:100%;max-width:1400px;border-radius:10px}video{height:620px;border-radius:14px}</style>
-<h1>${esc(APP_NAME)}: App Store package (draft)</h1><p>Nothing here has been uploaded. Frames 1 to 6 are the set; frame 7 is the Discover tab. See README.md.</p>
+<h1>${esc(APP_NAME)}: App Store package (draft)</h1><p>Nothing here has been uploaded. Paper is the set to ship. See README.md.</p>
 ${Object.entries(SETS).map(([n, s]) => `<h2>${esc(s.title)}</h2><p>${esc(s.idea)}</p><div class="row">${SHOTS.map((x) => `<img src="screenshots/${n}/iphone-6.9/${x.file}.png" alt="${esc(x.headline.join(' '))}">`).join('')}</div>`).join('\n')}
 <h2>Product page header (21:9)</h2><img class="wide" src="header/header.png">
 <h2>Universal asset</h2><img class="wide" src="header/universal.png">

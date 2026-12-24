@@ -241,5 +241,126 @@
   ],
   "cover": 10462708,
   "year": 2020
+ },
+ "Small Things Like These | Claire Keegan": {
+  "work": "OL23020966W",
+  "author_keys": [
+   "OL82155A"
+  ],
+  "cover": 10507091,
+  "year": 2020
+ },
+ "The Midnight Library | Matt Haig": {
+  "work": "OL20965973W",
+  "author_keys": [
+   "OL1416857A"
+  ],
+  "cover": 10313767,
+  "year": 2019
+ },
+ "Tuesdays with Morrie | Mitch Albom": {
+  "work": "OL1822313W",
+  "author_keys": [
+   "OL218444A"
+  ],
+  "cover": 12560417,
+  "year": 1994
+ },
+ "Piranesi | Susanna Clarke": {
+  "work": "OL20893680W",
+  "author_keys": [
+   "OL1387961A"
+  ],
+  "cover": 10226290,
+  "year": 2020
+ },
+ "The Thursday Murder Club | Richard Osman": {
+  "work": "OL20878311W",
+  "author_keys": [
+   "OL7973935A"
+  ],
+  "cover": 10201431,
+  "year": 2020
+ },
+ "Orbital | Samantha Harvey": {
+  "work": "OL35708581W",
+  "author_keys": [
+   "OL6475686A"
+  ],
+  "cover": 14541972,
+  "year": 2023
+ },
+ "Four Thousand Weeks | Oliver Burkeman": {
+  "work": "OL22355777W",
+  "author_keys": [
+   "OL7143549A"
+  ],
+  "cover": 11990973,
+  "year": 2021
+ },
+ "Before the Coffee Gets Cold | Toshikazu Kawaguchi": {
+  "work": "OL20832477W",
+  "author_keys": [
+   "OL7524457A"
+  ],
+  "cover": 10138333,
+  "year": 0
+ },
+ "Funny Story | Emily Henry": {
+  "work": "OL37575890W",
+  "author_keys": [
+   "OL7410858A"
+  ],
+  "cover": 14625690,
+  "year": 2024
+ },
+ "Klara and the Sun | Kazuo Ishiguro": {
+  "work": "OL20883297W",
+  "author_keys": [
+   "OL28493A"
+  ],
+  "cover": 10648686,
+  "year": 2019
+ },
+ "Station Eleven | Emily St. John Mandel": {
+  "work": "OL17202418W",
+  "author_keys": [
+   "OL6538530A"
+  ],
+  "cover": 7369961,
+  "year": 2014
+ },
+ "A Psalm for the Wild-Built | Becky Chambers": {
+  "work": "OL22561871W",
+  "author_keys": [
+   "OL7387940A"
+  ],
+  "cover": 10476616,
+  "year": 2021
+ },
+ "The Let Them Theory | Mel Robbins": {
+  "work": "OL39181496W",
+  "author_keys": [
+   "OL6961868A"
+  ],
+  "cover": 15165806,
+  "year": 2024
+ },
+ "The Vanishing Half | Brit Bennett": {
+  "work": "OL20799434W",
+  "author_keys": [
+   "OL7487872A",
+   "OL13624874A"
+  ],
+  "cover": 10095692,
+  "year": 2020
+ },
+ "The Wedding People | Alison Espach": {
+  "work": "OL37618227W",
+  "author_keys": [
+   "OL7587305A"
+  ],
+  "cover": 15127690,
+  "year": 2024
  }
 }
