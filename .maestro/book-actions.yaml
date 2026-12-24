@@ -2,9 +2,9 @@
 # the alert, and move it to another shelf. All without opening the book's page.
 appId: com.jonahrothman.nightturn
 ---
-# Each hold starts from a fresh install, on the top row. On the emulator a later hold in the same
-# install sometimes lifts the book with no menu (the menu fades in, and its card was missing from
-# the view tree); the first hold after a fresh install has always shown it.
+# Each hold starts from a fresh install, on the top row, so the three parts do not depend on each
+# other. (A later hold used to lift the book with no menu on Android: the card's fade-in inside a
+# Modal sometimes never ran. Menu.tsx no longer fades the card on Android.)
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"

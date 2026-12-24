@@ -2,7 +2,7 @@
 // over the page with the choices, a checkmark beside the one in use, the way iOS pop-up buttons
 // work. Picking a choice or tapping outside closes it. One look for every menu in the app.
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../lib/haptics';
@@ -17,6 +17,11 @@ import { Text } from './Text';
 export type MenuGroup = { title?: string; options: [string, string][]; value: string | null; onChange: (v: string) => void };
 /** A plain command under the choices, such as "Clear filters". A danger one is drawn in red. */
 export type MenuAction = { label: string; onPress: () => void; tone?: 'danger' };
+
+// The card fades in on iOS. On Android a layout animation inside a Modal sometimes never runs and
+// leaves the card at zero opacity, out of sight and out of the accessibility tree (seen on the
+// end-to-end emulator: a hold lifted the book with no menu), so there it simply appears.
+const CARD_IN = Platform.OS === 'android' ? undefined : FadeIn.duration(140).reduceMotion(ReduceMotion.System);
 
 /** Where the menu should sit for the view in `anchor`, measured on screen. */
 function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean, from: 'auto' | 'left' = 'auto', liftY: number = MENU.lift) {
@@ -54,7 +59,7 @@ function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place:
       {place && lifted?.box ? <Lifted box={lifted.box} liftY={lifted.liftY}>{lifted.node}</Lifted> : null}
       {place ? (
         <Animated.View
-          entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
+          entering={CARD_IN}
           accessibilityViewIsModal
           style={[styles.card, { backgroundColor: c.raised, borderColor: c.line, left: place.left, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight }]}
         >
