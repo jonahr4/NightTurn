@@ -190,12 +190,18 @@ export function Habit({ today }: { today: string }) {
   );
 }
 
-/** A labelled block whose headline and note keep their height, so the page does not jump as they change. */
+/**
+ * A labelled block whose headline and note keep their height, so the page does not jump as they change.
+ * The label is the small accent kicker used over headings elsewhere (Goals, the Books view's shelf,
+ * Badges), so the headline stays the biggest line, as in every other section.
+ */
 function Block({ label, head, note, children }: { label: string; head: string; note: string; children: ReactNode }) {
   return (
     <Section>
-      <Text variant="title" color="accent" accessibilityRole="header">{label}</Text>
       <View style={{ gap: 2 }}>
+        <Text variant="label" color="accent" accessibilityRole="header">
+          {label}
+        </Text>
         <View style={{ minHeight: 24 }}>
           <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit>{head}</Text>
         </View>
