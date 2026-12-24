@@ -28,6 +28,13 @@ jobs:
     env:
       MAESTRO_VERSION: 2.13.0
     steps:
+      # The emulator needs about 7 GB free after the Android build; the runner image starts
+      # with toolchains this job never uses.
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/julia* /usr/local/share/chromium
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -50,6 +57,11 @@ jobs:
         run: |
           npx expo prebuild --platform android --no-install
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+      - name: Keep the app, drop the build leftovers
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
+          rm -rf android/app/build android/build node_modules
+          df -h /
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -60,9 +72,9 @@ jobs:
           target: google_apis
           arch: x86_64
           ram-size: 4096M
-          disk-size: 6G
+          disk-size: 4G
           disable-spellchecker: true
-          script: bash .maestro/run.sh android/app/build/outputs/apk/release/app-release.apk
+          script: bash .maestro/run.sh ${{ runner.temp }}/app.apk
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
