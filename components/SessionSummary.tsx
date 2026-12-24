@@ -107,8 +107,8 @@ export function NewBadges({ fresh, book }: { fresh: Earned[]; book: Book }) {
   if (!fresh.length) return null;
   return (
     <Section title={fresh.length === 1 ? 'A new badge' : `${fresh.length} new badges`}>
-      {/* Badges line up along their tops, with room between them; a name that wraps to two lines pushes only its own text down. */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-start', columnGap: space.xl, rowGap: space.lg }}>
+      {/* Badges line up along their tops; a name that wraps to two lines pushes only its own text down. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-start', columnGap: space.md, rowGap: space.lg }}>
         {fresh.slice(0, 3).map((b, i) => (
           <Press key={b.id} accessibilityLabel={`New badge: ${b.text}. Opens the badge`} onPress={() => router.push(`/badge/${encodeURIComponent(b.id)}`)} style={{ width: 104, alignItems: 'center', justifyContent: 'flex-start', gap: space.xs, minHeight: 0 }}>
             <BadgePage kind={b.kind} value={b.value} pct={100} earned book={b.kind === 'finished' ? book : undefined} size={80} delay={250 + i * 220} celebrate={i === 0} />
