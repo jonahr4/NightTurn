@@ -23,3 +23,5 @@ e2e-results/
 checks-report/
 typecheck.txt
 jest-results.json
+appstore/package/raw/net/
+appstore/package/raw/video/
