@@ -1,10 +1,11 @@
-# Shared by the timer flows: on the stop sheet, take the page the last lap finished on,
-# put the keyboard away (it covers the button, and a tap there types into the field),
-# then log the session.
+# Shared by the timer flows: on the stop sheet, take the page the last lap reached
+# ("p. 296, finished this lap", or "p. 10, at the last lap" when the lap ended the book),
+# put the keyboard away by tapping the sheet's title (hideKeyboard sends Back on Android,
+# which closes the sheet once the keyboard is already gone), then log the session.
 appId: com.jonahrothman.marginalia
 ---
-- tapOn: "p\\. \\d+, finished this lap"
-- hideKeyboard
+- tapOn: "p\\. \\d+, (finished this lap|at the last lap)"
+- tapOn: "Where did you stop\\?"
 - scrollUntilVisible:
     element: "Log session"
 - tapOn: "Log session"
