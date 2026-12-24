@@ -22,7 +22,9 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "15 pages a lap.*"
 - runFlow: to-tabs.yaml
 - tapOn: "Start reading"
-- assertVisible: "15 pages"
+# The lap sizes are under the fold on a small screen.
+- scrollUntilVisible:
+    element: "15 pages"
 - tapOn: "Start the clock"
 - assertVisible: "Lap 1, pages 286 to 301"
 - assertVisible: "Lap\\. Tap when you reach page 301"

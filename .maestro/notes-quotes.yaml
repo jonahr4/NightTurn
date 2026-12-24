@@ -35,7 +35,10 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Tonight"
 - scrollUntilVisible:
     element: "From your notes"
-- assertVisible: "Edit note: Maestro kept this line"
+# Centred, so the tap is not under the Start reading button pinned to the foot of Tonight.
+- scrollUntilVisible:
+    element: "Edit note: Maestro kept this line"
+    centerElement: true
 # Delete it from there. The sheet's Delete and the alert's both say Delete, so the alert's
 # button is the one under its message.
 - tapOn: "Edit note: Maestro kept this line"

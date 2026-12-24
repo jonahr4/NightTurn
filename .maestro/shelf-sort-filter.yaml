@@ -49,22 +49,48 @@ appId: com.jonahrothman.nightturn
     text: "Hawthorn Pear Tree by Sam Tull.*"
     above: "Ginkgo Year by Sam Tull.*"
 # Filters: 5 stars, then under 300 pages, then the year 2025. The panel counts what is left.
+# The panel keeps the last menu open and runs past a small screen, so the Sort by menu is folded
+# first and rows are scrolled to before each tap.
 - tapOn: "Sort and filter\\..*"
+- tapOn: "Sort by: .*"
+- scrollUntilVisible:
+    element: "My rating: Any rating"
 - tapOn: "My rating: Any rating"
+- scrollUntilVisible:
+    element: "5 stars"
 - tapOn: "5 stars"
-- assertVisible: "2 of 8 books"
+- scrollUntilVisible:
+    element: "2 of 8 books"
+- scrollUntilVisible:
+    element: "Length: Any length"
+    direction: UP
 - tapOn: "Length: Any length"
+- scrollUntilVisible:
+    element: "Under 300 pages"
 - tapOn: "Under 300 pages"
-- assertVisible: "2 of 8 books"
+- scrollUntilVisible:
+    element: "2 of 8 books"
+- scrollUntilVisible:
+    element: "Year read: All years"
+    direction: UP
 - tapOn: "Year read: All years"
+- scrollUntilVisible:
+    element: "2025"
 - tapOn: "2025"
-- assertVisible: "1 of 8 books"
+- scrollUntilVisible:
+    element: "1 of 8 books"
 - takeScreenshot: 03-filtered
+- scrollUntilVisible:
+    element: "Sort and filter\\..*3 filters on"
+    direction: UP
 - tapOn: "Sort and filter\\..*3 filters on"
 - assertVisible: "Alder Road by Ines Marlow.*"
 - assertNotVisible: "Driftwood Pear by Paul Okafor.*"
 # Reset brings the whole shelf back.
 - tapOn: "Sort and filter\\..*"
+- scrollUntilVisible:
+    element: "Reset"
 - tapOn: "Reset"
-- assertVisible: "8 books"
+- scrollUntilVisible:
+    element: "8 books"
 - takeScreenshot: 04-reset

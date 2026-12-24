@@ -36,13 +36,14 @@ appId: com.jonahrothman.nightturn
       visible: "Back to Discover"
     commands:
       - tapOn: "Back to Discover"
-- extendedWaitUntil:
-    visible: "Press and hold a book to hide it\\."
+# The hint sits at the foot of Discover, under every shelf (they load from the network first).
+- scrollUntilVisible:
+    element: "Press and hold a book to hide it\\."
     timeout: 60000
 - longPressOn: ".* by .*\\. More about this book"
-- extendedWaitUntil:
-    visible: "Bring back 1 hidden"
-    timeout: 5000
+- scrollUntilVisible:
+    element: "Bring back 1 hidden"
+    timeout: 10000
 - takeScreenshot: 04-hidden
 - tapOn: "Bring back 1 hidden"
 - assertNotVisible: "Bring back 1 hidden"

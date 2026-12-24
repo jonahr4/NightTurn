@@ -1,29 +1,23 @@
-# Hold a book on a shelf for its actions: move it to another shelf, open Edit details, and remove
-# it from the bookshelf through the alert. All without opening the book's page.
+# Hold a book on a shelf for its actions: open Edit details, remove it from the bookshelf through
+# the alert, and move another to a different shelf. All without opening the book's page.
 appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"
+# Only the top row is held: on the emulator's small screen a menu for a lower row can open off
+# the screen.
 - longPressOn: "Golden Son by Pierce Brown.*"
 - assertVisible: "Move to"
 - assertVisible: "Edit details"
 - takeScreenshot: 01-hold-menu
-# Move it to Reading: the menu closes and the counts on the shelf switcher follow.
-- tapOn: "Reading"
-- assertVisible: "Want 1"
-- tapOn: "Reading 2"
-- assertVisible: "Golden Son by Pierce Brown.*"
-# Edit details opens from the menu too.
-- longPressOn: "Golden Son by Pierce Brown.*"
 - tapOn: "Edit details"
 - assertVisible: "Edit details"
 - assertVisible: "Golden Son"
 - takeScreenshot: 02-edit-details
 - back
-# Remove from bookshelf asks first, saying what goes with it.
+# Remove from bookshelf asks first, saying what goes with it. The menu scrolls on a small screen.
 - longPressOn: "Golden Son by Pierce Brown.*"
-# On a small screen the menu runs past the bottom and scrolls.
 - swipe:
     from: "Edit details"
     direction: UP
@@ -33,4 +27,10 @@ appId: com.jonahrothman.nightturn
 - takeScreenshot: 03-remove-alert
 - tapOn: "(?i)remove book"
 - assertNotVisible: "Golden Son by Pierce Brown.*"
-- assertVisible: "Reading 1"
+- assertVisible: "Want 1"
+# Move the other one to Reading: the menu closes and the counts on the shelf switcher follow.
+- longPressOn: "Small Fry by Lisa Brennan-Jobs.*"
+- tapOn: "Reading"
+- assertVisible: "Want 0"
+- tapOn: "Reading 2"
+- assertVisible: "Small Fry by Lisa Brennan-Jobs.*"
