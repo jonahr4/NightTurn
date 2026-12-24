@@ -8,7 +8,6 @@ appId: com.jonahrothman.nightturn
 - longPressOn: "Golden Son by Pierce Brown.*"
 - assertVisible: "Move to"
 - assertVisible: "Edit details"
-- assertVisible: "Remove from bookshelf"
 - takeScreenshot: 01-hold-menu
 # Move it to Reading: the menu closes and the counts on the shelf switcher follow.
 - tapOn: "Reading"
@@ -24,6 +23,10 @@ appId: com.jonahrothman.nightturn
 - back
 # Remove from bookshelf asks first, saying what goes with it.
 - longPressOn: "Golden Son by Pierce Brown.*"
+# On a small screen the menu runs past the bottom and scrolls.
+- swipe:
+    from: "Edit details"
+    direction: UP
 - tapOn: "Remove from bookshelf"
 - assertVisible: "Remove from your bookshelf\\?"
 - assertVisible: "Golden Son leaves your library\\. This cannot be undone\\."

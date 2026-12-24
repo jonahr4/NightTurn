@@ -23,7 +23,8 @@ appId: com.jonahrothman.nightturn
 - takeScreenshot: 01-search
 # Cancel clears the search and brings the whole shelf back.
 - tapOn: "Stop searching"
-- assertVisible: "Alder Road by Ines Marlow.*"
+- assertVisible: "Ginkgo Year by Sam Tull.*"
+- assertVisible: "Hawthorn Pear Tree by Sam Tull.*"
 # Sort by title, A to Z, then pick it again for Z to A. The title option is the one in the panel
 # (below its Sort by row), not the sort button's own label. The panel is closed before each check
 # so the rows are in view.

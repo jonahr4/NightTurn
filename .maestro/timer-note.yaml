@@ -11,6 +11,8 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Text"
 - inputText: "Written with the clock held"
 - takeScreenshot: 01-note-on-timer
+# The keyboard covers Save on the emulator. Back with it up only closes the keyboard.
+- hideKeyboard
 - tapOn:
     text: "Save"
     retryTapIfNoChange: true

@@ -7,18 +7,19 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Badges, \\d+ of \\d+ earned"
 - assertVisible: "\\d+ earned, \\d+ still to find"
 - takeScreenshot: 01-badges
-# The seed's first timed session earned this one.
-- scrollUntilVisible:
-    element: "First session on the clock, earned .*"
-- tapOn: "First session on the clock, earned .*"
-- assertVisible: "First session on the clock"
-- assertVisible: "Earned on"
-- takeScreenshot: 02-earned
-- back
-# Finishing a book is still to come.
+# Finishing a book is still to come (Books finished, near the top).
 - scrollUntilVisible:
     element: "First book finished, not earned yet.*"
 - tapOn: "First book finished, not earned yet.*"
 - assertVisible: "Not earned yet"
 - assertVisible: "Finish a book\\. One imported from Goodreads counts\\."
-- takeScreenshot: 03-not-yet
+- takeScreenshot: 02-not-yet
+- back
+# The seed's first timed session earned this one (Beginnings, the last family).
+- scrollUntilVisible:
+    element: "First session on the clock, earned .*"
+    timeout: 60000
+- tapOn: "First session on the clock, earned .*"
+- assertVisible: "First session on the clock"
+- assertVisible: "Earned on"
+- takeScreenshot: 03-earned

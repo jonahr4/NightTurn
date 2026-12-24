@@ -16,8 +16,8 @@ appId: com.jonahrothman.nightturn
     timeout: 45000
 - takeScreenshot: 01-results
 - tapOn: "Dune by .*More about this book"
-- extendedWaitUntil:
-    visible: "Ratings and reviews"
+- scrollUntilVisible:
+    element: "Ratings and reviews"
     timeout: 30000
 - takeScreenshot: 02-book-details
 - tapOn: "Add Dune.* to Want to Read"

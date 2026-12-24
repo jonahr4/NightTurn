@@ -44,7 +44,7 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Page 296\\. Where your last lap ended"
 - assertVisible: "Page 306\\. The end of this lap"
 - takeScreenshot: 03-stop-sheet
-- runFlow: log-stop.yaml
+- tapOn: "Log session"
 - extendedWaitUntil:
     visible: "Logged"
     timeout: 10000

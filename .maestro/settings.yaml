@@ -12,7 +12,13 @@ appId: com.jonahrothman.nightturn
     text: "Use"
     retryTapIfNoChange: true
 - takeScreenshot: 01-lap-size
-- back
+# The first Back may only close the keyboard.
+- repeat:
+    times: 3
+    while:
+      notVisible: "15 pages a lap.*"
+    commands:
+      - back
 - assertVisible: "15 pages a lap.*"
 - runFlow: to-tabs.yaml
 - tapOn: "Start reading"

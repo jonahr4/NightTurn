@@ -13,6 +13,8 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Text"
 - inputText: "Maestro kept this line"
 - takeScreenshot: 01-quote-form
+# The keyboard covers Save on the emulator. Back with it up only closes the keyboard.
+- hideKeyboard
 - tapOn:
     text: "Save"
     retryTapIfNoChange: true

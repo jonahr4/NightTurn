@@ -5,8 +5,13 @@ appId: com.jonahrothman.nightturn
 - runFlow: fresh-start.yaml
 - tapOn: "History"
 - assertVisible: "4 sessions"
-- tapOn: "Log pages by hand"
-- assertVisible: "Log by hand"
+# One tap: a retry lands on the sheet's date row and opens the date picker.
+- tapOn:
+    text: "Log pages by hand"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Log by hand"
+    timeout: 10000
 # The book on the go is picked (the Book menu shows it), and From starts at its bookmark.
 - assertVisible: "Book: Red Rising"
 - tapOn: "To"
