@@ -7,6 +7,10 @@ Branch `overnight/icloud-setup` from `release/1.0.0` at dae4213 (after PR #42 an
 
 - 14:25 Worktree created.
 - 14:35 Diagnosis done (below).
+- 14:55 Fixes in: coded CloudKit errors, new sync states, build detection, Settings copy.
+- 15:05 `development-device` EAS profile, `MARGINALIA_ICLOUD_ENV` in the config plugin, docs.
+- 15:15 Rebased on b214d72 (Goodreads link, landed during the work). Screenshots pushed.
+- 15:25 PR opened: https://github.com/jonahr4/NightTurn/pull/44
 
 ## Diagnosis, link by link
 
@@ -36,9 +40,7 @@ Branch `overnight/icloud-setup` from `release/1.0.0` at dae4213 (after PR #42 an
 5. **EAS.** `/ios` is gitignored, so EAS runs prebuild and the plugin. `modules/` is tracked,
    so it is uploaded. Nothing skips the plugin. Internal (ad hoc) and TestFlight builds use
    CloudKit **Production**, so the schema must be deployed there or every save fails.
-- 14:55 Fixes in: coded CloudKit errors, new sync states, build detection, Settings copy.
-- 15:05 `development-device` EAS profile, `MARGINALIA_ICLOUD_ENV` in the config plugin, docs.
-- 15:15 Rebased on b214d72 (Goodreads link, landed during the work). Screenshots pushed.
+
 
 ## What changed
 
@@ -64,3 +66,5 @@ Branch `overnight/icloud-setup` from `release/1.0.0` at dae4213 (after PR #42 an
   stubbed). No Xcode on this Mac, so no iOS build.
 - Not run: any EAS build, any device. Real-device sync is Jonah's step.
 - No new conflicts with open PRs #5, #22, #24, #27 (`git merge-tree`).
+
+PR: https://github.com/jonahr4/NightTurn/pull/44 (against `release/1.0.0`, not merged).
