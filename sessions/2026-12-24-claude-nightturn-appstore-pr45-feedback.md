@@ -21,4 +21,4 @@ Brief: reading-app-attempts/NIGHTTURN-PR45-FEEDBACK-2026-12-24.md (Jonah's PR #4
 - "Out of 34 books and only Summer" read as dictation for "only some are (filled)".
 
 ## Pointers
-- PR reply: (added after posting)
+- PR reply: https://github.com/jonahr4/NightTurn/pull/45#issuecomment-8046506335
