@@ -45,10 +45,10 @@ export function useBookActions(book: Book): { groups: MenuGroup[]; actions: Menu
 }
 
 /** A book on a shelf that opens its actions when held. */
-export function BookHold({ book, children, style }: { book: Book; children: (hold: HoldProps) => ReactNode; style?: StyleProp<ViewStyle> }) {
+export function BookHold({ book, children, style, liftY }: { book: Book; children: (hold: HoldProps) => ReactNode; style?: StyleProp<ViewStyle>; liftY?: number }) {
   const { groups, actions } = useBookActions(book);
   return (
-    <HoldMenu heading={book.title} sub={book.author || undefined} groups={groups} actions={actions} style={style}>
+    <HoldMenu heading={book.title} sub={book.author || undefined} groups={groups} actions={actions} style={style} liftY={liftY}>
       {children}
     </HoldMenu>
   );

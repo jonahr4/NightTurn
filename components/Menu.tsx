@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../lib/haptics';
 import { MENU, menuHeight, placeMenu, type Box, type Placement } from '../lib/menu';
 import { CHROME_SCALE, radius, space, useColors } from '../theme';
+import { StillCovers } from './Cover';
 import { Icon } from './Icon';
 import { Press } from './Press';
 import { Text } from './Text';
@@ -18,7 +19,7 @@ export type MenuGroup = { title?: string; options: [string, string][]; value: st
 export type MenuAction = { label: string; onPress: () => void; tone?: 'danger' };
 
 /** Where the menu should sit for the view in `anchor`, measured on screen. */
-function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean, from: 'auto' | 'left' = 'auto') {
+function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean, from: 'auto' | 'left' = 'auto', liftY: number = MENU.lift) {
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -28,8 +29,9 @@ function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean,
     anchor.current?.measureInWindow((x, y, width, height) => {
       // A held item is lifted onto a card a little bigger than itself; the menu clears that card.
       const lift = head ? MENU.lift : 0;
+      const up = head ? liftY : 0;
       setBox({ x, y, width, height });
-      setPlace(placeMenu({ x: x - lift, y: y - lift, width: width + lift * 2, height: height + lift * 2 }, { width: screen.width, height: screen.height, top: insets.top, bottom: insets.bottom }, menuHeight(groups, actions.length, head), head ? MENU.holdWidth : MENU.minWidth, from));
+      setPlace(placeMenu({ x: x - lift, y: y - up, width: width + lift * 2, height: height + up * 2 }, { width: screen.width, height: screen.height, top: insets.top, bottom: insets.bottom }, menuHeight(groups, actions.length, head), head ? MENU.holdWidth : MENU.minWidth, from));
     });
   return { anchor, place, box, open, close: () => setPlace(null) };
 }
@@ -39,7 +41,7 @@ function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean,
  * with a checkmark beside the one in use, then the plain commands. Shared by the pop-up buttons and
  * by the menus a long press opens, so every menu in the app looks the same.
  */
-function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place: Placement | null; heading?: { title: string; sub?: string }; groups: MenuGroup[]; actions: MenuAction[]; onClose: () => void; lifted?: { box: Box | null; node: ReactNode } }) {
+function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place: Placement | null; heading?: { title: string; sub?: string }; groups: MenuGroup[]; actions: MenuAction[]; onClose: () => void; lifted?: { box: Box | null; node: ReactNode; liftY: number } }) {
   const c = useColors();
   const pick = (g: MenuGroup, v: string) => {
     haptic.select();
@@ -49,7 +51,7 @@ function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place:
   return (
     <Modal visible={!!place} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
       <Pressable accessibilityLabel="Close the menu" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.28)' }]} />
-      {place && lifted?.box ? <Lifted box={lifted.box}>{lifted.node}</Lifted> : null}
+      {place && lifted?.box ? <Lifted box={lifted.box} liftY={lifted.liftY}>{lifted.node}</Lifted> : null}
       {place ? (
         <Animated.View
           entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
@@ -150,45 +152,43 @@ export type HoldProps = { onLongPress: () => void; delayLongPress: number; onPre
 
 /**
  * The held item, lifted out of the dimmed page onto a card while its menu is open, the way iOS
- * lifts something you press and hold: it springs up from the pressed-in size to a touch larger
- * than itself, with a soft shadow under it. Not touchable; tapping it closes the menu like the rest.
+ * lifts something you press and hold: its card and a soft shadow fade in under it. It is never
+ * scaled, since iOS scales a snapshot and the cover and text go soft. The card reaches `liftY`
+ * past it above and below; less than 0 trims an item's own padding. Not touchable; tapping it
+ * closes the menu.
  */
-function Lifted({ box, children }: { box: Box; children: ReactNode }) {
+function Lifted({ box, liftY, children }: { box: Box; liftY: number; children: ReactNode }) {
   const c = useColors();
   const up = useSharedValue(0);
   useEffect(() => {
-    up.value = withSpring(1, LIFT_SPRING);
+    up.value = withTiming(1, { duration: 180, reduceMotion: ReduceMotion.System });
   }, [up]);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: HELD_SCALE + up.value * (LIFTED_SCALE - HELD_SCALE) }], shadowOpacity: up.value * 0.45 }));
+  const card = useAnimatedStyle(() => ({ shadowOpacity: up.value * 0.45, backgroundColor: c.surface, opacity: 0.4 + up.value * 0.6 }));
   return (
-    <Animated.View
-      pointerEvents="none"
-      aria-hidden
-      importantForAccessibility="no-hide-descendants"
-      style={[styles.lifted, { backgroundColor: c.surface, left: box.x - MENU.lift, top: box.y - MENU.lift, width: box.width + MENU.lift * 2, height: box.height + MENU.lift * 2 }, style]}
-    >
-      {children}
-    </Animated.View>
+    <View pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: box.x - MENU.lift, top: box.y - liftY, width: box.width + MENU.lift * 2, height: box.height + liftY * 2 }}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.lifted, card]} />
+      <View style={{ position: 'absolute', left: MENU.lift, top: liftY, width: box.width, height: box.height }}>
+        <StillCovers.Provider value>{children}</StillCovers.Provider>
+      </View>
+    </View>
   );
 }
 
-/** How far a held item sinks while the finger is down, and how far it rises once its menu opens. */
-export const HELD_SCALE = 0.96;
-export const LIFTED_SCALE = 1.03;
-// A light spring with a little overshoot, so the lift lands with a small bounce. Off with Reduce Motion.
-const LIFT_SPRING = { mass: 0.5, stiffness: 320, damping: 15, reduceMotion: ReduceMotion.System };
+/** How far a held item dims while the finger is down, over exactly the hold time. */
+export const HELD_DIM = 0.8;
 const noHold: HoldProps = { onLongPress: () => {}, delayLongPress: 0, accessibilityActions: [], onAccessibilityAction: () => {} };
 
 /**
  * A menu that opens when you press and hold something (a book on a shelf), the way iOS context
- * menus do. While the finger is down the item sinks a little, over exactly the hold time; when the
+ * menus do. While the finger is down the item dims, over exactly the hold time; when the
  * menu opens, the item lifts out of the dimmed page onto its own card above it, and the menu has
  * the item's title at the top. `children` gets the props to spread onto the thing being held;
  * VoiceOver users get the same menu as a "Show actions" action. The menu card is the same one the
- * pop-up buttons open.
+ * pop-up buttons open. `liftY` is how far the lifted card reaches above and below the item; an
+ * item with room of its own (a list row) needs none.
  */
-export function HoldMenu({ heading, sub, groups, actions, children, style }: { heading: string; sub?: string; groups: MenuGroup[]; actions: MenuAction[]; children: (hold: HoldProps) => ReactNode; style?: StyleProp<ViewStyle> }) {
-  const menu = useMenuPlace(groups, actions, true);
+export function HoldMenu({ heading, sub, groups, actions, children, style, liftY = MENU.lift }: { heading: string; sub?: string; groups: MenuGroup[]; actions: MenuAction[]; children: (hold: HoldProps) => ReactNode; style?: StyleProp<ViewStyle>; liftY?: number }) {
+  const menu = useMenuPlace(groups, actions, true, 'auto', liftY);
   const sink = useSharedValue(0);
   const open = () => {
     haptic.tap();
@@ -197,7 +197,7 @@ export function HoldMenu({ heading, sub, groups, actions, children, style }: { h
   const hold: HoldProps = {
     onLongPress: open,
     delayLongPress: HOLD_MS,
-    // Sinks over the hold, so it bottoms out just as the menu opens; a short tap barely moves it.
+    // Dims over the hold, so it is darkest just as the menu opens; a short tap barely changes it.
     onPressIn: () => {
       sink.value = withTiming(1, { duration: HOLD_MS, reduceMotion: ReduceMotion.System });
     },
@@ -210,12 +210,15 @@ export function HoldMenu({ heading, sub, groups, actions, children, style }: { h
     },
   };
   const lifted = !!menu.place;
-  const sinking = useAnimatedStyle(() => ({ transform: [{ scale: 1 - sink.value * (1 - HELD_SCALE) }] }));
+  const sinking = useAnimatedStyle(() => ({ opacity: 1 - sink.value * (1 - HELD_DIM) }));
   return (
     <View ref={menu.anchor} collapsable={false} style={style}>
-      {/* While its menu is open the item is shown lifted above the page, so the one in the page steps aside. */}
-      <Animated.View style={[sinking, { opacity: lifted ? 0 : 1 }]}>{children(hold)}</Animated.View>
-      <MenuCard place={menu.place} heading={{ title: heading, sub }} groups={groups} actions={actions} onClose={menu.close} lifted={{ box: menu.box, node: children(noHold) }} />
+      {/* While its menu is open the item is shown lifted above the page, so the one in the page steps
+          aside, in the same render that shows the lifted one so neither flickers. */}
+      <View style={{ opacity: lifted ? 0 : 1 }}>
+        <Animated.View style={sinking}>{children(hold)}</Animated.View>
+      </View>
+      <MenuCard place={menu.place} heading={{ title: heading, sub }} groups={groups} actions={actions} onClose={menu.close} lifted={{ box: menu.box, node: children(noHold), liftY }} />
     </View>
   );
 }
@@ -252,7 +255,7 @@ const styles = StyleSheet.create({
   card: { position: 'absolute', borderRadius: radius.menu, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 12 },
   title: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xs, height: MENU.title },
   heading: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, height: MENU.heading, justifyContent: 'center' },
-  lifted: { position: 'absolute', padding: MENU.lift, borderRadius: radius.panel, overflow: 'visible', shadowColor: '#000', shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 14 },
+  lifted: { borderRadius: radius.panel, shadowColor: '#000', shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 14 },
   option: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: MENU.row, paddingHorizontal: space.md, borderRadius: 0 },
   check: { width: 20, alignItems: 'center' },
 });

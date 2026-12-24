@@ -134,7 +134,7 @@ export function Row({ children, onPress, label, leading, trailing, chevron, styl
   );
   const base = [styles.row, style];
   return onPress ? (
-    <Press onPress={onPress} accessibilityLabel={label} accessibilityHint={hold ? 'Hold for more actions' : undefined} {...hold} scale={0.985} style={[styles.row, style as object]}>
+    <Press onPress={onPress} accessibilityLabel={label} accessibilityHint={hold ? 'Hold for more actions' : undefined} {...hold} scale={hold ? 1 : 0.985} style={[styles.row, style as object]}>
       {body}
     </Press>
   ) : (

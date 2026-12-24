@@ -202,7 +202,7 @@ export default function Books() {
               {item.members.map(({ book: b }) => (
                 <BookHold key={b.id} book={b} style={{ width: coverWidth }}>
                   {(hold) => (
-                    <Press onPress={() => open(b.id)} {...hold} accessibilityHint="Hold for more actions" accessibilityLabel={`${b.title}${b.author ? `, ${b.author}` : ''}${b.shelf === 'current' && b.total_pages ? `, ${percentOf(b.current_page, b.total_pages)}% read` : ''}${b.rating ? `, rated ${b.rating} stars` : ''}`} style={{ width: coverWidth, gap: 6, justifyContent: 'flex-start' }}>
+                    <Press onPress={() => open(b.id)} {...hold} scale={1} accessibilityHint="Hold for more actions" accessibilityLabel={`${b.title}${b.author ? `, ${b.author}` : ''}${b.shelf === 'current' && b.total_pages ? `, ${percentOf(b.current_page, b.total_pages)}% read` : ''}${b.rating ? `, rated ${b.rating} stars` : ''}`} style={{ width: coverWidth, gap: 6, justifyContent: 'flex-start' }}>
                       <Cover book={b} width={coverWidth} />
                       {b.shelf === 'current' && b.total_pages ? <Meter value={b.current_page} max={b.total_pages} label={`${b.title} progress`} /> : null}
                     </Press>
@@ -211,7 +211,7 @@ export default function Books() {
               ))}
             </View>
           ) : (
-            <BookHold book={item.book}>{(hold) => <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={open} hold={hold} />}</BookHold>
+            <BookHold book={item.book} liftY={-space.xs}>{(hold) => <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={open} hold={hold} />}</BookHold>
           )
         }
       />
