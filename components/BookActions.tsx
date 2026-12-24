@@ -48,7 +48,7 @@ export function useBookActions(book: Book): { groups: MenuGroup[]; actions: Menu
 export function BookHold({ book, children, style }: { book: Book; children: (hold: HoldProps) => ReactNode; style?: StyleProp<ViewStyle> }) {
   const { groups, actions } = useBookActions(book);
   return (
-    <HoldMenu heading={book.title} groups={groups} actions={actions} style={style}>
+    <HoldMenu heading={book.title} sub={book.author || undefined} groups={groups} actions={actions} style={style}>
       {children}
     </HoldMenu>
   );

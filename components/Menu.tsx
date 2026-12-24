@@ -1,12 +1,12 @@
 // Pop-up menus. A button says what it sets and what it is set to; tapping it opens a small card
 // over the page with the choices, a checkmark beside the one in use, the way iOS pop-up buttons
 // work. Picking a choice or tapping outside closes it. One look for every menu in the app.
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../lib/haptics';
-import { MENU, menuHeight, placeMenu, type Placement } from '../lib/menu';
+import { MENU, menuHeight, placeMenu, type Box, type Placement } from '../lib/menu';
 import { CHROME_SCALE, radius, space, useColors } from '../theme';
 import { Icon } from './Icon';
 import { Press } from './Press';
@@ -18,16 +18,20 @@ export type MenuGroup = { title?: string; options: [string, string][]; value: st
 export type MenuAction = { label: string; onPress: () => void; tone?: 'danger' };
 
 /** Where the menu should sit for the view in `anchor`, measured on screen. */
-function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean) {
+function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean, from: 'auto' | 'left' = 'auto') {
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [place, setPlace] = useState<Placement | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
   const open = () =>
     anchor.current?.measureInWindow((x, y, width, height) => {
-      setPlace(placeMenu({ x, y, width, height }, { width: screen.width, height: screen.height, top: insets.top, bottom: insets.bottom }, menuHeight(groups, actions.length, head), head ? MENU.holdWidth : MENU.minWidth));
+      // A held item is lifted onto a card a little bigger than itself; the menu clears that card.
+      const lift = head ? MENU.lift : 0;
+      setBox({ x, y, width, height });
+      setPlace(placeMenu({ x: x - lift, y: y - lift, width: width + lift * 2, height: height + lift * 2 }, { width: screen.width, height: screen.height, top: insets.top, bottom: insets.bottom }, menuHeight(groups, actions.length, head), head ? MENU.holdWidth : MENU.minWidth, from));
     });
-  return { anchor, place, open, close: () => setPlace(null) };
+  return { anchor, place, box, open, close: () => setPlace(null) };
 }
 
 /**
@@ -35,7 +39,7 @@ function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean)
  * with a checkmark beside the one in use, then the plain commands. Shared by the pop-up buttons and
  * by the menus a long press opens, so every menu in the app looks the same.
  */
-function MenuCard({ place, heading, groups, actions, onClose }: { place: Placement | null; heading?: string; groups: MenuGroup[]; actions: MenuAction[]; onClose: () => void }) {
+function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place: Placement | null; heading?: { title: string; sub?: string }; groups: MenuGroup[]; actions: MenuAction[]; onClose: () => void; lifted?: { box: Box | null; node: ReactNode } }) {
   const c = useColors();
   const pick = (g: MenuGroup, v: string) => {
     haptic.select();
@@ -45,6 +49,7 @@ function MenuCard({ place, heading, groups, actions, onClose }: { place: Placeme
   return (
     <Modal visible={!!place} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
       <Pressable accessibilityLabel="Close the menu" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.28)' }]} />
+      {place && lifted?.box ? <Lifted box={lifted.box}>{lifted.node}</Lifted> : null}
       {place ? (
         <Animated.View
           entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
@@ -54,9 +59,17 @@ function MenuCard({ place, heading, groups, actions, onClose }: { place: Placeme
           <ScrollView bounces={false} contentContainerStyle={{ paddingVertical: MENU.pad }}>
             {heading ? (
               <>
-                <Text variant="label" color="ink" weight="600" maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1} accessibilityRole="header" style={styles.heading}>
-                  {heading}
-                </Text>
+                {/* The book's title, set like a title, so it is clear which book these are for. */}
+                <View accessible accessibilityRole="header" accessibilityLabel={heading.sub ? `${heading.title}, ${heading.sub}` : heading.title} style={styles.heading}>
+                  <Text variant="heading" maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1}>
+                    {heading.title}
+                  </Text>
+                  {heading.sub ? (
+                    <Text variant="caption" maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1}>
+                      {heading.sub}
+                    </Text>
+                  ) : null}
+                </View>
                 <View style={{ height: MENU.divider, backgroundColor: c.surface }} />
               </>
             ) : null}
@@ -107,22 +120,25 @@ function MenuCard({ place, heading, groups, actions, onClose }: { place: Placeme
 }
 
 /**
- * A pop-up button: `children` is what the button shows. The menu opens anchored to it.
+ * A pop-up button, drawn like the round 1 Books sort button: a quiet panel with a hairline edge,
+ * what it shows on the left, and a chevron that turns while the menu is open. `children` is what
+ * the button shows. The menu hangs from the button's left edge.
  */
 export function Dropdown({ groups, action, children, label, style, active }: { groups: MenuGroup[]; action?: MenuAction | null; children: ReactNode; label: string; style?: StyleProp<ViewStyle>; active?: boolean }) {
   const c = useColors();
   const actions = action ? [action] : [];
-  const menu = useMenuPlace(groups, actions, false);
+  const menu = useMenuPlace(groups, actions, false, 'left');
   const open = () => {
     haptic.select();
     menu.open();
   };
+  const shown = !!menu.place;
 
   return (
     <View ref={menu.anchor} collapsable={false} style={style}>
-      <Press accessibilityLabel={label} accessibilityHint="Opens a menu" accessibilityState={{ expanded: !!menu.place }} onPress={open} scale={0.98} style={[styles.button, { backgroundColor: c.surface, borderColor: active ? c.accent : c.line }]}>
+      <Press accessibilityLabel={label} accessibilityHint="Opens a menu" accessibilityState={{ expanded: shown }} onPress={open} scale={0.98} style={[styles.button, { backgroundColor: c.surface, borderColor: active || shown ? c.accent : c.line }]}>
         {children}
-        <Icon name="updown" size={13} color={c.dim} weight="semibold" />
+        <Icon name={shown ? 'up' : 'down'} size={12} color={c.dim} />
       </Press>
       <MenuCard place={menu.place} groups={groups} actions={actions} onClose={menu.close} />
     </View>
@@ -130,15 +146,50 @@ export function Dropdown({ groups, action, children, label, style, active }: { g
 }
 
 /** What the thing a long press opens a menu on needs: spread it onto its Press. */
-export type HoldProps = { onLongPress: () => void; delayLongPress: number; accessibilityActions: { name: string; label: string }[]; onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => void };
+export type HoldProps = { onLongPress: () => void; delayLongPress: number; onPressIn?: () => void; onPressOut?: () => void; accessibilityActions: { name: string; label: string }[]; onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => void };
+
+/**
+ * The held item, lifted out of the dimmed page onto a card while its menu is open, the way iOS
+ * lifts something you press and hold: it springs up from the pressed-in size to a touch larger
+ * than itself, with a soft shadow under it. Not touchable; tapping it closes the menu like the rest.
+ */
+function Lifted({ box, children }: { box: Box; children: ReactNode }) {
+  const c = useColors();
+  const up = useSharedValue(0);
+  useEffect(() => {
+    up.value = withSpring(1, LIFT_SPRING);
+  }, [up]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: HELD_SCALE + up.value * (LIFTED_SCALE - HELD_SCALE) }], shadowOpacity: up.value * 0.45 }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.lifted, { backgroundColor: c.surface, left: box.x - MENU.lift, top: box.y - MENU.lift, width: box.width + MENU.lift * 2, height: box.height + MENU.lift * 2 }, style]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/** How far a held item sinks while the finger is down, and how far it rises once its menu opens. */
+export const HELD_SCALE = 0.96;
+export const LIFTED_SCALE = 1.03;
+// A light spring with a little overshoot, so the lift lands with a small bounce. Off with Reduce Motion.
+const LIFT_SPRING = { mass: 0.5, stiffness: 320, damping: 15, reduceMotion: ReduceMotion.System };
+const noHold: HoldProps = { onLongPress: () => {}, delayLongPress: 0, accessibilityActions: [], onAccessibilityAction: () => {} };
 
 /**
  * A menu that opens when you press and hold something (a book on a shelf), the way iOS context
- * menus do. `children` gets the props to spread onto the thing being held; VoiceOver users get the
- * same menu as a "Show actions" action. The menu card is the same one the pop-up buttons open.
+ * menus do. While the finger is down the item sinks a little, over exactly the hold time; when the
+ * menu opens, the item lifts out of the dimmed page onto its own card above it, and the menu has
+ * the item's title at the top. `children` gets the props to spread onto the thing being held;
+ * VoiceOver users get the same menu as a "Show actions" action. The menu card is the same one the
+ * pop-up buttons open.
  */
-export function HoldMenu({ heading, groups, actions, children, style }: { heading: string; groups: MenuGroup[]; actions: MenuAction[]; children: (hold: HoldProps) => ReactNode; style?: StyleProp<ViewStyle> }) {
+export function HoldMenu({ heading, sub, groups, actions, children, style }: { heading: string; sub?: string; groups: MenuGroup[]; actions: MenuAction[]; children: (hold: HoldProps) => ReactNode; style?: StyleProp<ViewStyle> }) {
   const menu = useMenuPlace(groups, actions, true);
+  const sink = useSharedValue(0);
   const open = () => {
     haptic.tap();
     menu.open();
@@ -146,15 +197,25 @@ export function HoldMenu({ heading, groups, actions, children, style }: { headin
   const hold: HoldProps = {
     onLongPress: open,
     delayLongPress: HOLD_MS,
+    // Sinks over the hold, so it bottoms out just as the menu opens; a short tap barely moves it.
+    onPressIn: () => {
+      sink.value = withTiming(1, { duration: HOLD_MS, reduceMotion: ReduceMotion.System });
+    },
+    onPressOut: () => {
+      sink.value = withSpring(0, { mass: 0.4, stiffness: 420, damping: 24, reduceMotion: ReduceMotion.System });
+    },
     accessibilityActions: [{ name: 'actions', label: 'Show actions' }],
     onAccessibilityAction: (e) => {
       if (e.nativeEvent.actionName === 'actions') open();
     },
   };
+  const lifted = !!menu.place;
+  const sinking = useAnimatedStyle(() => ({ transform: [{ scale: 1 - sink.value * (1 - HELD_SCALE) }] }));
   return (
     <View ref={menu.anchor} collapsable={false} style={style}>
-      {children(hold)}
-      <MenuCard place={menu.place} heading={heading} groups={groups} actions={actions} onClose={menu.close} />
+      {/* While its menu is open the item is shown lifted above the page, so the one in the page steps aside. */}
+      <Animated.View style={[sinking, { opacity: lifted ? 0 : 1 }]}>{children(hold)}</Animated.View>
+      <MenuCard place={menu.place} heading={{ title: heading, sub }} groups={groups} actions={actions} onClose={menu.close} lifted={{ box: menu.box, node: children(noHold) }} />
     </View>
   );
 }
@@ -162,17 +223,17 @@ export function HoldMenu({ heading, groups, actions, children, style }: { headin
 /** How long a press has to be held before its menu opens (iOS context menus open at about this). */
 export const HOLD_MS = 400;
 
-/** What a pop-up button shows: its name, quiet, then the value in use. */
+/** What a pop-up button shows, left-aligned: its name, quiet, over the value in use. */
 export function MenuFace({ label, value }: { label: string; value: string }) {
   return (
-    <>
-      <Text variant="label" maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1}>
+    <View style={{ flex: 1 }}>
+      <Text variant="caption" maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1}>
         {label}
       </Text>
-      <Text maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1} weight="600" style={{ flex: 1, textAlign: 'right' }}>
+      <Text variant="label" color="ink" maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1}>
         {value}
       </Text>
-    </>
+    </View>
   );
 }
 
@@ -187,10 +248,11 @@ export function MenuPicker<T extends string>({ label, options, value, onChange }
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg, borderRadius: radius.control, borderWidth: 1 },
+  button: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.control, borderWidth: StyleSheet.hairlineWidth },
   card: { position: 'absolute', borderRadius: radius.menu, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 12 },
   title: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xs, height: MENU.title },
-  heading: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xs, height: MENU.title },
+  heading: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, height: MENU.heading, justifyContent: 'center' },
+  lifted: { position: 'absolute', padding: MENU.lift, borderRadius: radius.panel, overflow: 'visible', shadowColor: '#000', shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 14 },
   option: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: MENU.row, paddingHorizontal: space.md, borderRadius: 0 },
   check: { width: 20, alignItems: 'center' },
 });
