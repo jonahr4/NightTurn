@@ -28,7 +28,7 @@
       }
     },
     "android": {
-      "package": "com.jonahrothman.marginalia",
+      "package": "com.jonahrothman.nightturn",
       "adaptiveIcon": { "foregroundImage": "./assets/icon.png", "backgroundColor": "#151310" }
     },
     "web": { "output": "static", "bundler": "metro", "favicon": "./assets/favicon.png" },

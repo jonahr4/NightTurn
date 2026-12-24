@@ -1,28 +1,41 @@
-# Start the timer on the current book, record a lap, stop and log it.
-appId: com.jonahrothman.marginalia
+# The nightly loop on the seed's current book: start the clock, pause and resume, record a lap,
+# undo it and record it again, stop and log. Tonight and History then show the new session.
+appId: com.jonahrothman.nightturn
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Start reading"
-    timeout: 30000
+- runFlow: fresh-start.yaml
 - tapOn: "Start reading"
+- assertVisible: "Bookmark at page 286 of 380"
 - tapOn: "Start the clock"
 - assertVisible: "Stop and log"
+- assertVisible: "Lap 1, pages 286 to 296"
 - takeScreenshot: 01-clock-running
+# Pause: the big button turns into Resume.
+- tapOn: "Pause"
+- assertVisible: "Resume the timer"
+- tapOn: "Resume"
+- assertVisible: "Lap\\. Tap when you reach page 296"
 # A lap shorter than 3 seconds is treated as a fumble, so wait a little.
-- waitForAnimationToEnd
 - swipe:
     direction: DOWN
     duration: 4000
 # The Lap button by its accessibility label. A bare "Lap.*" also matches the
 # "Lap 1, pages 286 to 296" heading above the clock, which is the first match.
-- tapOn: "Lap\\. Tap when you reach page.*|Finish the book"
+- tapOn: "Lap\\. Tap when you reach page 296"
 # The split row for the lap just recorded.
 - assertVisible: "Lap 1, 10 pages.*"
 - takeScreenshot: 02-lap-recorded
+# Undo takes the lap back: the next one is to page 296 again.
+- tapOn: "Undo lap"
+- assertNotVisible: "Lap 1, 10 pages.*"
+- assertVisible: "Lap\\. Tap when you reach page 296"
+- swipe:
+    direction: DOWN
+    duration: 4000
+- tapOn: "Lap\\. Tap when you reach page 296"
+- assertVisible: "Lap 1, 10 pages.*"
 - tapOn: "Stop and log"
 - assertVisible: "Where did you stop?"
+- assertVisible: "Started on page 286\\. 1 lap recorded\\."
 # The stopping page field has focus when the sheet opens.
 - inputText: "296"
 - takeScreenshot: 03-stop-sheet
@@ -30,5 +43,13 @@ appId: com.jonahrothman.marginalia
 - extendedWaitUntil:
     visible: "Logged"
     timeout: 10000
+- assertVisible: "Red Rising, pages 286 to 296"
 - takeScreenshot: 04-logged
 - tapOn: "Done"
+# The bookmark moved, and the session is in History (the seed has four).
+- extendedWaitUntil:
+    visible: ".*Page 296 of 380.*"
+    timeout: 10000
+- tapOn: "History"
+- assertVisible: "5 sessions"
+- takeScreenshot: 05-history

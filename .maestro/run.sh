@@ -18,8 +18,10 @@ out="$root/e2e-results"
 rm -rf "$out" && mkdir -p "$out"
 
 adb install -r "$apk"
-# The backup the import flow picks from the system file picker.
-adb push "$root/.maestro/fixtures/maestro-backup.json" /sdcard/Download/maestro-backup.json
+# The backups the import flows pick from the system file picker (shared step import-file.yaml).
+for fixture in "$root"/.maestro/fixtures/*.json; do
+  adb push "$fixture" "/sdcard/Download/$(basename "$fixture")"
+done
 
 flows=$(sed -n 's/^  - \(.*\.yaml\)$/\1/p' "$root/.maestro/config.yaml")
 failed=0

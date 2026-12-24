@@ -1,0 +1,9 @@
+# Shared: a fresh install with the bundled seed library (Red Rising on the go at page 286 of
+# 380, two books on Want to Read, four sessions), landing on Tonight.
+appId: com.jonahrothman.nightturn
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000

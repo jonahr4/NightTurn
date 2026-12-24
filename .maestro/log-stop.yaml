@@ -2,7 +2,7 @@
 # Enter puts the number pad away (hideKeyboard sends Back on Android, which can close the
 # sheet; tapping the title leaves the keyboard up). If Enter already logged it, done.
 # The page chips are not used: with the keyboard up, the first tap only dismisses it.
-appId: com.jonahrothman.marginalia
+appId: com.jonahrothman.nightturn
 ---
 - pressKey: Enter
 - runFlow:

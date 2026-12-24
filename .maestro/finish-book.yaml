@@ -1,11 +1,8 @@
-# A 10-page book read in one lap: the lap finishes it and the finished sheet appears.
-appId: com.jonahrothman.marginalia
+# A 10-page book read in one lap: the lap finishes it, the finished sheet takes a rating, the
+# book moves to Read, and its badges are earned (First book finished, and its own page).
+appId: com.jonahrothman.nightturn
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Start reading"
-    timeout: 30000
+- runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Add a book"
 - tapOn: "By hand"
@@ -21,20 +18,20 @@ appId: com.jonahrothman.marginalia
 - extendedWaitUntil:
     visible: "Short Maestro Book"
     timeout: 10000
+- assertVisible: "Page 0 of 10"
 - takeScreenshot: 01-book-added
-- tapOn: "Short Maestro Book.*"
 - tapOn: "Start reading"
-- tapOn: "Short Maestro Book.*"
+- assertVisible: "10 pages, not started"
 - tapOn: "Start the clock"
 - assertVisible: "Stop and log"
 - takeScreenshot: 02-clock-running
 - swipe:
     direction: DOWN
     duration: 4000
-# The Lap button by its accessibility label. A bare "Lap.*" also matches the
-# "Lap 1, pages 286 to 296" heading above the clock, which is the first match.
-- tapOn: "Lap\\. Tap when you reach page.*|Finish the book"
-- tapOn: "Stop and log"
+- tapOn: "Lap\\. Tap when you reach page 10"
+# At the last page the big button finishes the book.
+- assertVisible: "Finish the book"
+- tapOn: "Finish the book"
 - assertVisible: "Where did you stop?"
 # The stopping page field has focus when the sheet opens.
 - inputText: "10"
@@ -43,5 +40,24 @@ appId: com.jonahrothman.marginalia
 - extendedWaitUntil:
     visible: "You finished it"
     timeout: 10000
+- tapOn: "Rate 4 stars"
+- assertVisible: "Clear rating of 4 stars"
 - takeScreenshot: 04-finished-sheet
 - tapOn: "Done"
+- runFlow: to-tabs.yaml
+# On Read, with the rating given on the finished sheet.
+- tapOn: "Books"
+- tapOn: "Read 1"
+- assertVisible: "Short Maestro Book by Test Author.*you rated it 4 stars"
+# The badge for a first finished book, and the way from it back to the book.
+- tapOn: "Settings"
+- tapOn: "Badges, .*"
+- scrollUntilVisible:
+    element: "First book finished, earned .*"
+- takeScreenshot: 05-badges
+- tapOn: "First book finished, earned .*"
+- assertVisible: "Earned on"
+- tapOn: "Open Short Maestro Book"
+- scrollUntilVisible:
+    element: ".*earned on this book"
+- takeScreenshot: 06-book-badges

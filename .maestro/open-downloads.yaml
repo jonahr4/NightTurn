@@ -1,9 +1,9 @@
-# The Android picker sometimes opens on an empty Recent list. Go to Downloads, where
-# run.sh put the file.
-appId: com.jonahrothman.marginalia
+# Shared: the Android picker sometimes opens on an empty Recent list. Go to Downloads, where
+# run.sh put the fixtures.
+appId: com.jonahrothman.nightturn
 ---
 - extendedWaitUntil:
-    visible: "Recent|Downloads|maestro-backup.json"
+    visible: "Recent|Downloads|maestro-.*\\.json"
     timeout: 15000
 - runFlow:
     when:
