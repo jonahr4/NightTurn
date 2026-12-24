@@ -31,6 +31,7 @@ appId: com.jonahrothman.nightturn
     timeout: 10000
 - tapOn: "Done"
 - scrollUntilVisible:
-    element: "From your notes"
-- assertVisible: "Edit note: Written with the clock held"
+    element: "Edit note: Written with the clock held"
+    centerElement: true
+- assertVisible: "From your notes"
 - takeScreenshot: 03-on-tonight

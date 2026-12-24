@@ -5,8 +5,8 @@ appId: com.jonahrothman.nightturn
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"
-# Only the top row is held, and the app is relaunched between holds: on the emulator a second
-# hold in one run lifts the book but the menu does not show (seen in CI, not yet explained).
+# Only the top row is held: on the emulator's small screen a menu for a lower row can open off
+# the screen.
 - longPressOn: "Golden Son by Pierce Brown.*"
 - assertVisible: "Move to"
 - assertVisible: "Edit details"
@@ -16,9 +16,6 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Golden Son"
 - takeScreenshot: 02-edit-details
 - back
-- launchApp
-- tapOn: "Books"
-- tapOn: "Want 2"
 # Remove from bookshelf asks first, saying what goes with it. The menu scrolls on a small screen.
 - longPressOn: "Golden Son by Pierce Brown.*"
 # Swiped from the menu's top: from the foot of the screen, Android takes it as going home.
@@ -32,9 +29,6 @@ appId: com.jonahrothman.nightturn
 - tapOn: "(?i)remove book"
 - assertNotVisible: "Golden Son by Pierce Brown.*"
 - assertVisible: "Want 1"
-- launchApp
-- tapOn: "Books"
-- tapOn: "Want 1"
 # Move the other one to Reading: the menu closes and the counts on the shelf switcher follow.
 - longPressOn: "Small Fry by Lisa Brennan-Jobs.*"
 - tapOn: "Reading"
