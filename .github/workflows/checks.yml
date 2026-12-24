@@ -1,5 +1,5 @@
 # Typecheck and the Jest suite on every push and pull request, with a results report.
-# Linux only: free on this private repo inside GitHub's included minutes (about 2 minutes a run).
+# Linux only, about 2 minutes a run (the repo is public, so standard runners cost no minutes).
 #
 # The report: the run's Summary page shows each check, the test count, every failure with its
 # message, and a table of all test files. The same as a page (index.html) is in the

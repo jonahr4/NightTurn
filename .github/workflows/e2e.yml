@@ -1,10 +1,21 @@
-# Maestro flows on an Android emulator: the core journeys driven through the real UI.
-# Nightly and on demand (Actions tab, End to end, Run workflow). Per-PR runs are OFF for now
-# to save minutes: see the `if:` line on the job below. Linux with KVM, about 29 billed
-# minutes a run against the 2,000 included minutes a month.
-# Android is only the test harness here (the app is iOS only): the APK is built for the
-# emulator and thrown away, not kept as an artifact. The iCloud module is Apple-only, so
-# sync is off on Android.
+# Maestro flows on an Android emulator: the main journeys driven through the real UI (.maestro/).
+# Android is only the test harness here (the app is iOS only): the APK is built for the emulator
+# and thrown away, not kept. The iCloud module is Apple-only, so sync is off on Android.
+#
+# When the whole suite runs:
+#   Merge into main   Every push to main, so every merge of a release branch (release/1.0.0 or any
+#                     release/*) runs all the flows on the merged code. The run's Summary page says
+#                     which merge it was.
+#   Pull requests     PRs into main (a release about to merge) always. Other PRs only when they
+#                     change the flows or this workflow, or carry the `e2e` label (add the label to
+#                     run it on any PR).
+#   Nightly           3:17 AM Eastern, on main.
+#   On demand         Actions, End to end, Run workflow (any branch).
+# Pushes and PRs that only change docs (.md files, docs/, appstore/) skip it: nothing the app runs
+# changed. Scheduled and push-to-main runs only start once this file is on main, because GitHub
+# reads those triggers from the default branch.
+# Cost: the repo is public, so standard Linux runners cost no Actions minutes. A run takes about
+# 30 to 40 minutes, most of it the Android build.
 #
 # What each run leaves behind:
 #   Summary page   every flow with pass/fail, time, and each step (failed step and message
@@ -14,27 +25,66 @@
 name: End to end
 
 on:
-  schedule:
-    - cron: '17 8 * * *' # 3:17 AM Eastern
-  workflow_dispatch:
-  pull_request:
+  push:
+    branches: [main]
     paths-ignore:
       - '**.md'
       - 'appstore/**'
       - 'docs/**'
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths-ignore:
+      - '**.md'
+      - 'appstore/**'
+      - 'docs/**'
+  schedule:
+    - cron: '17 8 * * *' # 3:17 AM Eastern
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push to a PR replaces the run on the older one. Runs on main are never cancelled, so
+  # each merge into main gets its own full run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Which PRs run the emulator (see the top of this file). Other events always do.
+  decide:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.pick.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
+          ACTION: ${{ github.event.action }}
+          NEW_LABEL: ${{ github.event.label.name }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -E '^(\.maestro/|\.github/workflows/e2e\.yml$|\.github/scripts/e2e-report\.mjs$)' || true)
+          run=false
+          if [ "$ACTION" = labeled ] && [ "$NEW_LABEL" != e2e ]; then
+            echo "A label other than e2e was added: no new run."
+          elif [ "$BASE_REF" = main ]; then run=true; echo "Into main: a release about to merge."
+          elif [ "$LABELLED" = true ]; then run=true; echo "Has the e2e label."
+          elif [ -n "$changed" ]; then run=true; echo "Changes the flows or the workflow:"; echo "$changed"
+          else echo "Into $BASE_REF without flow changes or the e2e label: Checks only."
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   maestro:
-    # Per-PR E2E is off for now (about 29 minutes per push). To turn it back on, delete this line.
-    # PRs that only touch .md files, appstore/ or docs/ skip E2E either way (paths-ignore above).
-    if: github.event_name != 'pull_request'
+    needs: decide
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.decide.outputs.run == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -91,7 +141,23 @@ jobs:
           script: bash .maestro/run.sh ${{ runner.temp }}/app.apk
       - name: Write the report
         if: ${{ !cancelled() }}
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.head_ref }}
+          PR_BASE: ${{ github.base_ref }}
+          REF: ${{ github.ref_name }}
         run: |
+          case "$EVENT" in
+            push)
+              # "Merge pull request #12 from owner/release/1.0.0" on a GitHub merge.
+              from=$(printf '%s' "$HEAD_MESSAGE" | head -1 | sed -n 's/^Merge pull request \(#[0-9]*\) from [^/]*\/\(.*\)$/\2 (PR \1)/p')
+              if [ -n "$from" ]; then export E2E_WHY="Ran on the merge of $from into main"; else export E2E_WHY="Ran on a push to main"; fi ;;
+            pull_request) export E2E_WHY="Ran on PR #$PR_NUMBER ($PR_HEAD into $PR_BASE)" ;;
+            schedule) export E2E_WHY="Nightly run on $REF" ;;
+            *) export E2E_WHY="Started by hand on $REF" ;;
+          esac
           mkdir -p e2e-results
           node .github/scripts/e2e-report.mjs e2e-results
           cat e2e-results/summary.md >> "$GITHUB_STEP_SUMMARY"

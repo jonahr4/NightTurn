@@ -47,7 +47,7 @@ function step(command) {
   const [kind, c] = Object.entries(command)[0];
   switch (kind) {
     case 'launchAppCommand': return c.clearState ? 'Launch the app from a fresh install' : 'Launch the app';
-    case 'tapOnElement': return `Tap "${selector(c.selector)}"`;
+    case 'tapOnElement': return `${c.longPress ? 'Press and hold' : 'Tap'} "${selector(c.selector)}"`;
     case 'tapOnPoint': case 'tapOnPointV2Command': return `Tap at ${c.point ?? `${c.x},${c.y}`}`;
     case 'inputTextCommand': return `Type "${c.text}"`;
     case 'assertConditionCommand': {
@@ -60,10 +60,13 @@ function step(command) {
     case 'scrollUntilVisible': return `Scroll until "${selector(c.selector)}" shows`;
     case 'pressKeyCommand': return `Press ${c.code ?? 'a key'}`;
     case 'hideKeyboardCommand': return 'Hide the keyboard';
+    case 'eraseTextCommand': return 'Clear the text field';
+    case 'backPressCommand': return 'Press Back';
+    case 'repeatCommand': return c.condition?.notVisible ? `Repeat until "${selector(c.condition.notVisible)}" shows` : 'Repeat';
     case 'waitForAnimationToEndCommand': return 'Wait for the screen to settle';
     case 'takeScreenshotCommand': return `Screenshot "${c.path}"`;
     case 'runFlowCommand': {
-      const when = c.condition?.visible ? ` if "${selector(c.condition.visible)}" shows` : '';
+      const when = c.condition?.visible ? ` if "${selector(c.condition.visible)}" shows` : c.condition?.notVisible ? ` if "${selector(c.condition.notVisible)}" is not there` : '';
       return `Run ${c.sourceDescription ?? 'a shared step'}${when}`;
     }
     default: return kind.replace(/Command$/, '');
@@ -124,12 +127,14 @@ const total = ran.reduce((s, f) => s + f.seconds, 0);
 const icon = (f) => (!f.ran ? '⚪' : f.passed ? '✅' : '❌');
 const label = (f) => (!f.ran ? 'did not run' : f.passed ? 'passed' : 'failed');
 const statusIcon = { COMPLETED: '✓', FAILED: '✗', SKIPPED: '–', RUNNING: '…' };
+// Why this run happened, in words (set by e2e.yml).
+const why = process.env.E2E_WHY ?? '';
 const run = process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : '';
 
 // ---- Markdown, for the job summary
 let m = `## End to end: ${failed ? `❌ ${failed} of ${ran.length} flows failed` : `✅ all ${ran.length} flows passed`}\n\n`;
-m += `Android emulator (API 34), release build of this commit, ${secs(total * 1000)} of flows.`;
+m += `${why ? `${why}. ` : ''}Android emulator (API 34), release build of this commit, ${secs(total * 1000)} of flows.`;
 if (ran.length < flows.length) m += ` **${flows.length - ran.length} flow(s) did not run** (the emulator or an earlier step failed).`;
 m += '\n\n| | Flow | What it checks | Time | Steps | Screenshots | Video |\n|---|---|---|---|---|---|---|\n';
 for (const f of flows) {
@@ -156,7 +161,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px 
 figcaption{font-size:13px;color:#ADA392;margin-top:4px}video{height:480px;border-radius:10px;margin-right:12px;background:#000}.err{color:#FF7A6B;font-weight:600}`;
 let h = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>End to end results</title><style>${css}</style><body>`;
 h += `<h1>End to end: <span class="${failed ? 'fail' : 'pass'}">${failed ? `${failed} of ${ran.length} flows failed` : `all ${ran.length} flows passed`}</span></h1>`;
-h += `<p class="dim">Android emulator (API 34), release build${process.env.GITHUB_SHA ? ` of ${esc(process.env.GITHUB_SHA.slice(0, 7))}` : ''}. ${secs(total * 1000)} of flows. ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC${run ? `. <a href="${run}">The run on GitHub</a>` : ''}</p>`;
+h += `<p class="dim">${why ? `${esc(why)}. ` : ''}Android emulator (API 34), release build${process.env.GITHUB_SHA ? ` of ${esc(process.env.GITHUB_SHA.slice(0, 7))}` : ''}. ${secs(total * 1000)} of flows. ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC${run ? `. <a href="${run}">The run on GitHub</a>` : ''}</p>`;
 h += '<table><tr><th></th><th>Flow</th><th>What it checks</th><th>Time</th><th>Steps</th></tr>';
 for (const f of flows) {
   h += `<tr><td>${icon(f)}</td><td><a href="#${esc(f.flow)}">${esc(f.flow)}</a></td><td>${esc(f.description)}</td><td>${f.ran ? secs(f.seconds * 1000) : ''}</td><td>${f.ran ? `${f.steps.filter((s) => s.status !== 'FAILED').length}/${f.steps.length}` : 'did not run'}</td></tr>`;
