@@ -1,0 +1,145 @@
+{
+  "app": "marginalia",
+  "version": 3,
+  "exported_at": "2026-12-24T12:00:00.000Z",
+  "settings": {
+    "lap_pages": 10,
+    "goals": {
+      "books_year": 0,
+      "pages_day": 0
+    }
+  },
+  "books": [
+    {
+      "id": "maestro-shelf-1",
+      "title": "Alder Road",
+      "author": "Ines Marlow",
+      "total_pages": 240,
+      "current_page": 240,
+      "shelf": "read",
+      "rating": 5,
+      "cover": "",
+      "target_date": "",
+      "added": "2025-03-01",
+      "finished": "2025-03-10",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    },
+    {
+      "id": "maestro-shelf-2",
+      "title": "Birch Hollow",
+      "author": "Ines Marlow",
+      "total_pages": 620,
+      "current_page": 620,
+      "shelf": "read",
+      "rating": 4,
+      "cover": "",
+      "target_date": "",
+      "added": "2025-07-01",
+      "finished": "2025-07-02",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    },
+    {
+      "id": "maestro-shelf-3",
+      "title": "Cedar Light",
+      "author": "Paul Okafor",
+      "total_pages": 410,
+      "current_page": 410,
+      "shelf": "read",
+      "rating": 3,
+      "cover": "",
+      "target_date": "",
+      "added": "2025-11-01",
+      "finished": "2025-11-20",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    },
+    {
+      "id": "maestro-shelf-4",
+      "title": "Driftwood Pear",
+      "author": "Paul Okafor",
+      "total_pages": 180,
+      "current_page": 180,
+      "shelf": "read",
+      "rating": 5,
+      "cover": "",
+      "target_date": "",
+      "added": "2026-01-01",
+      "finished": "2026-01-15",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    },
+    {
+      "id": "maestro-shelf-5",
+      "title": "Elm Street Letters",
+      "author": "Ruth Calder",
+      "total_pages": 520,
+      "current_page": 520,
+      "shelf": "read",
+      "rating": 0,
+      "cover": "",
+      "target_date": "",
+      "added": "2026-02-01",
+      "finished": "2026-02-11",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    },
+    {
+      "id": "maestro-shelf-6",
+      "title": "Fir and Frost",
+      "author": "Ruth Calder",
+      "total_pages": 300,
+      "current_page": 300,
+      "shelf": "read",
+      "rating": 4,
+      "cover": "",
+      "target_date": "",
+      "added": "2026-04-01",
+      "finished": "2026-04-30",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    },
+    {
+      "id": "maestro-shelf-7",
+      "title": "Ginkgo Year",
+      "author": "Sam Tull",
+      "total_pages": 700,
+      "current_page": 700,
+      "shelf": "read",
+      "rating": 2,
+      "cover": "",
+      "target_date": "",
+      "added": "2026-06-01",
+      "finished": "2026-06-09",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    },
+    {
+      "id": "maestro-shelf-8",
+      "title": "Hawthorn Pear Tree",
+      "author": "Sam Tull",
+      "total_pages": 350,
+      "current_page": 350,
+      "shelf": "read",
+      "rating": 4,
+      "cover": "",
+      "target_date": "",
+      "added": "2026-08-01",
+      "finished": "2026-08-21",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    }
+  ],
+  "laps": [],
+  "notes": [],
+  "hidden": []
+}

@@ -1,0 +1,24 @@
+# The badge shelf from Settings: the seed library has earned some, and the rest show how far
+# along they are. Open one earned and one still to find.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Settings"
+- tapOn: "Badges, \\d+ of \\d+ earned"
+- assertVisible: "\\d+ earned, \\d+ still to find"
+- takeScreenshot: 01-badges
+# The seed's first timed session earned this one.
+- scrollUntilVisible:
+    element: "First session on the clock, earned .*"
+- tapOn: "First session on the clock, earned .*"
+- assertVisible: "First session on the clock"
+- assertVisible: "Earned on"
+- takeScreenshot: 02-earned
+- back
+# Finishing a book is still to come.
+- scrollUntilVisible:
+    element: "First book finished, not earned yet.*"
+- tapOn: "First book finished, not earned yet.*"
+- assertVisible: "Not earned yet"
+- assertVisible: "Finish a book\\. One imported from Goodreads counts\\."
+- takeScreenshot: 03-not-yet

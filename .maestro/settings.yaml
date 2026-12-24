@@ -1,0 +1,34 @@
+# Settings that change what the timer does: a custom default lap size carries into the next
+# session's laps. Then that session is discarded, and nothing is logged.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Settings"
+- assertVisible: "10 pages a lap.*"
+- tapOn: "Reading"
+- tapOn: "Another size"
+- inputText: "15"
+- tapOn:
+    text: "Use"
+    retryTapIfNoChange: true
+- takeScreenshot: 01-lap-size
+- back
+- assertVisible: "15 pages a lap.*"
+- runFlow: to-tabs.yaml
+- tapOn: "Start reading"
+- assertVisible: "15 pages"
+- tapOn: "Start the clock"
+- assertVisible: "Lap 1, pages 286 to 301"
+- assertVisible: "Lap\\. Tap when you reach page 301"
+- takeScreenshot: 02-timer-15
+# Discard: confirm in the alert, and Tonight is back to no timer and the same bookmark.
+- tapOn: "Discard this session"
+- assertVisible: "Discard this session\\?"
+- tapOn: "(?i)discard session"
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 10000
+- assertNotVisible: "Timer running.*"
+- assertVisible: ".*Page 286 of 380.*"
+- tapOn: "History"
+- assertVisible: "4 sessions"
