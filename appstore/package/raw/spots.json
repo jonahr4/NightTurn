@@ -1,0 +1,70 @@
+{
+ "iphone-6.3": {
+  "02-faster": {
+   "top": 175,
+   "bottom": 333,
+   "left": 20,
+   "right": 382
+  },
+  "03-months": {
+   "top": 84,
+   "bottom": 290,
+   "left": 20,
+   "right": 382
+  },
+  "04-sessions": {
+   "top": 96,
+   "bottom": 440,
+   "left": 20,
+   "right": 382
+  },
+  "05-finish": {
+   "top": 180.5,
+   "bottom": 553,
+   "left": 20,
+   "right": 340
+  },
+  "06-tonight": {
+   "top": 510,
+   "bottom": 614,
+   "left": 20,
+   "right": 382
+  },
+  "07-discover": null,
+  "01-timer": null
+ },
+ "iphone-6.9": {
+  "02-faster": {
+   "top": 175,
+   "bottom": 333,
+   "left": 20,
+   "right": 420
+  },
+  "03-months": {
+   "top": 84,
+   "bottom": 290,
+   "left": 20,
+   "right": 420
+  },
+  "04-sessions": {
+   "top": 96,
+   "bottom": 421,
+   "left": 20,
+   "right": 420
+  },
+  "05-finish": {
+   "top": 180.5,
+   "bottom": 553,
+   "left": 20,
+   "right": 378
+  },
+  "06-tonight": {
+   "top": 510,
+   "bottom": 614,
+   "left": 20,
+   "right": 420
+  },
+  "07-discover": null,
+  "01-timer": null
+ }
+}
