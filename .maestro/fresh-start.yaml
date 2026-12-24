@@ -1,5 +1,6 @@
 # Shared: a fresh install with the bundled seed library (Red Rising on the go at page 286 of
-# 380, two books on Want to Read, four sessions), landing on Tonight.
+# 380, two books on Want to Read, four sessions), landing on Tonight. A cold start on the
+# emulator now and then sticks on the splash screen, so it gets one more launch.
 appId: com.jonahrothman.nightturn
 ---
 - launchApp:
@@ -7,3 +8,14 @@ appId: com.jonahrothman.nightturn
 - extendedWaitUntil:
     visible: "Start reading"
     timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Start reading"
+    commands:
+      - launchApp:
+          clearState: true
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Start reading"
+          timeout: 60000

@@ -17,6 +17,8 @@ appId: com.jonahrothman.nightturn
 - tapOn: "To"
 - inputText: "300"
 - takeScreenshot: 01-log-form
+# The number pad covers Log pages. Back with it up only closes the keyboard.
+- hideKeyboard
 - tapOn:
     text: "Log pages"
     retryTapIfNoChange: true
