@@ -23,11 +23,15 @@ type State = {
   before: Library | null;
   /** How the last iCloud sync went. Null where there is no iCloud (web, Expo Go) or before the first. */
   sync: SyncReport | null;
+  /** True once this build has an iCloud transport running. */
+  cloud: boolean;
+  /** When a sync round last finished (ms), from the engine. Null before the first. */
+  syncedAt: number | null;
 };
 
 const empty: Library = { books: [], sessions: [], notes: [], hidden: [], settings: DEFAULT_SETTINGS };
 
-export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null }));
+export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null, cloud: false, syncedAt: null }));
 
 let db: Db | null = null;
 export function database(): Db {

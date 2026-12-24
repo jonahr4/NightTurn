@@ -1,5 +1,5 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "local" },
   "build": {
     "development": {
       "developmentClient": true,
@@ -11,6 +11,7 @@
     },
     "production": {
       "autoIncrement": true,
+      "environment": "production",
       "env": { "EXPO_PUBLIC_INCLUDE_SEED": "0" }
     }
   },

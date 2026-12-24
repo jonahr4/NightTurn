@@ -4,7 +4,7 @@
 
 App Store Connect, **App Privacy**:
 
-1. Privacy Policy URL: `https://marginalia.jonahrothman.com/privacy` (placeholder until hosted).
+1. Privacy Policy URL: `https://nightturn.jonahrothman.com/privacy` (the policy is `site/privacy.html`).
 2. "Do you or your third-party partners collect data from this app?" **No, we do not collect data from this app.**
 3. Publish. The product page then reads **Data Not Collected**.
 
@@ -22,11 +22,21 @@ third-party SDKs, or other external vendors whose code you've added to your app.
 |---|---|
 | Books, sessions, laps, notes, ratings, goals and settings are kept in SQLite on the phone | Processed only on device, so not collected |
 | No accounts, no server of yours | You receive nothing |
+| iCloud sync stores the library in the reader's own private CloudKit database | Held by Apple under the reader's Apple Account. You cannot read a user's private database, so it is not collected by you |
+| The camera reads a book's barcode for its ISBN | Processed on the device; no image is kept or sent |
 | No analytics, advertising, crash or attribution SDKs in `package.json` | No partner receives anything |
 | Book search, genres, suggestions and covers are requested from openlibrary.org and covers.openlibrary.org | Sends search words, titles, authors, subjects or ISBNs, plus the IP address any request carries. Open Library has no code in the app and you cannot access its logs |
+| Exact editions by ISBN, missing covers and a second set of ratings are requested from Google Books (googleapis.com, books.google.com) | Sends titles, authors or ISBNs, plus the IP address. No Google SDK in the app, only plain web requests, so nothing is collected by you |
+| A book's default cover is the publisher's artwork from Apple's iTunes Search API (itunes.apple.com, images from mzstatic.com) | Sends a title and author, plus the IP address. Plain web requests with no Apple account or SDK involved, so nothing is collected by you |
+| "Read reviews on Goodreads" opens goodreads.com in an in-app Safari view when tapped | Sends the ISBN or title in the link, nothing else |
 | Export and import use the share sheet and the Files picker | The reader decides where the file goes |
 | iCloud or computer backups may include the app's data | Managed by the reader and Apple, not collected by you |
 | Settings opens your privacy and support pages in an in-app Safari view | Nothing is added to the link |
+
+**iCloud sync, checked against the same definition:** the private database belongs to the reader's
+Apple Account. The developer can see the schema in the CloudKit Console but not anyone's records, and
+Apple is the reader's own provider rather than a partner whose code you added. So it stays "Data Not
+Collected". The policy still says plainly that the library goes to the reader's iCloud.
 
 **The one judgement call:** some of those lookups are built from books on the reader's shelves, and
 the Internet Archive may keep server logs. By Apple's definitions it is not your partner, so "Data
@@ -59,8 +69,10 @@ Xcode's Organizer (or by unzipping the `.ipa`) you can confirm `PrivacyInfo.xcpr
 
 ## Related build settings
 
-- No `NS...UsageDescription` keys, no entitlements, no background modes (checked with
-  `expo config --type introspect` during the build phase).
+- One usage description, `NSCameraUsageDescription`, for the barcode scanner (set by the
+  `expo-camera` plugin in `app.json`). No microphone.
+- One entitlement group, iCloud (CloudKit) with container `iCloud.com.jonahrothman.nightturn`, from
+  `modules/marginalia-sync/app.plugin.js`. No background modes.
 - Local network keys come only from the development client and are stripped from release builds.
 - `usesNonExemptEncryption: false`.
 - Production builds leave your library out (`EXPO_PUBLIC_INCLUDE_SEED=0` in `eas.json`).

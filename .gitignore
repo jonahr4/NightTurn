@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 .expo/
 dist/
 /ios/
@@ -7,3 +7,14 @@ expo-env.d.ts
 *.log
 .DS_Store
 .preview/
+
+# Release builds and secrets
+*.ipa
+builds/
+.env
+.env.*
+
+# Local working notes: agent briefs, run logs, handoffs, old icon rounds
+notes/
+appstore/icon/archive/
+appstore/package/raw/video/

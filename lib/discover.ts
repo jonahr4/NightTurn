@@ -58,7 +58,10 @@ export async function search(catalog: Catalog, lib: Library, text: string, page 
     const hit = await catalog.byIsbn(digits.toUpperCase());
     return hit ? shelve([hit], lib) : [];
   }
-  return shelve(relevant(await catalog.query({ q, page: String(page) }), q), lib);
+  const found = relevant(await catalog.query({ q, page: String(page) }), q);
+  // English books only, unless the search finds nothing else (someone looking for a title in another language).
+  const inEnglish = found.filter(english);
+  return shelve(inEnglish.length ? inEnglish : found, lib);
 }
 
 export async function browse(catalog: Catalog, lib: Library, { subject, author, sort = 'popular', page = 1 }: { subject?: string; author?: string; sort?: Sort; page?: number }): Promise<Shown[]> {
@@ -89,7 +92,13 @@ export function rankSubjects(subjects: string[]) {
   return [...memoir, ...ok.filter((s) => GENRE_WORDS.test(s) && !(memoir.length && /memoir/i.test(s))), ...ok.filter((s) => !GENRE_WORDS.test(s))].slice(0, 3);
 }
 
-export type PickSection = { kind: 'series' | 'author' | 'subject'; title: string; why: string; cards: Shown[] };
+export type PickSection = { kind: 'popular' | 'series' | 'author' | 'subject'; title: string; why: string; cards: Shown[] };
+
+/** Popular right now: Open Library's most-read this week, in English, with a cover, minus what is already shelved or hidden. */
+export async function popularNow(catalog: Catalog, lib: Library): Promise<PickSection> {
+  const cards = (await catalog.trending()).filter((c) => english(c) && c.coverId);
+  return { kind: 'popular', title: 'Popular right now', why: 'What readers on Open Library are reading this week.', cards: shelve(cards, lib, { hideOwned: true }).slice(0, 12) };
+}
 
 export async function forYou(catalog: Catalog, lib: Library): Promise<{ sections: PickSection[]; partial: boolean }> {
   const liked = lib.books.map((b) => ({ b, w: weight(lib, b) })).filter((x) => x.w > 0).sort((a, b) => b.w - a.w);
@@ -186,7 +195,7 @@ export async function match(catalog: Catalog, book: Book): Promise<Card | null> 
     const hit = await catalog.byIsbn(book.meta.isbn);
     if (hit) {
       const full = await catalog.detail(hit.work);
-      return full && { ...full, isbn: hit.isbn, edition: hit.edition, coverId: hit.coverId, pages: hit.pages };
+      return full && { ...full, isbn: hit.isbn, edition: hit.edition, coverId: hit.coverId, cover: hit.cover, pages: hit.pages, publisher: hit.publisher, ratings: hit.ratings };
     }
   }
   const title = book.title.split(':')[0];

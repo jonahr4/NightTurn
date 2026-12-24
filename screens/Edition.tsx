@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '../components/controls';
@@ -9,8 +9,8 @@ import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
 import { useClose } from '../hooks';
 import { useAsync } from '../hooks/useAsync';
-import type { Card, Edition } from '../lib/catalog';
-import { pickCover } from '../lib/covers';
+import { cardCover, type Card, type Edition } from '../lib/catalog';
+import { cardOf } from '../lib/editions';
 import { updateBook } from '../lib/db/write';
 import { search } from '../lib/discover';
 import { haptic } from '../lib/haptics';
@@ -26,16 +26,13 @@ export default function EditionScreen() {
 
 function Picker({ book }: { book: Book }) {
   const close = useClose();
+  const router = useRouter();
   const [matched, setMatched] = useState<Card | null>(null);
   const [searching, setSearching] = useState(!book.meta?.work);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
   const work = matched?.work ?? (searching ? undefined : book.meta?.work);
-  const card: Card = matched ?? {
-    work: book.meta?.work ?? '', title: book.title, author: book.author, series: book.series ?? null, subjects: book.meta?.subjects ?? [],
-    author_keys: book.meta?.author_keys ?? [], year: book.meta?.year ?? 0, pages: 0, rating: book.meta?.rating ?? 0, ratings_count: book.meta?.ratings_count ?? 0,
-    readers: 0, editions: 0, coverId: null, edition: '', isbn: '', languages: [], foreign: false, series_key: book.meta?.series_key ?? '',
-  };
+  const card: Card = matched ?? cardOf(book);
 
   const editions = useAsync(work ? () => catalog.editions(work) : null, work ?? '');
   const results = useAsync(work ? null : () => search(catalog, useStore.getState().lib, `${book.title.split(':')[0]} ${book.author.split(',')[0]}`), work ? 'off' : 'search');
@@ -53,23 +50,11 @@ function Picker({ book }: { book: Book }) {
     }
   };
 
-  const fromFiles = async () => {
-    setFailed('');
-    try {
-      const cover = await pickCover();
-      if (!cover) return;
-      act((db) => updateBook(db, book.id, { cover }));
-      close();
-    } catch (e) {
-      setFailed(e instanceof Error ? e.message : String(e));
-    }
-  };
-
   return (
     <Sheet title="Edition and cover" subtitle={book.title}>
       {failed ? <Text color="bad">{failed}</Text> : null}
       <View style={{ gap: 8 }}>
-        <Button title="Use an image from Files" onPress={fromFiles} />
+        {book.meta?.work ? <Button title="Change cover" onPress={() => router.replace(`/covers/${book.id}`)} /> : null}
         {book.cover ? <Button kind="text" title="Remove the cover" onPress={() => act((db) => updateBook(db, book.id, { cover: '' }))} /> : null}
       </View>
       {busy ? <Loading label="Saving that edition" /> : null}
@@ -87,7 +72,7 @@ function Picker({ book }: { book: Book }) {
         <>
           <Text color="dim">Which book is it?</Text>
           {results.data.slice(0, 8).map((c) => (
-            <Row key={c.work} onPress={() => { setMatched(c); setSearching(false); }} label={`${c.title} by ${c.author}`} leading={<Cover book={{ title: c.title, cover: c.coverId ? `ol:${c.coverId}` : '' }} />} chevron>
+            <Row key={c.work} onPress={() => { setMatched(c); setSearching(false); }} label={`${c.title} by ${c.author}`} leading={<Cover book={cardCover(c)} />} chevron>
               <Text variant="heading">{c.title}</Text>
               <Text variant="caption">{[c.author, c.year || ''].filter(Boolean).join(', ')}</Text>
             </Row>

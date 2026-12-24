@@ -107,12 +107,14 @@ export function LineChart({ points, average, selected, onSelect, edges, label }:
 }
 
 export const heatLevel = (pages: number) => (!pages ? 0 : pages < 10 ? 1 : pages < 25 ? 2 : pages < 40 ? 3 : 4);
+/** Sessions in a day as a shade: one is the lightest, four or more the brightest. */
+export const sessionLevel = (n: number) => Math.min(4, Math.max(0, n));
 const HEAT = [0, 0.3, 0.52, 0.76, 1];
 
-export function HeatCell({ level, today, selected, children, size }: { level: number; today?: boolean; selected?: boolean; children?: React.ReactNode; size: number }) {
+export function HeatCell({ level, today, selected, children, size, height }: { level: number; today?: boolean; selected?: boolean; children?: React.ReactNode; size: number; height?: number }) {
   const c = useColors();
   return (
-    <View style={{ width: size, height: size, borderRadius: Math.max(2, size / 7), overflow: 'hidden', backgroundColor: c.raised, borderWidth: selected ? 2 : today ? 1 : 0, borderColor: selected ? c.ink : c.accent, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: height ?? size, borderRadius: Math.max(2, Math.min(size, height ?? size) / 7), overflow: 'hidden', backgroundColor: c.raised, borderWidth: selected ? 2 : today ? 1 : 0, borderColor: selected ? c.ink : c.accent, alignItems: 'center', justifyContent: 'center' }}>
       {level ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.accent, opacity: HEAT[level] }]} /> : null}
       {children}
     </View>

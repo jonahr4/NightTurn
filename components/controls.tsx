@@ -1,13 +1,13 @@
 import SegmentedControl, { type SegmentedControlProps } from '@react-native-segmented-control/segmented-control';
 import { forwardRef, type ComponentRef, type ComponentType, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { segmentRadius } from '../lib/platform';
-import { useStore } from '../lib/store';
-import { CHROME_SCALE, radius, space, TARGET, type, useColors } from '../theme';
+import { CHROME_SCALE, radius, space, TARGET, type, useColors, useFaces, useLight } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Press, type PressProps } from './Press';
 import { Text } from './Text';
+import { GLASS } from './glass';
 
 // The package's class types do not satisfy React 19's JSX typing; its props do.
 const Segmented = SegmentedControl as unknown as ComponentType<SegmentedControlProps>;
@@ -56,7 +56,15 @@ export function IconButton({ icon, label, onPress, filled, color, size = 20, dis
 
 export function Segments<T extends string | number>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
   const c = useColors();
-  const theme = useStore((s) => s.lib.settings.theme);
+  const light = useLight();
+  const pick = (e: { nativeEvent: { selectedSegmentIndex: number } }) => {
+    haptic.select();
+    onChange(options[e.nativeEvent.selectedSegmentIndex][0]);
+  };
+  // On liquid glass, iOS draws the control itself so it matches the tab bar.
+  if (GLASS) {
+    return <Segmented accessibilityLabel={label} values={options.map((o) => o[1])} selectedIndex={Math.max(0, options.findIndex((o) => o[0] === value))} onChange={pick} appearance={light ? 'light' : 'dark'} style={{ height: TARGET }} />;
+  }
   // The native control paints its background colour on a square layer behind its own rounded
   // shape, which showed as a box at the corners. Clip it to the shape it draws.
   return (
@@ -64,11 +72,8 @@ export function Segments<T extends string | number>({ options, value, onChange, 
       <Segmented
         values={options.map((o) => o[1])}
         selectedIndex={Math.max(0, options.findIndex((o) => o[0] === value))}
-        onChange={(e) => {
-          haptic.select();
-          onChange(options[e.nativeEvent.selectedSegmentIndex][0]);
-        }}
-        appearance={theme === 'paper' ? 'light' : 'dark'}
+        onChange={pick}
+        appearance={light ? 'light' : 'dark'}
         backgroundColor={c.surface}
         tintColor={c.raised}
         fontStyle={{ color: c.dim, fontSize: 13 }}
@@ -79,31 +84,37 @@ export function Segments<T extends string | number>({ options, value, onChange, 
   );
 }
 
-/** A horizontal row of choices when there are too many for a segmented control. */
-export function Chips<T extends string>({ options, value, onChange, inset = space.side }: { options: [T, string][]; value: T | null; onChange: (v: T) => void; inset?: number }) {
+/** A labelled on/off switch, set out like a Settings row. */
+export function Toggle({ label, note, value, onChange }: { label: string; note?: string; value: boolean; onChange: (on: boolean) => void }) {
   const c = useColors();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -inset, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: inset, gap: space.sm }}>
-      {options.map(([id, label]) => {
-        const on = id === value;
-        return (
-          <Press key={id} accessibilityState={{ selected: on }} onPress={() => onChange(id)} style={[styles.chip, { borderColor: on ? c.accent : c.line }]}>
-            <Text variant="label" color={on ? 'accent' : 'ink'} maxFontSizeMultiplier={CHROME_SCALE}>
-              {label}
-            </Text>
-          </Press>
-        );
-      })}
-    </ScrollView>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TARGET }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text>{label}</Text>
+        {note ? <Text variant="caption">{note}</Text> : null}
+      </View>
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={(on) => {
+          haptic.select();
+          onChange(on);
+        }}
+        trackColor={{ true: c.accent, false: c.raised }}
+        ios_backgroundColor={c.raised}
+      />
+    </View>
   );
 }
 
+/** A horizontal row of choices when there are too many for a segmented control. */
 export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; hint?: string; error?: string; trailing?: ReactNode }>(function Field(
   { label, hint, error, trailing, style, multiline, ...rest },
   ref,
 ) {
   const c = useColors();
-  const theme = useStore((s) => s.lib.settings.theme);
+  const light = useLight();
+  const { body } = useFaces();
   return (
     <View style={{ gap: space.xs }}>
       <Text variant="label">{label}</Text>
@@ -113,10 +124,10 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
           accessibilityLabel={label}
           placeholderTextColor={c.dim}
           selectionColor={c.accent}
-          keyboardAppearance={theme === 'paper' ? 'light' : 'dark'}
+          keyboardAppearance={light ? 'light' : 'dark'}
           multiline={multiline}
           {...rest}
-          style={[styles.input, type.body, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}
+          style={[styles.input, type.body, body ? { fontFamily: body } : null, { lineHeight: undefined, color: c.ink, backgroundColor: c.surface, borderColor: error ? c.bad : c.line }, multiline && { minHeight: 132, paddingTop: space.md, textAlignVertical: 'top' }, style]}
         />
         {trailing}
       </View>
@@ -130,6 +141,34 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
     </View>
   );
 });
+
+/**
+ * A search box that sits in a row of buttons: the same height, corner and outline as the pop-up
+ * buttons beside it, with a magnifier in place of a label above it.
+ */
+export function SearchBox({ label, style, ...rest }: TextInputProps & { label: string }) {
+  const c = useColors();
+  const light = useLight();
+  const { body } = useFaces();
+  return (
+    <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.line }, style]}>
+      <Icon name="search" size={16} color={c.dim} />
+      <TextInput
+        accessibilityLabel={label}
+        placeholder={label}
+        placeholderTextColor={c.dim}
+        selectionColor={c.accent}
+        keyboardAppearance={light ? 'light' : 'dark'}
+        autoCorrect={false}
+        returnKeyType="search"
+        clearButtonMode="while-editing"
+        {...rest}
+        // The box draws the outline; on web the input's own focus ring would sit inside it.
+        style={[type.body, body ? { fontFamily: body } : null, { flex: 1, minHeight: 46, lineHeight: undefined, color: c.ink, paddingVertical: 0 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+      />
+    </View>
+  );
+}
 
 export function Stars({ rating, onChange, size = 28 }: { rating: number; onChange?: (n: number) => void; size?: number }) {
   const c = useColors();
@@ -166,6 +205,6 @@ export function Stars({ rating, onChange, size = 28 }: { rating: number; onChang
 const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.control },
   iconButton: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center', justifyContent: 'center' },
-  chip: { minHeight: TARGET, paddingHorizontal: space.lg, borderRadius: radius.control, borderWidth: 1, alignItems: 'center' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
   input: { flex: 1, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
 });

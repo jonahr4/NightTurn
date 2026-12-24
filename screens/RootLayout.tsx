@@ -6,19 +6,20 @@ import { Appearance, AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Button } from '../components/controls';
 import { Empty } from '../components/layout';
-import { enrich } from '../lib/library';
+import { enrich, warmShelves } from '../lib/library';
 import { boot, setLive, useStore } from '../lib/store';
 import { startCloudSync } from '../lib/sync/live';
-import { palettes, serif, space, useColors } from '../theme';
+import { shouldWelcome } from '../lib/welcome';
+import { palettes, space, useColors, useFaces, useLight } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const failed = useStore((s) => s.failed);
-  const theme = useStore((s) => s.lib.settings.theme);
   const c = useColors();
-  const paper = theme === 'paper';
+  const { display } = useFaces();
+  const paper = useLight();
 
   useEffect(() => {
     boot();
@@ -33,6 +34,7 @@ export default function RootLayout() {
     if (ready || failed) SplashScreen.hideAsync().catch(() => {});
     if (!ready) return;
     enrich().catch(() => {});
+    warmShelves();
     startCloudSync();
   }, [ready, failed]);
 
@@ -73,7 +75,7 @@ export default function RootLayout() {
           screenOptions={{
             headerStyle: { backgroundColor: c.bg },
             headerTintColor: c.accent,
-            headerTitleStyle: { fontFamily: serif, color: c.ink },
+            headerTitleStyle: { fontFamily: display, color: c.ink },
             headerShadowVisible: false,
             headerBackButtonDisplayMode: 'minimal',
             contentStyle: { backgroundColor: c.bg },
@@ -82,15 +84,24 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
           <Stack.Screen name="book/[id]" options={{ title: '' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="settings-appearance" options={{ title: 'Appearance' }} />
+          <Stack.Screen name="settings-reading" options={{ title: 'Reading' }} />
+          <Stack.Screen name="settings-data" options={{ title: 'Your data' }} />
+          <Stack.Screen name="badges" options={{ title: 'Badges' }} />
           <Stack.Screen name="year/[year]" options={{ title: 'Year in review' }} />
           <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
           <Stack.Screen name="support" options={{ title: 'Support' }} />
+          <Stack.Screen name="settings-goals" options={{ title: 'Goals' }} />
+          <Stack.Screen name="benchmark" options={{ title: 'Benchmark' }} />
           <Stack.Screen name="timer" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'slide_from_bottom' }} />
-          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'found/[work]', 'session/[id]', 'log', 'note', 'goals', 'benchmark', 'edit-book/[id]', 'edition/[id]'].map((name) => (
+          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'scan', 'found/[work]', 'session/[id]', 'log', 'note', 'goals', 'audit', 'edit-book/[id]', 'edition/[id]', 'covers/[id]', 'badge/[id]'].map((name) => (
             <Stack.Screen key={name} name={name} options={sheet} />
           ))}
+          <Stack.Screen name="pages/[id]" options={sheet} />
+          <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', gestureEnabled: false }} />
         </Stack>
         <Recovery />
+        <FirstRun />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
@@ -108,5 +119,20 @@ function Recovery() {
     }, 50);
     return () => clearTimeout(t);
   }, [recovered, router]);
+  return null;
+}
+
+/** A new reader with an empty library meets the welcome once, over the app it leads into. */
+function FirstRun() {
+  const router = useRouter();
+  const welcome = useStore((s) => shouldWelcome(s.lib));
+  const recovered = useStore((s) => s.recovered);
+  useEffect(() => {
+    if (!welcome || recovered) return;
+    const t = setTimeout(() => router.push('/welcome'), 50);
+    return () => clearTimeout(t);
+    // Only the first answer matters: once shown it marks itself done.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return null;
 }

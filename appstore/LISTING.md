@@ -3,8 +3,8 @@
 Language: English (U.S.). Paste the text inside each box. `CHECKLIST.md` says where each field lives
 in App Store Connect. Limits checked against Apple's App Store Connect Help on 2026-12-08.
 
-**Not live yet:** the three web addresses use the placeholder domain in `lib/site.ts`. Host the site
-before submitting; App Review opens these links.
+**Not live yet:** the three web addresses are `nightturn.jonahrothman.com` (`lib/site.ts`), served
+from `site/` on Vercel. Check they load before submitting; App Review opens these links.
 
 ## App name
 
@@ -21,7 +21,7 @@ Availability of the name has not been checked. If App Store Connect says it is t
 - `NightTurn: Lap Reader` (21)
 
 The name under the icon on the phone stays NightTurn either way. (Renamed from Marginalia on
-2026-12-09: night time plus turning pages. The bundle ID and SKU keep the old name; see `CHECKLIST.md`.)
+2026-12-09: night time plus turning pages. The bundle ID, iCloud container and SKU were renamed to match on 2026-12-11, before anything was registered with Apple.)
 
 ## Subtitle
 
@@ -43,7 +43,7 @@ This one can be changed at any time without a new version.
 
 ## Description
 
-Limit 4000 characters. Draft: **1939**.
+Limit 4000 characters. Draft: **1981**.
 
 ```
 NightTurn is a stopwatch for your reading. Start it when you open the book, tap Lap every ten pages, and stop when you put it down. It keeps your pace, your streak and your place, and tells you how long the rest of the book will take you.
@@ -79,7 +79,7 @@ HONEST NUMBERS
 NightTurn does not make up statistics. When there is too little to go on, it says what it needs instead of guessing.
 
 YOURS ALONE
-There is no account, no server, no analytics and no advertising. Your library is stored on your iPhone and works without a connection. Searching for books, suggestions and new covers use Open Library, and those lookups are the only thing the app sends. Export everything whenever you like: a full backup, spreadsheets of your sessions and books, and your notes as a text file.
+There is no account, no server, no analytics and no advertising. Your library is stored on your iPhone and works without a connection. If you use iCloud, it also syncs through your own private iCloud, which nobody else can read. Searching for books, suggestions and new covers use Open Library, Google Books and Apple Books. Export everything whenever you like: a full backup, spreadsheets of your sessions and books, and your notes as a text file.
 ```
 
 ## Keywords
@@ -97,7 +97,7 @@ No spaces. Leaves out words already in the name and subtitle, and other companie
 No stated limit; must include https. Draft: 43 characters.
 
 ```
-https://marginalia.jonahrothman.com/support
+https://nightturn.jonahrothman.com/support
 ```
 
 ## Marketing URL (optional)
@@ -105,17 +105,18 @@ https://marginalia.jonahrothman.com/support
 No stated limit; must include https. Draft: 35 characters.
 
 ```
-https://marginalia.jonahrothman.com
+https://nightturn.jonahrothman.com
 ```
 
-The landing page says "It is not on the App Store yet." Fine for review; change `web/Landing.tsx` after launch.
+The product page shows "Coming soon to the App Store". Fine for review; after launch swap it for
+Apple's badge linking to the app (a comment in `site/index.html` marks the spot).
 
 ## Privacy policy URL
 
 No stated limit; must include https. Draft: 43 characters.
 
 ```
-https://marginalia.jonahrothman.com/privacy
+https://nightturn.jonahrothman.com/privacy
 ```
 
 ## Copyright
@@ -190,11 +191,11 @@ themes, which makes it 9+.
 
 | Field | Value |
 |---|---|
-| Bundle ID | `com.jonahrothman.marginalia` |
-| SKU | `marginalia-ios` |
+| Bundle ID | `com.jonahrothman.nightturn` |
+| SKU | `nightturn` |
 | Version | `1.0.0` (build number is managed by EAS) |
 | What's New | not asked for a first version |
-| Content rights | "Yes", it shows third-party content (Open Library book details and publishers' cover art). You must confirm you have the right to; see the covers note in `../TO-MACKY-APPSTORE.md`. |
+| Content rights | "Yes", it shows third-party content (Open Library, Google Books and Apple Books details and publishers' cover art). You must confirm you have the right to; Apple can object to publishers' cover art in screenshots, so consider screenshots with plain cloth covers. |
 | Export compliance | already answered in the build (`usesNonExemptEncryption: false`) |
 | Advertising identifier | not used |
 | Accessibility labels | leave unclaimed until you have tested VoiceOver and large text on a phone |

@@ -2,9 +2,9 @@
 // completely or throws and changes nothing. Rules match the web app's.
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
-import { LAP_SIZES, SHELVES, type Book, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
-import { toBook } from './read';
+import { readSettings, toBook } from './read';
 
 export function getBook(db: Db, id: string): Book {
   const row = one<any>(db, 'SELECT * FROM books WHERE id = ?', [id]);
@@ -226,6 +226,19 @@ export function deleteBook(db: Db, id: string) {
   });
 }
 
+/**
+ * Take a book off your bookshelf for good: the book, its reading sessions (and their laps) and its
+ * notes. Unlike deleteBook, it does not refuse a book you have read; the confirmation says what goes
+ * with it. A book with the timer running on it stays.
+ */
+export function removeBook(db: Db, id: string) {
+  transaction(db, () => {
+    need(!one(db, 'SELECT 1 AS x FROM live_session WHERE book_id = ? LIMIT 1', [id]), 'The timer is running on this book. Stop it first.');
+    run(db, 'DELETE FROM sessions WHERE book_id = ?', [id]);
+    run(db, 'DELETE FROM books WHERE id = ?', [id]);
+  });
+}
+
 export type Found = { meta?: BookMeta; cover?: string; total_pages?: number; series?: Series | null; author?: string };
 
 /** Catalogue facts only: history belongs to the reader, never to a lookup. */
@@ -248,6 +261,23 @@ export function enrichBook(db: Db, id: string, found: Found) {
     if (found.author && !book.author) book.author = text(found.author);
     book.series ??= cleanSeries(found.series);
     book.meta = merged;
+    saveBook(db, book);
+  });
+}
+
+/** The reader's own pick of cover, in place of the book's default; null goes back to the default. */
+export function chooseCover(db: Db, id: string, cover: string | null) {
+  transaction(db, () => {
+    const book = getBook(db, id);
+    const meta: BookMeta = { ...book.meta };
+    if (cover === null) delete meta.cover_chosen;
+    else {
+      const clean = cleanCover(cover);
+      need(clean, "That isn't a cover the app can show.");
+      book.cover = clean;
+      meta.cover_chosen = true;
+    }
+    book.meta = Object.keys(meta).length ? meta : undefined;
     saveBook(db, book);
   });
 }
@@ -320,19 +350,59 @@ export function setSetting<K extends keyof Settings>(db: Db, key: K, value: Sett
 }
 
 export function setGoals(db: Db, books_year: number, pages_day: number) {
-  need(isInt(books_year, 0, 1000), 'Books a year: a whole number up to 1000.');
-  need(isInt(pages_day, 0, 2000), 'Pages a night: a whole number up to 2000.');
+  need(isInt(books_year, 0, BOOKS_GOAL_MAX), `Books a year: a whole number up to ${BOOKS_GOAL_MAX}.`);
+  need(isInt(pages_day, 0, PAGES_GOAL_MAX), `Pages a night: a whole number up to ${PAGES_GOAL_MAX}.`);
   setSetting(db, 'goals', { books_year, pages_day });
 }
 
 export function setBenchmark(db: Db, year: number, books: number) {
   need(isInt(year, 1950, Number(dayOf().slice(0, 4))), 'Pick a year up to this one.');
   need(isInt(books, 0, 1000), 'Books: a whole number up to 1000.');
+  // Saving new figures turns the comparison back on.
   setSetting(db, 'benchmark', { year, books });
 }
 
+/** Turn the benchmark comparison off or on without losing its figures. */
+export function setBenchmarkOn(db: Db, on: boolean) {
+  const row = one<{ value: string }>(db, "SELECT value FROM settings WHERE key = 'benchmark'");
+  // Never set: already off, and turning it on needs figures (Settings opens the benchmark sheet).
+  if (!row) return;
+  const { off: _off, ...kept } = JSON.parse(row.value);
+  setSetting(db, 'benchmark', on ? kept : { ...kept, off: true });
+}
+
+export function setKeepAwake(db: Db, on: boolean) {
+  setSetting(db, 'awake', !!on);
+}
+
+export function setFont(db: Db, font: FontName) {
+  need(FONT_NAMES.includes(font), 'Pick one of the listed fonts.');
+  setSetting(db, 'font', font);
+}
+
+/** The reader looked at a flagged session and it is right. Ids of deleted sessions are dropped. */
+export function keepSession(db: Db, id: string) {
+  const exists = (x: string) => !!one(db, 'SELECT 1 AS x FROM sessions WHERE id = ?', [x]);
+  need(exists(id), 'That session is gone.');
+  const kept = (readSettings(db).outliers_ok ?? []).filter((k) => k !== id && exists(k));
+  setSetting(db, 'outliers_ok', [...kept, id]);
+}
+
+/**
+ * The reader looked at two overlapping sessions and both are real (a reread, say). Remember
+ * it so they are not flagged again. Pairs whose sessions are gone are dropped as it saves.
+ */
+export function keepOverlap(db: Db, a: string, b: string) {
+  need(a !== b, 'Pick two different sessions.');
+  const exists = (id: string) => !!one(db, 'SELECT 1 AS x FROM sessions WHERE id = ?', [id]);
+  need(exists(a) && exists(b), 'One of those sessions is gone.');
+  const key = [a, b].sort().join('|');
+  const kept = (readSettings(db).overlaps_ok ?? []).filter((k) => k !== key && k.split('|').every(exists));
+  setSetting(db, 'overlaps_ok', [...kept, key]);
+}
+
 export function setLapPages(db: Db, n: number) {
-  need(LAP_SIZES.includes(n), 'Lap size must be 5, 10 or 20.');
+  need(isInt(n, LAP_MIN, LAP_MAX), `Pages per lap: a whole number from ${LAP_MIN} to ${LAP_MAX}.`);
   setSetting(db, 'lap_pages', n);
 }
 

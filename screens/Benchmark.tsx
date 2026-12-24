@@ -1,16 +1,20 @@
+// The past year to read like again. Pushed from Settings, Reading like the Goals page, and laid out the
+// same way: the question as the title, the fields, then the one button.
 import { useState } from 'react';
+import { View } from 'react-native';
 import { Button, Field } from '../components/controls';
 import { readWhole } from '../components/forms';
-import { Sheet } from '../components/layout';
+import { Screen } from '../components/layout';
 import { Text } from '../components/Text';
 import { useAttempt, useClose } from '../hooks';
 import { setBenchmark } from '../lib/db/write';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
-import { benchmarkOf } from '../lib/trends';
+import { benchmarkFigures } from '../lib/trends';
+import { space } from '../theme';
 
 export default function Benchmark() {
-  const mark = benchmarkOf(useLib());
+  const mark = benchmarkFigures(useLib());
   const close = useClose();
   const { error, attempt } = useAttempt();
   const [year, setYear] = useState(String(mark.year));
@@ -22,18 +26,17 @@ export default function Benchmark() {
       close();
     });
   return (
-    <Sheet
-      title="Your benchmark"
-      subtitle="The year you want to read like again."
-      footer={
-        <>
-          {error ? <Text color="bad">{error}</Text> : null}
-          <Button kind="primary" title="Save" onPress={save} />
-        </>
-      }
-    >
+    <Screen gap={space.lg} contentContainerStyle={{ paddingTop: space.lg }}>
+      <View style={{ gap: space.xs }}>
+        <Text variant="title" accessibilityRole="header">
+          Which year do you want to read like again?
+        </Text>
+        <Text variant="caption">Shown on the Progress tab beside this year.</Text>
+      </View>
       <Field label="Year" value={year} onChangeText={setYear} keyboardType="number-pad" />
       <Field label="Books you read that year" value={books} onChangeText={setBooks} keyboardType="number-pad" placeholder="Empty for no comparison" />
-    </Sheet>
+      {error ? <Text color="bad">{error}</Text> : null}
+      <Button kind="primary" title="Save" onPress={save} />
+    </Screen>
   );
 }

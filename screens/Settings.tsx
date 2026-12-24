@@ -1,125 +1,66 @@
 import { openBrowserAsync } from 'expo-web-browser';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Segments } from '../components/controls';
 import { Row, Screen, Section } from '../components/layout';
 import { Wordmark } from '../components/Mark';
 import { Text } from '../components/Text';
-import { readCoverData, saveCoverData } from '../lib/covers';
-import { libraryCSV, notesMarkdown, sessionsCSV } from '../lib/csv';
+import { backupStatus } from '../lib/backup';
 import { dayOf } from '../lib/dates';
-import { exportLibrary, importGoodreads, importLibrary } from '../lib/db/import';
-import { setLapPages, setSetting, unhideAll } from '../lib/db/write';
-import { pickText, shareText } from '../lib/files';
-import { plural } from '../lib/format';
-import { haptic } from '../lib/haptics';
-import { enrich } from '../lib/library';
 import { SITE_URL } from '../lib/site';
-import { act, useLib, useStore } from '../lib/store';
+import { openOverlaps } from '../lib/sync/overlaps';
+import { syncView } from '../lib/syncStatus';
+import { useLib, useStore } from '../lib/store';
 import { benchmarkOf } from '../lib/trends';
-import { LAP_SIZES, type ThemeName } from '../lib/types';
+import { badgeBoard } from '../lib/badges';
 import { space } from '../theme';
-
-type Notice = { text: string; bad?: boolean } | null;
+import { appearanceLine } from './SettingsAppearance';
 
 export default function Settings() {
   const lib = useLib();
   const router = useRouter();
-  const [exported, setExported] = useState<Notice>(null);
-  const [imported, setImported] = useState<Notice>(null);
-  const { goals } = lib.settings;
+  const cloud = useStore((s) => s.cloud);
+  const sync = useStore((s) => s.sync);
+  const syncedAt = useStore((s) => s.syncedAt);
   const mark = benchmarkOf(lib);
-  const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
-
-  const share = async (file: string, content: () => string, mime: string, uti: string) => {
-    setExported(null);
-    try {
-      await shareText(file, content(), mime, uti);
-    } catch (e) {
-      setExported({ text: e instanceof Error ? e.message : String(e), bad: true });
-    }
-  };
-
-  const bring = async (types: string[], run: (text: string) => string) => {
-    setImported(null);
-    try {
-      const text = await pickText(types);
-      if (text === null) return;
-      setImported({ text: run(text) });
-      haptic.record();
-      enrich();
-    } catch (e) {
-      setImported({ text: e instanceof SyntaxError ? "That file isn't readable JSON." : e instanceof Error ? e.message : String(e), bad: true });
-    }
-  };
-
-  const fromBackup = () =>
-    bring(['application/json'], (text) => {
-      const data = JSON.parse(text);
-      const r = act((db) => importLibrary(db, data, saveCoverData));
-      const added = r.books + r.sessions + r.notes;
-      const skipped = r.skipped ? ` ${plural(r.skipped, 'unreadable entry').replace('entrys', 'entries')} skipped.` : '';
-      return (added ? `Added ${plural(r.books, 'book')}, ${plural(r.sessions, 'session')} and ${plural(r.notes, 'note')}.` : 'Nothing new in that file.') + skipped;
-    });
-
-  const fromGoodreads = () =>
-    bring(['text/csv', 'text/comma-separated-values', 'public.comma-separated-values-text'], (text) => {
-      const r = act((db) => importGoodreads(db, text));
-      return r.books ? `Imported ${plural(r.books, 'book')}${r.notes ? ` and ${plural(r.notes, 'review')} as notes` : ''}.` : 'No new books in that file.';
-    });
+  const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
+  const readingLine = `${lib.settings.lap_pages} pages a lap${mark.books ? '' : ', no benchmark'}`;
+  const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok).length;
+  const dataLine = twice ? 'Same pages logged twice' : cloud ? syncView({ cloud, report: sync, syncedAt }).title : backup.remind ? 'Backup due' : 'Export and import';
+  const board = badgeBoard(lib, dayOf());
+  const badgeLine = board.earned ? `${board.earned} of ${board.total} earned` : `${board.total} to find`;
 
   return (
     <Screen>
-      <Section title="Appearance" note="Ember is true black with little blue light, for a dark room." first>
-        <Segments<ThemeName> label="Appearance" options={[['night', 'Night'], ['ember', 'Ember'], ['paper', 'Paper']]} value={lib.settings.theme} onChange={(theme) => act((db) => setSetting(db, 'theme', theme))} />
-      </Section>
-
-      <Section title="Reading">
-        <Text variant="label">Default pages per lap</Text>
-        <Segments label="Default pages per lap" options={LAP_SIZES.map((n) => [n, String(n)])} value={lib.settings.lap_pages} onChange={(n) => act((db) => setLapPages(db, n))} />
-        <View>
-          <Row onPress={() => router.push('/goals')} label="Reading goals" chevron>
-            <Text>Goals</Text>
-            <Text variant="caption">
-              {goals.books_year || goals.pages_day
-                ? [goals.books_year ? `${goals.books_year} books a year` : '', goals.pages_day ? `${goals.pages_day} pages a night` : ''].filter(Boolean).join(', ')
-                : 'None set'}
-            </Text>
-          </Row>
-          <Row onPress={() => router.push('/benchmark')} label="Benchmark year" chevron>
-            <Text>Benchmark</Text>
-            <Text variant="caption">{mark.books ? `${plural(mark.books, 'book')} in ${mark.year}` : 'No comparison'}</Text>
-          </Row>
-        </View>
-        {lib.hidden.length ? <Button kind="text" title={`Bring back ${lib.hidden.length} hidden picks`} onPress={() => act(unhideAll)} /> : null}
-      </Section>
-
-      <Section title="Take your data with you" note="Everything is stored only on this phone. Export now and then and keep a copy somewhere safe.">
-        <Button
-          kind="primary"
-          icon="share"
-          title="Export everything (JSON)"
-          onPress={() => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json')}
-        />
-        <Button title="Sessions as CSV" onPress={() => share(name('sessions', 'csv'), () => sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')} />
-        <Button title="Library as CSV" onPress={() => share(name('library', 'csv'), () => libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')} />
-        <Button title="Notes and quotes as Markdown" onPress={() => share(name('notes', 'md'), () => notesMarkdown(useStore.getState().lib), 'text/markdown', 'net.daringfireball.markdown')} />
-        {exported ? <Text color={exported.bad ? 'bad' : 'good'}>{exported.text}</Text> : null}
-      </Section>
-
-      <Section title="Bring data in" note="Importing the same file twice adds nothing the second time.">
-        <Button icon="import" title="Import a backup (JSON)" onPress={fromBackup} />
-        <Button icon="import" title="Import from Goodreads (CSV)" onPress={fromGoodreads} />
-        <Text variant="caption">In Goodreads: My Books, Import and export, Export library. Books you already have are left as they are. Reviews become notes.</Text>
-        {imported ? (
-          <Text color={imported.bad ? 'bad' : 'good'} accessibilityLiveRegion="polite">
-            {imported.text}
+      <View>
+        <Row onPress={() => router.push('/settings-reading')} label="Reading" chevron>
+          <Text>Reading</Text>
+          <Text variant="caption">{readingLine}</Text>
+        </Row>
+        <Row onPress={() => router.push('/badges')} label={`Badges, ${badgeLine}`} chevron>
+          <Text>Badges</Text>
+          <Text variant="caption">{badgeLine}</Text>
+        </Row>
+        <Row onPress={() => router.push('/settings-data')} label="Your data" chevron>
+          <Text>Your data</Text>
+          <Text variant="caption" color={twice || (backup.remind && !cloud) ? 'accent' : 'dim'}>
+            {dataLine}
           </Text>
-        ) : null}
-      </Section>
+        </Row>
+        {/* Appearance is set once and rarely changed, so it sits below the rows used week to week. */}
+        <Row onPress={() => router.push('/settings-appearance')} label="Appearance" chevron>
+          <Text>Appearance</Text>
+          <Text variant="caption">{appearanceLine(lib.settings)}</Text>
+        </Row>
+      </View>
 
-      <Section title="About" note="No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library.">
+      <Section
+        title="About"
+        note={
+          cloud
+            ? 'No account, no server, no analytics. Your library goes only to your own private iCloud, which no one else can read, and book lookups go to Open Library, Google Books and Apple Books.'
+            : 'No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library, Google Books and Apple Books.'
+        }
+      >
         <View>
           <Row onPress={() => openBrowserAsync(`${SITE_URL}/privacy`)} label="Privacy policy, opens in the browser" chevron>
             <Text>Privacy policy</Text>
@@ -128,7 +69,10 @@ export default function Settings() {
             <Text>Support</Text>
           </Row>
           <Row onPress={() => openBrowserAsync('https://openlibrary.org')} label="Open Library, opens in the browser" chevron>
-            <Text>Book details and covers from Open Library</Text>
+            <Text>Book details and covers from Open Library, Google Books and Apple Books</Text>
+          </Row>
+          <Row onPress={() => router.push('/welcome')} label="Redo Onboarding" chevron>
+            <Text>Redo Onboarding</Text>
           </Row>
         </View>
         <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.lg }}>

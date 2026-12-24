@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
-import { Button, Chips, Field } from '../components/controls';
+import { StyleSheet, View } from 'react-native';
+import { Button, Field } from '../components/controls';
+import { Icon } from '../components/Icon';
+import { Press } from '../components/Press';
 import { PageField, pageValue, readPage } from '../components/forms';
 import { Sheet } from '../components/layout';
 import { Text } from '../components/Text';
@@ -10,7 +12,8 @@ import { pauseTimer, resumeTimer, stopTimer } from '../lib/actions';
 import { clock, parseClock, parsePage, plural } from '../lib/format';
 import { useBook, useStore } from '../lib/store';
 import * as T from '../lib/timer';
-import { space } from '../theme';
+import { haptic } from '../lib/haptics';
+import { radius, space, useColors } from '../theme';
 
 export default function Stop() {
   const live = useStore((s) => s.live);
@@ -75,7 +78,7 @@ export default function Stop() {
       }
     >
       <PageField label="Stopped on" value={end} onChange={setEnd} total={total} autoFocus />
-      <Chips options={suggestions.map((s) => [String(s.page), `p. ${s.page}, ${s.label}`])} value={end.unit === 'page' ? end.text : null} onChange={(p) => setEnd(pageValue(Number(p)))} />
+      {suggestions.length ? <QuickPicks picks={suggestions} chosen={end.unit === 'page' ? Number(end.text) : null} onPick={(p) => setEnd(pageValue(p))} /> : null}
       <Text variant="heading" accessibilityLiveRegion="polite">
         {built
           ? `${plural(built.pages, 'page')} in ${clock(seconds)}, ${(seconds / built.pages).toFixed(1)} s/page`
@@ -94,3 +97,55 @@ export default function Stop() {
     </Sheet>
   );
 }
+
+/**
+ * One-tap pages, under the field they fill. Each row leads with the page number, big, then says in
+ * words why it is offered, with a round mark on the right that fills in when it is the page chosen.
+ */
+function QuickPicks({ picks, chosen, onPick }: { picks: { page: number; label: string }[]; chosen: number | null; onPick: (page: number) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text variant="label">Quick picks</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Quick picks" style={[qp.box, { borderColor: c.line }]}>
+        {picks.map((p, i) => {
+          const on = p.page === chosen;
+          return (
+            <Press
+              key={p.page}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`Page ${p.page}. ${p.label}`}
+              onPress={() => {
+                haptic.select();
+                onPick(p.page);
+              }}
+              scale={0.99}
+              style={[qp.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }, on && { backgroundColor: c.raised }]}
+            >
+              <View style={qp.page}>
+                <Text variant="caption" color={on ? 'accent' : 'dim'}>
+                  Page
+                </Text>
+                <Text variant="title" color={on ? 'accent' : 'ink'} style={{ fontVariant: ['tabular-nums'] }}>
+                  {p.page}
+                </Text>
+              </View>
+              <Text color={on ? 'ink' : 'dim'} style={{ flex: 1 }}>
+                {p.label}
+              </Text>
+              <View style={[qp.mark, on ? { backgroundColor: c.accent, borderColor: c.accent } : { borderColor: c.dim }]}>{on ? <Icon name="check" size={13} color={c.onAccent} weight="bold" /> : null}</View>
+            </Press>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const qp = StyleSheet.create({
+  box: { borderWidth: 1, borderRadius: radius.panel, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  page: { width: 64 },
+  mark: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+});

@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '../components/controls';
-import { Figures, Sheet } from '../components/layout';
-import { RecapLines } from '../components/RecapLines';
+import { Sheet } from '../components/layout';
+import { SessionSummary, SummaryFigures } from '../components/SessionSummary';
+import { newlyEarned } from '../lib/badges';
 import { useClose } from '../hooks';
 import { clock, paceText } from '../lib/format';
 import { recap } from '../lib/insights';
@@ -14,12 +15,17 @@ export default function Recap() {
   const router = useRouter();
   const close = useClose();
   const r = recap(before ?? lib, lib, id);
-  if (!r) return <Sheet title="Logged" />;
+  if (!r) return <Sheet title="Logged" hero />;
   const { session: s, book } = r;
+  // Badges this session earned, worked out by comparing the library before and after it.
+  const fresh = before ? newlyEarned(before, lib) : [];
+  // The page range is in the figures below; the line under the title says how far the book moved.
+  const subtitle = r.progress ? `${book.title}, ${r.progress.from}% to ${r.progress.to}%` : book.title;
   return (
     <Sheet
+      hero
       title="Logged"
-      subtitle={`${book.title}, pages ${s.start_page} to ${s.end_page}`}
+      subtitle={subtitle}
       footer={
         <>
           <Button kind="primary" title="Done" onPress={close} />
@@ -27,8 +33,8 @@ export default function Recap() {
         </>
       }
     >
-      <Figures items={[{ label: 'Pages', value: String(s.pages) }, { label: 'Time', value: s.seconds ? clock(s.seconds) : '-' }, { label: 'Seconds a page', value: paceText(s.pace) }]} />
-      <RecapLines lines={r.lines} />
+      <SummaryFigures items={[{ label: 'Pages', value: String(s.pages) }, { label: 'Time', value: s.seconds ? clock(s.seconds) : '-' }, { label: 'Seconds a page', value: paceText(s.pace) }]} />
+      <SessionSummary summary={r} fresh={fresh} book={book} />
     </Sheet>
   );
 }

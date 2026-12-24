@@ -8,8 +8,11 @@ const ICONS = {
   stop: ['stop.fill', 'stop'],
   undo: ['arrow.uturn.backward', 'undo'],
   note: ['square.and.pencil', 'edit_note'],
+  pencil: ['pencil', 'edit'],
   restart: ['arrow.counterclockwise', 'restart_alt'],
   down: ['chevron.down', 'keyboard_arrow_down'],
+  updown: ['chevron.up.chevron.down', 'unfold_more'],
+  up: ['chevron.up', 'keyboard_arrow_up'],
   chevron: ['chevron.right', 'chevron_right'],
   back: ['chevron.left', 'chevron_left'],
   close: ['xmark', 'close'],
@@ -23,7 +26,16 @@ const ICONS = {
   import: ['square.and.arrow.down', 'download'],
   external: ['arrow.up.right', 'north_east'],
   asterisk: ['asterisk', 'emergency'],
+  medal: ['medal.fill', 'military_tech'],
   timer: ['stopwatch', 'timer'],
+  barcode: ['barcode.viewfinder', 'barcode_scanner'],
+  grid: ['square.grid.3x2', 'grid_view'],
+  list: ['list.bullet', 'view_list'],
+  pages: ['book.pages', 'auto_stories'],
+  moon: ['moon.stars.fill', 'bedtime'],
+  seal: ['checkmark.seal.fill', 'verified'],
+  alert: ['exclamationmark', 'priority_high'],
+  sparkles: ['sparkles', 'auto_awesome'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

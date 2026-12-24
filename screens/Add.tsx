@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Platform, View } from 'react-native';
 import { Button, Field, IconButton, Segments } from '../components/controls';
 import { FoundRow } from '../components/FoundRow';
 import { readWhole } from '../components/forms';
@@ -13,6 +13,7 @@ import { remember } from '../lib/cards';
 import { uid } from '../lib/clean';
 import { addBook } from '../lib/db/write';
 import { search } from '../lib/discover';
+import { takeScanned } from '../lib/scanned';
 import { haptic } from '../lib/haptics';
 import { catalog, enrich } from '../lib/library';
 import { act, useStore } from '../lib/store';
@@ -44,6 +45,18 @@ export default function Add() {
 
   const go = () => setQuery(text.trim().length >= 2 ? text.trim() : '');
 
+  // Back from the scanner: look the ISBN up like a typed one.
+  useFocusEffect(
+    useCallback(() => {
+      const isbn = takeScanned();
+      if (isbn) {
+        setWay('search');
+        setText(isbn);
+        setQuery(isbn);
+      }
+    }, []),
+  );
+
   return (
     <Sheet
       title="Add a book"
@@ -60,6 +73,7 @@ export default function Add() {
       {way === 'search' ? (
         <>
           <Field label="Title, author or ISBN" value={text} onChangeText={setText} onSubmitEditing={go} returnKeyType="search" autoCorrect={false} autoFocus trailing={<IconButton icon="search" label="Search" filled onPress={go} />} />
+          {Platform.OS !== 'web' ? <Button icon="barcode" title="Scan the barcode" onPress={() => router.push('/scan')} /> : null}
           {results.loading ? <Loading label="Searching" /> : null}
           {results.error ? <Problem message={`${results.error} You can still add it by hand.`} onRetry={results.reload} /> : null}
           {results.data?.length === 0 ? <Text color="dim">No match. Try the author's name or the ISBN, or add it by hand.</Text> : null}

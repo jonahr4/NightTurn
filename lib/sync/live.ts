@@ -2,6 +2,7 @@
 // the front, every minute while it is open, and once more on the way out.
 import { AppState } from 'react-native';
 import { database, refresh, useStore, whenWritten } from '../store';
+import { getState } from './clock';
 import { cloudTransport } from './native';
 import { createSyncRunner } from './run';
 
@@ -14,8 +15,10 @@ export function startCloudSync() {
   const transport = cloudTransport();
   if (!transport) return;
   started = true;
+  const syncedAt = () => Number(getState(database(), 'synced_at')) || null;
+  useStore.setState({ cloud: true, syncedAt: syncedAt() });
 
-  const runner = createSyncRunner({ db: database, transport, onPulled: refresh, onReport: (sync) => useStore.setState({ sync }) });
+  const runner = createSyncRunner({ db: database, transport, onPulled: refresh, onReport: (sync) => useStore.setState({ sync, syncedAt: syncedAt() }) });
   const now = () => void runner.request().catch(() => {});
   whenWritten(runner.soon);
 

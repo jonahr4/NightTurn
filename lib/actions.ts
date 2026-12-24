@@ -2,7 +2,7 @@
 import { AccessibilityInfo } from 'react-native';
 import { uid } from './clean';
 import { discardLive, finishLive, saveLive } from './db/live';
-import { moveBook, setLapPages, updateBook } from './db/write';
+import { moveBook, updateBook } from './db/write';
 import { clock } from './format';
 import { haptic } from './haptics';
 import { act, database, setLive, useStore } from './store';
@@ -15,7 +15,6 @@ export function startTimer(bookId: string, startPage: number, lapPages: number, 
     const book = lib.books.find((b) => b.id === bookId)!;
     if (totalPages !== book.total_pages || (book.meta?.pages_estimated && totalPages)) updateBook(db, bookId, { total_pages: totalPages, confirm_pages: true });
     if (book.shelf !== 'current') moveBook(db, bookId, 'current');
-    if (lapPages !== lib.settings.lap_pages) setLapPages(db, lapPages);
     // The pace to beat is fixed for the whole sitting.
     saveLive(db, T.startLive({ sessionId: uid('s'), bookId, startPage, lapPages, par: averagePace(lib.sessions) }, Date.now()));
   });
@@ -60,9 +59,9 @@ export function resumeAfterNote(held: boolean) {
   if (live) setLive(T.releaseAfterNote(live, held, Date.now()));
 }
 
+/** Lap size for this sitting only. The default lives in Settings, Reading. */
 export function changeLapSize(n: number) {
   change((l, now) => ({ ...l, lapPages: n, savedAt: now }));
-  act((db) => setLapPages(db, n));
 }
 
 export const verdictWords = (delta: number | null) => (delta == null ? 'Logged' : Math.abs(delta) < 1 ? 'Dead even' : `${clock(Math.abs(delta))} ${delta < 0 ? 'faster' : 'slower'}`);

@@ -1,7 +1,18 @@
 export type Shelf = 'current' | 'want' | 'read';
 export const SHELVES: Shelf[] = ['current', 'want', 'read'];
 export const SHELF_NAMES: Record<Shelf, string> = { current: 'Reading', want: 'Want to Read', read: 'Read' };
+/** The quick choices for pages per lap. Any whole number from LAP_MIN to LAP_MAX is allowed as a default. */
 export const LAP_SIZES = [5, 10, 20];
+export const LAP_MIN = 1;
+export const LAP_MAX = 100;
+/** The quick choices, plus the current size when it is a custom one, smallest first. */
+export const lapChoices = (current: number) => (LAP_SIZES.includes(current) ? LAP_SIZES : [...LAP_SIZES, current].sort((a, b) => a - b));
+/** The largest yearly book goal: the Goals pile and the year's shelf both draw one book per goal book. */
+export const BOOKS_GOAL_MAX = 60;
+export const PAGES_GOAL_MAX = 2000;
+const goalNumber = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
+/** Goals as stored, made safe to draw: whole numbers, never negative, never past the caps. */
+export const cleanGoals = (g: any): { books_year: number; pages_day: number } => ({ books_year: goalNumber(g?.books_year, BOOKS_GOAL_MAX), pages_day: goalNumber(g?.pages_day, PAGES_GOAL_MAX) });
 
 export type Series = { name: string; position: number | null };
 
@@ -21,9 +32,13 @@ export type BookMeta = {
   author_keys?: string[];
   rating?: number;
   ratings_count?: number;
+  /** Who the rating and count above come from. Older records have none: those were Open Library's. */
+  rating_source?: 'Open Library' | 'Google Books';
   series_key?: string;
   pages_estimated?: boolean;
   checked?: string;
+  /** The reader picked this book's cover or edition: it shows `cover`, not the default every other book follows. */
+  cover_chosen?: boolean;
 };
 
 export type Book = {
@@ -34,7 +49,7 @@ export type Book = {
   current_page: number;
   shelf: Shelf;
   rating: number;
-  /** '' | 'ol:<cover id>' | 'file:<name in covers dir>' */
+  /** '' | 'ol:<cover id>' | 'gb:<ISBN-13>' | 'gv:<Google volume id>' | 'ap:<Apple artwork path>' | 'file:<name in covers dir>' */
   cover: string;
   target_date: string;
   added: string;
@@ -77,11 +92,32 @@ export type Note = {
 export type Settings = {
   lap_pages: number;
   goals: { books_year: number; pages_day: number };
-  benchmark?: { year: number; books: number };
+  /** `off` keeps the figures but hides every comparison with them. */
+  benchmark?: { year: number; books: number; off?: boolean };
   theme: ThemeName;
+  /** The typeface. Missing means Classic. */
+  font?: FontName;
+  /** Keep the screen on while the timer runs. Missing means yes. */
+  awake?: boolean;
+  /** Only used when theme is 'custom'. */
+  custom?: CustomLook;
+  /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
+  backup?: { last: string; snoozed: string };
+  /** Sessions the reader checked and said are right, so the outlier check leaves them be. */
+  outliers_ok?: string[];
+  /** The first-run welcome was finished or skipped. */
+  welcomed?: boolean;
+  /** Overlapping session pairs the reader looked at and kept as both ("a|b", ids sorted). */
+  overlaps_ok?: string[];
 };
 
-export type ThemeName = 'night' | 'ember' | 'paper';
+export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
+export const FONT_NAMES: FontName[] = ['classic', 'book', 'georgia', 'palatino', 'modern', 'mono'];
+export type BaseTheme = 'night' | 'ember' | 'paper';
+export type ThemeName = BaseTheme | 'custom';
+export type AccentName = 'orange' | 'amber' | 'rose' | 'sage' | 'blue' | 'violet';
+export type TextStrength = 'soft' | 'standard' | 'bright';
+export type CustomLook = { base: BaseTheme; accent: AccentName; text: TextStrength };
 
 export type Library = {
   books: Book[];

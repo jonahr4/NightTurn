@@ -1,7 +1,8 @@
 // For pages read away from the timer, including a night that never got recorded.
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Button, Field } from '../components/controls';
+import { Button } from '../components/controls';
+import { DurationField } from '../components/DurationField';
 import { DateField } from '../components/DateField';
 import { BookPicker, PageField, pageValue, readPage } from '../components/forms';
 import { Empty, Sheet } from '../components/layout';
@@ -10,7 +11,6 @@ import { useAttempt, useClose } from '../hooks';
 import { uid } from '../lib/clean';
 import { dayOf } from '../lib/dates';
 import { logSession } from '../lib/db/write';
-import { parseClock } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { act, useLib, useStore } from '../lib/store';
 import { currentBooks } from '../lib/stats';
@@ -38,15 +38,13 @@ function Form({ book, onChoose }: { book: Book; onChoose: (id: string) => void }
   const { error, attempt } = useAttempt();
   const [from, setFrom] = useState(pageValue(book.current_page));
   const [to, setTo] = useState(pageValue(null));
-  const [time, setTime] = useState('');
+  const [seconds, setSeconds] = useState<number | null>(null);
   const [date, setDate] = useState(dayOf());
 
   const save = () =>
     attempt(() => {
       const start = readPage(from, book.total_pages, 'From');
       const end = readPage(to, book.total_pages, 'To');
-      const seconds = time.trim() ? parseClock(time) : null;
-      if (time.trim() && !seconds) throw new Error('Time looks like 25:30, or 1:05:00.');
       const today = dayOf();
       if (!date || date > today) throw new Error('Pick a date up to today.');
       // Back-dated entries sit at the evening of their day so they sort correctly.
@@ -76,7 +74,7 @@ function Form({ book, onChoose }: { book: Book; onChoose: (id: string) => void }
       <BookPicker books={lib.books} value={book.id} onChange={onChoose} />
       <PageField label="From" value={from} onChange={setFrom} total={book.total_pages} />
       <PageField label="To" value={to} onChange={setTo} total={book.total_pages} />
-      <Field label="Time (optional)" value={time} onChangeText={setTime} keyboardType="numbers-and-punctuation" placeholder="25:00" />
+      <DurationField label="Time (optional)" seconds={seconds} onChange={setSeconds} placeholder="Not timed" />
       <DateField label="Date" value={date} max={dayOf()} onChange={setDate} />
     </Sheet>
   );

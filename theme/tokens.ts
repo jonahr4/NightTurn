@@ -1,13 +1,13 @@
-// All colour, type, spacing and shape values. See MOBILE-DESIGN.md.
+// All colour, type, spacing and shape values. See docs/design.md.
 import { Platform, type TextStyle } from 'react-native';
-import type { ThemeName } from '../lib/types';
+import type { BaseTheme } from '../lib/types';
 
 export type Colors = {
   bg: string; surface: string; raised: string; line: string; ink: string; dim: string;
   accent: string; onAccent: string; good: string; bad: string;
 };
 
-export const palettes: Record<ThemeName, Colors> = {
+export const palettes: Record<BaseTheme, Colors> = {
   night: { bg: '#151310', surface: '#1E1B17', raised: '#2A2621', line: '#38322B', ink: '#F6F0E2', dim: '#ADA392', accent: '#E9912D', onAccent: '#1C1004', good: '#7CCF95', bad: '#FF8670' },
   ember: { bg: '#000000', surface: '#0F0A06', raised: '#1B120A', line: '#2E1E12', ink: '#E3B98D', dim: '#A07E5D', accent: '#D07A24', onAccent: '#140800', good: '#A6B95C', bad: '#E5654F' },
   paper: { bg: '#F4EFE4', surface: '#FCF9F2', raised: '#EAE3D3', line: '#D8CEBA', ink: '#221D16', dim: '#655C4D', accent: '#8F4F00', onAccent: '#FFF8EC', good: '#17693A', bad: '#AD3020' },
@@ -18,7 +18,8 @@ export const cloth = ['#5C2E2A', '#2F4638', '#2C3A55', '#5A4423', '#43304F', '#2
 export const clothInk = '#F6F0E2';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48, side: 20 } as const;
-export const radius = { cover: 4, spine: 2, control: 12, panel: 16, action: 20 } as const;
+// Boxes are round, like Discover's search field: controls, panels and actions share one 20 point corner.
+export const radius = { cover: 4, spine: 2, control: 20, panel: 20, action: 20, menu: 20 } as const;
 export const TARGET = 44;
 
 export const serif = Platform.select({ ios: 'ui-serif', android: 'serif', default: 'ui-serif, "New York", "Iowan Old Style", Georgia, serif' });

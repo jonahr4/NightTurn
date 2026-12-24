@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { parsePage, percentOf } from '../lib/format';
 import type { Book } from '../lib/types';
 import { space } from '../theme';
-import { Chips, Field, Segments } from './controls';
+import { Field, Segments } from './controls';
+import { MenuPicker } from './Menu';
 import { Text } from './Text';
 
 export type PageValue = { text: string; unit: 'page' | 'percent' };
@@ -53,13 +54,8 @@ export function readWhole(text: string, label: string): number {
 }
 
 export function BookPicker({ books, value, onChange }: { books: Book[]; value: string; onChange: (id: string) => void }) {
-  // The chosen book leads so it is always in view.
+  // The chosen book leads the list.
   const [first] = useState(value);
   const ordered = [...books].sort((a, b) => Number(b.id === first) - Number(a.id === first));
-  return (
-    <View style={{ gap: space.xs }}>
-      <Text variant="label">Book</Text>
-      <Chips options={ordered.map((b) => [b.id, b.title])} value={value} onChange={onChange} />
-    </View>
-  );
+  return <MenuPicker label="Book" options={ordered.map((b) => [b.id, b.title])} value={value} onChange={onChange} />;
 }

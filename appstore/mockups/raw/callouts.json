@@ -1,0 +1,78 @@
+{
+ "iphone-6.3": {
+  "02-faster": {
+   "top": 76,
+   "bottom": 132,
+   "left": 20,
+   "right": 382
+  },
+  "03-months": {
+   "top": 134,
+   "bottom": 152,
+   "left": 20,
+   "right": 382
+  },
+  "04-sessions": {
+   "top": 334,
+   "bottom": 358,
+   "left": 20,
+   "right": 382
+  },
+  "05-finish": {
+   "top": 184,
+   "bottom": 208,
+   "left": 20,
+   "right": 382
+  },
+  "06-tonight": {
+   "top": 453,
+   "bottom": 471,
+   "left": 20,
+   "right": 130
+  },
+  "01-timer": {
+   "top": 72,
+   "bottom": 91,
+   "left": 121.0625,
+   "right": 280.921875
+  }
+ },
+ "iphone-6.9": {
+  "02-faster": {
+   "top": 76,
+   "bottom": 132,
+   "left": 20,
+   "right": 420
+  },
+  "03-months": {
+   "top": 134,
+   "bottom": 152,
+   "left": 20,
+   "right": 420
+  },
+  "04-sessions": {
+   "top": 334,
+   "bottom": 358,
+   "left": 20,
+   "right": 420
+  },
+  "05-finish": {
+   "top": 184,
+   "bottom": 208,
+   "left": 20,
+   "right": 420
+  },
+  "06-tonight": {
+   "top": 453,
+   "bottom": 471,
+   "left": 20,
+   "right": 142.65625
+  },
+  "01-timer": {
+   "top": 72,
+   "bottom": 91,
+   "left": 140.0625,
+   "right": 299.921875
+  }
+ }
+}
