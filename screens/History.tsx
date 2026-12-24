@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { Button, Field, IconButton, Segments } from '../components/controls';
+import { Cover } from '../components/Cover';
 import { Empty, Panel, Row } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { NoteRow } from '../components/NoteRow';
@@ -19,7 +20,8 @@ import { space, useColors } from '../theme';
 
 type Item = { type: 'month'; key: string; name: string; sum: string } | { type: 'session'; session: Session; book?: Book; hasNote: boolean };
 
-const SessionRow = memo(function SessionRow({ session: s, book, hasNote, average, onPress }: { session: Session; book?: Book; hasNote: boolean; average: number | null; onPress: (id: string) => void }) {
+/** A session in the log: its date, its book's cover (as on the book's Books row), what was read, and the pace. */
+export const SessionRow = memo(function SessionRow({ session: s, book, hasNote, average, onPress }: { session: Session; book?: Book; hasNote: boolean; average: number | null; onPress: (id: string) => void }) {
   const range =
     s.start_page != null && s.end_page != null
       ? `p. ${s.start_page} to ${s.end_page}${book?.total_pages ? ` (${percentOf(s.start_page, book.total_pages)} to ${percentOf(s.end_page, book.total_pages)}%)` : ''}`
@@ -32,9 +34,12 @@ const SessionRow = memo(function SessionRow({ session: s, book, hasNote, average
       label={`${weekdayName(s.date)} ${monthName(s.date)} ${Number(s.date.slice(8))}. ${book?.title}. ${summary}${s.pace ? `. ${paceText(s.pace)} seconds a page, ${speed === 'good' ? 'faster' : 'slower'} than usual` : ''}`}
       style={{ alignItems: 'flex-start' }}
       leading={
-        <View style={{ width: 44, alignItems: 'center' }}>
-          <Text variant="figure">{Number(s.date.slice(8))}</Text>
-          <Text variant="caption">{weekdayName(s.date).slice(0, 3)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
+          <View style={{ width: 44, alignItems: 'center' }}>
+            <Text variant="figure">{Number(s.date.slice(8))}</Text>
+            <Text variant="caption">{weekdayName(s.date).slice(0, 3)}</Text>
+          </View>
+          <Cover book={book ?? { title: 'Unknown book', cover: '' }} size="m" />
         </View>
       }
       trailing={
