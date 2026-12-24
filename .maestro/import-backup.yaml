@@ -1,0 +1,29 @@
+# Import a small backup from the system file picker, then import it again: the second
+# time adds nothing. The file is pushed to Downloads by run.sh. Test data only.
+appId: com.jonahrothman.marginalia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Import a Marginalia backup.*"
+- tapOn: "Import a Marginalia backup.*"
+- extendedWaitUntil:
+    visible: "maestro-backup.json"
+    timeout: 15000
+- tapOn: "maestro-backup.json"
+- extendedWaitUntil:
+    visible: "Added 1 book, 1 session and 0 notes.*"
+    timeout: 15000
+# The same file again adds nothing.
+- tapOn: "Import a Marginalia backup.*"
+- extendedWaitUntil:
+    visible: "maestro-backup.json"
+    timeout: 15000
+- tapOn: "maestro-backup.json"
+- extendedWaitUntil:
+    visible: "Nothing new in that file.*"
+    timeout: 15000

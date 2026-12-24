@@ -1,0 +1,8 @@
+# Flows run in this order. Each starts from a fresh install with the bundled seed library.
+flows:
+  - timer-lap.yaml
+  - add-book.yaml
+  - finish-book.yaml
+  - import-backup.yaml
+executionOrder:
+  continueOnFailure: true

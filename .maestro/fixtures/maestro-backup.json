@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "books": [
+    { "id": "maestro-b1", "title": "Maestro Import Book", "author": "Test Author", "total_pages": 200, "current_page": 20, "shelf": "current", "rating": 0, "cover": "", "added": "2026-01-02" }
+  ],
+  "laps": [
+    { "id": "maestro-s1", "book_id": "maestro-b1", "pages": 20, "seconds": 1200, "start_page": 0, "end_page": 20, "at": "2026-01-02T22:00:00.000Z", "date": "2026-01-02" }
+  ],
+  "notes": [],
+  "hidden": []
+}

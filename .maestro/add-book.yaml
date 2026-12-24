@@ -1,0 +1,22 @@
+# Add a book by hand (no network needed) and see it on the shelf.
+appId: com.jonahrothman.marginalia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Start reading"
+    timeout: 30000
+- tapOn: "Books"
+- tapOn: "Add a book"
+- tapOn: "By hand"
+- tapOn: "Title"
+- inputText: "Maestro Test Book"
+- tapOn: "Author"
+- inputText: "Test Author"
+- tapOn: "Total pages.*"
+- inputText: "120"
+- hideKeyboard
+- tapOn: "Add book"
+- extendedWaitUntil:
+    visible: "Maestro Test Book"
+    timeout: 10000
