@@ -1,12 +1,14 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { BookHold } from '../components/BookActions';
 import { BookRow } from '../components/BookRow';
 import { Button, IconButton, SearchBox, Segments } from '../components/controls';
-import { Dropdown, type MenuGroup } from '../components/Menu';
+import { MenuRow, OptionList } from '../components/OptionList';
 import { Cover } from '../components/Cover';
+import { Icon } from '../components/Icon';
 import { Empty, Meter } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
@@ -15,10 +17,10 @@ import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { percentOf, plural } from '../lib/format';
 import { forecast } from '../lib/insights';
 import { inRows } from '../lib/rows';
-import { arrangeShelf, defaultView, filterCount, LENGTHS, NATURAL, orderWords, readYears, SORT_NAMES, SORTS, STARS, type Length, type Order, type ShelfView, type SortKey, type Stars } from '../lib/shelf';
+import { arrangeShelf, defaultView, filterCount, LENGTHS, orderWords, pickSort, readYears, SORT_NAMES, SORTS, STARS, type ShelfView } from '../lib/shelf';
 import { useLib } from '../lib/store';
 import { SHELF_NAMES, type Book, type Shelf } from '../lib/types';
-import { space, useColors } from '../theme';
+import { radius, space, useColors } from '../theme';
 
 type Item = { type: 'head'; name: string; count: number } | { type: 'book'; book: Book };
 type Shown = Item | { type: 'row'; members: Extract<Item, { type: 'book' }>[] };
@@ -59,6 +61,10 @@ export default function Books() {
   const room = useThumbRoom();
   const [shelf, setShelf] = useState<Shelf>('current');
   const [views, setViews] = useState<Partial<Record<Shelf, ShelfView>>>(lastViews);
+  const [options, setOptions] = useState(false);
+  // Which setting's choices are open in the sort and filter panel; one at a time.
+  const [menu, setMenu] = useState<'sort' | 'year' | 'stars' | 'length' | null>(null);
+  const toggleMenu = (m: NonNullable<typeof menu>) => setMenu(menu === m ? null : m);
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const stopSearch = () => {
@@ -92,17 +98,6 @@ export default function Books() {
   const years = shelf === 'read' ? readYears(onShelf) : [];
   const clearFilters = () => setView({ ...view, year: '', length: 'any', stars: 'any' });
 
-  // Two pop-up menus, like Letterboxd's sort and filter: Sort holds what to sort by and which way;
-  // Filter holds every filter for this shelf, with Clear filters under them.
-  const sortGroups: MenuGroup[] = [
-    { title: 'Sort by', options: SORTS[shelf].map((k) => [k, SORT_NAMES[k]]), value: view.sort, onChange: (k) => setView({ ...view, sort: k as SortKey, order: NATURAL[k as SortKey] }) },
-    { title: 'Order', options: (['desc', 'asc'] as Order[]).sort((a, b) => Number(b === NATURAL[view.sort]) - Number(a === NATURAL[view.sort])).map((o) => [o, orderWords(view.sort, o)]), value: view.order, onChange: (o) => setView({ ...view, order: o as Order }) },
-  ];
-  const filterGroups: MenuGroup[] = [
-    ...(years.length ? [{ title: 'Year read', options: [['', 'All years'], ...years.map((y) => [y, y] as [string, string])] as [string, string][], value: view.year, onChange: (year: string) => setView({ ...view, year }) }] : []),
-    ...(shelf === 'read' ? [{ title: 'My rating', options: STARS, value: view.stars, onChange: (s: string) => setView({ ...view, stars: s as Stars }) }] : []),
-    { title: 'Length', options: LENGTHS, value: view.length, onChange: (l) => setView({ ...view, length: l as Length }) },
-  ];
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -129,36 +124,55 @@ export default function Books() {
               </View>
             ) : onShelf.length ? (
               <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-                <Dropdown label={`Sort: ${SORT_NAMES[view.sort]}, ${orderWords(view.sort, view.order)}`} groups={sortGroups} style={{ flex: 1 }}>
+                {/* One full-width button for sorting and filtering together (round 1), opening the panel below. */}
+                <Press
+                  accessibilityLabel={`Sort and filter. Sorted by ${SORT_NAMES[view.sort]}, ${orderWords(view.sort, view.order)}${filters ? `, ${plural(filters, 'filter')} on` : ''}`}
+                  accessibilityState={{ expanded: options }}
+                  onPress={() => setOptions(!options)}
+                  style={[styles.sortButton, { backgroundColor: c.surface, borderColor: options || filters ? c.accent : c.line }]}
+                >
+                  <Icon name={view.order === 'asc' ? 'up' : 'down'} size={14} color={c.accent} weight="semibold" />
                   <View style={{ flex: 1 }}>
-                    {/* Just "Sort", like "Filter" beside it, so it fits beside the search and grid buttons; the order is in the menu and read out. */}
-                    <Text variant="caption" numberOfLines={1}>
-                      Sort
-                    </Text>
-                    <Text weight="600" numberOfLines={1}>
+                    <Text variant="label" color="ink" numberOfLines={1}>
                       {SORT_NAMES[view.sort]}
                     </Text>
-                  </View>
-                </Dropdown>
-                <Dropdown label={filters ? `Filter, ${plural(filters, 'filter')} on` : 'Filter'} groups={filterGroups} action={filters ? { label: 'Clear filters', onPress: clearFilters } : null} active={!!filters}>
-                  <View>
                     <Text variant="caption" numberOfLines={1}>
-                      Filter
-                    </Text>
-                    <Text weight="600" numberOfLines={1} color={filters ? 'accent' : 'ink'}>
-                      {filters ? `${filters} on` : 'None'}
+                      {orderWords(view.sort, view.order)}
+                      {filters ? `, ${plural(filters, 'filter')}` : ''}
                     </Text>
                   </View>
-                </Dropdown>
+                  <Icon name={options ? 'up' : 'down'} size={12} color={c.dim} />
+                </Press>
                 {searchable ? <IconButton icon="search" label="Search this shelf" filled onPress={() => setSearching(true)} /> : null}
                 <IconButton icon={look === 'list' ? 'grid' : 'list'} label={look === 'list' ? 'Show covers' : 'Show as a list'} filled onPress={() => setLook(look === 'list' ? 'covers' : 'list')} />
               </View>
             ) : null}
-            {filters && onShelf.length ? (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text variant="caption">{`${shown.length} of ${plural(onShelf.length, 'book')}`}</Text>
-                <Button kind="text" title="Clear filters" onPress={clearFilters} />
-              </View>
+            {options && onShelf.length && !searching ? (
+              <Animated.View entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(120).reduceMotion(ReduceMotion.System)} style={[styles.panel, { backgroundColor: c.surface }]}>
+                {/* Letterboxd's shape: one row per setting with its current value; tap it for the choices. */}
+                <View>
+                  <MenuRow first label="Sort by" value={`${SORT_NAMES[view.sort]}, ${orderWords(view.sort, view.order).toLowerCase()}`} open={menu === 'sort'} onPress={() => toggleMenu('sort')} />
+                  {menu === 'sort' ? <OptionList options={SORTS[shelf].map((k) => [k, SORT_NAMES[k]])} value={view.sort} onChange={(k) => setView(pickSort(view, k))} note={() => `${orderWords(view.sort, view.order)}. Tap again to reverse.`} /> : null}
+                  {years.length ? (
+                    <>
+                      <MenuRow label="Year read" value={view.year || 'All years'} open={menu === 'year'} onPress={() => toggleMenu('year')} />
+                      {menu === 'year' ? <OptionList options={[['', 'All years'], ...years.map((y) => [y, y] as [string, string])]} value={view.year} onChange={(year) => setView({ ...view, year })} /> : null}
+                    </>
+                  ) : null}
+                  {shelf === 'read' ? (
+                    <>
+                      <MenuRow label="My rating" value={STARS.find(([k]) => k === view.stars)![1]} open={menu === 'stars'} onPress={() => toggleMenu('stars')} />
+                      {menu === 'stars' ? <OptionList options={STARS} value={view.stars} onChange={(stars) => setView({ ...view, stars })} /> : null}
+                    </>
+                  ) : null}
+                  <MenuRow label="Length" value={LENGTHS.find(([k]) => k === view.length)![1]} open={menu === 'length'} onPress={() => toggleMenu('length')} />
+                  {menu === 'length' ? <OptionList options={LENGTHS} value={view.length} onChange={(length) => setView({ ...view, length })} /> : null}
+                </View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text variant="caption">{shown.length === onShelf.length ? plural(onShelf.length, 'book') : `${shown.length} of ${plural(onShelf.length, 'book')}`}</Text>
+                  {filters || view.sort !== defaultView(shelf).sort ? <Button kind="text" title="Reset" onPress={() => setView(defaultView(shelf))} /> : null}
+                </View>
+              </Animated.View>
             ) : null}
           </View>
         }
@@ -202,7 +216,7 @@ export default function Books() {
         }
       />
       <ThumbBar action={{ icon: 'plus', label: 'Add a book', onPress: () => router.push('/add') }}>
-        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { setShelf(s); stopSearch(); }} />
+        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { setShelf(s); stopSearch(); setOptions(false); setMenu(null); }} />
       </ThumbBar>
     </View>
   );
@@ -211,3 +225,8 @@ export default function Books() {
 function SegmentsShelf({ shelf, count, onChange }: { shelf: Shelf; count: (s: Shelf) => number; onChange: (s: Shelf) => void }) {
   return <Segments label="Shelf" options={(['current', 'want', 'read'] as Shelf[]).map((s) => [s, `${s === 'want' ? 'Want' : SHELF_NAMES[s]} ${count(s)}`])} value={shelf} onChange={onChange} />;
 }
+
+const styles = StyleSheet.create({
+  sortButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.control, borderWidth: StyleSheet.hairlineWidth },
+  panel: { borderRadius: radius.panel, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.sm, overflow: 'hidden' },
+});

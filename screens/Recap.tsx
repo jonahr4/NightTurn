@@ -19,8 +19,8 @@ export default function Recap() {
   const { session: s, book } = r;
   // Badges this session earned, worked out by comparing the library before and after it.
   const fresh = before ? newlyEarned(before, lib) : [];
-  // The page range is in the figures below; the line under the title says how far the book moved.
-  const subtitle = r.progress ? `${book.title}, ${r.progress.from}% to ${r.progress.to}%` : book.title;
+  // You know which book you just read, so the line under the title is only how far it moved.
+  const subtitle = r.progress ? `${r.progress.to}% read, up from ${r.progress.from}%` : undefined;
   return (
     <Sheet
       hero

@@ -50,13 +50,17 @@ describe('menuHeight', () => {
 });
 
 describe('menuHeight with a heading (the long-press book menu)', () => {
-  test('the book title over the menu adds a title line and a divider', () => {
+  test('the book title block over the menu adds its height and a divider', () => {
     const groups = [{ title: 'Move to', options: [1, 2, 3] }];
-    expect(menuHeight(groups, 2, true) - menuHeight(groups, 2)).toBe(MENU.title + MENU.divider);
+    expect(menuHeight(groups, 2, true) - menuHeight(groups, 2)).toBe(MENU.heading + MENU.divider);
   });
   test('Move to (3 shelves) plus Edit details and Remove: every row counted', () => {
     const h = menuHeight([{ title: 'Move to', options: [1, 2, 3] }], 2, true);
-    expect(h).toBe(5 * MENU.row + 2 * MENU.title + 2 * MENU.divider + MENU.pad * 2);
+    expect(h).toBe(5 * MENU.row + MENU.title + MENU.heading + 2 * MENU.divider + MENU.pad * 2);
+  });
+  test('the title block is tall enough for a title line over an author line', () => {
+    // heading type is 24pt a line, caption 18pt, plus 8pt padding above and below.
+    expect(MENU.heading).toBeGreaterThanOrEqual(24 + 18 + 16);
   });
 });
 
@@ -72,3 +76,15 @@ describe('long-press menus are wider', () => {
   });
 });
 
+
+describe('pick-one menus hang from the left (round 4)', () => {
+  test('a full-width Book or Year button gets its menu at its left edge, not under the right side', () => {
+    const p = placeMenu({ x: 20, y: 200, width: 350, height: 52 }, phone, 200, MENU.minWidth, 'left');
+    expect(p.left).toBe(20);
+    expect(p.width).toBe(MENU.maxWidth);
+  });
+  test('left alignment still keeps the menu on screen', () => {
+    const p = placeMenu({ x: 300, y: 200, width: 70, height: 44 }, phone, 200, MENU.minWidth, 'left');
+    expect(p.left + p.width).toBeLessThanOrEqual(phone.width - MENU.margin);
+  });
+});
