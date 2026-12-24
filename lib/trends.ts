@@ -1,7 +1,7 @@
 // The long view: habit, speed and volume over time.
 import { matchingNight, type Benchmark } from './benchmark';
 import { addDays, dayOf, daysBetween, weekStart } from './dates';
-import { percentOf } from './format';
+import { percentOf, plural } from './format';
 import { typicalLength } from './goals';
 import { isTimed, totals } from './stats';
 import type { Library, Session } from './types';
@@ -310,7 +310,7 @@ export function earned(lib: Library): Earned[] {
     const from = { date: l.date, book_id: l.book_id, session_id: l.id };
     if (!out.length) add({ id: 'first', kind: 'first', value: 1, ...from, text: 'First session on the clock' });
     for (const m of PAGE_MARKS) if (pages < m && pages + l.pages >= m) add({ id: `pages-${m}`, kind: 'pages', value: m, ...from, text: `${m.toLocaleString('en-US')} pages logged` });
-    for (const h of HOUR_MARKS) if (seconds < h * 3600 && seconds + (l.seconds || 0) >= h * 3600) add({ id: `hours-${h}`, kind: 'hours', value: h, ...from, text: `${h} hour${h === 1 ? '' : 's'} of timed reading` });
+    for (const h of HOUR_MARKS) if (seconds < h * 3600 && seconds + (l.seconds || 0) >= h * 3600) add({ id: `hours-${h}`, kind: 'hours', value: h, ...from, text: `${plural(h, 'hour')} of timed reading` });
     for (const m of SITTING_MARKS) if ((l.seconds || 0) >= m * 60) add({ id: `sitting-${m}`, kind: 'sitting', value: m, ...from, text: `${sittingWords(m)} in one sitting` });
     for (const m of HAUL_MARKS) if (l.pages >= m) add({ id: `haul-${m}`, kind: 'haul', value: m, ...from, text: `${m} pages in one sitting` });
     const split = l.splits?.length ?? 0;

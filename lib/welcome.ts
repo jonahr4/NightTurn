@@ -2,6 +2,7 @@
 // covers on its last page.
 import { setGoals, setLapPages, setSetting } from './db/write';
 import { transaction, type Db } from './db/driver';
+import { plural } from './format';
 import type { Library } from './types';
 
 /** Shown once, to a new reader: never welcomed and nothing in the library yet. */
@@ -118,7 +119,7 @@ export function goalFacts(books: number, pagesNight: number, today: string): Fac
   const year = today.slice(0, 4);
   const out: Fact[] = [];
   if (books) {
-    if (left <= LATE) out.push({ kind: 'books', big: `${left} ${left === 1 ? 'day' : 'days'}`, small: `left in ${year}` });
+    if (left <= LATE) out.push({ kind: 'books', big: plural(left, 'day'), small: `left in ${year}` });
     else if (books >= left) out.push({ kind: 'books', big: `${Math.round((books / left) * 10) / 10}`, small: 'books a day' });
     else out.push({ kind: 'books', big: `1 every ${every(Math.round(left / books))}`, small: 'to stay on pace' });
   }

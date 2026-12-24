@@ -163,7 +163,7 @@ export function milestones(lib: Library, today = dayOf()): Milestone[] {
     const need = pages - all.pages;
     out.push({
       id: 'pages', kind: 'pages', weight: need / 40, badge: `pages-${pages}`,
-      text: `${count(need)} more ${need === 1 ? 'page' : 'pages'} until ${count(pages)} pages logged`,
+      text: `${plural(need, 'more page')} until ${count(pages)} pages logged`,
       need: plural(need, 'page'), goal: `${count(pages)} pages logged`,
       of: `${count(all.pages)} of ${count(pages)} pages so far`,
       from: pi ? PAGE_MARKS[pi - 1] : 0, at: all.pages, to: pages,

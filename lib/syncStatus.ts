@@ -2,6 +2,7 @@
 // knows: whether this build has iCloud, how the last round ended, and when a round last
 // finished (the engine's own `synced_at`). It never invents a time.
 import { dayOf } from './dates';
+import { plural } from './format';
 import type { SyncReport } from './sync/types';
 
 export type SyncView = { title: string; detail: string; tone: 'good' | 'accent' | 'dim' | 'bad' };
@@ -12,7 +13,7 @@ const clockTime = (at: number) => new Date(at).toLocaleTimeString('en-US', { hou
 export function agoLine(at: number, now = Date.now()): string {
   const mins = Math.floor((now - at) / 60_000);
   if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins} ${mins === 1 ? 'minute' : 'minutes'} ago`;
+  if (mins < 60) return `${plural(mins, 'minute')} ago`;
   const day = dayOf(new Date(at).toISOString());
   const today = dayOf(new Date(now).toISOString());
   if (day === today) return `today at ${clockTime(at)}`;
@@ -34,7 +35,7 @@ export function syncView({ cloud, report, syncedAt, now = Date.now() }: { cloud:
     case 'offline':
       return { title: 'Waiting for a connection', detail: `${report.waiting ? `${report.waiting} ${report.waiting === 1 ? 'change is' : 'changes are'} waiting to send. ` : ''}${last}`, tone: 'accent' };
     case 'partial':
-      return { title: 'Synced, with changes still waiting', detail: `${report.waiting} ${report.waiting === 1 ? 'change' : 'changes'} will go on the next try. ${last}`, tone: 'accent' };
+      return { title: 'Synced, with changes still waiting', detail: `${plural(report.waiting, 'change')} will go on the next try. ${last}`, tone: 'accent' };
     case 'synced':
       return { title: 'On', detail: last, tone: 'good' };
     default:

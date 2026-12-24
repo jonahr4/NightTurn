@@ -41,7 +41,8 @@ export function parsePage(raw: string, unit: 'page' | 'percent', total: number):
 }
 
 export const count = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-export const plural = (n: number, word: string) => `${count(n)} ${word}${n === 1 ? '' : 's'}`;
+/** "1 page", "2 pages", "1,204 pages". Give the plural when an added s is wrong: plural(n, 'entry', 'entries'). */
+export const plural = (n: number, word: string, many = `${word}s`) => `${count(n)} ${n === 1 ? word : many}`;
 /**
  * Seconds a page, written the same way on every screen: one decimal below 100, whole seconds from
  * 100 up (a page that slow needs no tenths), and a dash when there is no pace.

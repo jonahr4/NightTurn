@@ -60,7 +60,7 @@ export default function SettingsData() {
       const data = JSON.parse(text);
       const r = act((db) => importLibrary(db, data, saveCoverData));
       const added = r.books + r.sessions + r.notes;
-      const skipped = r.skipped ? ` ${plural(r.skipped, 'unreadable entry').replace('entrys', 'entries')} skipped.` : '';
+      const skipped = r.skipped ? ` ${plural(r.skipped, 'unreadable entry', 'unreadable entries')} skipped.` : '';
       return (added ? `Added ${plural(r.books, 'book')}, ${plural(r.sessions, 'session')} and ${plural(r.notes, 'note')}.` : 'Nothing new in that file.') + skipped;
     });
 
