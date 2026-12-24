@@ -2,8 +2,9 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { BookHold } from '../components/BookActions';
 import { BookRow } from '../components/BookRow';
-import { Button, Field, IconButton, Segments } from '../components/controls';
+import { Button, IconButton, SearchBox, Segments } from '../components/controls';
 import { Dropdown, type MenuGroup } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { Empty, Meter } from '../components/layout';
@@ -59,6 +60,11 @@ export default function Books() {
   const [shelf, setShelf] = useState<Shelf>('current');
   const [views, setViews] = useState<Partial<Record<Shelf, ShelfView>>>(lastViews);
   const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const stopSearch = () => {
+    setQuery('');
+    setSearching(false);
+  };
   const [look, setLookState] = useState<Look>(lastLook);
   const setLook = (l: Look) => {
     lastLook = l;
@@ -81,6 +87,8 @@ export default function Books() {
   const open = useCallback((id: string) => router.push(`/book/${id}`), [router]);
   const count = (s: Shelf) => lib.books.filter((b) => b.shelf === s).length;
   const filters = filterCount(view);
+  // A short shelf fits on the screen; search is offered once it doesn't.
+  const searchable = onShelf.length > 6;
   const years = shelf === 'read' ? readYears(onShelf) : [];
   const clearFilters = () => setView({ ...view, year: '', length: 'any', stars: 'any' });
 
@@ -112,13 +120,20 @@ export default function Books() {
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingBottom: space.sm }}>
             <PageTitle label={SHELF_NAMES[shelf]} title="Books" />
-            {onShelf.length > 6 ? <Field label="Search this shelf" value={query} onChangeText={setQuery} autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" /> : null}
-            {onShelf.length ? (
+            {/* Search sits in the same row as Sort, Filter and the grid switch: a magnifier button that
+                turns the row into a search box, and back with Cancel. */}
+            {searching ? (
+              <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+                <SearchBox label="Search this shelf" value={query} onChangeText={setQuery} autoFocus style={{ flex: 1 }} />
+                <Button kind="text" title="Cancel" accessibilityLabel="Stop searching" onPress={stopSearch} />
+              </View>
+            ) : onShelf.length ? (
               <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
                 <Dropdown label={`Sort: ${SORT_NAMES[view.sort]}, ${orderWords(view.sort, view.order)}`} groups={sortGroups} style={{ flex: 1 }}>
                   <View style={{ flex: 1 }}>
+                    {/* Just "Sort", like "Filter" beside it, so it fits beside the search and grid buttons; the order is in the menu and read out. */}
                     <Text variant="caption" numberOfLines={1}>
-                      Sort, {orderWords(view.sort, view.order).toLowerCase()}
+                      Sort
                     </Text>
                     <Text weight="600" numberOfLines={1}>
                       {SORT_NAMES[view.sort]}
@@ -135,6 +150,7 @@ export default function Books() {
                     </Text>
                   </View>
                 </Dropdown>
+                {searchable ? <IconButton icon="search" label="Search this shelf" filled onPress={() => setSearching(true)} /> : null}
                 <IconButton icon={look === 'list' ? 'grid' : 'list'} label={look === 'list' ? 'Show covers' : 'Show as a list'} filled onPress={() => setLook(look === 'list' ? 'covers' : 'list')} />
               </View>
             ) : null}
@@ -170,19 +186,23 @@ export default function Books() {
             // Covers only, like books face-out on a shelf. The title is read out and shown on the book page.
             <View style={{ flexDirection: 'row', gap: space.md, paddingTop: space.md }}>
               {item.members.map(({ book: b }) => (
-                <Press key={b.id} onPress={() => open(b.id)} accessibilityLabel={`${b.title}${b.author ? `, ${b.author}` : ''}${b.shelf === 'current' && b.total_pages ? `, ${percentOf(b.current_page, b.total_pages)}% read` : ''}${b.rating ? `, rated ${b.rating} stars` : ''}`} style={{ width: coverWidth, gap: 6, justifyContent: 'flex-start' }}>
-                  <Cover book={b} width={coverWidth} />
-                  {b.shelf === 'current' && b.total_pages ? <Meter value={b.current_page} max={b.total_pages} label={`${b.title} progress`} /> : null}
-                </Press>
+                <BookHold key={b.id} book={b} style={{ width: coverWidth }}>
+                  {(hold) => (
+                    <Press onPress={() => open(b.id)} {...hold} accessibilityHint="Hold for more actions" accessibilityLabel={`${b.title}${b.author ? `, ${b.author}` : ''}${b.shelf === 'current' && b.total_pages ? `, ${percentOf(b.current_page, b.total_pages)}% read` : ''}${b.rating ? `, rated ${b.rating} stars` : ''}`} style={{ width: coverWidth, gap: 6, justifyContent: 'flex-start' }}>
+                      <Cover book={b} width={coverWidth} />
+                      {b.shelf === 'current' && b.total_pages ? <Meter value={b.current_page} max={b.total_pages} label={`${b.title} progress`} /> : null}
+                    </Press>
+                  )}
+                </BookHold>
               ))}
             </View>
           ) : (
-            <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={open} />
+            <BookHold book={item.book}>{(hold) => <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={open} hold={hold} />}</BookHold>
           )
         }
       />
       <ThumbBar action={{ icon: 'plus', label: 'Add a book', onPress: () => router.push('/add') }}>
-        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { setShelf(s); setQuery(''); }} />
+        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { setShelf(s); stopSearch(); }} />
       </ThumbBar>
     </View>
   );

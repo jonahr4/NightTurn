@@ -7,6 +7,7 @@ import { space, useColors } from '../theme';
 import { Stars } from './controls';
 import { Cover } from './Cover';
 import { Meter, Row } from './layout';
+import type { HoldProps } from './Menu';
 import { Text } from './Text';
 
 export const seriesText = (b: Pick<Book, 'series'>) => (b.series ? `${b.series.name}${b.series.position ? ` #${b.series.position}` : ''}` : '');
@@ -31,14 +32,14 @@ export function bookFacts(b: Book, secondsLeft?: number | null): string[] {
  * One book on a shelf, laid out like a library list: cover, title, author, then the facts in one quiet
  * line, with a hairline under each book. Progress and your own stars sit under the facts.
  */
-export const BookRow = memo(function BookRow({ book, secondsLeft, onPress }: { book: Book; secondsLeft?: number | null; onPress: (id: string) => void }) {
+export const BookRow = memo(function BookRow({ book, secondsLeft, onPress, hold }: { book: Book; secondsLeft?: number | null; onPress: (id: string) => void; hold?: HoldProps }) {
   const c = useColors();
   const facts = bookFacts(book, secondsLeft);
   const series = seriesText(book);
   const pct = book.shelf === 'current' && book.total_pages ? percentOf(book.current_page, book.total_pages) : null;
   return (
     <View style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.line }}>
-      <Row onPress={() => onPress(book.id)} label={`${book.title} by ${book.author}. ${series} ${facts.join(', ')}${book.rating ? `, you rated it ${book.rating} stars` : ''}`} leading={<Cover book={book} size="m" />} style={{ alignItems: 'flex-start', paddingVertical: space.md }}>
+      <Row onPress={() => onPress(book.id)} hold={hold} label={`${book.title} by ${book.author}. ${series} ${facts.join(', ')}${book.rating ? `, you rated it ${book.rating} stars` : ''}`} leading={<Cover book={book} size="m" />} style={{ alignItems: 'flex-start', paddingVertical: space.md }}>
         <Text variant="heading" numberOfLines={2}>
           {book.title}
         </Text>

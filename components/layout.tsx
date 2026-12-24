@@ -6,6 +6,7 @@ import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { radius, space, useColors } from '../theme';
 import { IconButton } from './controls';
 import { Icon } from './Icon';
+import type { HoldProps } from './Menu';
 import { Press } from './Press';
 import { Text } from './Text';
 
@@ -121,7 +122,7 @@ export function Figures({ items, maxScale, center }: { items: { label: string; v
   );
 }
 
-export function Row({ children, onPress, label, leading, trailing, chevron, style }: { children: ReactNode; onPress?: () => void; label?: string; leading?: ReactNode; trailing?: ReactNode; chevron?: boolean; style?: ViewProps['style'] }) {
+export function Row({ children, onPress, label, leading, trailing, chevron, style, hold }: { children: ReactNode; onPress?: () => void; label?: string; leading?: ReactNode; trailing?: ReactNode; chevron?: boolean; style?: ViewProps['style']; hold?: HoldProps }) {
   const c = useColors();
   const body = (
     <>
@@ -133,7 +134,7 @@ export function Row({ children, onPress, label, leading, trailing, chevron, styl
   );
   const base = [styles.row, style];
   return onPress ? (
-    <Press onPress={onPress} accessibilityLabel={label} scale={0.985} style={[styles.row, style as object]}>
+    <Press onPress={onPress} accessibilityLabel={label} accessibilityHint={hold ? 'Hold for more actions' : undefined} {...hold} scale={0.985} style={[styles.row, style as object]}>
       {body}
     </Press>
   ) : (
