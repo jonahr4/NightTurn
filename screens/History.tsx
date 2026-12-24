@@ -10,7 +10,7 @@ import { NoteRow } from '../components/NoteRow';
 import { Text } from '../components/Text';
 import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { monthName, weekdayName } from '../lib/dates';
-import { clock, duration, paceText, percentOf, plural } from '../lib/format';
+import { clock, duration, PACE_UNIT, paceText, percentOf, plural } from '../lib/format';
 import { outliers } from '../lib/outliers';
 import { useLib } from '../lib/store';
 import { averagePace, totals } from '../lib/stats';
@@ -43,7 +43,7 @@ const SessionRow = memo(function SessionRow({ session: s, book, hasNote, average
             <Text variant="heading" color={speed ?? 'ink'}>
               {paceText(s.pace)}
             </Text>
-            <Text variant="caption">s/page</Text>
+            <Text variant="caption">{PACE_UNIT}</Text>
           </View>
         ) : null
       }

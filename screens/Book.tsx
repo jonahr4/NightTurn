@@ -23,7 +23,7 @@ import { longDate, shortDate } from '../lib/dates';
 import { moveBook, updateBook } from '../lib/db/write';
 import { REMOVE_LABEL } from '../lib/remove';
 import { confirmRemove } from '../components/BookActions';
-import { clock, duration, paceText, percentOf, plural } from '../lib/format';
+import { clock, duration, paceText, paceWithUnit, percentOf, plural } from '../lib/format';
 import { forecast, forecastLine, paceFor } from '../lib/insights';
 import { act, useLib, useLive } from '../lib/store';
 import { averagePace, totals } from '../lib/stats';
@@ -181,7 +181,7 @@ export default function BookScreen() {
       {f ? (
         <Section title="Finish line">
           <Text>
-            {plural(f.left, 'page')} left{f.seconds ? `, about ${duration(f.seconds)} at ${paceFor(lib, book.id)!.toFixed(1)} s/page` : ''}.
+            {plural(f.left, 'page')} left{f.seconds ? `, about ${duration(f.seconds)} at ${paceWithUnit(paceFor(lib, book.id))}` : ''}.
           </Text>
           {f.nights && book.shelf === 'current' ? <Text color="dim">{forecastLine(f)}</Text> : null}
           {!f.nights ? <Text color="dim">A finish date appears after your first session.</Text> : null}
@@ -207,7 +207,7 @@ export default function BookScreen() {
                     {shortDate(s.date)}
                     {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : `, ${plural(s.pages, 'page')}`}
                   </Text>
-                  <Text variant="caption">{s.pace ? `${clock(s.seconds!)}, ${s.pace.toFixed(1)} s/page` : 'Logged by hand'}</Text>
+                  <Text variant="caption">{s.pace ? `${clock(s.seconds!)}, ${paceWithUnit(s.pace)}` : 'Logged by hand'}</Text>
                 </Row>
               ))}
           </View>

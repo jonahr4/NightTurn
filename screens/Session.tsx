@@ -11,7 +11,7 @@ import { useAttempt, useClose } from '../hooks';
 import { confirmDestructive } from '../lib/confirm';
 import { longDate, timeOfClock } from '../lib/dates';
 import { deleteSession, editSession } from '../lib/db/write';
-import { clock, paceText, plural } from '../lib/format';
+import { clock, paceText, paceWithUnit, plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { outliers } from '../lib/outliers';
 import { act, useLib } from '../lib/store';
@@ -72,8 +72,8 @@ function Detail({ session: s, book }: { session: Session; book: Book }) {
                 {x.pages} pages
               </Text>
               <Text variant="heading">{clock(x.seconds)}</Text>
-              <Text variant="caption" style={{ width: 68, textAlign: 'right' }}>
-                {(x.seconds / x.pages).toFixed(1)} s/pg
+              <Text variant="caption" style={{ width: 84, textAlign: 'right' }}>
+                {paceWithUnit(x.seconds / x.pages)}
               </Text>
             </View>
           ))}

@@ -42,4 +42,12 @@ export function parsePage(raw: string, unit: 'page' | 'percent', total: number):
 
 export const count = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 export const plural = (n: number, word: string) => `${count(n)} ${word}${n === 1 ? '' : 's'}`;
-export const paceText = (pace: number | null | undefined) => (pace == null ? '-' : pace.toFixed(1));
+/**
+ * Seconds a page, written the same way on every screen: one decimal below 100, whole seconds from
+ * 100 up (a page that slow needs no tenths), and a dash when there is no pace.
+ */
+export const paceText = (pace: number | null | undefined) => (pace == null || !Number.isFinite(pace) ? '-' : pace < 100 ? pace.toFixed(1) : String(Math.round(pace)));
+/** The unit beside a pace figure. Sentences spell it out ("seconds a page"); figures use this. */
+export const PACE_UNIT = 's/page';
+/** A pace with its unit, e.g. "63.8 s/page". */
+export const paceWithUnit = (pace: number | null | undefined) => `${paceText(pace)} ${PACE_UNIT}`;

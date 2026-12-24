@@ -9,7 +9,7 @@ import { Sheet } from '../components/layout';
 import { Text } from '../components/Text';
 import { useAttempt, useClose } from '../hooks';
 import { pauseTimer, resumeTimer, stopTimer } from '../lib/actions';
-import { clock, parseClock, parsePage, plural } from '../lib/format';
+import { clock, paceWithUnit, parseClock, parsePage, plural } from '../lib/format';
 import { useBook, useStore } from '../lib/store';
 import * as T from '../lib/timer';
 import { haptic } from '../lib/haptics';
@@ -81,7 +81,7 @@ export default function Stop() {
       {suggestions.length ? <QuickPicks picks={suggestions} chosen={end.unit === 'page' ? Number(end.text) : null} onPick={(p) => setEnd(pageValue(p))} /> : null}
       <Text variant="heading" accessibilityLiveRegion="polite">
         {built
-          ? `${plural(built.pages, 'page')} in ${clock(seconds)}, ${(seconds / built.pages).toFixed(1)} s/page`
+          ? `${plural(built.pages, 'page')} in ${clock(seconds)}, ${paceWithUnit(seconds / built.pages)}`
           : page === null
             ? 'Enter the page you reached.'
             : `Must be after page ${live.startPage}.`}
