@@ -8,33 +8,36 @@ Untick **Sign-in required**.
 
 First name, last name, phone and email: yours. They go to Apple only and are not written here.
 
-## Notes
+## Notes (limit 4000 bytes)
 
-Limit 4000 bytes. Draft: **1733**. Paste into App Review Information, Notes.
+Paste into App Review Information, Notes.
 
 ```
-NightTurn is a private reading timer and book log. No sign-in, account, demo credentials, purchases or ads. All data is stored on the device. A new install starts empty.
+NightTurn is a private reading timer and book log for iPhone and iPad. There is no sign-in, account, purchase or advertising, so no demo account is needed. A new install starts empty.
 
 Core loop, about two minutes, works offline:
 
-1. Open the Books tab and tap "Add a book". (Or tap + at the bottom of that tab.)
-2. Choose "By hand". Title: Test Book. Total pages: 30. Tap "Add book". The book page opens.
-3. Tap "Start reading", then "Start the clock".
-4. Wait a few seconds, then tap the large orange "Lap" button. It records the split for pages 0 to 10. Taps less than 3 seconds apart are ignored on purpose, to forgive accidental double taps.
-5. Tap "Stop and log". Under "Stopped on", enter 30 and tap "Log session".
-6. Because that was the last page, "You finished it" appears. Rate it if you like, then tap "Done".
-7. The Progress tab now shows the finished book on the shelf (Books view); History lists the session.
+1. On first launch a short welcome appears. Tap "Skip, take me in".
+2. Open the Books tab and tap "Add a book".
+3. Choose "By hand". Title: Test Book. Total pages: 30. Tap "Add book". The book's page opens.
+4. Tap "Start reading", then "Start the clock".
+5. Wait at least 5 seconds, then tap the large orange "Lap" button. It records pages 0 to 10. A tap within 3 seconds of the last one is ignored on purpose, to forgive accidental double taps.
+6. Tap "Stop and log". Under "Stopped on", enter 30 and tap "Log session".
+7. That was the last page, so "You finished it" appears. Tap "Done".
+8. The Progress tab shows the finished book under Books, and the History tab lists the session. History may say "One session looks off": the app is noticing that 30 pages in a few seconds is unusually fast. That is expected in this test.
 
-To try the catalogue instead (needs a connection): in "Add a book", search a title, author or ISBN. Results come from Open Library (openlibrary.org), a free public book catalogue run by the Internet Archive. The app needs no key or login for it.
+To try the online parts: open Discover, or search in "Add a book" by title, author or ISBN. Results come from public book catalogues (Open Library, Google Books and Apple's iTunes Search). No login is needed.
 
 Other things to know:
-- No system permissions are requested. Importing a backup or a Goodreads CSV, and choosing a custom cover, use the system Files picker.
-- No background modes. The timer is computed from saved timestamps, so it stays correct after locking the phone. The screen is kept awake while the timer runs.
-- Progress, Books view can compare this year with a past year the reader chooses (off unless set, under Settings, Reading). It is a personal target, not a contest.
-- Privacy policy and support links are in Settings (gear on Tonight).
+- Camera: used only if you tap "Scan the barcode" to read a book's ISBN. Nothing is recorded or kept.
+- iCloud: if the device is signed in, the library syncs through the user's own private CloudKit database. The app works fully without it. Status is in Settings, Your data.
+- Discover shows titles, descriptions and covers from Open Library, a public catalogue. The user can press and hold a book to hide it. Users cannot post or share anything in the app.
+- Goodreads: the user can import a CSV file they exported themselves, and can open a book's Goodreads page in Safari view. The app does not use a Goodreads API or login.
+- No background modes. The timer is worked out from saved timestamps, so it stays correct after the phone is locked.
+- Privacy policy and support links are in Settings (the gear at the top).
 ```
 
 ## For you, not for Apple
 
-- Steps 1 to 7 were run on 2026-12-08 against a build without your library, in the browser preview.
-  Button names were read from that run and the source. Run them once on your phone before submitting.
+- Every step was run on 2026-12-24 in the browser preview of `release/1.0.0`, starting with an empty library, and worked as written.
+- Not run on a phone or iPad, and the camera and iCloud can't be tested in the browser. Do the steps once on TestFlight before submitting.

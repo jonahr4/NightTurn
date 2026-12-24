@@ -24,7 +24,7 @@ Open `index.html` to see everything on one page.
 | `header/search.png` | Search results asset, 3840 x 2560 (3:2) | Draft |
 | `header/universal.png` | One asset for both, 5244 x 2950 (16:9) | Draft, alternative to the pair |
 | `preview/` | Storyboard and a mockup video. See `preview/README.md` | **Mockup only, not submittable** |
-| `LISTING-DRAFT.md` | Name, subtitle, promo text, description, keywords, within limits | Draft; `../LISTING.md` is kept |
+| `LISTING-DRAFT.md` | Name, subtitle, promo text, description, keywords, within limits | Superseded by `../LISTING.md` |
 | `RESEARCH.md` | Apple's current specs and rules, what tends to convert, sources, dated | Reference |
 | `seed/` | The demo library the screens show (`library.json`), and Open Library keys for its books | Source |
 | `raw/` | The captured app screens (and the boxes callout and overlay use) the images are built from | Source |
@@ -74,6 +74,6 @@ fresh capture; the week's list changes.
   then `npm run appstore:package -- --compose` (a few minutes; `--set paper` for one set).
 - **Books or reading:** edit the lists at the top of `scripts/appstore-seed.mjs`, run
   `node scripts/appstore-seed.mjs`, then `npm run appstore:package` (captures again, about 20 min).
-- **Listing:** edit `LISTING-DRAFT.md`, then `node scripts/appstore-listing-check.mjs`.
+- **Listing:** edit `../LISTING.md` and `../CONNECT-GUIDE.md`, then `node scripts/appstore-listing-check.mjs`.
 
 Every PNG is checked for its exact Apple size and RGB with no alpha as it is written.

@@ -5,8 +5,8 @@ buy hosting, a mailbox or extra EAS builds. Run commands from the project folder
 
 ## 0. Decide (15 minutes)
 
-Settle the name, category (Books, then Productivity), age rating (4+, or 9+ to allow for unfiltered
-Open Library results) and whether the screenshots keep real publishers' covers. Anything that changes
+Settle the name, category (Books, then Productivity), age rating (9+, because Open Library results
+are unfiltered) and whether the screenshots keep real publishers' covers. Anything that changes
 what the screenshots show belongs before step 5.
 
 ## 1. Try it on your phone (30 minutes, free)
@@ -22,7 +22,7 @@ The site is plain HTML in `site/` (product page, privacy, terms, support), with 
 - Vercel: import the repo, set Root Directory to `site`, framework preset "Other", and leave Web
   Analytics and Speed Insights off (the policy promises no trackers).
 - Add `nightturn.jonahrothman.com` as the project's domain and create the DNS record Vercel shows.
-- Make `support@jonahrothman.com` receive mail, or change it.
+- Make `support@jonahrothman.com` receive mail, or change it. On 2026-12-24 the domain had no MX record, so it can't yet.
 - A different address or email goes in `lib/site.ts` and the `site/` pages, then in `LISTING.md` and `PRIVACY.md`.
 - Check `/`, `/privacy`, `/terms` and `/support` load on your phone. Read the policy and terms and agree with them.
 
@@ -91,23 +91,8 @@ Created 2026-12-20 with SKU `nightturn`.
 
 ## 8. Paste the packet in (30 to 45 minutes)
 
-| App Store Connect page | Field | From |
-|---|---|---|
-| App Information | Name, Subtitle | `LISTING.md` |
-| App Information | Categories, Content Rights | `LISTING.md`, Categories and Other fields |
-| App Information | Age Rating questionnaire | `LISTING.md`, Age rating |
-| App Information | Digital Services Act trader status (may sit under Business) | `LISTING.md`, Price and availability |
-| App Privacy | Privacy Policy URL and data answers | `PRIVACY.md` |
-| Pricing and Availability | Price Free, countries, Mac and Vision Pro off | `LISTING.md`, Price and availability |
-| Version 1.0 | Screenshots, iPhone with Dynamic Island (medium) | `screenshots/iphone-6.3/`, 01 to 06 in order |
-| Version 1.0 | Screenshots, iPhone with Dynamic Island (large) | `screenshots/iphone-6.9/`, 01 to 06 in order |
-| Version 1.0 | Screenshots, iPad 13-inch (2064 x 2752 or 2048 x 2732, portrait) | `screenshots/ipad-13/`, 01 to 06 in order |
-| Version 1.0 | Promotional Text, Description, Keywords | `LISTING.md` |
-| Version 1.0 | Support URL, Marketing URL | `LISTING.md` |
-| Version 1.0 | Copyright, Version | `LISTING.md` |
-| Version 1.0 | Build | the one from step 5 |
-| Version 1.0 | App Review Information | `REVIEW-NOTES.md` |
-| Version 1.0 | Release | Manually release this version |
+Follow [`CONNECT-GUIDE.md`](CONNECT-GUIDE.md): every field in dashboard order, with the text to paste, and the five things to
+settle before you submit. The reasons behind the copy are in `LISTING.md`, `KEYWORDS.md` and `PRIVACY.md`.
 
 iPad screenshots are required: the app runs on iPad (portrait, full screen). Once a version with
 iPad support is on the App Store, later versions can't drop it.
