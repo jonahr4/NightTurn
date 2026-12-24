@@ -4,7 +4,7 @@
 // No dependencies, so it runs after node_modules is gone.
 //   node .github/scripts/e2e-report.mjs [e2e-results]
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 const root = join(import.meta.dirname, '..', '..');
 const out = process.argv[2] ?? join(root, 'e2e-results');
@@ -14,6 +14,11 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const md = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const secs = (ms) => (ms >= 60000 ? `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s` : `${(ms / 1000).toFixed(1)}s`);
 const list = (dir, ext) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).sort() : []);
+// Every file under dir (any depth), as paths relative to dir. Maestro nests its output
+// differently between versions (maestro/<flow>/commands.json, takeScreenshot/, screenshots/).
+const walk = (dir) => (existsSync(dir)
+  ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(dir, join(e.parentPath ?? e.path, e.name))).sort()
+  : []);
 
 function order() {
   const config = readFileSync(join(flowsDir, 'config.yaml'), 'utf8');
@@ -77,8 +82,10 @@ function readFlow(flow) {
   const junit = existsSync(join(dir, 'junit.xml')) ? readFileSync(join(dir, 'junit.xml'), 'utf8') : '';
   flowResult.failure = /<failure[^>]*>([\s\S]*?)<\/failure>/.exec(junit)?.[1]?.trim()
     .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const commands = join(dir, 'maestro', 'commands.json');
-  if (existsSync(commands)) {
+  const maestroFiles = walk(join(dir, 'maestro'));
+  const found = maestroFiles.find((f) => f.endsWith('commands.json'));
+  const commands = found && join(dir, 'maestro', found);
+  if (commands) {
     for (const { command, metadata } of JSON.parse(readFileSync(commands, 'utf8'))) {
       const kind = Object.keys(command)[0];
       if (HIDDEN.has(kind)) continue;
@@ -91,10 +98,19 @@ function readFlow(flow) {
       });
     }
   }
+  const base = (f) => f.split('/').pop().replace(/\.png$/, '');
+  const taken = maestroFiles.filter((f) => f.endsWith('.png') && !f.split('/').includes('screenshots'));
+  const atFailure = maestroFiles.filter((f) => f.endsWith('.png') && f.split('/').includes('screenshots'));
+  const own = list(join(dir, 'screenshots'), '.png');
   flowResult.screenshots = [
-    ...list(join(dir, 'screenshots'), '.png').map((f) => ({ path: `${flow}/screenshots/${f}`, name: f === 'zz-end-of-flow.png' ? 'end of flow' : f.replace(/\.png$/, '') })),
-    ...list(join(dir, 'maestro', 'screenshots'), '.png').map((f) => ({ path: `${flow}/maestro/screenshots/${f}`, name: `Maestro, at the failure: ${f.replace(/\.png$/, '')}` })),
+    ...[...own.filter((f) => f !== 'zz-end-of-flow.png').map((f) => `screenshots/${f}`), ...taken.map((f) => `maestro/${f}`)]
+      .sort((a, b) => base(a).localeCompare(base(b)))
+      .map((f) => ({ path: `${flow}/${f}`, name: base(f) })),
+    ...atFailure.map((f) => ({ path: `${flow}/maestro/${f}`, name: `at the failure: ${base(f)}` })),
+    ...(own.includes('zz-end-of-flow.png') ? [{ path: `${flow}/screenshots/zz-end-of-flow.png`, name: 'end of flow' }] : []),
   ];
+  const log = (name) => maestroFiles.find((f) => f.endsWith(name));
+  flowResult.logs = { maestro: log('maestro.log'), device: log('device-logcat.txt') };
   flowResult.videos = list(join(dir, 'video'), '.mp4').map((f) => `${flow}/video/${f}`);
   flowResult.passed = flowResult.exit === 0;
   return flowResult;
@@ -117,7 +133,7 @@ m += `Android emulator (API 34), release build of this commit, ${secs(total * 10
 if (ran.length < flows.length) m += ` **${flows.length - ran.length} flow(s) did not run** (the emulator or an earlier step failed).`;
 m += '\n\n| | Flow | What it checks | Time | Steps | Screenshots | Video |\n|---|---|---|---|---|---|---|\n';
 for (const f of flows) {
-  const done = f.steps.filter((s) => s.status === 'COMPLETED').length;
+  const done = f.steps.filter((s) => s.status !== 'FAILED').length;
   m += `| ${icon(f)} | **${f.flow}** | ${md(f.description)} | ${f.ran ? secs(f.seconds * 1000) : ''} | ${f.ran ? `${done}/${f.steps.length}` : ''} | ${f.screenshots.length} | ${f.videos.length ? `${f.videos.length} part${f.videos.length > 1 ? 's' : ''}` : 'none'} |\n`;
 }
 for (const f of flows.filter((x) => x.ran)) {
@@ -143,7 +159,7 @@ h += `<h1>End to end: <span class="${failed ? 'fail' : 'pass'}">${failed ? `${fa
 h += `<p class="dim">Android emulator (API 34), release build${process.env.GITHUB_SHA ? ` of ${esc(process.env.GITHUB_SHA.slice(0, 7))}` : ''}. ${secs(total * 1000)} of flows. ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC${run ? `. <a href="${run}">The run on GitHub</a>` : ''}</p>`;
 h += '<table><tr><th></th><th>Flow</th><th>What it checks</th><th>Time</th><th>Steps</th></tr>';
 for (const f of flows) {
-  h += `<tr><td>${icon(f)}</td><td><a href="#${esc(f.flow)}">${esc(f.flow)}</a></td><td>${esc(f.description)}</td><td>${f.ran ? secs(f.seconds * 1000) : ''}</td><td>${f.ran ? `${f.steps.filter((s) => s.status === 'COMPLETED').length}/${f.steps.length}` : 'did not run'}</td></tr>`;
+  h += `<tr><td>${icon(f)}</td><td><a href="#${esc(f.flow)}">${esc(f.flow)}</a></td><td>${esc(f.description)}</td><td>${f.ran ? secs(f.seconds * 1000) : ''}</td><td>${f.ran ? `${f.steps.filter((s) => s.status !== 'FAILED').length}/${f.steps.length}` : 'did not run'}</td></tr>`;
 }
 h += '</table>';
 for (const f of flows) {
@@ -161,7 +177,14 @@ for (const f of flows) {
     }
     h += '</table>';
   }
-  if (f.ran) h += `<p class="dim">Logs: <a href="${esc(f.flow)}/maestro/logs/maestro.log">maestro.log</a> · <a href="${esc(f.flow)}/maestro/logs/device-logcat.txt">device log</a> · <a href="${esc(f.flow)}/junit.xml">junit.xml</a></p>`;
+  if (f.ran) {
+    const links = [
+      f.logs?.maestro && `<a href="${esc(f.flow)}/maestro/${esc(f.logs.maestro)}">maestro.log</a>`,
+      f.logs?.device && `<a href="${esc(f.flow)}/maestro/${esc(f.logs.device)}">device log</a>`,
+      `<a href="${esc(f.flow)}/junit.xml">junit.xml</a>`,
+    ].filter(Boolean);
+    h += `<p class="dim">Logs: ${links.join(' · ')}</p>`;
+  }
   h += '</section>';
 }
 h += '</body></html>\n';
