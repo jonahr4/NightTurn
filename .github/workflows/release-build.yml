@@ -1,0 +1,43 @@
+# A version tag (v1.0.0, v1.0.1, ...) starts an EAS production build for iOS. The build
+# runs on Expo's servers (free tier: a monthly allowance of builds, queued behind paid
+# users); this Linux job only hands it over, so no macOS runner is involved.
+# Nothing is submitted to App Store Connect: that stays a manual step.
+# Needs the EXPO_TOKEN repository secret (expo.dev, Account settings, Access tokens)
+# and `eas init` run once, so app.json has its EAS project id.
+name: Release build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Needs an Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add the EXPO_TOKEN repository secret first (see the comment at the top of this file)."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test -- --ci
+      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
+        with:
+          eas-version: 28.2.0
+          token: ${{ secrets.EXPO_TOKEN }}
+      # --no-wait: the runner is not billed while Expo builds. Follow it on expo.dev.
+      - run: eas build --platform ios --profile production --non-interactive --no-wait
