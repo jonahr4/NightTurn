@@ -14,12 +14,14 @@ appId: com.jonahrothman.marginalia
 - swipe:
     direction: DOWN
     duration: 4000
-- tapOn:
-    text: "Lap.*"
-- assertVisible: "Lap 1.*"
+# The Lap button by its accessibility label. A bare "Lap.*" also matches the
+# "Lap 1, pages 286 to 296" heading above the clock, which is the first match.
+- tapOn: "Lap\\. Tap when you reach page.*|Finish the book"
+# The split row for the lap just recorded.
+- assertVisible: "Lap 1, 10 pages.*"
 - tapOn: "Stop and log"
 - assertVisible: "Where did you stop?"
-- tapOn: "Log session"
+- runFlow: stop-at-lap.yaml
 - extendedWaitUntil:
     visible: "Logged"
     timeout: 10000
