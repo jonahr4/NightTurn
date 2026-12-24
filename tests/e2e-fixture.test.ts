@@ -6,7 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { exportLibrary, importLibrary } from '../lib/db/import';
 import { readLibrary } from '../lib/db/read';
+import { badgeBoard, badgeTile } from '../lib/badges';
 import { arrangeShelf, defaultView, pickSort, type ShelfView } from '../lib/shelf';
+import { currentBooks } from '../lib/stats';
+import { lapChoices } from '../lib/types';
 import { memoryDb, seed } from './sqlite';
 
 const fixture = (name: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.maestro', 'fixtures', name), 'utf8'));
@@ -98,5 +101,35 @@ describe('Maestro shelf fixture (shelf-sort-filter.yaml)', () => {
     const short: ShelfView = { ...five, length: 'short' };
     expect(titles(short)).toHaveLength(2);
     expect(titles({ ...short, year: '2025' })).toEqual(['Alder Road']);
+  });
+});
+
+describe('what the flows expect of the seed library', () => {
+  const lib = () => {
+    const db = memoryDb();
+    importLibrary(db, seed());
+    return readLibrary(db);
+  };
+  const today = '2026-12-24';
+
+  test('Tonight and Start open on Red Rising at page 286 of 380, laps of 10 (timer-lap, settings)', () => {
+    const l = lib();
+    expect(currentBooks(l)[0]).toMatchObject({ title: 'Red Rising', current_page: 286, total_pages: 380 });
+    expect(l.settings.lap_pages).toBe(10);
+    expect(lapChoices(15)).toContain(15);
+  });
+
+  test('the first timed session is earned on Red Rising, and First book finished is not yet (badges)', () => {
+    const l = lib();
+    const first = badgeTile(l, 'first', today)!;
+    expect(first.name).toBe('First session on the clock');
+    expect(first.earned).toBeTruthy();
+    expect(l.books.find((b) => b.id === first.earned!.book_id)?.title).toBe('Red Rising');
+    const books = badgeTile(l, 'books-1', today)!;
+    expect(books).toMatchObject({ name: 'First book finished', needs: 'Finish a book. One imported from Goodreads counts.' });
+    expect(books.earned).toBeFalsy();
+    const board = badgeBoard(l, today);
+    expect(board.earned).toBeGreaterThan(0);
+    expect(board.earned).toBeLessThan(board.total);
   });
 });
