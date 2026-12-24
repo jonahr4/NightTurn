@@ -133,7 +133,10 @@ const run = process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : '';
 
 // ---- Markdown, for the job summary
-let m = `## End to end: ${failed ? `❌ ${failed} of ${ran.length} flows failed` : `✅ all ${ran.length} flows passed`}\n\n`;
+// A run where some flows never started is not a pass, even if every flow that ran passed.
+const missing = flows.length - ran.length;
+const headline = failed ? `❌ ${failed} of ${flows.length} flows failed${missing ? `, ${missing} did not run` : ''}` : missing ? `⚠️ ${passed} passed, ${missing} of ${flows.length} did not run` : `✅ all ${flows.length} flows passed`;
+let m = `## End to end: ${headline}\n\n`;
 m += `${why ? `${why}. ` : ''}Android emulator (API 34), release build of this commit, ${secs(total * 1000)} of flows.`;
 if (ran.length < flows.length) m += ` **${flows.length - ran.length} flow(s) did not run** (the emulator or an earlier step failed).`;
 m += '\n\n| | Flow | What it checks | Time | Steps | Screenshots | Video |\n|---|---|---|---|---|---|---|\n';
@@ -160,7 +163,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px 
 .shots{display:flex;gap:12px;overflow-x:auto;padding:8px 0}.shots figure{margin:0;flex:none}.shots img{height:420px;border-radius:10px;border:1px solid #3a352e}
 figcaption{font-size:13px;color:#ADA392;margin-top:4px}video{height:480px;border-radius:10px;margin-right:12px;background:#000}.err{color:#FF7A6B;font-weight:600}`;
 let h = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>End to end results</title><style>${css}</style><body>`;
-h += `<h1>End to end: <span class="${failed ? 'fail' : 'pass'}">${failed ? `${failed} of ${ran.length} flows failed` : `all ${ran.length} flows passed`}</span></h1>`;
+h += `<h1>End to end: <span class="${failed || missing ? 'fail' : 'pass'}">${esc(headline.replace(/^\S+ /, ''))}</span></h1>`;
 h += `<p class="dim">${why ? `${esc(why)}. ` : ''}Android emulator (API 34), release build${process.env.GITHUB_SHA ? ` of ${esc(process.env.GITHUB_SHA.slice(0, 7))}` : ''}. ${secs(total * 1000)} of flows. ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC${run ? `. <a href="${run}">The run on GitHub</a>` : ''}</p>`;
 h += '<table><tr><th></th><th>Flow</th><th>What it checks</th><th>Time</th><th>Steps</th></tr>';
 for (const f of flows) {
