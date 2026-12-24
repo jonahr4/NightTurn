@@ -13,14 +13,12 @@ import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useNow, useToday } from '../hooks';
-import { backupLine, backupName, backupStatus, markBackedUp, snoozeBackup } from '../lib/backup';
-import { readCoverData } from '../lib/covers';
-import { exportLibrary } from '../lib/db/import';
-import { shareText } from '../lib/files';
+import { backupLine, backupStatus, snoozeBackup } from '../lib/backup';
+import { backUpNow } from '../lib/backupFile';
 import { addDays, shortDate, weekdayName } from '../lib/dates';
 import { clock, duration, percentOf, plural } from '../lib/format';
 import { insights, quietWeek, type Insight } from '../lib/insights';
-import { act, useLib, useLive, useStore } from '../lib/store';
+import { act, useLib, useLive } from '../lib/store';
 import { averagePace, currentBooks, dayTotals, streaks } from '../lib/stats';
 import type { Book } from '../lib/types';
 import { sessionMs } from '../lib/timer';
@@ -47,14 +45,8 @@ export default function Tonight() {
   const backup = backupStatus(lib.sessions, lib.settings.backup, today);
   const quiet = quietWeek(lib, book, today);
 
-  const backUp = async () => {
-    try {
-      await shareText(backupName(today), JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json');
-      act((db) => markBackedUp(db));
-    } catch {
-      router.push('/settings');
-    }
-  };
+  // If sharing fails, Your data has the same backup and every other export, and shows why.
+  const backUp = () => backUpNow(today).catch(() => router.push('/settings-data'));
 
   const open = (go: Insight['go']) => {
     if (go.to === 'book') router.push(`/book/${go.id}`);

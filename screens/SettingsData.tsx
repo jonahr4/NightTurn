@@ -3,11 +3,12 @@ import { Row, Screen, Section } from '../components/layout';
 import { Icon } from '../components/Icon';
 import { Overlaps } from '../components/Overlaps';
 import { Text } from '../components/Text';
-import { backupLine, backupStatus, markBackedUp } from '../lib/backup';
-import { readCoverData, saveCoverData } from '../lib/covers';
+import { backupLine, backupStatus } from '../lib/backup';
+import { backUpNow } from '../lib/backupFile';
+import { saveCoverData } from '../lib/covers';
 import { libraryCSV, notesMarkdown, sessionsCSV } from '../lib/csv';
 import { dayOf } from '../lib/dates';
-import { exportLibrary, importGoodreads, importLibrary } from '../lib/db/import';
+import { importGoodreads, importLibrary } from '../lib/db/import';
 import { pickText, shareText } from '../lib/files';
 import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
@@ -31,11 +32,11 @@ export default function SettingsData() {
   const view = syncView({ cloud, report, syncedAt });
   const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok);
 
-  const share = async (file: string, content: () => string, mime: string, uti: string, full = false) => {
+  /** Runs an export, showing why it failed under the list. */
+  const send = async (run: () => Promise<void>) => {
     setNotice(null);
     try {
-      await shareText(file, content(), mime, uti);
-      if (full) act((db) => markBackedUp(db));
+      await run();
     } catch (e) {
       setNotice({ text: e instanceof Error ? e.message : String(e), bad: true });
     }
@@ -99,10 +100,10 @@ export default function SettingsData() {
       <Overlaps list={twice} />
 
       <Section title="Export and import" note="Without iCloud, everything is stored only on this phone, so export now and then and keep a copy somewhere safe. Importing the same file twice adds nothing the second time.">
-        {out('Everything', 'A full backup you can import again (JSON)', () => share(name('backup', 'json'), () => JSON.stringify(exportLibrary(useStore.getState().lib, readCoverData), null, 2), 'application/json', 'public.json', true))}
-        {out('Sessions', 'Spreadsheet (CSV)', () => share(name('sessions', 'csv'), () => sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text'))}
-        {out('Library', 'Spreadsheet (CSV)', () => share(name('library', 'csv'), () => libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text'))}
-        {out('Notes and quotes', 'Markdown', () => share(name('notes', 'md'), () => notesMarkdown(useStore.getState().lib), 'text/markdown', 'net.daringfireball.markdown'))}
+        {out('Everything', 'A full backup you can import again (JSON)', () => send(() => backUpNow()))}
+        {out('Sessions', 'Spreadsheet (CSV)', () => send(() => shareText(name('sessions', 'csv'), sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')))}
+        {out('Library', 'Spreadsheet (CSV)', () => send(() => shareText(name('library', 'csv'), libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')))}
+        {out('Notes and quotes', 'Markdown', () => send(() => shareText(name('notes', 'md'), notesMarkdown(useStore.getState().lib), 'text/markdown', 'net.daringfireball.markdown')))}
         {into('Import a backup', 'A NightTurn JSON file', fromBackup)}
         {into('Import from Goodreads', 'In Goodreads: My Books, Import and export, Export library. Reviews become notes.', fromGoodreads)}
         {notice ? (
