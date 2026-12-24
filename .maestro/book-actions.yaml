@@ -21,8 +21,9 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Want 2"
 # Remove from bookshelf asks first, saying what goes with it. The menu scrolls on a small screen.
 - longPressOn: "Golden Son by Pierce Brown.*"
+# Swiped from the menu's top: from the foot of the screen, Android takes it as going home.
 - swipe:
-    from: "Edit details"
+    from: "Move to"
     direction: UP
 - tapOn: "Remove from bookshelf"
 - assertVisible: "Remove from your bookshelf\\?"
