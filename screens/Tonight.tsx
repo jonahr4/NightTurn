@@ -18,8 +18,9 @@ import { backUpNow } from '../lib/backupFile';
 import { addDays, shortDate, weekdayName } from '../lib/dates';
 import { clock, duration, percentOf, plural } from '../lib/format';
 import { insights, quietWeek, type Insight } from '../lib/insights';
-import { act, useLib, useLive } from '../lib/store';
+import { act, useLib, useLive, useStore } from '../lib/store';
 import { averagePace, currentBooks, dayTotals, streaks } from '../lib/stats';
+import { libraryPlace } from '../lib/syncStatus';
 import type { Book } from '../lib/types';
 import { sessionMs } from '../lib/timer';
 import { space, useColors } from '../theme';
@@ -27,6 +28,7 @@ import { space, useColors } from '../theme';
 export default function Tonight() {
   const lib = useLib();
   const live = useLive();
+  const place = useStore((s) => libraryPlace({ cloud: s.cloud, report: s.sync, syncedAt: s.syncedAt }));
   const router = useRouter();
   const c = useColors();
   const today = useToday();
@@ -154,7 +156,7 @@ export default function Tonight() {
 
         {backup.remind ? (
           <Section title="Keep a copy of your reading">
-            <Text color="dim">{backupLine(backup)} A backup is one file, kept wherever you choose.</Text>
+            <Text color="dim">{backupLine(backup, place)} A backup is one file, kept wherever you choose.</Text>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <View style={{ flex: 1 }}>
                 <Button icon="share" title="Back up now" onPress={backUp} />

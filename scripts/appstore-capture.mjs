@@ -45,8 +45,15 @@ export async function browser() {
     else if (d.method === 'Runtime.exceptionThrown') console.warn('page exception:', d.params.exceptionDetails.exception?.description?.slice(0, 300));
     else handlers.get(d.method)?.(d.params);
   };
+  // A browser that goes away fails the run; without this, whatever was waiting on it would wait for ever.
+  let gone = false;
+  ws.onclose = () => {
+    gone = true;
+    for (const answer of waiting.values()) answer({ error: { message: 'Chrome went away' } });
+  };
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
+      if (gone) return reject(new Error(`${method}: Chrome went away`));
       waiting.set(++id, (d) => (d.error ? reject(new Error(`${method}: ${d.error.message}`)) : resolve(d.result)));
       ws.send(JSON.stringify({ id, method, params }));
     });
@@ -116,11 +123,12 @@ function prepare(clockStart, serif) {
   });
 }
 
-/** A browser on the app preview, sized like the phone screen minus the drawn status bar and home indicator. */
+/** A browser on the app preview, sized like the device's screen minus the drawn status bar and home indicator.
+ * Always captured at 3x, also for iPad (a 2x screen), so a resized screen stays sharp. */
 export async function appBrowser(size, { port, clock }) {
   const b = await browser();
   const serif = `data:font/ttf;base64,${readFileSync(serifFile).toString('base64')}`;
-  await b.send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height - STATUS - FOOT, deviceScaleFactor: 3, mobile: true });
+  await b.send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height - (size.status ?? STATUS) - (size.foot ?? FOOT), deviceScaleFactor: 3, mobile: true });
   await b.send('Emulation.setTimezoneOverride', { timezoneId: 'America/New_York' });
   await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   await cacheCatalog(b);
@@ -167,7 +175,10 @@ export async function appBrowser(size, { port, clock }) {
     async scrollSet(anchor, y) {
       await b.run(`(() => { const f = ${findScroller}; const [s] = f(${JSON.stringify(anchor)}); s.scrollTop = ${y}; })()`);
     },
+    /** Scrolls to `text`, or does nothing when the whole page already fits (a tall iPad). */
     async scrollTo(text, gap = 0) {
+      const fits = await b.run(`![...document.querySelectorAll('*')].some((s) => s.scrollHeight > s.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(s).overflowY) && s.innerText.includes(${JSON.stringify(text)}))`);
+      if (fits) return p.see(text);
       await p.scrollSet(text, await p.scrollTarget(text, gap));
       await sleep(800);
     },
@@ -184,23 +195,6 @@ export async function appBrowser(size, { port, clock }) {
         await sleep(500);
       }
       await sleep(800);
-    },
-    /** The box from the line containing `from` to the line containing `to` (the nth match at or after it), in page points. */
-    async box({ from, to, toNth = 0 }) {
-      return b.run(`(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; let a = null; let seen = 0;
-        const vis = (r) => r.width && r.bottom > 0 && r.top < innerHeight;
-        while ((n = w.nextNode())) {
-          const el = n.parentElement;
-          if (!n.textContent.trim() || el.children.length) continue; // leaf text only
-          const r = el.getBoundingClientRect();
-          if (!vis(r)) continue;
-          const t = el.textContent;
-          if (!a) { if (t.includes(${JSON.stringify(from)})) a = r; else continue; }
-          if (t.includes(${JSON.stringify(to)}) && seen++ === ${toNth}) {
-            return { top: Math.min(a.top, r.top), bottom: Math.max(a.bottom, r.bottom), left: Math.min(a.left, r.left), right: Math.max(a.right, r.right) };
-          }
-        }
-        return null; })()`);
     },
     async settle() {
       await b.run('document.fonts.ready.then(() => document.activeElement?.blur())');

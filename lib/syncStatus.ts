@@ -23,6 +23,30 @@ export function agoLine(at: number, now = Date.now()): string {
   return `${new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} at ${clockTime(at)}`;
 }
 
+/**
+ * Where the library is, as far as the sync layer knows.
+ * - `device`: only here. This build has no iCloud, or iCloud is off and has never synced.
+ * - `icloud`: the last round finished with nothing left waiting.
+ * - `unsure`: anything between (offline, some changes refused, signed out after syncing, or
+ *   no round finished yet), where neither claim is safe to make.
+ */
+export type LibraryPlace = 'device' | 'icloud' | 'unsure';
+
+export function libraryPlace({ cloud, report, syncedAt }: { cloud: boolean; report: SyncReport | null; syncedAt: number | null }): LibraryPlace {
+  if (!cloud) return 'device';
+  switch (report?.state) {
+    case 'synced':
+      return 'icloud';
+    case 'noAccount':
+    case 'restricted':
+    case 'unavailable':
+    case 'notSetUp':
+      return syncedAt ? 'unsure' : 'device';
+    default:
+      return 'unsure';
+  }
+}
+
 const LOCAL_ONLY = 'Until then your library is stored on this device only, so keep a backup.';
 
 /** Why a build without iCloud has none. Each case names a different fix. */

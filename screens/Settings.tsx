@@ -61,7 +61,7 @@ export default function Settings() {
         note={
           cloud
             ? 'No account, no server, no analytics. Your library goes only to your own private iCloud, which no one else can read, and book lookups go to Open Library, Google Books and Apple Books.'
-            : 'No account, no server, no analytics. The only thing sent from this phone is book lookups to Open Library, Google Books and Apple Books.'
+            : 'No account, no server, no analytics. The only thing sent from this device is book lookups to Open Library, Google Books and Apple Books.'
         }
       >
         <View>
