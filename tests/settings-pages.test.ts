@@ -5,7 +5,7 @@ import { exportLibrary, importLibrary } from '../lib/db/import';
 import { readLibrary, readSettings } from '../lib/db/read';
 import * as W from '../lib/db/write';
 import { cloudBuildOf, type CloudBuild } from '../lib/sync/build';
-import { agoLine, syncView } from '../lib/syncStatus';
+import { agoLine, libraryPlace, syncView } from '../lib/syncStatus';
 import { benchmarkFigures, benchmarkOf, benchmarkOff, booksByYear, comeback } from '../lib/trends';
 import { DEFAULT_SETTINGS, FONT_NAMES, lapChoices } from '../lib/types';
 import { device, FakeCloud, settle } from './helpers/cloud';
@@ -218,6 +218,18 @@ describe('iCloud status', () => {
     expect(syncView({ cloud: true, report: report('partial', 1), syncedAt: now, now }).detail).toMatch(/1 change will go on the next try/);
     expect(syncView({ cloud: true, report: report('accountChanged'), syncedAt: null, now }).title).toMatch(/account changed/);
     expect(syncView({ cloud: true, report: report('restricted'), syncedAt: null, now }).title).toMatch(/restricted/);
+  });
+
+  test('where the library is: iCloud only once a round finished with nothing waiting', () => {
+    const place = (state: any, syncedAt: number | null = null, cloud = true) => libraryPlace({ cloud, report: state && report(state), syncedAt });
+    expect(place(null, null, false)).toBe('device');
+    expect(place('synced', now)).toBe('icloud');
+    for (const s of ['noAccount', 'restricted', 'unavailable', 'notSetUp']) {
+      expect(place(s)).toBe('device');
+      // Synced before, so iCloud has some of it.
+      expect(place(s, now)).toBe('unsure');
+    }
+    for (const s of [null, 'offline', 'partial', 'failed', 'accountChanged']) for (const at of [null, now]) expect(place(s, at)).toBe('unsure');
   });
 
   test('a build without iCloud says which kind, since each has a different fix', () => {

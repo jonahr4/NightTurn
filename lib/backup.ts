@@ -3,6 +3,7 @@ import { addDays, dayOf, daysBetween } from './dates';
 import { plural } from './format';
 import type { Db } from './db/driver';
 import { setSetting } from './db/write';
+import type { LibraryPlace } from './syncStatus';
 import type { Session, Settings } from './types';
 
 /** Days after the last backup (or the oldest unsaved session) before reminding. */
@@ -21,8 +22,15 @@ export function backupStatus(sessions: Session[], backup: Settings['backup'], to
   return { last, daysAgo, unsaved: unsavedList.length, remind: unsavedList.length > 0 && old && !snoozed };
 }
 
-export function backupLine({ daysAgo, unsaved }: BackupStatus) {
-  if (daysAgo === null) return unsaved ? `No backup yet. ${plural(unsaved, 'session')} ${unsaved === 1 ? 'is' : 'are'} only on this device.` : 'No backup yet.';
+/** `place` is where the sessions are (`libraryPlace`): only a library with no iCloud copy is "only on this device". */
+export function backupLine({ daysAgo, unsaved }: BackupStatus, place: LibraryPlace) {
+  if (daysAgo === null) {
+    if (!unsaved) return 'No backup yet.';
+    const sessions = `${plural(unsaved, 'session')} ${unsaved === 1 ? 'is' : 'are'}`;
+    if (place === 'icloud') return `No backup file yet. ${sessions} on this device and in your iCloud.`;
+    if (place === 'device') return `No backup yet. ${sessions} only on this device.`;
+    return `No backup yet. ${plural(unsaved, 'session')} logged.`;
+  }
   const when = daysAgo <= 0 ? 'today' : daysAgo === 1 ? 'yesterday' : `${daysAgo} days ago`;
   return `Last backup ${when}.${unsaved ? ` ${plural(unsaved, 'session')} since.` : ''}`;
 }

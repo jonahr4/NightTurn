@@ -94,7 +94,7 @@ const SHOTS = [
     eyebrow: 'Tonight',
     headline: ['Build a nightly', 'reading streak'],
     sub: 'Your book, your pages and your streak, one tap from reading.',
-    // The taller screens (iPad, Duo) also show the backup reminder, which says "on this phone": Not now, as a reader would.
+    // The taller screens (iPad, Duo) also show the backup reminder, so: Not now, as a reader would.
     capture: async (p, size) => { await p.open('/', 'Nights in a row'); if (size.wide) { await p.scrollTo('Keep a copy of your reading', 200); await p.tap('not now'); await p.open('/', 'Nights in a row'); } },
   },
   {
