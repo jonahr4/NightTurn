@@ -5,11 +5,11 @@ export default function Privacy() {
   return (
     <Page title="Privacy policy: NightTurn">
       <H1>Privacy policy</H1>
-      <P dim>Effective December 22, 2026.</P>
+      <P dim>Effective December 24, 2026.</P>
       <P>NightTurn collects no data. Your reading data is stored on your device and, if you use iCloud, in your own private iCloud. It is never sent to us, and we have no way to see it.</P>
 
       <H2>What stays on your device</H2>
-      <P>Your books, reading sessions, lap times, notes, quotes, ratings, goals and settings are kept in a database inside the app on your phone. There are no accounts and there is no NightTurn server.</P>
+      <P>Your books, reading sessions, lap times, notes, quotes, ratings, goals and settings are kept in a database inside the app on your device. There are no accounts and there is no NightTurn server.</P>
 
       <H2>iCloud sync</H2>
       <P>If your device is signed in to iCloud, NightTurn keeps the same library on each of your devices by storing a copy in your private iCloud database (Apple&apos;s CloudKit). That copy belongs to your Apple Account and is held by Apple under Apple&apos;s own privacy policy. We cannot read it. To stop syncing, turn NightTurn off in your device&apos;s iCloud settings. What you delete in the app is deleted from iCloud too. Deleting the app does not delete the iCloud copy; you can remove it from your iCloud storage settings.</P>
@@ -24,10 +24,10 @@ export default function Privacy() {
       <P>If you scan a book&apos;s barcode, the camera is used only to read the ISBN. Nothing is recorded or kept.</P>
 
       <H2>Backups and exports</H2>
-      <P>If you have iCloud or computer backups turned on for your phone, the app's data can be included in them. That backup is managed by you and Apple. When you export your data, the file goes only where you choose to send it.</P>
+      <P>If you have iCloud or computer backups turned on for your device, the app's data can be included in them. That backup is managed by you and Apple. When you export your data, the file goes only where you choose to send it.</P>
 
       <H2>Deleting your data</H2>
-      <P>You can delete individual sessions, notes and books inside the app. A book with logged sessions can be deleted once those sessions are deleted. Deleting the app deletes its data from that device; see iCloud sync above for the iCloud copy.</P>
+      <P>You can delete individual sessions, notes and books inside the app. Deleting a book also deletes its reading sessions and notes. Deleting the app deletes its data from that device; see iCloud sync above for the iCloud copy.</P>
 
       <H2>This website</H2>
       <P>These pages set no cookies and load no trackers or analytics. The company hosting them may keep ordinary server logs.</P>

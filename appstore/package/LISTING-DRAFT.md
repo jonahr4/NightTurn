@@ -1,5 +1,8 @@
 # Listing copy, draft 3 (Dec 24, 2026)
 
+> **Superseded.** The final copy is [`../LISTING.md`](../LISTING.md), entered with [`../CONNECT-GUIDE.md`](../CONNECT-GUIDE.md).
+> Kept for its history; `scripts/appstore-listing-check.mjs` now checks the final copy, not this file.
+
 **Draft for Jonah to edit.** Nothing here has been entered in App Store Connect. The current
 draft in `../LISTING.md` is left as it was; this file is the alternative that matches the
 refreshed screenshots (timer, then more books a year, Discover, the streak, and speed over time). Pick per field.

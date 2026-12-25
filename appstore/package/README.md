@@ -14,6 +14,17 @@ Open `index.html` to see everything on one page.
 | Path | What it is | Status |
 |---|---|---|
 | `screenshots/paper/` | **The shipping set.** Cream paper, dark ink, dark phone | Near final: right sizes and format |
+| `screenshots/lamplight/` | Dark, upright phone, one warm glow across frames 1 to 3 | Alternative |
+| `screenshots/callout/` | The proof lifted out of the screen, larger, over a dimmed phone | Alternative |
+| `screenshots/overlay/` | No device: the real screen edge to edge under the words | Alternative |
+| `screenshots/<set>/iphone-6.3/` | 1206 x 2622, the size Apple requires (Dynamic Island, medium display) | |
+| `screenshots/<set>/iphone-6.9/` | 1320 x 2868 (large display), optional | |
+| `screenshots/<set>/overview.png`, `screenshots/compare-first-three.png` | Review strips, not for upload | |
+| `header/header.png` | Product page header, 3840 x 1646 (21:9) | Draft |
+| `header/search.png` | Search results asset, 3840 x 2560 (3:2) | Draft |
+| `header/universal.png` | One asset for both, 5244 x 2950 (16:9) | Draft, alternative to the pair |
+| `preview/` | Storyboard and a mockup video. See `preview/README.md` | **Mockup only, not submittable** |
+| `LISTING-DRAFT.md` | Name, subtitle, promo text, description, keywords, within limits | Superseded by `../LISTING.md` |
 | `screenshots/paper/iphone-6.3/` | 1206 x 2622, the size Apple requires (Dynamic Island, medium display) | |
 | `screenshots/paper/iphone-6.9/` | 1320 x 2868 (large display), optional | |
 | `screenshots/paper/ipad-13/` | 2064 x 2752 (iPad 13" display), required because the app runs on iPad | |
@@ -89,7 +100,7 @@ fresh capture; the week's list changes.
   then `npm run appstore:package -- --compose` (a few minutes).
 - **Books or reading:** edit the lists at the top of `scripts/appstore-seed.mjs`, run
   `node scripts/appstore-seed.mjs`, then `npm run appstore:package` (captures again, about 20 min).
-- **Listing:** edit `LISTING-DRAFT.md`, then `node scripts/appstore-listing-check.mjs`.
+- **Listing:** edit `../LISTING.md` and `../CONNECT-GUIDE.md`, then `node scripts/appstore-listing-check.mjs`.
 
 - **Header, search, universal art and preview mockup only:** `npm run appstore:package -- --art`. The mockup is redrawn only
   if `raw/video/` is there (it is not committed); the screenshots are left alone.
