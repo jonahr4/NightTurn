@@ -54,7 +54,7 @@
 | **Crash-Safe Sessions** | The running timer is saved on every lap and when the app goes to the background. A killed session is offered back. |
 | **iCloud Sync** | Your library syncs between your own devices through your private iCloud database, with no account or server of ours. |
 
-> No account, no server, no analytics, no ads. Your library lives on your iPhone. Book searches and covers come from [Open Library](https://openlibrary.org), and those lookups are the only thing the app sends.
+> No account, no server, no analytics, no ads. Your library lives on your iPhone. Book searches and covers come from [Open Library](https://openlibrary.org), with [Google Books](https://developers.google.com/books) for exact editions, missing covers and a second set of ratings, and Apple's book search for publishers' cover art. Those lookups are the only thing the app sends.
 
 ---
 
@@ -67,7 +67,7 @@
 | **Storage** | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/), with versioned migrations |
 | **State** | [Zustand](https://zustand.docs.pmnd.rs/) |
 | **Sync** | CloudKit private database, via a local Expo module in Swift (`modules/marginalia-sync`) |
-| **Book Data** | [Open Library](https://openlibrary.org/developers/api) |
+| **Book Data** | [Open Library](https://openlibrary.org/developers/api), plus the [Google Books API](https://developers.google.com/books/docs/v1/using). Optional `EXPO_PUBLIC_GOOGLE_BOOKS_KEY` at build time: without it the Volumes API shares a public daily quota and the app falls back to Open Library when that runs out. Covers by ISBN need no key. A book's default cover is the publisher's artwork from the [iTunes Search API](https://performance-partners.apple.com/search-api) (no key), then Google's, then Open Library's. Goodreads closed its API in 2020, so the app links out for reviews. |
 | **Charts** | [react-native-svg](https://github.com/software-mansion/react-native-svg) |
 | **Testing** | [Jest](https://jestjs.io/) with jest-expo |
 | **Build** | [EAS Build](https://docs.expo.dev/build/introduction/) |
@@ -129,7 +129,14 @@ npm run preview:app
 npm run export:web
 ```
 
-Expo Go can't load the local native modules, so iCloud sync does nothing there. Use a development build to test sync.
+Expo Go can't load the local native modules, so iCloud sync does nothing there (Settings says "Not available in Expo Go"). To test sync on a phone, use a development build made for devices:
+
+```bash
+eas device:create                                          # once, registers the iPhone
+eas build --profile development-device --platform ios      # then: npx expo start --dev-client
+```
+
+The `development` profile is for the simulator only. Full steps, and what each Settings message means: [`docs/sync.md`](docs/sync.md), "Check it on the phone".
 
 ### Building for Production
 
@@ -140,6 +147,24 @@ eas submit --profile production --platform ios
 ```
 
 A production build starts with an empty library. Import a backup from Settings.
+
+---
+
+## Testing and CI
+
+| Layer | What | When |
+|-------|------|------|
+| **Checks** ([`checks.yml`](.github/workflows/checks.yml)) | Typecheck and the whole Jest suite, about 2 minutes | Every push and pull request |
+| **End to end** ([`e2e.yml`](.github/workflows/e2e.yml)) | The [Maestro flows](.maestro/) on an Android emulator, against a release build with the seed library | Every merge into `main`, PRs into `main`, PRs that change the flows (or carry the `e2e` label), nightly, and by hand |
+| **Release build** ([`release-build.yml`](.github/workflows/release-build.yml)) | An EAS production build for iOS (needs the `EXPO_TOKEN` secret) | A `v*` tag |
+
+**When a release branch is merged into main**, the merge is a push to `main`, and that push runs the whole Maestro suite on the merged code. The run's Summary page says which merge it was, lists every flow with pass or fail and each step, and links the `e2e-report` artifact: a results page (`index.html`) with a video and screenshots of every flow and the logs. Pushes that only change docs (`.md` files, `docs/`, `appstore/`) skip it. Scheduled and push-to-main runs start only once `e2e.yml` is on `main`, because GitHub reads those triggers from the default branch.
+
+**The flows** (`.maestro/config.yaml` has the order): `timer-lap`, `timer-note`, `log-by-hand`, `add-book`, `book-actions`, `finish-book`, `notes-quotes`, `shelf-sort-filter`, `import-backup`, `badges`, `settings`, `discover`. Each starts from a fresh install with the seed library. `discover` needs the network (Open Library, Google Books); the rest do not. Android is only the test harness here; the app ships on iOS.
+
+**Before the emulator**, Jest checks the flows themselves (`tests/maestro-flows.test.ts`): valid YAML, real Maestro steps, shared steps that exist, and every text a flow looks for still being something the app shows. A renamed button fails there in a second, not half an hour into an emulator run. The import fixtures are checked against today's backup format in `tests/e2e-fixture.test.ts`.
+
+To run the flows against your own Android emulator: build the APK as `e2e.yml` does, then `bash .maestro/run.sh path/to/app-release.apk`.
 
 ---
 

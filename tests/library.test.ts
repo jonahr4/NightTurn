@@ -26,6 +26,7 @@ beforeAll(() => {
   globalThis.fetch = (async (url: string) => {
     if (!online) throw new TypeError('Network request failed');
     const hit = routes.find(([re]) => re.test(String(url)));
+    if (hit && typeof hit[1] === 'number') return new Response('', { status: hit[1] });
     return hit ? new Response(JSON.stringify(hit[1])) : new Response('', { status: 404 });
   }) as typeof fetch;
   L = require('../lib/library');
@@ -60,6 +61,18 @@ describe('addFromCatalog', () => {
     const id = (await L.addFromCatalog(card(), edition, 'current'))!;
     const b = lib().books.find((x) => x.id === id)!;
     expect(b).toMatchObject({ shelf: 'current', total_pages: 544, cover: 'ol:502' });
+    expect(b.meta).toMatchObject({ edition: 'OL51M', isbn: '9780345539847', publisher: 'Del Rey' });
+    expect(b.meta?.pages_estimated).toBeUndefined();
+  });
+
+  test('a scanned book is added as the edition scanned, not the catalogue\'s usual one', async () => {
+    // The work's search entry points at a different printing than the barcode.
+    routes = workRoutes();
+    routes[2] = [/search\.json/, { docs: [{ key: '/works/OL50W', title: 'Morning Star', author_name: ['Pierce Brown'], cover_i: 501, number_of_pages_median: 525, language: ['eng'], editions: { docs: [{ key: '/books/OL1M', cover_i: 501, isbn: ['9780000000001'], language: ['eng'] }] } }] }];
+    const scanned: Card = { ...card(), edition: edition.key, isbn: edition.isbn, pages: edition.pages, coverId: edition.coverId, publisher: edition.publisher, exact: edition };
+    const id = (await L.addFromCatalog(scanned))!;
+    const b = lib().books.find((x) => x.id === id)!;
+    expect(b).toMatchObject({ total_pages: 544, cover: 'ol:502' });
     expect(b.meta).toMatchObject({ edition: 'OL51M', isbn: '9780345539847', publisher: 'Del Rey' });
     expect(b.meta?.pages_estimated).toBeUndefined();
   });
@@ -102,6 +115,38 @@ describe('applyEdition', () => {
   test('a missing book is an error', async () => {
     routes = workRoutes();
     await expect(L.applyEdition('nope', card(), edition)).rejects.toThrow(/no longer exists/);
+  });
+});
+
+describe('chosen covers', () => {
+  test('a book added from search follows the default; its Open Library picture only stands in', async () => {
+    routes = workRoutes();
+    const id = await L.addFromCatalog(card());
+    const b = lib().books.find((x) => x.id === id)!;
+    expect(b.cover).toBe('ol:501');
+    expect(b.meta?.cover_chosen).toBeUndefined();
+  });
+
+  test('a picked or scanned edition is the reader\'s choice: its cover shows, not the default', async () => {
+    routes = workRoutes();
+    const picked = lib().books.find((x) => x.id === 'b2')!;
+    await L.applyEdition(picked.id, card({ key: '/works/OL1W', title: 'Small Fry' }), edition);
+    expect(lib().books.find((x) => x.id === 'b2')).toMatchObject({ cover: 'ol:502', meta: { cover_chosen: true } });
+    const scanned: Card = { ...card(), edition: edition.key, isbn: edition.isbn, coverId: edition.coverId, exact: edition };
+    const id = (await L.addFromCatalog(scanned))!;
+    expect(lib().books.find((x) => x.id === id)!.meta?.cover_chosen).toBe(true);
+  });
+
+  test('a cover picked in Change cover replaces the default; going back to the default keeps everything else', async () => {
+    routes = workRoutes();
+    const id = (await L.addFromCatalog(card()))!;
+    const before = lib().books.find((x) => x.id === id)!;
+    L.useOfficialCover(id, 'ap:Publication1/v4/aa/x.jpg');
+    expect(lib().books.find((x) => x.id === id)).toMatchObject({ cover: 'ap:Publication1/v4/aa/x.jpg', meta: { cover_chosen: true } });
+    L.useDefaultCoverAgain(id);
+    const after = lib().books.find((x) => x.id === id)!;
+    expect(after.meta?.cover_chosen).toBeUndefined();
+    expect({ ...after, cover: before.cover }).toEqual(before);
   });
 });
 

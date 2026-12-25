@@ -1,0 +1,49 @@
+# Discover, which needs the network (Open Library, Google Books): find a book by ISBN, open its
+# page, put it on Want to Read, and see it on the shelf. Then hide a pick by pressing and holding
+# it, and bring it back. A failure here can be the catalogue being down; the video shows which.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Discover"
+- tapOn: "Search Open Library"
+- inputText: "9780441172719"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Results for \"9780441172719\""
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Dune by .*More about this book"
+    timeout: 45000
+- takeScreenshot: 01-results
+- tapOn: "Dune by .*More about this book"
+- scrollUntilVisible:
+    element: "Ratings and reviews"
+    timeout: 30000
+- takeScreenshot: 02-book-details
+- tapOn: "Add Dune.* to Want to Read"
+- extendedWaitUntil:
+    visible: ".*On your list.*"
+    timeout: 15000
+- runFlow: to-tabs.yaml
+- tapOn: "Books"
+- tapOn: "Want 3"
+- assertVisible: "Dune.* by .*"
+- takeScreenshot: 03-on-want-to-read
+# The shelves: press and hold a pick to hide it.
+- tapOn: "Discover"
+- runFlow:
+    when:
+      visible: "Back to Discover"
+    commands:
+      - tapOn: "Back to Discover"
+# The hint sits at the foot of Discover, under every shelf (they load from the network first).
+- scrollUntilVisible:
+    element: "Press and hold a book to hide it\\."
+    timeout: 60000
+- longPressOn: ".* by .*\\. More about this book"
+- scrollUntilVisible:
+    element: "Bring back 1 hidden"
+    timeout: 10000
+- takeScreenshot: 04-hidden
+- tapOn: "Bring back 1 hidden"
+- assertNotVisible: "Bring back 1 hidden"

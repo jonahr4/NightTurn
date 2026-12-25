@@ -42,9 +42,9 @@ export default function Badge() {
 
   return (
     <Sheet title={tile.name} subtitle={story ? story.when : 'Not earned yet'} footer={footer}>
-      {/* One gentle bounce, settled in about 0.6 s (peaks at 1.16x). Reanimated 4 fills unset spring
-          values with mass 4 and stiffness 900, which made damping 14 alone wobble for 2.5 s, so all three are set. */}
-      <Animated.View entering={ZoomIn.springify().mass(1).stiffness(220).damping(15).reduceMotion(ReduceMotion.System)} style={{ alignItems: 'center', paddingVertical: space.lg }}>
+      {/* One small bounce, settled in about 0.4 s (peaks at about 1.06x; it was 1.16x at damping 15). Reanimated 4
+          fills unset spring values with mass 4 and stiffness 900, so all three are set. */}
+      <Animated.View entering={ZoomIn.springify().mass(1).stiffness(220).damping(20).reduceMotion(ReduceMotion.System)} style={{ alignItems: 'center', paddingVertical: space.lg }}>
         <BadgePage kind={tile.kind} value={tile.value} pct={tile.progress.pct} earned={!!tile.earned} book={book} size={132} delay={180} />
       </Animated.View>
 

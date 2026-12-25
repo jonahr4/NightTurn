@@ -1,14 +1,16 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BadgeRow, cellOfEarned, cellOfTile } from '../components/Badges';
 import { bookStatus, seriesText } from '../components/BookRow';
 import { LineChart } from '../components/charts';
-import { Button, Chips, Segments, Stars } from '../components/controls';
+import { Button, Segments, Stars } from '../components/controls';
+import { TagLinks } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
-import { DateField } from '../components/DateField';
 import { Empty, Figures, Row, Screen, Section } from '../components/layout';
+import { openBrowserAsync } from 'expo-web-browser';
+import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
@@ -17,13 +19,14 @@ import { Text } from '../components/Text';
 import { useToday } from '../hooks';
 import { badgesOnBook, badgeTile } from '../lib/badges';
 import { bookKey } from '../lib/csv';
-import { addDays, longDate, shortDate } from '../lib/dates';
-import { deleteBook, moveBook, updateBook } from '../lib/db/write';
-import { confirmDestructive } from '../lib/confirm';
-import { clock, duration, paceText, percentOf, plural } from '../lib/format';
+import { longDate, shortDate } from '../lib/dates';
+import { moveBook, updateBook } from '../lib/db/write';
+import { REMOVE_LABEL } from '../lib/remove';
+import { confirmRemove } from '../components/BookActions';
+import { clock, duration, paceText, paceWithUnit, percentOf, plural } from '../lib/format';
 import { forecast, forecastLine, paceFor } from '../lib/insights';
 import { act, useLib, useLive } from '../lib/store';
-import { averagePace, targetPlan, totals } from '../lib/stats';
+import { averagePace, totals } from '../lib/stats';
 import { SHELF_NAMES, SHELVES, type Shelf } from '../lib/types';
 import { space, useColors } from '../theme';
 
@@ -38,6 +41,16 @@ export default function BookScreen() {
   const [all, setAll] = useState(false);
   const [more, setMore] = useState(false);
   const book = lib.books.find((b) => b.id === id);
+  // Removed (here, from Edit details on top of this page, or on another device): leave the page
+  // once it is in front, instead of showing an empty one.
+  const had = useRef(false);
+  if (book) had.current = true;
+  const gone = !book && had.current;
+  useFocusEffect(
+    useCallback(() => {
+      if (gone && router.canGoBack()) router.back();
+    }, [gone, router]),
+  );
 
   if (!book) {
     return (
@@ -53,7 +66,6 @@ export default function BookScreen() {
   const t = totals(mine);
   const pace = averagePace(mine);
   const f = forecast(lib, book, today);
-  const plan = targetPlan(book, today);
   const notes = lib.notes.filter((n) => n.book_id === book.id).sort((a, b) => (a.page ?? 1e9) - (b.page ?? 1e9) || a.at.localeCompare(b.at));
   const meta = book.meta ?? {};
   const related = lib.books
@@ -77,7 +89,6 @@ export default function BookScreen() {
     .map((s, i) => ({ id: s.id, x: s.end_page != null ? Math.min(1, s.end_page / span) : i / Math.max(1, timed.length - 1), y: 60 / s.pace!, label: `${shortDate(s.date)}, ${(60 / s.pace!).toFixed(2)} pages a minute` }))
     .sort((a, b) => a.x - b.x);
 
-  const target = (day: string) => act((db) => updateBook(db, book.id, { target_date: day }));
   const author = book.author.split(',')[0];
   const pagesLine = !book.total_pages
     ? 'Add the page count'
@@ -118,7 +129,7 @@ export default function BookScreen() {
           {meta.rating ? (
             <Text variant="caption">
               Readers rate it {meta.rating.toFixed(1)}
-              {meta.ratings_count ? ` (${plural(meta.ratings_count, 'rating')})` : ''}
+              {meta.ratings_count ? ` (${plural(meta.ratings_count, 'rating')} on ${meta.rating_source ?? 'Open Library'})` : ''}
             </Text>
           ) : null}
         </View>
@@ -170,22 +181,10 @@ export default function BookScreen() {
       {f ? (
         <Section title="Finish line">
           <Text>
-            {plural(f.left, 'page')} left{f.seconds ? `, about ${duration(f.seconds)} at ${paceFor(lib, book.id)!.toFixed(1)} s/page` : ''}.
+            {plural(f.left, 'page')} left{f.seconds ? `, about ${duration(f.seconds)} at ${paceWithUnit(paceFor(lib, book.id))}` : ''}.
           </Text>
           {f.nights && book.shelf === 'current' ? <Text color="dim">{forecastLine(f)}</Text> : null}
           {!f.nights ? <Text color="dim">A finish date appears after your first session.</Text> : null}
-          {book.target_date ? (
-            <>
-              <DateField label="Finish by" value={book.target_date} min={today} onChange={target} />
-              <Text color={plan?.overdue ? 'bad' : 'dim'}>{plan?.overdue ? 'That date has passed.' : `${plan?.perDay} pages a day gets you there.`}</Text>
-              <Button kind="text" title="Remove the target date" onPress={() => target('')} style={{ alignSelf: 'flex-start' }} />
-            </>
-          ) : (
-            <View style={{ gap: space.xs }}>
-              <Text variant="label">Set a target</Text>
-              <Chips options={[['7', '1 week'], ['14', '2 weeks'], ['30', '1 month'], ['60', '2 months']]} value={null} onChange={(n) => target(addDays(today, Number(n)))} />
-            </View>
-          )}
         </Section>
       ) : null}
 
@@ -208,7 +207,7 @@ export default function BookScreen() {
                     {shortDate(s.date)}
                     {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : `, ${plural(s.pages, 'page')}`}
                   </Text>
-                  <Text variant="caption">{s.pace ? `${clock(s.seconds!)}, ${s.pace.toFixed(1)} s/page` : 'Logged by hand'}</Text>
+                  <Text variant="caption">{s.pace ? `${clock(s.seconds!)}, ${paceWithUnit(s.pace)}` : 'Logged by hand'}</Text>
                 </Row>
               ))}
           </View>
@@ -237,9 +236,16 @@ export default function BookScreen() {
             </>
           ) : null}
           <Text variant="caption">{[meta.year ? `First published ${meta.year}` : '', meta.publisher, meta.isbn ? `ISBN ${meta.isbn}` : ''].filter(Boolean).join(', ')}</Text>
-          {meta.subjects?.length ? <Chips options={meta.subjects.slice(0, 8).map((s) => [s, s])} value={null} onChange={(subject) => router.push({ pathname: '/discover', params: { subject } })} /> : null}
+          {meta.subjects?.length ? <TagLinks label="Subjects" tags={meta.subjects.slice(0, 8)} onPress={(subject) => router.push({ pathname: '/discover', params: { subject } })} /> : null}
         </Section>
       ) : null}
+
+      <View>
+        <Row onPress={() => openBrowserAsync(goodreadsUrl({ isbn: meta.isbn, title: book.title, author: book.author }))} label="Read reviews on Goodreads, opens in the browser" chevron>
+          <Text>Read reviews on Goodreads</Text>
+          <Text variant="caption">{meta.isbn ? 'Opens your edition' : 'Opens a search for this book'}</Text>
+        </Row>
+      </View>
 
       {related.length ? (
         <Section title={book.series && related.some((x) => x.series?.name === book.series!.name) ? `More of ${book.series.name} on your shelves` : `More by ${author} on your shelves`}>
@@ -261,18 +267,8 @@ export default function BookScreen() {
         {meta.author_keys?.[0] ? <Button icon="search" title={`Find more by ${author}`} onPress={() => router.push({ pathname: '/discover', params: { author: meta.author_keys![0], name: author } })} /> : null}
         <Button title="Edit details" onPress={() => router.push(`/edit-book/${book.id}`)} />
         <Button title={meta.work ? 'Change edition and cover' : 'Find cover and details'} onPress={() => router.push(`/edition/${book.id}`)} />
-        {!mine.length ? (
-          <Button
-            kind="danger"
-            title="Remove this book"
-            onPress={() =>
-              confirmDestructive('Remove this book?', notes.length ? `${book.title} and its ${plural(notes.length, 'note')} will be removed.` : `${book.title} will be removed.`, 'Remove book', () => {
-                router.back();
-                act((db) => deleteBook(db, book.id));
-              })
-            }
-          />
-        ) : null}
+        {/* The same remove as Edit details and the long press on Books: it works on a book you have read too, and says what goes with it. */}
+        {live?.bookId !== book.id ? <Button kind="danger" title={REMOVE_LABEL} onPress={() => confirmRemove(book)} /> : null}
       </Section>
     </Screen>
   );

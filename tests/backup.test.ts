@@ -38,11 +38,22 @@ describe('backupStatus', () => {
 });
 
 describe('backupLine', () => {
-  test('never', () => expect(backupLine({ last: '', daysAgo: null, unsaved: 3, remind: true })).toBe('No backup yet. 3 sessions are only on this phone.'));
-  test('today, nothing new', () => expect(backupLine({ last: '2026-12-09', daysAgo: 0, unsaved: 0, remind: false })).toBe('Last backup today.'));
-  test('yesterday, one new', () => expect(backupLine({ last: '2026-12-08', daysAgo: 1, unsaved: 1, remind: false })).toBe('Last backup yesterday. 1 session since.'));
-  test('weeks ago', () => expect(backupLine({ last: '2026-11-01', daysAgo: 38, unsaved: 12, remind: true })).toBe('Last backup 38 days ago. 12 sessions since.'));
-  test('nothing read, nothing backed up', () => expect(backupLine({ last: '', daysAgo: null, unsaved: 0, remind: false })).toBe('No backup yet.'));
+  const never = (unsaved: number) => ({ last: '', daysAgo: null, unsaved, remind: true });
+  test('never, no iCloud copy: only on this device', () => {
+    expect(backupLine(never(3), 'device')).toBe('No backup yet. 3 sessions are only on this device.');
+    expect(backupLine(never(1), 'device')).toBe('No backup yet. 1 session is only on this device.');
+  });
+  test('never, but synced: says iCloud has them too', () => {
+    expect(backupLine(never(3), 'icloud')).toBe('No backup file yet. 3 sessions are on this device and in your iCloud.');
+    expect(backupLine(never(1), 'icloud')).toBe('No backup file yet. 1 session is on this device and in your iCloud.');
+  });
+  test('never, and sync is unfinished: claims neither', () => {
+    expect(backupLine(never(3), 'unsure')).toBe('No backup yet. 3 sessions logged.');
+  });
+  test('today, nothing new', () => expect(backupLine({ last: '2026-12-09', daysAgo: 0, unsaved: 0, remind: false }, 'device')).toBe('Last backup today.'));
+  test('yesterday, one new', () => expect(backupLine({ last: '2026-12-08', daysAgo: 1, unsaved: 1, remind: false }, 'device')).toBe('Last backup yesterday. 1 session since.'));
+  test('weeks ago', () => expect(backupLine({ last: '2026-11-01', daysAgo: 38, unsaved: 12, remind: true }, 'device')).toBe('Last backup 38 days ago. 12 sessions since.'));
+  test('nothing read, nothing backed up', () => expect(backupLine({ last: '', daysAgo: null, unsaved: 0, remind: false }, 'device')).toBe('No backup yet.'));
 });
 
 describe('saving the backup state', () => {

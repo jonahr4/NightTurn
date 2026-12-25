@@ -1,0 +1,4802 @@
+{
+ "settings": {
+  "lap_pages": 10,
+  "goals": {
+   "books_year": 34,
+   "pages_day": 25
+  }
+ },
+ "books": [
+  {
+   "id": "d1",
+   "title": "Lessons in Chemistry",
+   "author": "Bonnie Garmus",
+   "total_pages": 390,
+   "current_page": 390,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:12725772",
+   "target_date": "",
+   "added": "2025-07-15",
+   "finished": "2025-08-14",
+   "meta": {
+    "work": "OL25344431W",
+    "author_keys": [
+     "OL9587269A"
+    ],
+    "year": 2022,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d2",
+   "title": "Remarkably Bright Creatures",
+   "author": "Shelby Van Pelt",
+   "total_pages": 368,
+   "current_page": 368,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:12019989",
+   "target_date": "",
+   "added": "2025-08-11",
+   "finished": "2025-09-10",
+   "meta": {
+    "work": "OL25382083W",
+    "author_keys": [
+     "OL9599807A"
+    ],
+    "year": 2022,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d3",
+   "title": "Educated",
+   "author": "Tara Westover",
+   "total_pages": 334,
+   "current_page": 334,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:8314077",
+   "target_date": "",
+   "added": "2025-09-05",
+   "finished": "2025-10-05",
+   "meta": {
+    "work": "OL18139176W",
+    "author_keys": [
+     "OL7421324A",
+     "OL15354929A"
+    ],
+    "year": 2018,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d4",
+   "title": "Tomorrow, and Tomorrow, and Tomorrow",
+   "author": "Gabrielle Zevin",
+   "total_pages": 416,
+   "current_page": 416,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:12859975",
+   "target_date": "",
+   "added": "2025-10-03",
+   "finished": "2025-11-02",
+   "meta": {
+    "work": "OL26004554W",
+    "author_keys": [
+     "OL1394023A"
+    ],
+    "year": 2022,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d5",
+   "title": "Project Hail Mary",
+   "author": "Andy Weir",
+   "total_pages": 476,
+   "current_page": 476,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:11200092",
+   "target_date": "",
+   "added": "2025-11-01",
+   "finished": "2025-12-01",
+   "meta": {
+    "work": "OL21745884W",
+    "author_keys": [
+     "OL7234434A"
+    ],
+    "year": 2021,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d6",
+   "title": "Sapiens",
+   "author": "Yuval Noah Harari",
+   "total_pages": 443,
+   "current_page": 443,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:8634250",
+   "target_date": "",
+   "added": "2025-11-29",
+   "finished": "2025-12-29",
+   "meta": {
+    "work": "OL17075811W",
+    "author_keys": [
+     "OL3778242A"
+    ],
+    "year": 2011,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d7",
+   "title": "Fourth Wing",
+   "author": "Rebecca Yarros",
+   "total_pages": 498,
+   "current_page": 498,
+   "shelf": "read",
+   "rating": 5,
+   "cover": "ol:14407898",
+   "target_date": "",
+   "added": "2025-12-31",
+   "finished": "2026-01-24",
+   "meta": {
+    "work": "OL29226517W",
+    "author_keys": [
+     "OL7825177A"
+    ],
+    "year": 2023,
+    "checked": "2026-12-10"
+   },
+   "series": {
+    "name": "The Empyrean",
+    "position": 1
+   }
+  },
+  {
+   "id": "d8",
+   "title": "Small Things Like These",
+   "author": "Claire Keegan",
+   "total_pages": 128,
+   "current_page": 128,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10507091",
+   "target_date": "",
+   "added": "2026-01-23",
+   "finished": "2026-01-28",
+   "meta": {
+    "work": "OL23020966W",
+    "author_keys": [
+     "OL82155A"
+    ],
+    "year": 2020,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d9",
+   "title": "James",
+   "author": "Percival Everett",
+   "total_pages": 303,
+   "current_page": 303,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:15094964",
+   "target_date": "",
+   "added": "2026-01-27",
+   "finished": "2026-02-07",
+   "meta": {
+    "work": "OL36506504W",
+    "author_keys": [
+     "OL34745A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d10",
+   "title": "The Anxious Generation",
+   "author": "Jonathan Haidt",
+   "total_pages": 385,
+   "current_page": 385,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:15104803",
+   "target_date": "",
+   "added": "2026-02-06",
+   "finished": "2026-02-18",
+   "meta": {
+    "work": "OL37575384W",
+    "author_keys": [
+     "OL1428806A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d11",
+   "title": "The Midnight Library",
+   "author": "Matt Haig",
+   "total_pages": 304,
+   "current_page": 304,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10313767",
+   "target_date": "",
+   "added": "2026-02-17",
+   "finished": "2026-03-02",
+   "meta": {
+    "work": "OL20965973W",
+    "author_keys": [
+     "OL1416857A"
+    ],
+    "year": 2019,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d12",
+   "title": "Iron Flame",
+   "author": "Rebecca Yarros",
+   "total_pages": 623,
+   "current_page": 623,
+   "shelf": "read",
+   "rating": 5,
+   "cover": "ol:14405746",
+   "target_date": "",
+   "added": "2026-03-01",
+   "finished": "2026-03-21",
+   "meta": {
+    "work": "OL34028551W",
+    "author_keys": [
+     "OL7825177A"
+    ],
+    "year": 2023,
+    "checked": "2026-12-10"
+   },
+   "series": {
+    "name": "The Empyrean",
+    "position": 2
+   }
+  },
+  {
+   "id": "d13",
+   "title": "Tuesdays with Morrie",
+   "author": "Mitch Albom",
+   "total_pages": 192,
+   "current_page": 192,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:12560417",
+   "target_date": "",
+   "added": "2026-03-20",
+   "finished": "2026-03-29",
+   "meta": {
+    "work": "OL1822313W",
+    "author_keys": [
+     "OL218444A"
+    ],
+    "year": 1994,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d14",
+   "title": "Demon Copperhead",
+   "author": "Barbara Kingsolver",
+   "total_pages": 548,
+   "current_page": 548,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:13141227",
+   "target_date": "",
+   "added": "2026-03-28",
+   "finished": "2026-04-14",
+   "meta": {
+    "work": "OL27052926W",
+    "author_keys": [
+     "OL221083A"
+    ],
+    "year": 2022,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d15",
+   "title": "Piranesi",
+   "author": "Susanna Clarke",
+   "total_pages": 272,
+   "current_page": 272,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10226290",
+   "target_date": "",
+   "added": "2026-04-13",
+   "finished": "2026-04-22",
+   "meta": {
+    "work": "OL20893680W",
+    "author_keys": [
+     "OL1387961A"
+    ],
+    "year": 2020,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d16",
+   "title": "Outlive",
+   "author": "Peter Attia",
+   "total_pages": 496,
+   "current_page": 496,
+   "shelf": "read",
+   "rating": 3,
+   "cover": "ol:13191259",
+   "target_date": "",
+   "added": "2026-04-21",
+   "finished": "2026-05-05",
+   "meta": {
+    "work": "OL28148070W",
+    "author_keys": [
+     "OL10491069A",
+     "OL2660447A"
+    ],
+    "year": 2023,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d17",
+   "title": "The Thursday Murder Club",
+   "author": "Richard Osman",
+   "total_pages": 384,
+   "current_page": 384,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10201431",
+   "target_date": "",
+   "added": "2026-05-04",
+   "finished": "2026-05-14",
+   "meta": {
+    "work": "OL20878311W",
+    "author_keys": [
+     "OL7973935A"
+    ],
+    "year": 2020,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d18",
+   "title": "Intermezzo",
+   "author": "Sally Rooney",
+   "total_pages": 448,
+   "current_page": 448,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:15248784",
+   "target_date": "",
+   "added": "2026-05-13",
+   "finished": "2026-05-26",
+   "meta": {
+    "work": "OL37949460W",
+    "author_keys": [
+     "OL7919580A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d19",
+   "title": "Orbital",
+   "author": "Samantha Harvey",
+   "total_pages": 144,
+   "current_page": 144,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:14541972",
+   "target_date": "",
+   "added": "2026-05-25",
+   "finished": "2026-06-01",
+   "meta": {
+    "work": "OL35708581W",
+    "author_keys": [
+     "OL6475686A"
+    ],
+    "year": 2023,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d20",
+   "title": "The Women",
+   "author": "Kristin Hannah",
+   "total_pages": 471,
+   "current_page": 471,
+   "shelf": "read",
+   "rating": 5,
+   "cover": "ol:14631595",
+   "target_date": "",
+   "added": "2026-05-31",
+   "finished": "2026-06-13",
+   "meta": {
+    "work": "OL37247638W",
+    "author_keys": [
+     "OL30522A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d21",
+   "title": "Four Thousand Weeks",
+   "author": "Oliver Burkeman",
+   "total_pages": 288,
+   "current_page": 288,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:11990973",
+   "target_date": "",
+   "added": "2026-06-12",
+   "finished": "2026-06-24",
+   "meta": {
+    "work": "OL22355777W",
+    "author_keys": [
+     "OL7143549A"
+    ],
+    "year": 2021,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d22",
+   "title": "The Housemaid",
+   "author": "Freida McFadden",
+   "total_pages": 336,
+   "current_page": 336,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:15105883",
+   "target_date": "",
+   "added": "2026-06-23",
+   "finished": "2026-07-06",
+   "meta": {
+    "work": "OL27729743W",
+    "author_keys": [
+     "OL8384995A"
+    ],
+    "year": 2022,
+    "checked": "2026-12-10"
+   },
+   "series": {
+    "name": "The Housemaid",
+    "position": 1
+   }
+  },
+  {
+   "id": "d23",
+   "title": "Before the Coffee Gets Cold",
+   "author": "Toshikazu Kawaguchi",
+   "total_pages": 272,
+   "current_page": 272,
+   "shelf": "read",
+   "rating": 3,
+   "cover": "ol:10138333",
+   "target_date": "",
+   "added": "2026-07-05",
+   "finished": "2026-07-15",
+   "meta": {
+    "work": "OL20832477W",
+    "author_keys": [
+     "OL7524457A"
+    ],
+    "year": 0,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d24",
+   "title": "Onyx Storm",
+   "author": "Rebecca Yarros",
+   "total_pages": 527,
+   "current_page": 527,
+   "shelf": "read",
+   "rating": 5,
+   "cover": "ol:14826089",
+   "target_date": "",
+   "added": "2026-07-14",
+   "finished": "2026-07-27",
+   "meta": {
+    "work": "OL41943074W",
+    "author_keys": [
+     "OL7825177A"
+    ],
+    "year": 2025,
+    "checked": "2026-12-10"
+   },
+   "series": {
+    "name": "The Empyrean",
+    "position": 3
+   }
+  },
+  {
+   "id": "d25",
+   "title": "Abundance",
+   "author": "Ezra Klein",
+   "total_pages": 304,
+   "current_page": 304,
+   "shelf": "read",
+   "rating": 3,
+   "cover": "ol:15038381",
+   "target_date": "",
+   "added": "2026-07-26",
+   "finished": "2026-08-05",
+   "meta": {
+    "work": "OL42415680W",
+    "author_keys": [
+     "OL8230135A",
+     "OL2647719A"
+    ],
+    "year": 2025,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d26",
+   "title": "Funny Story",
+   "author": "Emily Henry",
+   "total_pages": 400,
+   "current_page": 400,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:14625690",
+   "target_date": "",
+   "added": "2026-08-04",
+   "finished": "2026-08-16",
+   "meta": {
+    "work": "OL37575890W",
+    "author_keys": [
+     "OL7410858A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d27",
+   "title": "Martyr!",
+   "author": "Kaveh Akbar",
+   "total_pages": 352,
+   "current_page": 352,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:14562207",
+   "target_date": "",
+   "added": "2026-08-15",
+   "finished": "2026-08-24",
+   "meta": {
+    "work": "OL37505411W",
+    "author_keys": [
+     "OL7523211A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d28",
+   "title": "Klara and the Sun",
+   "author": "Kazuo Ishiguro",
+   "total_pages": 320,
+   "current_page": 320,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10648686",
+   "target_date": "",
+   "added": "2026-08-23",
+   "finished": "2026-08-31",
+   "meta": {
+    "work": "OL20883297W",
+    "author_keys": [
+     "OL28493A"
+    ],
+    "year": 2019,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d29",
+   "title": "Crying in H Mart",
+   "author": "Michelle Zauner",
+   "total_pages": 256,
+   "current_page": 256,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10462708",
+   "target_date": "",
+   "added": "2026-08-30",
+   "finished": "2026-09-08",
+   "meta": {
+    "work": "OL22448002W",
+    "author_keys": [
+     "OL8593997A"
+    ],
+    "year": 2020,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d30",
+   "title": "Station Eleven",
+   "author": "Emily St. John Mandel",
+   "total_pages": 352,
+   "current_page": 352,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:7369961",
+   "target_date": "",
+   "added": "2026-09-07",
+   "finished": "2026-09-19",
+   "meta": {
+    "work": "OL17202418W",
+    "author_keys": [
+     "OL6538530A"
+    ],
+    "year": 2014,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d31",
+   "title": "The God of the Woods",
+   "author": "Liz Moore",
+   "total_pages": 480,
+   "current_page": 480,
+   "shelf": "read",
+   "rating": 5,
+   "cover": "ol:14645734",
+   "target_date": "",
+   "added": "2026-09-18",
+   "finished": "2026-09-30",
+   "meta": {
+    "work": "OL37827517W",
+    "author_keys": [
+     "OL14748468A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d32",
+   "title": "A Psalm for the Wild-Built",
+   "author": "Becky Chambers",
+   "total_pages": 160,
+   "current_page": 160,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10476616",
+   "target_date": "",
+   "added": "2026-09-29",
+   "finished": "2026-10-04",
+   "meta": {
+    "work": "OL22561871W",
+    "author_keys": [
+     "OL7387940A"
+    ],
+    "year": 2021,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d33",
+   "title": "Yellowface",
+   "author": "R. F. Kuang",
+   "total_pages": 336,
+   "current_page": 336,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:13195421",
+   "target_date": "",
+   "added": "2026-10-03",
+   "finished": "2026-10-14",
+   "meta": {
+    "work": "OL29050559W",
+    "author_keys": [
+     "OL7486601A"
+    ],
+    "year": 2023,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d34",
+   "title": "The Let Them Theory",
+   "author": "Mel Robbins",
+   "total_pages": 320,
+   "current_page": 320,
+   "shelf": "read",
+   "rating": 3,
+   "cover": "ol:15165806",
+   "target_date": "",
+   "added": "2026-10-13",
+   "finished": "2026-10-21",
+   "meta": {
+    "work": "OL39181496W",
+    "author_keys": [
+     "OL6961868A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d35",
+   "title": "The Vanishing Half",
+   "author": "Brit Bennett",
+   "total_pages": 352,
+   "current_page": 352,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:10095692",
+   "target_date": "",
+   "added": "2026-10-20",
+   "finished": "2026-10-29",
+   "meta": {
+    "work": "OL20799434W",
+    "author_keys": [
+     "OL7487872A",
+     "OL13624874A"
+    ],
+    "year": 2020,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d36",
+   "title": "The Creative Act",
+   "author": "Rick Rubin",
+   "total_pages": 432,
+   "current_page": 432,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:13316390",
+   "target_date": "",
+   "added": "2026-10-28",
+   "finished": "2026-11-08",
+   "meta": {
+    "work": "OL27955361W",
+    "author_keys": [
+     "OL8082183A"
+    ],
+    "year": 2023,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d37",
+   "title": "The Wedding People",
+   "author": "Alison Espach",
+   "total_pages": 384,
+   "current_page": 384,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:15127690",
+   "target_date": "",
+   "added": "2026-11-07",
+   "finished": "2026-11-16",
+   "meta": {
+    "work": "OL37618227W",
+    "author_keys": [
+     "OL7587305A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d38",
+   "title": "Great Big Beautiful Life",
+   "author": "Emily Henry",
+   "total_pages": 432,
+   "current_page": 432,
+   "shelf": "read",
+   "rating": 4,
+   "cover": "ol:14861424",
+   "target_date": "",
+   "added": "2026-11-15",
+   "finished": "2026-11-25",
+   "meta": {
+    "work": "OL42394587W",
+    "author_keys": [
+     "OL7410858A"
+    ],
+    "year": 2025,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d39",
+   "title": "Sunrise on the Reaping",
+   "author": "Suzanne Collins",
+   "total_pages": 400,
+   "current_page": 242,
+   "shelf": "current",
+   "rating": 0,
+   "cover": "ol:14847911",
+   "target_date": "",
+   "added": "2026-11-26",
+   "finished": "",
+   "meta": {
+    "work": "OL43426400W",
+    "author_keys": [
+     "OL1394359A"
+    ],
+    "year": 2025,
+    "checked": "2026-12-10"
+   },
+   "series": {
+    "name": "The Hunger Games",
+    "position": 5
+   }
+  },
+  {
+   "id": "d40",
+   "title": "Atomic Habits",
+   "author": "James Clear",
+   "total_pages": 320,
+   "current_page": 133,
+   "shelf": "current",
+   "rating": 0,
+   "cover": "ol:12539702",
+   "target_date": "",
+   "added": "2026-11-16",
+   "finished": "",
+   "meta": {
+    "work": "OL17930368W",
+    "author_keys": [
+     "OL7422948A"
+    ],
+    "year": 2016,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d41",
+   "title": "Katabasis",
+   "author": "R. F. Kuang",
+   "total_pages": 560,
+   "current_page": 0,
+   "shelf": "want",
+   "rating": 0,
+   "cover": "ol:15117021",
+   "target_date": "",
+   "added": "2026-10-28",
+   "finished": "",
+   "meta": {
+    "work": "OL42397860W",
+    "author_keys": [
+     "OL7486601A"
+    ],
+    "year": 2025,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d42",
+   "title": "The Emperor of Gladness",
+   "author": "Ocean Vuong",
+   "total_pages": 416,
+   "current_page": 0,
+   "shelf": "want",
+   "rating": 0,
+   "cover": "ol:15146234",
+   "target_date": "",
+   "added": "2026-10-16",
+   "finished": "",
+   "meta": {
+    "work": "OL42394591W",
+    "author_keys": [
+     "OL7607606A"
+    ],
+    "year": 2025,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d43",
+   "title": "Dungeon Crawler Carl",
+   "author": "Matt Dinniman",
+   "total_pages": 444,
+   "current_page": 0,
+   "shelf": "want",
+   "rating": 0,
+   "cover": "ol:15143022",
+   "target_date": "",
+   "added": "2026-11-26",
+   "finished": "",
+   "meta": {
+    "work": "OL24593432W",
+    "author_keys": [
+     "OL3101279A"
+    ],
+    "year": 2020,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d44",
+   "title": "Theo of Golden",
+   "author": "Allen Levi",
+   "total_pages": 476,
+   "current_page": 0,
+   "shelf": "want",
+   "rating": 0,
+   "cover": "ol:15205233",
+   "target_date": "",
+   "added": "2026-10-13",
+   "finished": "",
+   "meta": {
+    "work": "OL36475397W",
+    "author_keys": [
+     "OL3750197A"
+    ],
+    "year": 2023,
+    "checked": "2026-12-10"
+   }
+  },
+  {
+   "id": "d45",
+   "title": "Wind and Truth",
+   "author": "Brandon Sanderson",
+   "total_pages": 1344,
+   "current_page": 0,
+   "shelf": "want",
+   "rating": 0,
+   "cover": "ol:14838986",
+   "target_date": "",
+   "added": "2026-11-06",
+   "finished": "",
+   "meta": {
+    "work": "OL37577930W",
+    "author_keys": [
+     "OL1394865A"
+    ],
+    "year": 2024,
+    "checked": "2026-12-10"
+   }
+  }
+ ],
+ "laps": [
+  {
+   "id": "s0001",
+   "date": "2026-01-02",
+   "at": "2026-01-03T02:52:00.000Z",
+   "book_id": "d7",
+   "pages": 44,
+   "start_page": 0,
+   "end_page": 44,
+   "seconds": 2588,
+   "pace": 58.82,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 580
+    },
+    {
+     "pages": 10,
+     "seconds": 575
+    },
+    {
+     "pages": 10,
+     "seconds": 604
+    },
+    {
+     "pages": 10,
+     "seconds": 607
+    },
+    {
+     "pages": 4,
+     "seconds": 222
+    }
+   ]
+  },
+  {
+   "id": "s0002",
+   "date": "2026-01-03",
+   "at": "2026-01-04T03:01:00.000Z",
+   "book_id": "d7",
+   "pages": 43,
+   "start_page": 44,
+   "end_page": 87,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0003",
+   "date": "2026-01-04",
+   "at": "2026-01-05T03:48:00.000Z",
+   "book_id": "d7",
+   "pages": 40,
+   "start_page": 87,
+   "end_page": 127,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0004",
+   "date": "2026-01-05",
+   "at": "2026-01-06T03:18:00.000Z",
+   "book_id": "d7",
+   "pages": 43,
+   "start_page": 127,
+   "end_page": 170,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0005",
+   "date": "2026-01-07",
+   "at": "2026-01-08T03:12:00.000Z",
+   "book_id": "d7",
+   "pages": 40,
+   "start_page": 170,
+   "end_page": 210,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0006",
+   "date": "2026-01-09",
+   "at": "2026-01-10T02:16:00.000Z",
+   "book_id": "d7",
+   "pages": 46,
+   "start_page": 210,
+   "end_page": 256,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0007",
+   "date": "2026-01-12",
+   "at": "2026-01-13T02:06:00.000Z",
+   "book_id": "d7",
+   "pages": 44,
+   "start_page": 256,
+   "end_page": 300,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0008",
+   "date": "2026-01-16",
+   "at": "2026-01-17T02:28:00.000Z",
+   "book_id": "d7",
+   "pages": 39,
+   "start_page": 300,
+   "end_page": 339,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0009",
+   "date": "2026-01-19",
+   "at": "2026-01-20T02:45:00.000Z",
+   "book_id": "d7",
+   "pages": 46,
+   "start_page": 339,
+   "end_page": 385,
+   "seconds": 2482,
+   "pace": 53.96,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 583
+    },
+    {
+     "pages": 10,
+     "seconds": 541
+    },
+    {
+     "pages": 10,
+     "seconds": 520
+    },
+    {
+     "pages": 10,
+     "seconds": 523
+    },
+    {
+     "pages": 6,
+     "seconds": 315
+    }
+   ]
+  },
+  {
+   "id": "s0010",
+   "date": "2026-01-21",
+   "at": "2026-01-22T03:57:00.000Z",
+   "book_id": "d7",
+   "pages": 46,
+   "start_page": 385,
+   "end_page": 431,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0011",
+   "date": "2026-01-23",
+   "at": "2026-01-24T02:03:00.000Z",
+   "book_id": "d7",
+   "pages": 47,
+   "start_page": 431,
+   "end_page": 478,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0012",
+   "date": "2026-01-24",
+   "at": "2026-01-25T02:05:00.000Z",
+   "book_id": "d7",
+   "pages": 20,
+   "start_page": 478,
+   "end_page": 498,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0013",
+   "date": "2026-01-25",
+   "at": "2026-01-26T02:15:00.000Z",
+   "book_id": "d8",
+   "pages": 36,
+   "start_page": 0,
+   "end_page": 36,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0014",
+   "date": "2026-01-26",
+   "at": "2026-01-27T03:32:00.000Z",
+   "book_id": "d8",
+   "pages": 41,
+   "start_page": 36,
+   "end_page": 77,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0015",
+   "date": "2026-01-27",
+   "at": "2026-01-28T02:52:00.000Z",
+   "book_id": "d8",
+   "pages": 37,
+   "start_page": 77,
+   "end_page": 114,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0016",
+   "date": "2026-01-28",
+   "at": "2026-01-29T03:31:00.000Z",
+   "book_id": "d8",
+   "pages": 14,
+   "start_page": 114,
+   "end_page": 128,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0017",
+   "date": "2026-01-29",
+   "at": "2026-01-30T03:29:00.000Z",
+   "book_id": "d9",
+   "pages": 47,
+   "start_page": 0,
+   "end_page": 47,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0018",
+   "date": "2026-01-31",
+   "at": "2026-02-01T02:33:00.000Z",
+   "book_id": "d9",
+   "pages": 37,
+   "start_page": 47,
+   "end_page": 84,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0019",
+   "date": "2026-02-01",
+   "at": "2026-02-02T03:15:00.000Z",
+   "book_id": "d9",
+   "pages": 41,
+   "start_page": 84,
+   "end_page": 125,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0020",
+   "date": "2026-02-02",
+   "at": "2026-02-03T03:20:00.000Z",
+   "book_id": "d9",
+   "pages": 38,
+   "start_page": 125,
+   "end_page": 163,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0021",
+   "date": "2026-02-03",
+   "at": "2026-02-04T03:06:00.000Z",
+   "book_id": "d9",
+   "pages": 39,
+   "start_page": 163,
+   "end_page": 202,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0022",
+   "date": "2026-02-05",
+   "at": "2026-02-06T02:06:00.000Z",
+   "book_id": "d9",
+   "pages": 43,
+   "start_page": 202,
+   "end_page": 245,
+   "seconds": 2430,
+   "pace": 56.51,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 584
+    },
+    {
+     "pages": 10,
+     "seconds": 588
+    },
+    {
+     "pages": 10,
+     "seconds": 562
+    },
+    {
+     "pages": 10,
+     "seconds": 542
+    },
+    {
+     "pages": 3,
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "s0023",
+   "date": "2026-02-06",
+   "at": "2026-02-07T03:48:00.000Z",
+   "book_id": "d9",
+   "pages": 34,
+   "start_page": 245,
+   "end_page": 279,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0024",
+   "date": "2026-02-07",
+   "at": "2026-02-08T02:15:00.000Z",
+   "book_id": "d9",
+   "pages": 24,
+   "start_page": 279,
+   "end_page": 303,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0025",
+   "date": "2026-02-08",
+   "at": "2026-02-09T03:25:00.000Z",
+   "book_id": "d10",
+   "pages": 36,
+   "start_page": 0,
+   "end_page": 36,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0026",
+   "date": "2026-02-09",
+   "at": "2026-02-10T02:23:00.000Z",
+   "book_id": "d10",
+   "pages": 44,
+   "start_page": 36,
+   "end_page": 80,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0027",
+   "date": "2026-02-10",
+   "at": "2026-02-11T02:49:00.000Z",
+   "book_id": "d10",
+   "pages": 38,
+   "start_page": 80,
+   "end_page": 118,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0028",
+   "date": "2026-02-11",
+   "at": "2026-02-12T02:52:00.000Z",
+   "book_id": "d10",
+   "pages": 39,
+   "start_page": 118,
+   "end_page": 157,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0029",
+   "date": "2026-02-12",
+   "at": "2026-02-13T02:00:00.000Z",
+   "book_id": "d10",
+   "pages": 47,
+   "start_page": 157,
+   "end_page": 204,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0030",
+   "date": "2026-02-13",
+   "at": "2026-02-14T03:48:00.000Z",
+   "book_id": "d10",
+   "pages": 47,
+   "start_page": 204,
+   "end_page": 251,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0031",
+   "date": "2026-02-14",
+   "at": "2026-02-15T02:51:00.000Z",
+   "book_id": "d10",
+   "pages": 47,
+   "start_page": 251,
+   "end_page": 298,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0032",
+   "date": "2026-02-16",
+   "at": "2026-02-17T03:35:00.000Z",
+   "book_id": "d10",
+   "pages": 40,
+   "start_page": 298,
+   "end_page": 338,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0033",
+   "date": "2026-02-17",
+   "at": "2026-02-18T02:19:00.000Z",
+   "book_id": "d10",
+   "pages": 42,
+   "start_page": 338,
+   "end_page": 380,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0034",
+   "date": "2026-02-18",
+   "at": "2026-02-19T03:39:00.000Z",
+   "book_id": "d10",
+   "pages": 5,
+   "start_page": 380,
+   "end_page": 385,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0035",
+   "date": "2026-02-19",
+   "at": "2026-02-20T02:00:00.000Z",
+   "book_id": "d11",
+   "pages": 35,
+   "start_page": 0,
+   "end_page": 35,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0036",
+   "date": "2026-02-21",
+   "at": "2026-02-22T02:13:00.000Z",
+   "book_id": "d11",
+   "pages": 41,
+   "start_page": 35,
+   "end_page": 76,
+   "seconds": 2375,
+   "pace": 57.93,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 565
+    },
+    {
+     "pages": 10,
+     "seconds": 541
+    },
+    {
+     "pages": 10,
+     "seconds": 621
+    },
+    {
+     "pages": 10,
+     "seconds": 589
+    },
+    {
+     "pages": 1,
+     "seconds": 59
+    }
+   ]
+  },
+  {
+   "id": "s0037",
+   "date": "2026-02-23",
+   "at": "2026-02-24T03:50:00.000Z",
+   "book_id": "d11",
+   "pages": 35,
+   "start_page": 76,
+   "end_page": 111,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0038",
+   "date": "2026-02-24",
+   "at": "2026-02-25T02:31:00.000Z",
+   "book_id": "d11",
+   "pages": 46,
+   "start_page": 111,
+   "end_page": 157,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0039",
+   "date": "2026-02-25",
+   "at": "2026-02-26T02:03:00.000Z",
+   "book_id": "d11",
+   "pages": 39,
+   "start_page": 157,
+   "end_page": 196,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0040",
+   "date": "2026-02-26",
+   "at": "2026-02-27T03:28:00.000Z",
+   "book_id": "d11",
+   "pages": 35,
+   "start_page": 196,
+   "end_page": 231,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0041",
+   "date": "2026-02-28",
+   "at": "2026-03-01T02:38:00.000Z",
+   "book_id": "d11",
+   "pages": 36,
+   "start_page": 231,
+   "end_page": 267,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0042",
+   "date": "2026-03-01",
+   "at": "2026-03-02T03:44:00.000Z",
+   "book_id": "d11",
+   "pages": 34,
+   "start_page": 267,
+   "end_page": 301,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0043",
+   "date": "2026-03-02",
+   "at": "2026-03-03T02:49:00.000Z",
+   "book_id": "d11",
+   "pages": 3,
+   "start_page": 301,
+   "end_page": 304,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0044",
+   "date": "2026-03-03",
+   "at": "2026-03-04T02:21:00.000Z",
+   "book_id": "d12",
+   "pages": 45,
+   "start_page": 0,
+   "end_page": 45,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0045",
+   "date": "2026-03-04",
+   "at": "2026-03-05T02:49:00.000Z",
+   "book_id": "d12",
+   "pages": 37,
+   "start_page": 45,
+   "end_page": 82,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0046",
+   "date": "2026-03-05",
+   "at": "2026-03-06T03:44:00.000Z",
+   "book_id": "d12",
+   "pages": 39,
+   "start_page": 82,
+   "end_page": 121,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0047",
+   "date": "2026-03-08",
+   "at": "2026-03-09T02:15:00.000Z",
+   "book_id": "d12",
+   "pages": 46,
+   "start_page": 121,
+   "end_page": 167,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0048",
+   "date": "2026-03-09",
+   "at": "2026-03-10T02:37:00.000Z",
+   "book_id": "d12",
+   "pages": 45,
+   "start_page": 167,
+   "end_page": 212,
+   "seconds": 2441,
+   "pace": 54.24,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 549
+    },
+    {
+     "pages": 10,
+     "seconds": 558
+    },
+    {
+     "pages": 10,
+     "seconds": 586
+    },
+    {
+     "pages": 10,
+     "seconds": 504
+    },
+    {
+     "pages": 5,
+     "seconds": 244
+    }
+   ]
+  },
+  {
+   "id": "s0049",
+   "date": "2026-03-10",
+   "at": "2026-03-11T03:44:00.000Z",
+   "book_id": "d12",
+   "pages": 46,
+   "start_page": 212,
+   "end_page": 258,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0050",
+   "date": "2026-03-11",
+   "at": "2026-03-12T03:52:00.000Z",
+   "book_id": "d12",
+   "pages": 46,
+   "start_page": 258,
+   "end_page": 304,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0051",
+   "date": "2026-03-12",
+   "at": "2026-03-13T03:35:00.000Z",
+   "book_id": "d12",
+   "pages": 47,
+   "start_page": 304,
+   "end_page": 351,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0052",
+   "date": "2026-03-13",
+   "at": "2026-03-14T02:12:00.000Z",
+   "book_id": "d12",
+   "pages": 40,
+   "start_page": 351,
+   "end_page": 391,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0053",
+   "date": "2026-03-14",
+   "at": "2026-03-15T02:14:00.000Z",
+   "book_id": "d12",
+   "pages": 48,
+   "start_page": 391,
+   "end_page": 439,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0054",
+   "date": "2026-03-15",
+   "at": "2026-03-16T02:54:00.000Z",
+   "book_id": "d12",
+   "pages": 40,
+   "start_page": 439,
+   "end_page": 479,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0055",
+   "date": "2026-03-16",
+   "at": "2026-03-17T03:20:00.000Z",
+   "book_id": "d12",
+   "pages": 48,
+   "start_page": 479,
+   "end_page": 527,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0056",
+   "date": "2026-03-18",
+   "at": "2026-03-19T03:19:00.000Z",
+   "book_id": "d12",
+   "pages": 41,
+   "start_page": 527,
+   "end_page": 568,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0057",
+   "date": "2026-03-19",
+   "at": "2026-03-20T02:09:00.000Z",
+   "book_id": "d12",
+   "pages": 38,
+   "start_page": 568,
+   "end_page": 606,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0058",
+   "date": "2026-03-21",
+   "at": "2026-03-22T02:50:00.000Z",
+   "book_id": "d12",
+   "pages": 17,
+   "start_page": 606,
+   "end_page": 623,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0059",
+   "date": "2026-03-22",
+   "at": "2026-03-23T03:57:00.000Z",
+   "book_id": "d13",
+   "pages": 48,
+   "start_page": 0,
+   "end_page": 48,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0060",
+   "date": "2026-03-25",
+   "at": "2026-03-26T03:12:00.000Z",
+   "book_id": "d13",
+   "pages": 47,
+   "start_page": 48,
+   "end_page": 95,
+   "seconds": 2532,
+   "pace": 53.87,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 542
+    },
+    {
+     "pages": 10,
+     "seconds": 504
+    },
+    {
+     "pages": 10,
+     "seconds": 526
+    },
+    {
+     "pages": 10,
+     "seconds": 601
+    },
+    {
+     "pages": 7,
+     "seconds": 359
+    }
+   ]
+  },
+  {
+   "id": "s0061",
+   "date": "2026-03-26",
+   "at": "2026-03-27T03:22:00.000Z",
+   "book_id": "d13",
+   "pages": 45,
+   "start_page": 95,
+   "end_page": 140,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0062",
+   "date": "2026-03-28",
+   "at": "2026-03-29T02:20:00.000Z",
+   "book_id": "d13",
+   "pages": 40,
+   "start_page": 140,
+   "end_page": 180,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0063",
+   "date": "2026-03-29",
+   "at": "2026-03-30T03:21:00.000Z",
+   "book_id": "d13",
+   "pages": 12,
+   "start_page": 180,
+   "end_page": 192,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0064",
+   "date": "2026-03-30",
+   "at": "2026-03-31T03:06:00.000Z",
+   "book_id": "d14",
+   "pages": 47,
+   "start_page": 0,
+   "end_page": 47,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0065",
+   "date": "2026-03-31",
+   "at": "2026-04-01T02:01:00.000Z",
+   "book_id": "d14",
+   "pages": 43,
+   "start_page": 47,
+   "end_page": 90,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0066",
+   "date": "2026-04-01",
+   "at": "2026-04-02T01:56:00.000Z",
+   "book_id": "d14",
+   "pages": 49,
+   "start_page": 90,
+   "end_page": 139,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0067",
+   "date": "2026-04-03",
+   "at": "2026-04-04T01:25:00.000Z",
+   "book_id": "d14",
+   "pages": 48,
+   "start_page": 139,
+   "end_page": 187,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0068",
+   "date": "2026-04-04",
+   "at": "2026-04-05T02:44:00.000Z",
+   "book_id": "d14",
+   "pages": 35,
+   "start_page": 187,
+   "end_page": 222,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0069",
+   "date": "2026-04-05",
+   "at": "2026-04-06T02:56:00.000Z",
+   "book_id": "d14",
+   "pages": 35,
+   "start_page": 222,
+   "end_page": 257,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0070",
+   "date": "2026-04-06",
+   "at": "2026-04-07T02:29:00.000Z",
+   "book_id": "d14",
+   "pages": 39,
+   "start_page": 257,
+   "end_page": 296,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0071",
+   "date": "2026-04-07",
+   "at": "2026-04-08T01:46:00.000Z",
+   "book_id": "d14",
+   "pages": 45,
+   "start_page": 296,
+   "end_page": 341,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0072",
+   "date": "2026-04-09",
+   "at": "2026-04-10T02:26:00.000Z",
+   "book_id": "d14",
+   "pages": 46,
+   "start_page": 341,
+   "end_page": 387,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0073",
+   "date": "2026-04-11",
+   "at": "2026-04-12T01:31:00.000Z",
+   "book_id": "d14",
+   "pages": 44,
+   "start_page": 387,
+   "end_page": 431,
+   "seconds": 2338,
+   "pace": 53.14,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 507
+    },
+    {
+     "pages": 10,
+     "seconds": 544
+    },
+    {
+     "pages": 10,
+     "seconds": 561
+    },
+    {
+     "pages": 10,
+     "seconds": 530
+    },
+    {
+     "pages": 4,
+     "seconds": 196
+    }
+   ]
+  },
+  {
+   "id": "s0074",
+   "date": "2026-04-12",
+   "at": "2026-04-13T01:34:00.000Z",
+   "book_id": "d14",
+   "pages": 36,
+   "start_page": 431,
+   "end_page": 467,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0075",
+   "date": "2026-04-13",
+   "at": "2026-04-14T02:09:00.000Z",
+   "book_id": "d14",
+   "pages": 41,
+   "start_page": 467,
+   "end_page": 508,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0076",
+   "date": "2026-04-14",
+   "at": "2026-04-15T01:50:00.000Z",
+   "book_id": "d14",
+   "pages": 40,
+   "start_page": 508,
+   "end_page": 548,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0077",
+   "date": "2026-04-15",
+   "at": "2026-04-16T02:10:00.000Z",
+   "book_id": "d15",
+   "pages": 37,
+   "start_page": 0,
+   "end_page": 37,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0078",
+   "date": "2026-04-16",
+   "at": "2026-04-17T02:25:00.000Z",
+   "book_id": "d15",
+   "pages": 42,
+   "start_page": 37,
+   "end_page": 79,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0079",
+   "date": "2026-04-17",
+   "at": "2026-04-18T02:03:00.000Z",
+   "book_id": "d15",
+   "pages": 41,
+   "start_page": 79,
+   "end_page": 120,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0080",
+   "date": "2026-04-18",
+   "at": "2026-04-19T01:15:00.000Z",
+   "book_id": "d15",
+   "pages": 41,
+   "start_page": 120,
+   "end_page": 161,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0081",
+   "date": "2026-04-19",
+   "at": "2026-04-20T01:30:00.000Z",
+   "book_id": "d15",
+   "pages": 47,
+   "start_page": 161,
+   "end_page": 208,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0082",
+   "date": "2026-04-21",
+   "at": "2026-04-22T02:32:00.000Z",
+   "book_id": "d15",
+   "pages": 38,
+   "start_page": 208,
+   "end_page": 246,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0083",
+   "date": "2026-04-22",
+   "at": "2026-04-23T02:38:00.000Z",
+   "book_id": "d15",
+   "pages": 26,
+   "start_page": 246,
+   "end_page": 272,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0084",
+   "date": "2026-04-23",
+   "at": "2026-04-24T02:36:00.000Z",
+   "book_id": "d16",
+   "pages": 41,
+   "start_page": 0,
+   "end_page": 41,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0085",
+   "date": "2026-04-24",
+   "at": "2026-04-25T01:37:00.000Z",
+   "book_id": "d16",
+   "pages": 47,
+   "start_page": 41,
+   "end_page": 88,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0086",
+   "date": "2026-04-25",
+   "at": "2026-04-26T02:52:00.000Z",
+   "book_id": "d16",
+   "pages": 47,
+   "start_page": 88,
+   "end_page": 135,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0087",
+   "date": "2026-04-27",
+   "at": "2026-04-28T02:28:00.000Z",
+   "book_id": "d16",
+   "pages": 43,
+   "start_page": 135,
+   "end_page": 178,
+   "seconds": 2351,
+   "pace": 54.67,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 498
+    },
+    {
+     "pages": 10,
+     "seconds": 571
+    },
+    {
+     "pages": 10,
+     "seconds": 581
+    },
+    {
+     "pages": 10,
+     "seconds": 523
+    },
+    {
+     "pages": 3,
+     "seconds": 178
+    }
+   ]
+  },
+  {
+   "id": "s0088",
+   "date": "2026-04-28",
+   "at": "2026-04-29T01:40:00.000Z",
+   "book_id": "d16",
+   "pages": 36,
+   "start_page": 178,
+   "end_page": 214,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0089",
+   "date": "2026-04-29",
+   "at": "2026-04-30T01:47:00.000Z",
+   "book_id": "d16",
+   "pages": 45,
+   "start_page": 214,
+   "end_page": 259,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0090",
+   "date": "2026-04-30",
+   "at": "2026-05-01T02:27:00.000Z",
+   "book_id": "d16",
+   "pages": 47,
+   "start_page": 259,
+   "end_page": 306,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0091",
+   "date": "2026-05-01",
+   "at": "2026-05-02T01:30:00.000Z",
+   "book_id": "d16",
+   "pages": 36,
+   "start_page": 306,
+   "end_page": 342,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0092",
+   "date": "2026-05-02",
+   "at": "2026-05-03T02:56:00.000Z",
+   "book_id": "d16",
+   "pages": 40,
+   "start_page": 342,
+   "end_page": 382,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0093",
+   "date": "2026-05-03",
+   "at": "2026-05-04T01:13:00.000Z",
+   "book_id": "d16",
+   "pages": 49,
+   "start_page": 382,
+   "end_page": 431,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0094",
+   "date": "2026-05-04",
+   "at": "2026-05-05T01:58:00.000Z",
+   "book_id": "d16",
+   "pages": 51,
+   "start_page": 431,
+   "end_page": 482,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0095",
+   "date": "2026-05-05",
+   "at": "2026-05-06T01:53:00.000Z",
+   "book_id": "d16",
+   "pages": 14,
+   "start_page": 482,
+   "end_page": 496,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0096",
+   "date": "2026-05-06",
+   "at": "2026-05-07T01:25:00.000Z",
+   "book_id": "d17",
+   "pages": 47,
+   "start_page": 0,
+   "end_page": 47,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0097",
+   "date": "2026-05-07",
+   "at": "2026-05-08T02:36:00.000Z",
+   "book_id": "d17",
+   "pages": 41,
+   "start_page": 47,
+   "end_page": 88,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0098",
+   "date": "2026-05-08",
+   "at": "2026-05-09T01:49:00.000Z",
+   "book_id": "d17",
+   "pages": 43,
+   "start_page": 88,
+   "end_page": 131,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0099",
+   "date": "2026-05-09",
+   "at": "2026-05-10T01:44:00.000Z",
+   "book_id": "d17",
+   "pages": 37,
+   "start_page": 131,
+   "end_page": 168,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0100",
+   "date": "2026-05-10",
+   "at": "2026-05-11T02:53:00.000Z",
+   "book_id": "d17",
+   "pages": 37,
+   "start_page": 168,
+   "end_page": 205,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0101",
+   "date": "2026-05-11",
+   "at": "2026-05-12T01:50:00.000Z",
+   "book_id": "d17",
+   "pages": 46,
+   "start_page": 205,
+   "end_page": 251,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0102",
+   "date": "2026-05-12",
+   "at": "2026-05-13T02:46:00.000Z",
+   "book_id": "d17",
+   "pages": 48,
+   "start_page": 251,
+   "end_page": 299,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0103",
+   "date": "2026-05-13",
+   "at": "2026-05-14T02:04:00.000Z",
+   "book_id": "d17",
+   "pages": 48,
+   "start_page": 299,
+   "end_page": 347,
+   "seconds": 2533,
+   "pace": 52.77,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 509
+    },
+    {
+     "pages": 10,
+     "seconds": 512
+    },
+    {
+     "pages": 10,
+     "seconds": 523
+    },
+    {
+     "pages": 10,
+     "seconds": 571
+    },
+    {
+     "pages": 8,
+     "seconds": 418
+    }
+   ]
+  },
+  {
+   "id": "s0104",
+   "date": "2026-05-14",
+   "at": "2026-05-15T01:08:00.000Z",
+   "book_id": "d17",
+   "pages": 37,
+   "start_page": 347,
+   "end_page": 384,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0105",
+   "date": "2026-05-15",
+   "at": "2026-05-16T01:49:00.000Z",
+   "book_id": "d18",
+   "pages": 50,
+   "start_page": 0,
+   "end_page": 50,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0106",
+   "date": "2026-05-16",
+   "at": "2026-05-17T01:56:00.000Z",
+   "book_id": "d18",
+   "pages": 48,
+   "start_page": 50,
+   "end_page": 98,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0107",
+   "date": "2026-05-17",
+   "at": "2026-05-18T01:40:00.000Z",
+   "book_id": "d18",
+   "pages": 36,
+   "start_page": 98,
+   "end_page": 134,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0108",
+   "date": "2026-05-18",
+   "at": "2026-05-19T01:35:00.000Z",
+   "book_id": "d18",
+   "pages": 51,
+   "start_page": 134,
+   "end_page": 185,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0109",
+   "date": "2026-05-19",
+   "at": "2026-05-20T02:06:00.000Z",
+   "book_id": "d18",
+   "pages": 51,
+   "start_page": 185,
+   "end_page": 236,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0110",
+   "date": "2026-05-20",
+   "at": "2026-05-21T02:02:00.000Z",
+   "book_id": "d18",
+   "pages": 44,
+   "start_page": 236,
+   "end_page": 280,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0111",
+   "date": "2026-05-22",
+   "at": "2026-05-23T02:39:00.000Z",
+   "book_id": "d18",
+   "pages": 36,
+   "start_page": 280,
+   "end_page": 316,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0112",
+   "date": "2026-05-23",
+   "at": "2026-05-24T01:10:00.000Z",
+   "book_id": "d18",
+   "pages": 39,
+   "start_page": 316,
+   "end_page": 355,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0113",
+   "date": "2026-05-24",
+   "at": "2026-05-25T01:33:00.000Z",
+   "book_id": "d18",
+   "pages": 43,
+   "start_page": 355,
+   "end_page": 398,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0114",
+   "date": "2026-05-25",
+   "at": "2026-05-26T01:16:00.000Z",
+   "book_id": "d18",
+   "pages": 45,
+   "start_page": 398,
+   "end_page": 443,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0115",
+   "date": "2026-05-26",
+   "at": "2026-05-27T01:21:00.000Z",
+   "book_id": "d18",
+   "pages": 5,
+   "start_page": 443,
+   "end_page": 448,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0116",
+   "date": "2026-05-27",
+   "at": "2026-05-28T02:15:00.000Z",
+   "book_id": "d19",
+   "pages": 37,
+   "start_page": 0,
+   "end_page": 37,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0117",
+   "date": "2026-05-28",
+   "at": "2026-05-29T02:32:00.000Z",
+   "book_id": "d19",
+   "pages": 41,
+   "start_page": 37,
+   "end_page": 78,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0118",
+   "date": "2026-05-29",
+   "at": "2026-05-30T02:16:00.000Z",
+   "book_id": "d19",
+   "pages": 38,
+   "start_page": 78,
+   "end_page": 116,
+   "seconds": 1977,
+   "pace": 52.03,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 519
+    },
+    {
+     "pages": 10,
+     "seconds": 543
+    },
+    {
+     "pages": 10,
+     "seconds": 513
+    },
+    {
+     "pages": 8,
+     "seconds": 402
+    }
+   ]
+  },
+  {
+   "id": "s0119",
+   "date": "2026-06-01",
+   "at": "2026-06-02T02:01:00.000Z",
+   "book_id": "d19",
+   "pages": 28,
+   "start_page": 116,
+   "end_page": 144,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0120",
+   "date": "2026-06-02",
+   "at": "2026-06-03T01:04:00.000Z",
+   "book_id": "d20",
+   "pages": 37,
+   "start_page": 0,
+   "end_page": 37,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0121",
+   "date": "2026-06-03",
+   "at": "2026-06-04T02:25:00.000Z",
+   "book_id": "d20",
+   "pages": 46,
+   "start_page": 37,
+   "end_page": 83,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0122",
+   "date": "2026-06-04",
+   "at": "2026-06-05T01:11:00.000Z",
+   "book_id": "d20",
+   "pages": 45,
+   "start_page": 83,
+   "end_page": 128,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0123",
+   "date": "2026-06-05",
+   "at": "2026-06-06T01:32:00.000Z",
+   "book_id": "d20",
+   "pages": 49,
+   "start_page": 128,
+   "end_page": 177,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0124",
+   "date": "2026-06-06",
+   "at": "2026-06-07T02:37:00.000Z",
+   "book_id": "d20",
+   "pages": 43,
+   "start_page": 177,
+   "end_page": 220,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0125",
+   "date": "2026-06-07",
+   "at": "2026-06-08T02:04:00.000Z",
+   "book_id": "d20",
+   "pages": 37,
+   "start_page": 220,
+   "end_page": 257,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0126",
+   "date": "2026-06-08",
+   "at": "2026-06-09T02:18:00.000Z",
+   "book_id": "d20",
+   "pages": 46,
+   "start_page": 257,
+   "end_page": 303,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0127",
+   "date": "2026-06-09",
+   "at": "2026-06-10T02:42:00.000Z",
+   "book_id": "d20",
+   "pages": 50,
+   "start_page": 303,
+   "end_page": 353,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0128",
+   "date": "2026-06-10",
+   "at": "2026-06-11T02:00:00.000Z",
+   "book_id": "d20",
+   "pages": 47,
+   "start_page": 353,
+   "end_page": 400,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0129",
+   "date": "2026-06-12",
+   "at": "2026-06-13T01:47:00.000Z",
+   "book_id": "d20",
+   "pages": 48,
+   "start_page": 400,
+   "end_page": 448,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0130",
+   "date": "2026-06-13",
+   "at": "2026-06-14T02:45:00.000Z",
+   "book_id": "d20",
+   "pages": 23,
+   "start_page": 448,
+   "end_page": 471,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0131",
+   "date": "2026-06-14",
+   "at": "2026-06-15T01:33:00.000Z",
+   "book_id": "d21",
+   "pages": 46,
+   "start_page": 0,
+   "end_page": 46,
+   "seconds": 2686,
+   "pace": 58.39,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 567
+    },
+    {
+     "pages": 10,
+     "seconds": 601
+    },
+    {
+     "pages": 10,
+     "seconds": 543
+    },
+    {
+     "pages": 10,
+     "seconds": 613
+    },
+    {
+     "pages": 6,
+     "seconds": 362
+    }
+   ]
+  },
+  {
+   "id": "s0132",
+   "date": "2026-06-16",
+   "at": "2026-06-17T01:11:00.000Z",
+   "book_id": "d21",
+   "pages": 38,
+   "start_page": 46,
+   "end_page": 84,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0133",
+   "date": "2026-06-19",
+   "at": "2026-06-20T02:05:00.000Z",
+   "book_id": "d21",
+   "pages": 50,
+   "start_page": 84,
+   "end_page": 134,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0134",
+   "date": "2026-06-21",
+   "at": "2026-06-22T02:25:00.000Z",
+   "book_id": "d21",
+   "pages": 49,
+   "start_page": 134,
+   "end_page": 183,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0135",
+   "date": "2026-06-22",
+   "at": "2026-06-23T02:54:00.000Z",
+   "book_id": "d21",
+   "pages": 38,
+   "start_page": 183,
+   "end_page": 221,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0136",
+   "date": "2026-06-23",
+   "at": "2026-06-24T02:00:00.000Z",
+   "book_id": "d21",
+   "pages": 46,
+   "start_page": 221,
+   "end_page": 267,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0137",
+   "date": "2026-06-24",
+   "at": "2026-06-25T02:30:00.000Z",
+   "book_id": "d21",
+   "pages": 21,
+   "start_page": 267,
+   "end_page": 288,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0138",
+   "date": "2026-06-25",
+   "at": "2026-06-26T01:05:00.000Z",
+   "book_id": "d22",
+   "pages": 38,
+   "start_page": 0,
+   "end_page": 38,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0139",
+   "date": "2026-06-26",
+   "at": "2026-06-27T02:34:00.000Z",
+   "book_id": "d22",
+   "pages": 47,
+   "start_page": 38,
+   "end_page": 85,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0140",
+   "date": "2026-06-28",
+   "at": "2026-06-29T01:54:00.000Z",
+   "book_id": "d22",
+   "pages": 51,
+   "start_page": 85,
+   "end_page": 136,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0141",
+   "date": "2026-06-29",
+   "at": "2026-06-30T02:58:00.000Z",
+   "book_id": "d22",
+   "pages": 48,
+   "start_page": 136,
+   "end_page": 184,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0142",
+   "date": "2026-07-01",
+   "at": "2026-07-02T01:34:00.000Z",
+   "book_id": "d22",
+   "pages": 46,
+   "start_page": 184,
+   "end_page": 230,
+   "seconds": 2233,
+   "pace": 48.54,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 496
+    },
+    {
+     "pages": 10,
+     "seconds": 453
+    },
+    {
+     "pages": 10,
+     "seconds": 529
+    },
+    {
+     "pages": 10,
+     "seconds": 470
+    },
+    {
+     "pages": 6,
+     "seconds": 285
+    }
+   ]
+  },
+  {
+   "id": "s0143",
+   "date": "2026-07-02",
+   "at": "2026-07-03T01:38:00.000Z",
+   "book_id": "d22",
+   "pages": 50,
+   "start_page": 230,
+   "end_page": 280,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0144",
+   "date": "2026-07-05",
+   "at": "2026-07-06T02:01:00.000Z",
+   "book_id": "d22",
+   "pages": 45,
+   "start_page": 280,
+   "end_page": 325,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0145",
+   "date": "2026-07-06",
+   "at": "2026-07-07T02:06:00.000Z",
+   "book_id": "d22",
+   "pages": 11,
+   "start_page": 325,
+   "end_page": 336,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0146",
+   "date": "2026-07-07",
+   "at": "2026-07-08T02:12:00.000Z",
+   "book_id": "d23",
+   "pages": 43,
+   "start_page": 0,
+   "end_page": 43,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0147",
+   "date": "2026-07-08",
+   "at": "2026-07-09T01:47:00.000Z",
+   "book_id": "d23",
+   "pages": 48,
+   "start_page": 43,
+   "end_page": 91,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0148",
+   "date": "2026-07-10",
+   "at": "2026-07-11T02:18:00.000Z",
+   "book_id": "d23",
+   "pages": 51,
+   "start_page": 91,
+   "end_page": 142,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0149",
+   "date": "2026-07-11",
+   "at": "2026-07-12T02:28:00.000Z",
+   "book_id": "d23",
+   "pages": 43,
+   "start_page": 142,
+   "end_page": 185,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0150",
+   "date": "2026-07-13",
+   "at": "2026-07-14T02:26:00.000Z",
+   "book_id": "d23",
+   "pages": 38,
+   "start_page": 185,
+   "end_page": 223,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0151",
+   "date": "2026-07-14",
+   "at": "2026-07-15T01:14:00.000Z",
+   "book_id": "d23",
+   "pages": 45,
+   "start_page": 223,
+   "end_page": 268,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0152",
+   "date": "2026-07-15",
+   "at": "2026-07-16T02:38:00.000Z",
+   "book_id": "d23",
+   "pages": 4,
+   "start_page": 268,
+   "end_page": 272,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0153",
+   "date": "2026-07-16",
+   "at": "2026-07-17T01:22:00.000Z",
+   "book_id": "d24",
+   "pages": 53,
+   "start_page": 0,
+   "end_page": 53,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0154",
+   "date": "2026-07-17",
+   "at": "2026-07-18T01:03:00.000Z",
+   "book_id": "d24",
+   "pages": 47,
+   "start_page": 53,
+   "end_page": 100,
+   "seconds": 2362,
+   "pace": 50.26,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 516
+    },
+    {
+     "pages": 10,
+     "seconds": 484
+    },
+    {
+     "pages": 10,
+     "seconds": 510
+    },
+    {
+     "pages": 10,
+     "seconds": 527
+    },
+    {
+     "pages": 7,
+     "seconds": 325
+    }
+   ]
+  },
+  {
+   "id": "s0155",
+   "date": "2026-07-18",
+   "at": "2026-07-19T02:19:00.000Z",
+   "book_id": "d24",
+   "pages": 38,
+   "start_page": 100,
+   "end_page": 138,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0156",
+   "date": "2026-07-19",
+   "at": "2026-07-20T02:36:00.000Z",
+   "book_id": "d24",
+   "pages": 51,
+   "start_page": 138,
+   "end_page": 189,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0157",
+   "date": "2026-07-20",
+   "at": "2026-07-21T01:39:00.000Z",
+   "book_id": "d24",
+   "pages": 38,
+   "start_page": 189,
+   "end_page": 227,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0158",
+   "date": "2026-07-21",
+   "at": "2026-07-22T02:36:00.000Z",
+   "book_id": "d24",
+   "pages": 45,
+   "start_page": 227,
+   "end_page": 272,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0159",
+   "date": "2026-07-22",
+   "at": "2026-07-23T02:52:00.000Z",
+   "book_id": "d24",
+   "pages": 49,
+   "start_page": 272,
+   "end_page": 321,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0160",
+   "date": "2026-07-23",
+   "at": "2026-07-24T02:45:00.000Z",
+   "book_id": "d24",
+   "pages": 38,
+   "start_page": 321,
+   "end_page": 359,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0161",
+   "date": "2026-07-24",
+   "at": "2026-07-25T02:26:00.000Z",
+   "book_id": "d24",
+   "pages": 44,
+   "start_page": 359,
+   "end_page": 403,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0162",
+   "date": "2026-07-25",
+   "at": "2026-07-26T01:54:00.000Z",
+   "book_id": "d24",
+   "pages": 52,
+   "start_page": 403,
+   "end_page": 455,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0163",
+   "date": "2026-07-26",
+   "at": "2026-07-27T02:06:00.000Z",
+   "book_id": "d24",
+   "pages": 49,
+   "start_page": 455,
+   "end_page": 504,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0164",
+   "date": "2026-07-27",
+   "at": "2026-07-28T01:46:00.000Z",
+   "book_id": "d24",
+   "pages": 23,
+   "start_page": 504,
+   "end_page": 527,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0165",
+   "date": "2026-07-28",
+   "at": "2026-07-29T02:21:00.000Z",
+   "book_id": "d25",
+   "pages": 45,
+   "start_page": 0,
+   "end_page": 45,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0166",
+   "date": "2026-07-29",
+   "at": "2026-07-30T02:39:00.000Z",
+   "book_id": "d25",
+   "pages": 48,
+   "start_page": 45,
+   "end_page": 93,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0167",
+   "date": "2026-07-30",
+   "at": "2026-07-31T02:50:00.000Z",
+   "book_id": "d25",
+   "pages": 52,
+   "start_page": 93,
+   "end_page": 145,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0168",
+   "date": "2026-07-31",
+   "at": "2026-08-01T02:57:00.000Z",
+   "book_id": "d25",
+   "pages": 51,
+   "start_page": 145,
+   "end_page": 196,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0169",
+   "date": "2026-08-02",
+   "at": "2026-08-03T01:07:00.000Z",
+   "book_id": "d25",
+   "pages": 43,
+   "start_page": 196,
+   "end_page": 239,
+   "seconds": 2099,
+   "pace": 48.81,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 546
+    },
+    {
+     "pages": 10,
+     "seconds": 469
+    },
+    {
+     "pages": 10,
+     "seconds": 478
+    },
+    {
+     "pages": 10,
+     "seconds": 459
+    },
+    {
+     "pages": 3,
+     "seconds": 147
+    }
+   ]
+  },
+  {
+   "id": "s0170",
+   "date": "2026-08-04",
+   "at": "2026-08-05T01:41:00.000Z",
+   "book_id": "d25",
+   "pages": 48,
+   "start_page": 239,
+   "end_page": 287,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0171",
+   "date": "2026-08-05",
+   "at": "2026-08-06T02:05:00.000Z",
+   "book_id": "d25",
+   "pages": 17,
+   "start_page": 287,
+   "end_page": 304,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0172",
+   "date": "2026-08-06",
+   "at": "2026-08-07T02:31:00.000Z",
+   "book_id": "d26",
+   "pages": 52,
+   "start_page": 0,
+   "end_page": 52,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0173",
+   "date": "2026-08-07",
+   "at": "2026-08-08T01:29:00.000Z",
+   "book_id": "d26",
+   "pages": 53,
+   "start_page": 52,
+   "end_page": 105,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0174",
+   "date": "2026-08-08",
+   "at": "2026-08-09T02:00:00.000Z",
+   "book_id": "d26",
+   "pages": 48,
+   "start_page": 105,
+   "end_page": 153,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0175",
+   "date": "2026-08-09",
+   "at": "2026-08-10T01:42:00.000Z",
+   "book_id": "d26",
+   "pages": 49,
+   "start_page": 153,
+   "end_page": 202,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0176",
+   "date": "2026-08-11",
+   "at": "2026-08-12T01:14:00.000Z",
+   "book_id": "d26",
+   "pages": 41,
+   "start_page": 202,
+   "end_page": 243,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0177",
+   "date": "2026-08-12",
+   "at": "2026-08-13T01:17:00.000Z",
+   "book_id": "d26",
+   "pages": 40,
+   "start_page": 243,
+   "end_page": 283,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0178",
+   "date": "2026-08-13",
+   "at": "2026-08-14T02:54:00.000Z",
+   "book_id": "d26",
+   "pages": 44,
+   "start_page": 283,
+   "end_page": 327,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0179",
+   "date": "2026-08-15",
+   "at": "2026-08-16T02:46:00.000Z",
+   "book_id": "d26",
+   "pages": 45,
+   "start_page": 327,
+   "end_page": 372,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0180",
+   "date": "2026-08-16",
+   "at": "2026-08-17T02:55:00.000Z",
+   "book_id": "d26",
+   "pages": 28,
+   "start_page": 372,
+   "end_page": 400,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0181",
+   "date": "2026-08-17",
+   "at": "2026-08-18T02:58:00.000Z",
+   "book_id": "d27",
+   "pages": 47,
+   "start_page": 0,
+   "end_page": 47,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0182",
+   "date": "2026-08-18",
+   "at": "2026-08-19T01:06:00.000Z",
+   "book_id": "d27",
+   "pages": 48,
+   "start_page": 47,
+   "end_page": 95,
+   "seconds": 2391,
+   "pace": 49.81,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 472
+    },
+    {
+     "pages": 10,
+     "seconds": 535
+    },
+    {
+     "pages": 10,
+     "seconds": 476
+    },
+    {
+     "pages": 10,
+     "seconds": 536
+    },
+    {
+     "pages": 8,
+     "seconds": 372
+    }
+   ]
+  },
+  {
+   "id": "s0183",
+   "date": "2026-08-19",
+   "at": "2026-08-20T02:22:00.000Z",
+   "book_id": "d27",
+   "pages": 54,
+   "start_page": 95,
+   "end_page": 149,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0184",
+   "date": "2026-08-20",
+   "at": "2026-08-21T02:24:00.000Z",
+   "book_id": "d27",
+   "pages": 40,
+   "start_page": 149,
+   "end_page": 189,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0185",
+   "date": "2026-08-21",
+   "at": "2026-08-22T01:21:00.000Z",
+   "book_id": "d27",
+   "pages": 39,
+   "start_page": 189,
+   "end_page": 228,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0186",
+   "date": "2026-08-22",
+   "at": "2026-08-23T01:34:00.000Z",
+   "book_id": "d27",
+   "pages": 43,
+   "start_page": 228,
+   "end_page": 271,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0187",
+   "date": "2026-08-23",
+   "at": "2026-08-24T02:52:00.000Z",
+   "book_id": "d27",
+   "pages": 52,
+   "start_page": 271,
+   "end_page": 323,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0188",
+   "date": "2026-08-24",
+   "at": "2026-08-25T01:21:00.000Z",
+   "book_id": "d27",
+   "pages": 29,
+   "start_page": 323,
+   "end_page": 352,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0189",
+   "date": "2026-08-25",
+   "at": "2026-08-26T01:47:00.000Z",
+   "book_id": "d28",
+   "pages": 47,
+   "start_page": 0,
+   "end_page": 47,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0190",
+   "date": "2026-08-26",
+   "at": "2026-08-27T01:33:00.000Z",
+   "book_id": "d28",
+   "pages": 46,
+   "start_page": 47,
+   "end_page": 93,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0191",
+   "date": "2026-08-27",
+   "at": "2026-08-28T02:44:00.000Z",
+   "book_id": "d28",
+   "pages": 48,
+   "start_page": 93,
+   "end_page": 141,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0192",
+   "date": "2026-08-28",
+   "at": "2026-08-29T01:18:00.000Z",
+   "book_id": "d28",
+   "pages": 41,
+   "start_page": 141,
+   "end_page": 182,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0193",
+   "date": "2026-08-29",
+   "at": "2026-08-30T01:08:00.000Z",
+   "book_id": "d28",
+   "pages": 54,
+   "start_page": 182,
+   "end_page": 236,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0194",
+   "date": "2026-08-30",
+   "at": "2026-08-31T01:54:00.000Z",
+   "book_id": "d28",
+   "pages": 39,
+   "start_page": 236,
+   "end_page": 275,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0195",
+   "date": "2026-08-31",
+   "at": "2026-09-01T02:26:00.000Z",
+   "book_id": "d28",
+   "pages": 45,
+   "start_page": 275,
+   "end_page": 320,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0196",
+   "date": "2026-09-01",
+   "at": "2026-09-02T01:02:00.000Z",
+   "book_id": "d29",
+   "pages": 46,
+   "start_page": 0,
+   "end_page": 46,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0197",
+   "date": "2026-09-02",
+   "at": "2026-09-03T01:53:00.000Z",
+   "book_id": "d29",
+   "pages": 51,
+   "start_page": 46,
+   "end_page": 97,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0198",
+   "date": "2026-09-03",
+   "at": "2026-09-04T01:47:00.000Z",
+   "book_id": "d29",
+   "pages": 52,
+   "start_page": 97,
+   "end_page": 149,
+   "seconds": 2604,
+   "pace": 50.08,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 522
+    },
+    {
+     "pages": 10,
+     "seconds": 495
+    },
+    {
+     "pages": 10,
+     "seconds": 515
+    },
+    {
+     "pages": 10,
+     "seconds": 439
+    },
+    {
+     "pages": 10,
+     "seconds": 530
+    },
+    {
+     "pages": 2,
+     "seconds": 103
+    }
+   ]
+  },
+  {
+   "id": "s0199",
+   "date": "2026-09-04",
+   "at": "2026-09-05T01:50:00.000Z",
+   "book_id": "d29",
+   "pages": 50,
+   "start_page": 149,
+   "end_page": 199,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0200",
+   "date": "2026-09-06",
+   "at": "2026-09-07T01:34:00.000Z",
+   "book_id": "d29",
+   "pages": 41,
+   "start_page": 199,
+   "end_page": 240,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0201",
+   "date": "2026-09-08",
+   "at": "2026-09-09T02:27:00.000Z",
+   "book_id": "d29",
+   "pages": 16,
+   "start_page": 240,
+   "end_page": 256,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0202",
+   "date": "2026-09-09",
+   "at": "2026-09-10T01:33:00.000Z",
+   "book_id": "d30",
+   "pages": 39,
+   "start_page": 0,
+   "end_page": 39,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0203",
+   "date": "2026-09-10",
+   "at": "2026-09-11T01:30:00.000Z",
+   "book_id": "d30",
+   "pages": 42,
+   "start_page": 39,
+   "end_page": 81,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0204",
+   "date": "2026-09-12",
+   "at": "2026-09-13T02:44:00.000Z",
+   "book_id": "d30",
+   "pages": 44,
+   "start_page": 81,
+   "end_page": 125,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0205",
+   "date": "2026-09-13",
+   "at": "2026-09-14T01:42:00.000Z",
+   "book_id": "d30",
+   "pages": 51,
+   "start_page": 125,
+   "end_page": 176,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0206",
+   "date": "2026-09-15",
+   "at": "2026-09-16T01:44:00.000Z",
+   "book_id": "d30",
+   "pages": 44,
+   "start_page": 176,
+   "end_page": 220,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0207",
+   "date": "2026-09-17",
+   "at": "2026-09-18T01:29:00.000Z",
+   "book_id": "d30",
+   "pages": 41,
+   "start_page": 220,
+   "end_page": 261,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0208",
+   "date": "2026-09-18",
+   "at": "2026-09-19T02:37:00.000Z",
+   "book_id": "d30",
+   "pages": 45,
+   "start_page": 261,
+   "end_page": 306,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0209",
+   "date": "2026-09-19",
+   "at": "2026-09-20T02:03:00.000Z",
+   "book_id": "d30",
+   "pages": 46,
+   "start_page": 306,
+   "end_page": 352,
+   "seconds": 2142,
+   "pace": 46.57,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 497
+    },
+    {
+     "pages": 10,
+     "seconds": 446
+    },
+    {
+     "pages": 10,
+     "seconds": 436
+    },
+    {
+     "pages": 10,
+     "seconds": 465
+    },
+    {
+     "pages": 6,
+     "seconds": 298
+    }
+   ]
+  },
+  {
+   "id": "s0210",
+   "date": "2026-09-20",
+   "at": "2026-09-21T01:40:00.000Z",
+   "book_id": "d31",
+   "pages": 55,
+   "start_page": 0,
+   "end_page": 55,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0211",
+   "date": "2026-09-21",
+   "at": "2026-09-22T02:03:00.000Z",
+   "book_id": "d31",
+   "pages": 53,
+   "start_page": 55,
+   "end_page": 108,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0212",
+   "date": "2026-09-22",
+   "at": "2026-09-23T02:24:00.000Z",
+   "book_id": "d31",
+   "pages": 51,
+   "start_page": 108,
+   "end_page": 159,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0213",
+   "date": "2026-09-23",
+   "at": "2026-09-24T02:28:00.000Z",
+   "book_id": "d31",
+   "pages": 47,
+   "start_page": 159,
+   "end_page": 206,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0214",
+   "date": "2026-09-24",
+   "at": "2026-09-25T02:39:00.000Z",
+   "book_id": "d31",
+   "pages": 45,
+   "start_page": 206,
+   "end_page": 251,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0215",
+   "date": "2026-09-25",
+   "at": "2026-09-26T02:20:00.000Z",
+   "book_id": "d31",
+   "pages": 54,
+   "start_page": 251,
+   "end_page": 305,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0216",
+   "date": "2026-09-27",
+   "at": "2026-09-28T02:42:00.000Z",
+   "book_id": "d31",
+   "pages": 47,
+   "start_page": 305,
+   "end_page": 352,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0217",
+   "date": "2026-09-28",
+   "at": "2026-09-29T02:40:00.000Z",
+   "book_id": "d31",
+   "pages": 47,
+   "start_page": 352,
+   "end_page": 399,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0218",
+   "date": "2026-09-29",
+   "at": "2026-09-30T02:55:00.000Z",
+   "book_id": "d31",
+   "pages": 54,
+   "start_page": 399,
+   "end_page": 453,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0219",
+   "date": "2026-09-30",
+   "at": "2026-10-01T02:50:00.000Z",
+   "book_id": "d31",
+   "pages": 27,
+   "start_page": 453,
+   "end_page": 480,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0220",
+   "date": "2026-10-01",
+   "at": "2026-10-02T02:13:00.000Z",
+   "book_id": "d32",
+   "pages": 45,
+   "start_page": 0,
+   "end_page": 45,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0221",
+   "date": "2026-10-02",
+   "at": "2026-10-03T02:37:00.000Z",
+   "book_id": "d32",
+   "pages": 51,
+   "start_page": 45,
+   "end_page": 96,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0222",
+   "date": "2026-10-03",
+   "at": "2026-10-04T01:38:00.000Z",
+   "book_id": "d32",
+   "pages": 43,
+   "start_page": 96,
+   "end_page": 139,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0223",
+   "date": "2026-10-04",
+   "at": "2026-10-05T02:32:00.000Z",
+   "book_id": "d32",
+   "pages": 21,
+   "start_page": 139,
+   "end_page": 160,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0224",
+   "date": "2026-10-05",
+   "at": "2026-10-06T02:25:00.000Z",
+   "book_id": "d33",
+   "pages": 52,
+   "start_page": 0,
+   "end_page": 52,
+   "seconds": 2378,
+   "pace": 45.73,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 449
+    },
+    {
+     "pages": 10,
+     "seconds": 449
+    },
+    {
+     "pages": 10,
+     "seconds": 445
+    },
+    {
+     "pages": 10,
+     "seconds": 506
+    },
+    {
+     "pages": 10,
+     "seconds": 440
+    },
+    {
+     "pages": 2,
+     "seconds": 89
+    }
+   ]
+  },
+  {
+   "id": "s0225",
+   "date": "2026-10-06",
+   "at": "2026-10-07T01:00:00.000Z",
+   "book_id": "d33",
+   "pages": 41,
+   "start_page": 52,
+   "end_page": 93,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0226",
+   "date": "2026-10-07",
+   "at": "2026-10-08T01:57:00.000Z",
+   "book_id": "d33",
+   "pages": 47,
+   "start_page": 93,
+   "end_page": 140,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0227",
+   "date": "2026-10-08",
+   "at": "2026-10-09T01:18:00.000Z",
+   "book_id": "d33",
+   "pages": 40,
+   "start_page": 140,
+   "end_page": 180,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0228",
+   "date": "2026-10-10",
+   "at": "2026-10-11T01:07:00.000Z",
+   "book_id": "d33",
+   "pages": 47,
+   "start_page": 180,
+   "end_page": 227,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0229",
+   "date": "2026-10-11",
+   "at": "2026-10-12T02:02:00.000Z",
+   "book_id": "d33",
+   "pages": 45,
+   "start_page": 227,
+   "end_page": 272,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0230",
+   "date": "2026-10-13",
+   "at": "2026-10-14T01:28:00.000Z",
+   "book_id": "d33",
+   "pages": 47,
+   "start_page": 272,
+   "end_page": 319,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0231",
+   "date": "2026-10-14",
+   "at": "2026-10-15T02:52:00.000Z",
+   "book_id": "d33",
+   "pages": 17,
+   "start_page": 319,
+   "end_page": 336,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0232",
+   "date": "2026-10-15",
+   "at": "2026-10-16T01:26:00.000Z",
+   "book_id": "d34",
+   "pages": 49,
+   "start_page": 0,
+   "end_page": 49,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0233",
+   "date": "2026-10-16",
+   "at": "2026-10-17T02:23:00.000Z",
+   "book_id": "d34",
+   "pages": 55,
+   "start_page": 49,
+   "end_page": 104,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0234",
+   "date": "2026-10-17",
+   "at": "2026-10-18T01:57:00.000Z",
+   "book_id": "d34",
+   "pages": 51,
+   "start_page": 104,
+   "end_page": 155,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0235",
+   "date": "2026-10-18",
+   "at": "2026-10-19T02:45:00.000Z",
+   "book_id": "d34",
+   "pages": 49,
+   "start_page": 155,
+   "end_page": 204,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0236",
+   "date": "2026-10-19",
+   "at": "2026-10-20T01:55:00.000Z",
+   "book_id": "d34",
+   "pages": 47,
+   "start_page": 204,
+   "end_page": 251,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0237",
+   "date": "2026-10-20",
+   "at": "2026-10-21T01:26:00.000Z",
+   "book_id": "d34",
+   "pages": 50,
+   "start_page": 251,
+   "end_page": 301,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0238",
+   "date": "2026-10-21",
+   "at": "2026-10-22T01:48:00.000Z",
+   "book_id": "d34",
+   "pages": 19,
+   "start_page": 301,
+   "end_page": 320,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0239",
+   "date": "2026-10-22",
+   "at": "2026-10-23T01:16:00.000Z",
+   "book_id": "d35",
+   "pages": 47,
+   "start_page": 0,
+   "end_page": 47,
+   "seconds": 2289,
+   "pace": 48.7,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 460
+    },
+    {
+     "pages": 10,
+     "seconds": 463
+    },
+    {
+     "pages": 10,
+     "seconds": 499
+    },
+    {
+     "pages": 10,
+     "seconds": 518
+    },
+    {
+     "pages": 7,
+     "seconds": 349
+    }
+   ]
+  },
+  {
+   "id": "s0240",
+   "date": "2026-10-23",
+   "at": "2026-10-24T01:23:00.000Z",
+   "book_id": "d35",
+   "pages": 49,
+   "start_page": 47,
+   "end_page": 96,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0241",
+   "date": "2026-10-24",
+   "at": "2026-10-25T02:32:00.000Z",
+   "book_id": "d35",
+   "pages": 53,
+   "start_page": 96,
+   "end_page": 149,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0242",
+   "date": "2026-10-25",
+   "at": "2026-10-26T02:49:00.000Z",
+   "book_id": "d35",
+   "pages": 43,
+   "start_page": 149,
+   "end_page": 192,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0243",
+   "date": "2026-10-26",
+   "at": "2026-10-27T01:19:00.000Z",
+   "book_id": "d35",
+   "pages": 51,
+   "start_page": 192,
+   "end_page": 243,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0244",
+   "date": "2026-10-27",
+   "at": "2026-10-28T01:13:00.000Z",
+   "book_id": "d35",
+   "pages": 43,
+   "start_page": 243,
+   "end_page": 286,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0245",
+   "date": "2026-10-28",
+   "at": "2026-10-29T01:28:00.000Z",
+   "book_id": "d35",
+   "pages": 54,
+   "start_page": 286,
+   "end_page": 340,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0246",
+   "date": "2026-10-29",
+   "at": "2026-10-30T02:12:00.000Z",
+   "book_id": "d35",
+   "pages": 12,
+   "start_page": 340,
+   "end_page": 352,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0247",
+   "date": "2026-10-30",
+   "at": "2026-10-31T01:40:00.000Z",
+   "book_id": "d36",
+   "pages": 45,
+   "start_page": 0,
+   "end_page": 45,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0248",
+   "date": "2026-10-31",
+   "at": "2026-11-01T01:36:00.000Z",
+   "book_id": "d36",
+   "pages": 40,
+   "start_page": 45,
+   "end_page": 85,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0249",
+   "date": "2026-11-01",
+   "at": "2026-11-02T03:51:00.000Z",
+   "book_id": "d36",
+   "pages": 49,
+   "start_page": 85,
+   "end_page": 134,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0250",
+   "date": "2026-11-02",
+   "at": "2026-11-03T03:32:00.000Z",
+   "book_id": "d36",
+   "pages": 56,
+   "start_page": 134,
+   "end_page": 190,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0251",
+   "date": "2026-11-03",
+   "at": "2026-11-04T03:26:00.000Z",
+   "book_id": "d36",
+   "pages": 41,
+   "start_page": 190,
+   "end_page": 231,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0252",
+   "date": "2026-11-04",
+   "at": "2026-11-05T03:13:00.000Z",
+   "book_id": "d36",
+   "pages": 53,
+   "start_page": 231,
+   "end_page": 284,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0253",
+   "date": "2026-11-05",
+   "at": "2026-11-06T02:54:00.000Z",
+   "book_id": "d36",
+   "pages": 42,
+   "start_page": 284,
+   "end_page": 326,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0254",
+   "date": "2026-11-06",
+   "at": "2026-11-07T02:49:00.000Z",
+   "book_id": "d36",
+   "pages": 52,
+   "start_page": 326,
+   "end_page": 378,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0255",
+   "date": "2026-11-07",
+   "at": "2026-11-08T02:00:00.000Z",
+   "book_id": "d36",
+   "pages": 45,
+   "start_page": 378,
+   "end_page": 423,
+   "seconds": 2009,
+   "pace": 44.64,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 426
+    },
+    {
+     "pages": 10,
+     "seconds": 418
+    },
+    {
+     "pages": 10,
+     "seconds": 481
+    },
+    {
+     "pages": 10,
+     "seconds": 458
+    },
+    {
+     "pages": 5,
+     "seconds": 226
+    }
+   ]
+  },
+  {
+   "id": "s0256",
+   "date": "2026-11-08",
+   "at": "2026-11-09T02:48:00.000Z",
+   "book_id": "d36",
+   "pages": 9,
+   "start_page": 423,
+   "end_page": 432,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0257",
+   "date": "2026-11-09",
+   "at": "2026-11-10T02:43:00.000Z",
+   "book_id": "d37",
+   "pages": 46,
+   "start_page": 0,
+   "end_page": 46,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0258",
+   "date": "2026-11-10",
+   "at": "2026-11-11T02:04:00.000Z",
+   "book_id": "d37",
+   "pages": 44,
+   "start_page": 46,
+   "end_page": 90,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0259",
+   "date": "2026-11-11",
+   "at": "2026-11-12T03:26:00.000Z",
+   "book_id": "d37",
+   "pages": 44,
+   "start_page": 90,
+   "end_page": 134,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0260",
+   "date": "2026-11-12",
+   "at": "2026-11-13T02:08:00.000Z",
+   "book_id": "d37",
+   "pages": 49,
+   "start_page": 134,
+   "end_page": 183,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0261",
+   "date": "2026-11-13",
+   "at": "2026-11-14T03:23:00.000Z",
+   "book_id": "d37",
+   "pages": 54,
+   "start_page": 183,
+   "end_page": 237,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0262",
+   "date": "2026-11-14",
+   "at": "2026-11-15T02:31:00.000Z",
+   "book_id": "d37",
+   "pages": 51,
+   "start_page": 237,
+   "end_page": 288,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0263",
+   "date": "2026-11-15",
+   "at": "2026-11-16T03:53:00.000Z",
+   "book_id": "d37",
+   "pages": 45,
+   "start_page": 288,
+   "end_page": 333,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0264",
+   "date": "2026-11-16",
+   "at": "2026-11-17T03:39:00.000Z",
+   "book_id": "d37",
+   "pages": 51,
+   "start_page": 333,
+   "end_page": 384,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0288",
+   "date": "2026-11-17",
+   "at": "2026-11-17T12:51:00.000Z",
+   "book_id": "d40",
+   "pages": 10,
+   "start_page": 0,
+   "end_page": 10,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0265",
+   "date": "2026-11-17",
+   "at": "2026-11-18T03:03:00.000Z",
+   "book_id": "d38",
+   "pages": 52,
+   "start_page": 0,
+   "end_page": 52,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0266",
+   "date": "2026-11-18",
+   "at": "2026-11-19T03:05:00.000Z",
+   "book_id": "d38",
+   "pages": 53,
+   "start_page": 52,
+   "end_page": 105,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0289",
+   "date": "2026-11-19",
+   "at": "2026-11-19T12:55:00.000Z",
+   "book_id": "d40",
+   "pages": 10,
+   "start_page": 10,
+   "end_page": 20,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0267",
+   "date": "2026-11-19",
+   "at": "2026-11-20T03:24:00.000Z",
+   "book_id": "d38",
+   "pages": 46,
+   "start_page": 105,
+   "end_page": 151,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0268",
+   "date": "2026-11-20",
+   "at": "2026-11-21T03:07:00.000Z",
+   "book_id": "d38",
+   "pages": 56,
+   "start_page": 151,
+   "end_page": 207,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0269",
+   "date": "2026-11-21",
+   "at": "2026-11-22T02:39:00.000Z",
+   "book_id": "d38",
+   "pages": 47,
+   "start_page": 207,
+   "end_page": 254,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0270",
+   "date": "2026-11-22",
+   "at": "2026-11-23T03:40:00.000Z",
+   "book_id": "d38",
+   "pages": 49,
+   "start_page": 254,
+   "end_page": 303,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0290",
+   "date": "2026-11-23",
+   "at": "2026-11-23T12:51:00.000Z",
+   "book_id": "d40",
+   "pages": 13,
+   "start_page": 20,
+   "end_page": 33,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0271",
+   "date": "2026-11-23",
+   "at": "2026-11-24T02:16:00.000Z",
+   "book_id": "d38",
+   "pages": 45,
+   "start_page": 303,
+   "end_page": 348,
+   "seconds": 1836,
+   "pace": 40.8,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 397
+    },
+    {
+     "pages": 10,
+     "seconds": 412
+    },
+    {
+     "pages": 10,
+     "seconds": 419
+    },
+    {
+     "pages": 10,
+     "seconds": 390
+    },
+    {
+     "pages": 5,
+     "seconds": 218
+    }
+   ]
+  },
+  {
+   "id": "s0272",
+   "date": "2026-11-24",
+   "at": "2026-11-25T03:24:00.000Z",
+   "book_id": "d38",
+   "pages": 51,
+   "start_page": 348,
+   "end_page": 399,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0273",
+   "date": "2026-11-25",
+   "at": "2026-11-26T02:05:00.000Z",
+   "book_id": "d38",
+   "pages": 33,
+   "start_page": 399,
+   "end_page": 432,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0291",
+   "date": "2026-11-26",
+   "at": "2026-11-26T12:01:00.000Z",
+   "book_id": "d40",
+   "pages": 18,
+   "start_page": 33,
+   "end_page": 51,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0274",
+   "date": "2026-11-26",
+   "at": "2026-11-27T02:10:00.000Z",
+   "book_id": "d39",
+   "pages": 13,
+   "start_page": 0,
+   "end_page": 13,
+   "seconds": 617,
+   "pace": 47.46,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 487
+    },
+    {
+     "pages": 3,
+     "seconds": 130
+    }
+   ]
+  },
+  {
+   "id": "s0292",
+   "date": "2026-11-27",
+   "at": "2026-11-27T12:27:00.000Z",
+   "book_id": "d40",
+   "pages": 15,
+   "start_page": 51,
+   "end_page": 66,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0275",
+   "date": "2026-11-27",
+   "at": "2026-11-28T02:55:00.000Z",
+   "book_id": "d39",
+   "pages": 15,
+   "start_page": 13,
+   "end_page": 28,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0293",
+   "date": "2026-11-28",
+   "at": "2026-11-28T12:15:00.000Z",
+   "book_id": "d40",
+   "pages": 15,
+   "start_page": 66,
+   "end_page": 81,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0276",
+   "date": "2026-11-28",
+   "at": "2026-11-29T02:33:00.000Z",
+   "book_id": "d39",
+   "pages": 15,
+   "start_page": 28,
+   "end_page": 43,
+   "seconds": 755,
+   "pace": 50.33,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 508
+    },
+    {
+     "pages": 5,
+     "seconds": 247
+    }
+   ]
+  },
+  {
+   "id": "s0294",
+   "date": "2026-11-29",
+   "at": "2026-11-29T12:24:00.000Z",
+   "book_id": "d40",
+   "pages": 17,
+   "start_page": 81,
+   "end_page": 98,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0277",
+   "date": "2026-11-29",
+   "at": "2026-11-30T02:45:00.000Z",
+   "book_id": "d39",
+   "pages": 14,
+   "start_page": 43,
+   "end_page": 57,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0295",
+   "date": "2026-11-30",
+   "at": "2026-11-30T12:27:00.000Z",
+   "book_id": "d40",
+   "pages": 17,
+   "start_page": 98,
+   "end_page": 115,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0278",
+   "date": "2026-11-30",
+   "at": "2026-12-01T02:43:00.000Z",
+   "book_id": "d39",
+   "pages": 17,
+   "start_page": 57,
+   "end_page": 74,
+   "seconds": 815,
+   "pace": 47.94,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 493
+    },
+    {
+     "pages": 7,
+     "seconds": 322
+    }
+   ]
+  },
+  {
+   "id": "s0279",
+   "date": "2026-12-01",
+   "at": "2026-12-02T02:45:00.000Z",
+   "book_id": "d39",
+   "pages": 15,
+   "start_page": 74,
+   "end_page": 89,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0280",
+   "date": "2026-12-02",
+   "at": "2026-12-03T03:44:00.000Z",
+   "book_id": "d39",
+   "pages": 18,
+   "start_page": 89,
+   "end_page": 107,
+   "seconds": 840,
+   "pace": 46.67,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 484
+    },
+    {
+     "pages": 8,
+     "seconds": 356
+    }
+   ]
+  },
+  {
+   "id": "s0281",
+   "date": "2026-12-03",
+   "at": "2026-12-04T03:22:00.000Z",
+   "book_id": "d39",
+   "pages": 18,
+   "start_page": 107,
+   "end_page": 125,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0296",
+   "date": "2026-12-04",
+   "at": "2026-12-04T12:33:00.000Z",
+   "book_id": "d40",
+   "pages": 18,
+   "start_page": 115,
+   "end_page": 133,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0282",
+   "date": "2026-12-04",
+   "at": "2026-12-05T02:54:00.000Z",
+   "book_id": "d39",
+   "pages": 19,
+   "start_page": 125,
+   "end_page": 144,
+   "seconds": 795,
+   "pace": 41.84,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 407
+    },
+    {
+     "pages": 9,
+     "seconds": 388
+    }
+   ]
+  },
+  {
+   "id": "s0283",
+   "date": "2026-12-05",
+   "at": "2026-12-06T02:20:00.000Z",
+   "book_id": "d39",
+   "pages": 18,
+   "start_page": 144,
+   "end_page": 162,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0284",
+   "date": "2026-12-06",
+   "at": "2026-12-07T03:18:00.000Z",
+   "book_id": "d39",
+   "pages": 19,
+   "start_page": 162,
+   "end_page": 181,
+   "seconds": 770,
+   "pace": 40.53,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 376
+    },
+    {
+     "pages": 9,
+     "seconds": 394
+    }
+   ]
+  },
+  {
+   "id": "s0285",
+   "date": "2026-12-07",
+   "at": "2026-12-08T03:14:00.000Z",
+   "book_id": "d39",
+   "pages": 21,
+   "start_page": 181,
+   "end_page": 202,
+   "seconds": null,
+   "pace": null
+  },
+  {
+   "id": "s0286",
+   "date": "2026-12-08",
+   "at": "2026-12-09T03:35:00.000Z",
+   "book_id": "d39",
+   "pages": 20,
+   "start_page": 202,
+   "end_page": 222,
+   "seconds": 850,
+   "pace": 42.5,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 426
+    },
+    {
+     "pages": 10,
+     "seconds": 424
+    }
+   ]
+  },
+  {
+   "id": "s0287",
+   "date": "2026-12-09",
+   "at": "2026-12-10T02:16:00.000Z",
+   "book_id": "d39",
+   "pages": 20,
+   "start_page": 222,
+   "end_page": 242,
+   "seconds": 821,
+   "pace": 41.05,
+   "splits": [
+    {
+     "pages": 10,
+     "seconds": 409
+    },
+    {
+     "pages": 10,
+     "seconds": 412
+    }
+   ]
+  }
+ ],
+ "notes": [],
+ "hidden": [
+  "OL1968368W",
+  "OL2010879W",
+  "OL1063267W",
+  "OL27310398W",
+  "OL27297240W",
+  "OL21216897W",
+  "OL24390422W",
+  "OL38128674W",
+  "OL22367098W",
+  "OL25740044W",
+  "OL17590212W",
+  "OL19744000W",
+  "OL796465W",
+  "OL498556W"
+ ],
+ "version": 2
+}

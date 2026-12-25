@@ -1,0 +1,11 @@
+# Shared: press Back until the tab bar shows again (from a book page, a sheet, or Settings).
+appId: com.jonahrothman.nightturn
+---
+- repeat:
+    times: 4
+    while:
+      notVisible: "History"
+    commands:
+      - back
+      - waitForAnimationToEnd
+- assertVisible: "History"

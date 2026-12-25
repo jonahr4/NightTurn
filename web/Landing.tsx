@@ -16,7 +16,7 @@ export default function Landing() {
       <H2>Read like you used to</H2>
       <P>Pick the year you read the most. NightTurn draws a shelf with a spine for every book from that year and lights them as you finish new ones.</P>
       <H2>Yours alone</H2>
-      <P>No account, no server, no analytics, no ads. Your library stays on your phone, works without a connection, and exports whenever you like. Book details and covers come from Open Library.</P>
+      <P>No account, no server, no analytics, no ads. Your library lives on your iPhone, works without a connection, and exports whenever you like. If you use iCloud, it also syncs through your own private iCloud. Book details and covers come from Open Library.</P>
       <P>
         <A href="/privacy">Read the privacy policy</A>
       </P>

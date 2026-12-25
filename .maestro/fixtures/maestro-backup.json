@@ -1,0 +1,56 @@
+{
+  "app": "marginalia",
+  "version": 3,
+  "exported_at": "2026-12-24T12:00:00.000Z",
+  "settings": {
+    "lap_pages": 10,
+    "goals": {
+      "books_year": 0,
+      "pages_day": 0
+    }
+  },
+  "books": [
+    {
+      "id": "maestro-b1",
+      "title": "Maestro Import Book",
+      "author": "Test Author",
+      "total_pages": 200,
+      "current_page": 20,
+      "shelf": "current",
+      "rating": 0,
+      "cover": "",
+      "target_date": "",
+      "added": "2026-01-02",
+      "finished": "",
+      "meta": {
+        "checked": "2099-01-01"
+      }
+    }
+  ],
+  "laps": [
+    {
+      "id": "maestro-s1",
+      "book_id": "maestro-b1",
+      "date": "2026-01-02",
+      "at": "2026-01-02T22:00:00.000Z",
+      "start_page": 0,
+      "end_page": 20,
+      "pages": 20,
+      "seconds": 1200,
+      "pace": 60
+    }
+  ],
+  "notes": [
+    {
+      "id": "maestro-n1",
+      "book_id": "maestro-b1",
+      "session_id": "maestro-s1",
+      "kind": "quote",
+      "text": "Imported quote from the Maestro backup",
+      "page": 12,
+      "at": "2026-01-02T22:05:00.000Z",
+      "date": "2026-01-02"
+    }
+  ],
+  "hidden": []
+}

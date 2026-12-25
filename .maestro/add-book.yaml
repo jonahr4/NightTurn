@@ -1,0 +1,30 @@
+# Add a book by hand (no network needed): its page opens, and it waits on Want to Read.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Add a book"
+- tapOn: "By hand"
+- tapOn: "Title"
+- inputText: "Maestro Test Book"
+- tapOn: "Author"
+- inputText: "Test Author"
+- tapOn: "Total pages.*"
+- inputText: "120"
+- hideKeyboard
+- takeScreenshot: 01-form-filled
+- tapOn: "Add book"
+# Adding opens the new book's page.
+- extendedWaitUntil:
+    visible: "Maestro Test Book"
+    timeout: 10000
+- assertVisible: "Test Author"
+- assertVisible: "120 pages"
+- assertVisible: "Start reading"
+- takeScreenshot: 02-book-page
+- runFlow: to-tabs.yaml
+# Want to Read held two seed books; now three, this one among them.
+- tapOn: "Books"
+- tapOn: "Want 3"
+- assertVisible: "Maestro Test Book by Test Author.*"
+- takeScreenshot: 03-on-the-shelf

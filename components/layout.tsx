@@ -1,13 +1,26 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewProps, type ViewProps } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewProps, type ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { radius, space, useColors } from '../theme';
 import { IconButton } from './controls';
 import { Icon } from './Icon';
+import type { HoldProps } from './Menu';
 import { Press } from './Press';
 import { Text } from './Text';
+
+/** The widest the page's column gets; on an iPad it sits centred with the page around it. */
+export const COLUMN = 640;
+
+/**
+ * Side padding that keeps a list's rows in the same centred column as every other screen. Lists
+ * (FlashList) ignore maxWidth on their content, so the column is made from padding instead.
+ */
+export function useSidePad() {
+  const { width } = useWindowDimensions();
+  return Math.max(space.side, (width - COLUMN) / 2 + space.side);
+}
 
 /** A scrolling screen under a native header or at the top of a tab. */
 export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollViewProps & { safeTop?: boolean; gap?: number }) {
@@ -30,23 +43,50 @@ export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollVie
  * The body of a sheet or modal: title, Close, scrolling content, and an optional
  * footer that stays above the keyboard.
  */
-export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close' }: { title: string; subtitle?: string; children?: ReactNode; footer?: ReactNode; closeLabel?: string }) {
+/**
+ * A sheet: title, close button, scrolling body, optional footer. `hero` is for the moments after a
+ * session (Logged, You finished it): the title sits lower and centred, over centred figures.
+ */
+export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close', hero }: { title: string; subtitle?: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; hero?: boolean }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const keyboard = useKeyboardHeight();
   return (
     <View style={{ flex: 1, backgroundColor: c.surface, paddingBottom: keyboard }}>
-      <View style={[styles.sheetHead, styles.column]}>
-        <View style={{ flex: 1 }}>
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
+      {hero ? (
+        <View style={[styles.column, { paddingHorizontal: space.side, paddingTop: space.lg, alignItems: 'flex-end' }]}>
+          <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
-        <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      </View>
+      ) : (
+        // The close button has the top row to itself; the title starts below it, so a long title
+        // never runs up beside the button.
+        <View style={[styles.sheetHead, styles.column]}>
+          <View style={{ alignItems: 'flex-end' }}>
+            <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          </View>
+          <View style={{ gap: 2 }}>
+            <Text variant="title" accessibilityRole="header">
+              {title}
+            </Text>
+            {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
+          </View>
+        </View>
+      )}
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, styles.column]}>
+        {hero ? (
+          // Lower and centred, and it scrolls away with the page so the figures and lines get the room.
+          <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.xs }}>
+            <Text variant="display" accessibilityRole="header" center>
+              {title}
+            </Text>
+            {subtitle ? (
+              <Text variant="label" color="dim" center>
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         {children}
       </ScrollView>
       {footer ? <View style={[{ paddingHorizontal: space.side, paddingTop: space.md, paddingBottom: keyboard ? space.md : Math.max(insets.bottom, space.md), gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }, styles.column]}>{footer}</View> : null}
@@ -76,16 +116,16 @@ export function Section({ title, note, action, children, first }: { title?: stri
 }
 
 /** Numbers side by side, each with the word that explains it. */
-export function Figures({ items, maxScale }: { items: { label: string; value: string; unit?: string; tone?: 'good' | 'bad' | 'accent' }[]; maxScale?: number }) {
+export function Figures({ items, maxScale, center }: { items: { label: string; value: string; unit?: string; tone?: 'good' | 'bad' | 'accent' }[]; maxScale?: number; center?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>
       {items.map((i) => (
-        <View key={i.label} style={{ flex: 1, minWidth: 92 }} accessible accessibilityLabel={`${i.label}: ${i.value} ${i.unit ?? ''}`}>
-          <Text variant="figure" color={i.tone ?? 'ink'} numberOfLines={1} adjustsFontSizeToFit>
+        <View key={i.label} style={{ flex: 1, minWidth: 92, alignItems: center ? 'center' : undefined }} accessible accessibilityLabel={`${i.label}: ${i.value} ${i.unit ?? ''}`}>
+          <Text variant="figure" color={i.tone ?? 'ink'} numberOfLines={1} adjustsFontSizeToFit center={center}>
             {i.value}
             {i.unit ? <Text variant="caption"> {i.unit}</Text> : null}
           </Text>
-          <Text variant="caption" maxFontSizeMultiplier={maxScale}>
+          <Text variant="caption" maxFontSizeMultiplier={maxScale} center={center}>
             {i.label}
           </Text>
         </View>
@@ -94,7 +134,7 @@ export function Figures({ items, maxScale }: { items: { label: string; value: st
   );
 }
 
-export function Row({ children, onPress, label, leading, trailing, chevron, style }: { children: ReactNode; onPress?: () => void; label?: string; leading?: ReactNode; trailing?: ReactNode; chevron?: boolean; style?: ViewProps['style'] }) {
+export function Row({ children, onPress, label, leading, trailing, chevron, style, hold }: { children: ReactNode; onPress?: () => void; label?: string; leading?: ReactNode; trailing?: ReactNode; chevron?: boolean; style?: ViewProps['style']; hold?: HoldProps }) {
   const c = useColors();
   const body = (
     <>
@@ -106,7 +146,7 @@ export function Row({ children, onPress, label, leading, trailing, chevron, styl
   );
   const base = [styles.row, style];
   return onPress ? (
-    <Press onPress={onPress} accessibilityLabel={label} scale={0.985} style={[styles.row, style as object]}>
+    <Press onPress={onPress} accessibilityLabel={label} accessibilityHint={hold ? 'Hold for more actions' : undefined} {...hold} scale={hold ? 1 : 0.985} style={[styles.row, style as object]}>
       {body}
     </Press>
   ) : (
@@ -148,7 +188,7 @@ export function Panel({ children, style }: ViewProps) {
 }
 
 const styles = StyleSheet.create({
-  column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
-  sheetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.md },
+  column: { width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
+  sheetHead: { gap: space.xs, paddingHorizontal: space.side, paddingTop: space.lg, paddingBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: space.sm },
 });

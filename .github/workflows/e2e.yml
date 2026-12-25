@@ -1,0 +1,186 @@
+# Maestro flows on an Android emulator: the main journeys driven through the real UI (.maestro/).
+# Android is only the test harness here (the app is iOS only): the APK is built for the emulator
+# and thrown away, not kept. The iCloud module is Apple-only, so sync is off on Android.
+#
+# When the whole suite runs:
+#   Merge into main   Every push to main, so every merge of a release branch (release/1.0.0 or any
+#                     release/*) runs all the flows on the merged code. The run's Summary page says
+#                     which merge it was.
+#   Pull requests     PRs into main (a release about to merge) always. Other PRs only when they
+#                     change the flows or this workflow, or carry the `e2e` label (add the label to
+#                     run it on any PR).
+#   Nightly           3:17 AM Eastern, on main.
+#   On demand         Actions, End to end, Run workflow (any branch).
+# Pushes and PRs that only change docs (.md files, docs/, appstore/) skip it: nothing the app runs
+# changed. Scheduled and push-to-main runs only start once this file is on main, because GitHub
+# reads those triggers from the default branch.
+# Cost: the repo is public, so standard Linux runners cost no Actions minutes. A run takes about
+# 30 to 40 minutes, most of it the Android build.
+#
+# What each run leaves behind:
+#   Summary page   every flow with pass/fail, time, and each step (failed step and message
+#                  shown), plus a link to the report below
+#   e2e-report     the results page (index.html), a video and screenshots of every flow,
+#                  Maestro's logs and the device log. Download, unzip, open index.html.
+name: End to end
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'appstore/**'
+      - 'docs/**'
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths-ignore:
+      - '**.md'
+      - 'appstore/**'
+      - 'docs/**'
+  schedule:
+    - cron: '17 8 * * *' # 3:17 AM Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  # A newer push to a PR replaces the run on the older one. Runs on main are never cancelled, so
+  # each merge into main gets its own full run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Which PRs run the emulator (see the top of this file). Other events always do.
+  decide:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.pick.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
+          ACTION: ${{ github.event.action }}
+          NEW_LABEL: ${{ github.event.label.name }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -E '^(\.maestro/|\.github/workflows/e2e\.yml$|\.github/scripts/e2e-report\.mjs$)' || true)
+          run=false
+          if [ "$ACTION" = labeled ] && [ "$NEW_LABEL" != e2e ]; then
+            echo "A label other than e2e was added: no new run."
+          elif [ "$BASE_REF" = main ]; then run=true; echo "Into main: a release about to merge."
+          elif [ "$LABELLED" = true ]; then run=true; echo "Has the e2e label."
+          elif [ -n "$changed" ]; then run=true; echo "Changes the flows or the workflow:"; echo "$changed"
+          else echo "Into $BASE_REF without flow changes or the e2e label: Checks only."
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+  maestro:
+    needs: decide
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.decide.outputs.run == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      MAESTRO_VERSION: 2.13.0
+    steps:
+      # The emulator needs about 7 GB free after the Android build; the runner image starts
+      # with toolchains this job never uses.
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/julia* /usr/local/share/chromium
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: npm ci
+      # A release build, so the JavaScript is inside the app and no Metro server is needed.
+      # The seed library is included (the default outside production), as on the phone.
+      - name: Build the Android app
+        run: |
+          npx expo prebuild --platform android --no-install
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+      - name: Keep the app, drop the build leftovers
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk"
+          rm -rf android/app/build android/build node_modules
+          df -h /
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 4G
+          disable-spellchecker: true
+          # Animations off (Android's three animation scales at 0), so screens settle sooner and
+          # taps land on still targets.
+          disable-animations: true
+          # The first run timed out at the default 600 s (on a full disk); give a slow runner room.
+          emulator-boot-timeout: 900
+          script: bash .maestro/run.sh ${{ runner.temp }}/app.apk
+      - name: Write the report
+        if: ${{ !cancelled() }}
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.head_ref }}
+          PR_BASE: ${{ github.base_ref }}
+          REF: ${{ github.ref_name }}
+        run: |
+          case "$EVENT" in
+            push)
+              # "Merge pull request #12 from owner/release/1.0.0" on a GitHub merge.
+              from=$(printf '%s' "$HEAD_MESSAGE" | head -1 | sed -n 's/^Merge pull request \(#[0-9]*\) from [^/]*\/\(.*\)$/\2 (PR \1)/p')
+              if [ -n "$from" ]; then export E2E_WHY="Ran on the merge of $from into main"; else export E2E_WHY="Ran on a push to main"; fi ;;
+            pull_request) export E2E_WHY="Ran on PR #$PR_NUMBER ($PR_HEAD into $PR_BASE)" ;;
+            schedule) export E2E_WHY="Nightly run on $REF" ;;
+            *) export E2E_WHY="Started by hand on $REF" ;;
+          esac
+          mkdir -p e2e-results
+          node .github/scripts/e2e-report.mjs e2e-results
+          cat e2e-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        id: report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report
+          path: e2e-results/
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Link the report in the summary
+        if: ${{ !cancelled() }}
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          {
+            echo
+            echo "### Artifacts"
+            [ -n "$REPORT_URL" ] && echo "- [e2e-report]($REPORT_URL): results page (index.html), videos, screenshots, logs. Unzip and open index.html."
+            true
+          } >> "$GITHUB_STEP_SUMMARY"

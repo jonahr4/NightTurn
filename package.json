@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "preview:app": "node scripts/preview.mjs",
     "export:web": "expo export -p web",
-    "appstore:screenshots": "node scripts/appstore-screenshots.mjs"
+    "appstore:screenshots": "node scripts/appstore-screenshots.mjs",
+    "build:ios": "bash scripts/build-ios.sh",
+    "appstore:package": "node scripts/appstore-package.mjs",
+    "appstore:check-images": "node scripts/appstore-image-check.mjs"
   },
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",
@@ -52,10 +55,12 @@
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.17",
+    "js-yaml": "^4.3.3",
     "typescript": "~6.0.3"
   }
 }

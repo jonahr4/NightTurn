@@ -1,6 +1,6 @@
 // Sessions that look mislogged: measured against the reader's own usual, plus a few limits
 // no one reads past. Simple on purpose. Nothing is changed here, only flagged for a look.
-import { clock, duration } from './format';
+import { clock, duration, paceText, paceWithUnit } from './format';
 import type { Session } from './types';
 
 export type FlagKind = 'pace' | 'lap' | 'length' | 'pages';
@@ -35,7 +35,7 @@ export function outliers(sessions: Session[], kept: string[] = []): Flag[] {
 /** The most telling reason a session looks off, or null. */
 function check(s: Session, usualPace: number | null, usualPages: number): Omit<Flag, 'session'> | null {
   const pace = s.seconds && s.pages > 0 ? s.seconds / s.pages : null;
-  if (pace !== null && pace < FASTEST) return { kind: 'pace', metric: `${pace.toFixed(1)} s/page`, reason: `${pace.toFixed(1)} seconds a page is faster than anyone reads. Is the page range or the time wrong?` };
+  if (pace !== null && pace < FASTEST) return { kind: 'pace', metric: paceWithUnit(pace), reason: `${paceText(pace)} seconds a page is faster than anyone reads. Is the page range or the time wrong?` };
   const lap = (s.splits ?? []).find((x) => x.pages >= 3 && x.seconds / x.pages < FASTEST);
   if (lap) return { kind: 'lap', metric: `${lap.pages} pages in ${clock(lap.seconds)}`, reason: `A lap of ${lap.pages} pages in ${clock(lap.seconds)}. Was Lap tapped twice?` };
   if (s.seconds && s.seconds > LONGEST) return { kind: 'length', metric: duration(s.seconds), reason: `${duration(s.seconds)} on the clock. Was the timer left running?` };

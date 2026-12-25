@@ -23,16 +23,19 @@ export class FakeCloud {
   }
 
   connect(user = 'user-1') {
-    const link = { online: true, status: 'available' as AccountStatus, user, failSave: new Set<string>(), failFetchAfter: Infinity };
+    // `fail`: what every call throws instead of answering, as the native module would (a coded error).
+    const link = { online: true, status: 'available' as AccountStatus, user, failSave: new Set<string>(), failFetchAfter: Infinity, fail: null as unknown };
     const cloud = this;
     const transport: Transport = {
       async account() {
         cloud.calls.account++;
+        if (link.fail) throw link.fail;
         if (!link.online) throw new Error('offline');
         return { status: link.status, user: link.status === 'available' ? link.user : undefined };
       },
       async fetch(token) {
         cloud.calls.fetch++;
+        if (link.fail) throw link.fail;
         if (!link.online) throw new Error('offline');
         if (link.failFetchAfter-- <= 0) throw new Error('connection lost');
         const [epoch, since] = token ? token.split(':').map(Number) : [cloud.epoch, 0];
@@ -44,6 +47,7 @@ export class FakeCloud {
       },
       async save(records) {
         cloud.calls.save++;
+        if (link.fail) throw link.fail;
         if (!link.online) throw new Error('offline');
         return records.map((r): SaveResult => {
           const key = `${r.kind}:${r.id}`;

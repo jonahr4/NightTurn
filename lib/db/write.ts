@@ -226,6 +226,19 @@ export function deleteBook(db: Db, id: string) {
   });
 }
 
+/**
+ * Take a book off your bookshelf for good: the book, its reading sessions (and their laps) and its
+ * notes. Unlike deleteBook, it does not refuse a book you have read; the confirmation says what goes
+ * with it. A book with the timer running on it stays.
+ */
+export function removeBook(db: Db, id: string) {
+  transaction(db, () => {
+    need(!one(db, 'SELECT 1 AS x FROM live_session WHERE book_id = ? LIMIT 1', [id]), 'The timer is running on this book. Stop it first.');
+    run(db, 'DELETE FROM sessions WHERE book_id = ?', [id]);
+    run(db, 'DELETE FROM books WHERE id = ?', [id]);
+  });
+}
+
 export type Found = { meta?: BookMeta; cover?: string; total_pages?: number; series?: Series | null; author?: string };
 
 /** Catalogue facts only: history belongs to the reader, never to a lookup. */
@@ -248,6 +261,23 @@ export function enrichBook(db: Db, id: string, found: Found) {
     if (found.author && !book.author) book.author = text(found.author);
     book.series ??= cleanSeries(found.series);
     book.meta = merged;
+    saveBook(db, book);
+  });
+}
+
+/** The reader's own pick of cover, in place of the book's default; null goes back to the default. */
+export function chooseCover(db: Db, id: string, cover: string | null) {
+  transaction(db, () => {
+    const book = getBook(db, id);
+    const meta: BookMeta = { ...book.meta };
+    if (cover === null) delete meta.cover_chosen;
+    else {
+      const clean = cleanCover(cover);
+      need(clean, "That isn't a cover the app can show.");
+      book.cover = clean;
+      meta.cover_chosen = true;
+    }
+    book.meta = Object.keys(meta).length ? meta : undefined;
     saveBook(db, book);
   });
 }

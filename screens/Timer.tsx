@@ -10,13 +10,13 @@ import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanim
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton, Segments } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
-import { Empty, Figures } from '../components/layout';
+import { COLUMN, Empty, Figures } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
 import { changeLapSize, discardTimer, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
-import { clock } from '../lib/format';
+import { clock, paceText } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
 import * as T from '../lib/timer';
 import { lapChoices } from '../lib/types';
@@ -85,7 +85,7 @@ export default function Timer() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: Math.max(insets.top, space.md) }}>
-      <View style={styles.header}>
+      <View style={[styles.column, styles.header]}>
         <IconButton icon="down" label="Hide the timer. It keeps running" onPress={close} />
         <Text maxFontSizeMultiplier={CHROME_SCALE} variant="heading" center numberOfLines={1} style={{ flex: 1 }}>
           {book?.title ?? 'Reading'}
@@ -103,7 +103,7 @@ export default function Timer() {
         />
       </View>
 
-      <View style={[styles.stage, compact && { paddingVertical: 0 }]}>
+      <View style={[styles.column, styles.stage, compact && { paddingVertical: 0 }]}>
         <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
           {lapTitle}
           {target ? `, pages ${page} to ${page + target}` : ''}
@@ -148,18 +148,18 @@ export default function Timer() {
         ) : null}
       </View>
 
-      <View style={{ paddingHorizontal: space.side }}>
+      <View style={[styles.column, { paddingHorizontal: space.side }]}>
         <Figures
           maxScale={CHROME_SCALE}
           items={[
             { label: 'Session', value: clock(T.sessionMs(live, now) / 1000) },
-            { label: 'Seconds a page', value: pace ? (pace < 100 ? pace.toFixed(1) : String(Math.round(pace))) : '-', tone: !pace || !live.par ? undefined : pace <= live.par ? 'good' : 'bad' },
+            { label: 'Seconds a page', value: pace ? paceText(pace) : '-', tone: !pace || !live.par ? undefined : pace <= live.par ? 'good' : 'bad' },
             { label: 'Laps', value: String(live.splits.length) },
           ]}
         />
       </View>
 
-      <View style={{ flex: 1, minHeight: 0, paddingHorizontal: space.side, marginTop: space.md }}>
+      <View style={[styles.column, { flex: 1, minHeight: 0, paddingHorizontal: space.side, marginTop: space.md }]}>
         {splits.length ? (
           <FlashList
             data={splits}
@@ -189,7 +189,7 @@ export default function Timer() {
         )}
       </View>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
+      <View style={[styles.column, styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
           <Tool icon="undo" label="Undo lap" disabled={!live.splits.length} onPress={undoLap} />
           <Tool
@@ -244,11 +244,13 @@ function Tool({ icon, label, onPress, disabled }: { icon: IconName; label: strin
 }
 
 const styles = StyleSheet.create({
+  // Every part of the screen keeps the same column, so on an iPad the bar, figures, laps and buttons share their edges.
+  column: { width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
   stage: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.side, paddingVertical: space.lg },
   track: { alignSelf: 'stretch', height: 4, borderRadius: 2, overflow: 'hidden', marginTop: space.sm },
   verdict: { position: 'absolute', left: space.side, right: space.side, top: 0, bottom: 0, borderRadius: radius.panel, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: space.md },
   split: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth },
-  footer: { paddingHorizontal: space.side, paddingTop: space.sm, gap: space.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  footer: { paddingHorizontal: space.side, paddingTop: space.sm, gap: space.md },
   lap: { minHeight: 112, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });

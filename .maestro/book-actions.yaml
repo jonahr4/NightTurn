@@ -1,0 +1,43 @@
+# Hold a book on a shelf for its actions: open Edit details, remove it from the bookshelf through
+# the alert, and move it to another shelf. All without opening the book's page.
+appId: com.jonahrothman.nightturn
+---
+# Each hold starts from a fresh install, on the top row, so the three parts do not depend on each
+# other. (A later hold used to lift the book with no menu on Android: the card's fade-in inside a
+# Modal sometimes never ran. Menu.tsx no longer fades the card on Android.)
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
+- longPressOn: "Golden Son by Pierce Brown.*"
+- assertVisible: "Move to"
+- assertVisible: "Edit details"
+- takeScreenshot: 01-hold-menu
+- tapOn: "Edit details"
+- assertVisible: "Edit details"
+- assertVisible: "Golden Son"
+- takeScreenshot: 02-edit-details
+# Remove from bookshelf asks first, saying what goes with it. The menu scrolls on a small screen;
+# it is swiped from its top, since from the foot of the screen Android takes it as going home.
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
+- longPressOn: "Golden Son by Pierce Brown.*"
+- swipe:
+    from: "Move to"
+    direction: UP
+- tapOn: "Remove from bookshelf"
+- assertVisible: "Remove from your bookshelf\\?"
+- assertVisible: "Golden Son leaves your library\\. This cannot be undone\\."
+- takeScreenshot: 03-remove-alert
+- tapOn: "(?i)remove book"
+- assertNotVisible: "Golden Son by Pierce Brown.*"
+- assertVisible: "Want 1"
+# Move it to Reading: the menu closes and the counts on the shelf switcher follow.
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
+- longPressOn: "Golden Son by Pierce Brown.*"
+- tapOn: "Reading"
+- assertVisible: "Want 1"
+- tapOn: "Reading 2"
+- assertVisible: "Golden Son by Pierce Brown.*"
