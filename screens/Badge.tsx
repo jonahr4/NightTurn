@@ -2,11 +2,12 @@
 // when it belongs to no single book), the story from your own sessions, its ladder, and the next one.
 // Not yet: what it takes, how far along you are, and the same ladder to look around in.
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { BadgePage } from '../components/BadgePage';
 import { Button } from '../components/controls';
 import { Cover } from '../components/Cover';
+import { entrance } from '../components/entrance';
 import { Icon } from '../components/Icon';
 import { Ladder } from '../components/Ladder';
 import { Panel, Sheet } from '../components/layout';
@@ -18,14 +19,10 @@ import { useLib } from '../lib/store';
 import { earned as allEarned } from '../lib/trends';
 import { space, useColors } from '../theme';
 
-// The page bounces in and the words follow on iOS. On Android an entrance inside a sheet sometimes
-// never runs and leaves its block out of sight and out of the accessibility tree (seen on the
-// end-to-end emulator, as with the card in Menu.tsx), so there everything simply appears.
-const MOVES = Platform.OS !== 'android';
-const enter = (i: number) => (MOVES ? FadeInDown.delay(160 + i * 60).duration(240).reduceMotion(ReduceMotion.System) : undefined);
+const enter = (i: number) => entrance(FadeInDown.delay(160 + i * 60).duration(240).reduceMotion(ReduceMotion.System));
 // One small bounce, settled in about 0.4 s (peaks at about 1.06x; it was 1.16x at damping 15). Reanimated 4
 // fills unset spring values with mass 4 and stiffness 900, so all three are set.
-const PAGE_IN = MOVES ? ZoomIn.springify().mass(1).stiffness(220).damping(20).reduceMotion(ReduceMotion.System) : undefined;
+const PAGE_IN = entrance(ZoomIn.springify().mass(1).stiffness(220).damping(20).reduceMotion(ReduceMotion.System));
 
 export default function Badge() {
   const { id } = useLocalSearchParams<{ id: string }>();

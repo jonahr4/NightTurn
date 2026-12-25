@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { haptic } from '../lib/haptics';
 import { space, useColors } from '../theme';
+import { entrance } from './entrance';
 import { Icon } from './Icon';
 import { Press } from './Press';
 import { Text } from './Text';
@@ -28,7 +29,7 @@ export function MenuRow({ label, value, open, onPress, first }: { label: string;
 export function OptionList<T extends string>({ options, value, onChange, note }: { options: [T, string][]; value: T | null; onChange: (v: T) => void; note?: (v: T) => ReactNode }) {
   const c = useColors();
   return (
-    <Animated.View entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)} style={{ paddingLeft: space.md, paddingBottom: space.xs }}>
+    <Animated.View entering={entrance(FadeIn.duration(160).reduceMotion(ReduceMotion.System))} style={{ paddingLeft: space.md, paddingBottom: space.xs }}>
       {options.map(([id, label]) => {
         const on = id === value;
         const extra = on && note ? note(id) : null;
