@@ -14,7 +14,16 @@ Find and fix why import-backup, shelf-sort-filter and badges fail in the End to 
 - Fix 2: `screens/Badge.tsx` has no entrance animation on Android; iOS keeps its own.
 - PR #49 opened. First End to end run on the branch (51841663582): import-backup and badges pass; shelf-sort-filter got past its import and failed later, at "Under 300 pages". The video shows the filter choices opening as a blank gap: root cause 2 again, outside a sheet.
 - Fix 3: `components/entrance.ts` (no entrance animation on Android), used by the badge sheet, `OptionList` and the Books panel.
+- Second End to end run (51845782072): all 12 flows pass. A further run on the final commit is reported on PR #49.
 - Checks: typecheck clean; Jest 73 suites / 949 tests before, 75 / 961 after.
 
 ## Decisions
 - No Maestro flow file changed: every assertion was right.
+
+## Open items
+- The same entrance animations are still used in the session recap, History, the timer, the Progress pager and Spines. They could go missing on Android the same way; not touched, since their flows pass.
+- `Menu.tsx` keeps its own copy of the Android check; it could use `entrance()`.
+- Why Reanimated 4.7.1 drops the animation was not traced.
+
+## Pointers
+- PR #49; screenshots on `overnight/pr-screenshots-e2e-failures-2026-12-25`.
