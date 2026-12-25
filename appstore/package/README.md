@@ -20,15 +20,15 @@ Open `index.html` to see everything on one page.
 | `screenshots/paper/iphone-duo-inner/` | 2007 x 2853 (iPhone Duo, inner display) | Optional until April 2027 |
 | `screenshots/paper/iphone-duo-outer/` | 1398 x 2034 (iPhone Duo, outer display) | Optional until April 2027; shows the Duo open |
 | `screenshots/paper/overview.png`, `overview-<size>.png` | Review strips (iPhone, iPad and Duo), not for upload | |
-| `header/header.png` | Product page header, 3840 x 1646 (21:9) | Draft |
-| `header/search.png` | Search results asset, 3840 x 2560 (3:2) | Draft |
-| `header/universal.png` | One asset for both, 5244 x 2950 (16:9) | Draft, alternative to the pair |
-| `preview/` | Storyboard and a mockup video. See `preview/README.md` | **Mockup only, not submittable** |
+| `header/header.png` | Product page header, 3840 x 1646 (21:9), on Paper | Draft |
+| `header/search.png` | Search results asset, 3840 x 2560 (3:2), on Paper | Draft |
+| `header/universal.png` | One asset for both, 5244 x 2950 (16:9), on Paper | Draft, alternative to the pair |
+| `preview/` | Storyboard and a mockup video, on Paper. See `preview/README.md` | **Mockup only, not submittable** |
 | `LISTING-DRAFT.md` | Name, subtitle, promo text, description, keywords, within limits | Draft; `../LISTING.md` is kept |
 | `RESEARCH.md` | Apple's current specs and rules, what tends to convert, sources, dated | Reference |
 | `seed/` | The demo library the screens show (`library.json`), and Open Library keys for its books | Source |
 | `raw/` | The captured app screens the images are built from | Source |
-| `raw/banner/` | The banners' own captures, frozen so the approved banners never change with the screenshots | Source |
+| `raw/banner/` | The banners' own captures, frozen so the screens on them never change with the screenshots | Source |
 
 ## The frames (every size, same order)
 
@@ -91,6 +91,8 @@ fresh capture; the week's list changes.
   `node scripts/appstore-seed.mjs`, then `npm run appstore:package` (captures again, about 20 min).
 - **Listing:** edit `LISTING-DRAFT.md`, then `node scripts/appstore-listing-check.mjs`.
 
+- **Header, search, universal art and preview mockup only:** `npm run appstore:package -- --art`. The mockup is redrawn only
+  if `raw/video/` is there (it is not committed); the screenshots are left alone.
 - **One size only:** add `--size ipad-13` (or several, comma separated; names in `SIZES`). Other sizes, the banners
   and the preview mockup are left alone.
 

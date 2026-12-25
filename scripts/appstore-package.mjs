@@ -8,6 +8,8 @@
 //   npm run appstore:package -- --video-only      recapture only the preview footage
 //   npm run appstore:package -- --size ipad-13,iphone-duo-inner   only these sizes (names in SIZES); leaves the
 //                                                 other sizes, the banners and the preview mockup alone
+//   npm run appstore:package -- --art             redraw only the header, search and universal art and the preview
+//                                                 mockup (needs raw/video/ for the mockup); no screenshots
 //
 // Every word on the images is in SHOTS, BANNER and SCENES below; the order of the frames is the order of
 // SHOTS. Change a line and run with --compose. Output: appstore/package/ (see its README).
@@ -33,7 +35,8 @@ const TAGLINE_LONG = 'A reading timer that shows you getting faster';
 
 const base = join(root, 'appstore', 'package');
 const rawDir = join(base, 'raw');
-const composeOnly = process.argv.includes('--compose');
+const artOnly = process.argv.includes('--art');
+const composeOnly = artOnly || process.argv.includes('--compose');
 const onlySizes = process.argv.includes('--size') ? process.argv[process.argv.indexOf('--size') + 1].split(',') : null;
 const PORT = 8136;
 const CLOCK = '2026-12-10T21:41:00-05:00';
@@ -60,6 +63,11 @@ const statusOf = (size) => size.status ?? STATUS;
 const footOf = (size) => size.foot ?? FOOT;
 const MIN = 60_000;
 const C = { bg: '#151310', deep: '#0E0C0A', raised: '#2A2621', ink: '#F6F0E2', dim: '#ADA392', accent: '#E9912D', paper: '#F3EDE1', paperInk: '#221D16', paperDim: '#6B6152', paperAccent: '#B9600E' };
+
+// The Paper look, shared by the screenshots, the header, search and universal art, and the preview mockup.
+const PAPER_GRAIN = 'radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 55%), radial-gradient(circle at 90% 80%, rgba(185,96,14,.08), rgba(185,96,14,0) 60%)';
+/** The soft warm shadow under a device on paper, `k` final pixels per unit. */
+const paperShadow = (k) => `0 ${50 * k}px ${110 * k}px rgba(70,45,20,.32), 0 ${12 * k}px ${28 * k}px rgba(70,45,20,.22)`;
 
 // The shipped icon (D5 moon at 10 degrees), appstore/icon/crescent-final.svg.
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#151310"/><path d="M725.3 567.5C661.0 678.2 522.7 721.1 407.1 666.3C291.5 611.4 237.2 477.1 282.3 357.4C327.4 237.6 456.7 172.4 579.8 207.4C537.2 272.1 529.1 353.7 558.2 425.6C587.2 497.4 649.7 550.5 725.3 567.5Z" fill="#E9912D"/><path d="M512.0 536.0C392.3 497.2 272.6 462.0 170.0 462.0L170.0 750.0C272.6 750.0 392.3 785.2 512.0 824.0Z" fill="#151310"/><path d="M512.0 536.0C631.7 497.2 751.4 462.0 854.0 462.0L854.0 750.0C751.4 750.0 631.7 785.2 512.0 824.0Z" fill="#151310"/><path d="M499.0 560.0C394.4 526.0 289.7 494.0 200.0 494.0L200.0 732.0C289.7 732.0 394.4 764.0 499.0 798.0Z" fill="#F6F0E2"/><path d="M525.0 560.0C629.6 526.0 734.3 494.0 824.0 494.0L824.0 732.0C734.3 732.0 629.6 764.0 525.0 798.0Z" fill="#F6F0E2"/></svg>`;
@@ -341,18 +349,18 @@ function paper(size, shot, i) {
   const { W, H, u, left, text: textTop, stage: stageTop, hero: heroTop, device } = layout(size);
   const hero = i === 0;
   const text = `<div style="position:absolute;left:${left}px;right:${80 * u}px;top:${textTop}px">${words(shot, hero, u, C.paperInk, C.paperDim, C.paperAccent, { oneLine: size.wide })}</div>`;
-  const shadow = `0 ${50 * u}px ${110 * u}px rgba(70,45,20,.32), 0 ${12 * u}px ${28 * u}px rgba(70,45,20,.22)`;
+  const shadow = paperShadow(u);
   let stage;
   if (hero) stage = heroPhones(size, W, u, heroTop, shadow);
   else {
     const ph = phone(deviceOf(size), raws(size, shot.file), W * device);
     stage = `<div style="position:absolute;left:0;right:0;top:${stageTop}px;display:flex;justify-content:center"><div style="border-radius:${ph.radius}px;box-shadow:${shadow}">${ph.html}</div></div>`;
   }
-  const grain = `radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 55%), radial-gradient(circle at 90% 80%, rgba(185,96,14,.08), rgba(185,96,14,0) 60%)`;
-  return page(W, H, C.paper, `${text}${stage}`, `body{background-image:${grain}}`);
+  return page(W, H, C.paper, `${text}${stage}`, `body{background-image:${PAPER_GRAIN}}`);
 }
 
-// ---- banners: product page header (21:9), search results (3:2), universal (one asset for both)
+// ---- banners: product page header (21:9), search results (3:2), universal (one asset for both), on Paper like the
+// screenshots (Jonah, Dec 24)
 
 const BANNER = { name: APP_NAME, line: TAGLINE, sub: TAGLINE_LONG };
 
@@ -372,7 +380,6 @@ function banner(kind) {
   const s = safe.h / 661;
   let phones = '';
   let text = '';
-  const shadow = (k) => `0 ${40 * k}px ${120 * k}px rgba(0,0,0,.75)`;
   if (kind === 'search') {
     // Everything inside the safe area: name on the left, three phones on the right.
     const pw = safe.h * 0.43;
@@ -382,7 +389,7 @@ function banner(kind) {
       const ph = phone(size, bannerRaw(f), pw);
       const left = mid + (k - 1) * pw * 1.12 - ph.width / 2;
       const top = safe.y + (safe.h - ph.height) / 2 + (k === 1 ? -safe.h * 0.0 : safe.h * 0.045);
-      return `<div style="position:absolute;left:${left}px;top:${top}px;z-index:${k === 1 ? 2 : 1};border-radius:${66 * ph.pt}px;box-shadow:${shadow(s)}">${ph.html}</div>`;
+      return `<div style="position:absolute;left:${left}px;top:${top}px;z-index:${k === 1 ? 2 : 1};border-radius:${66 * ph.pt}px;box-shadow:${paperShadow(s)}">${ph.html}</div>`;
     }).join('');
     text = `<div class="words" style="left:${safe.x}px;top:${safe.y}px;width:${safe.w * 0.4}px;height:${safe.h}px">
 <div class="icon" style="width:${130 * s}px;height:${130 * s}px;border-radius:${29 * s}px">${ICON_SVG}</div><div class="name" style="font-size:${100 * s}px;margin-top:${30 * s}px">${esc(BANNER.name)}</div><div class="tag" style="font-size:${50 * s}px;white-space:nowrap">${esc(BANNER.line)}</div></div>`;
@@ -396,21 +403,20 @@ function banner(kind) {
       const ph = phone(size, bannerRaw(f), pw);
       const x = side < 0 ? safe.x - gap - rank * (ph.width + gap * 0.7) + gap * 0.7 : safe.x + safe.w + gap + (rank - 1) * (ph.width + gap * 0.7);
       const y = H * (rank === 1 ? 0.18 : 0.3);
-      return `<div style="position:absolute;left:${x}px;top:${y}px;border-radius:${66 * ph.pt}px;box-shadow:${shadow(s)};opacity:${rank === 1 ? 1 : 0.8}">${ph.html}</div>`;
+      return `<div style="position:absolute;left:${x}px;top:${y}px;border-radius:${66 * ph.pt}px;box-shadow:${paperShadow(s)}">${ph.html}</div>`;
     };
     phones = [...left.map(([f, r]) => place(f, -1, r)), ...right.map(([f, r]) => place(f, 1, r))].join('');
     text = `<div class="words" style="left:${safe.x}px;top:${safe.y}px;width:${safe.w}px;height:${safe.h}px;align-items:center;text-align:center">
 <div class="icon" style="width:${170 * s}px;height:${170 * s}px;border-radius:${38 * s}px">${ICON_SVG}</div><div class="name" style="font-size:${150 * s}px;margin-top:${36 * s}px">${esc(BANNER.name)}</div><div class="tag" style="font-size:${64 * s}px">${esc(BANNER.line)}</div></div>`;
   }
-  const cx = safe.x + safe.w / 2;
-  const css = `body{background-image:radial-gradient(ellipse ${W * 0.42}px ${H * 0.6}px at ${cx}px ${safe.y + safe.h * 0.42}px, rgba(233,145,45,.24), rgba(233,145,45,.06) 55%, rgba(233,145,45,0)), linear-gradient(${C.deep}, ${C.bg})}
-.words{position:absolute;display:flex;flex-direction:column;justify-content:center;color:${C.ink}}
-.icon{overflow:hidden;box-shadow:0 0 0 ${3 * s}px rgba(246,240,226,.14), 0 ${20 * s}px ${60 * s}px rgba(0,0,0,.5)}
+  const css = `body{background-image:${PAPER_GRAIN}}
+.words{position:absolute;display:flex;flex-direction:column;justify-content:center;color:${C.paperInk}}
+.icon{overflow:hidden;box-shadow:0 ${20 * s}px ${50 * s}px rgba(70,45,20,.3)}
 .icon svg{width:100%;height:100%;display:block}
 .name{font:500 100px/1 NY,serif;letter-spacing:-0.015em}
-.tag{font-family:-apple-system,system-ui;font-weight:400;color:${C.dim};margin-top:${24 * s}px;line-height:1.25}
+.tag{font-family:-apple-system,system-ui;font-weight:400;color:${C.paperDim};margin-top:${24 * s}px;line-height:1.25}
 ${process.env.SHOW_SAFE ? `.safe{position:absolute;left:${safe.x}px;top:${safe.y}px;width:${safe.w}px;height:${safe.h}px;outline:6px dashed #4af;z-index:9}` : ''}`;
-  return { W, H, html: page(W, H, C.deep, `${phones}${text}<div class="safe"></div>`, css) };
+  return { W, H, html: page(W, H, C.paper, `${phones}${text}<div class="safe"></div>`, css) };
 }
 
 // ---- preview mockup
@@ -424,27 +430,27 @@ const SCENES = {
   tonight: 'Keep your streak going',
 };
 const VW = 886, VH = 1920;
-const tag = `.tag{position:absolute;right:24px;top:22px;padding:6px 12px;border-radius:8px;border:1.5px solid rgba(246,240,226,.35);font:600 17px -apple-system;letter-spacing:.12em;color:rgba(246,240,226,.6)}`;
+const tag = `.tag{position:absolute;right:24px;top:22px;padding:6px 12px;border-radius:8px;border:1.5px solid rgba(34,29,22,.35);font:600 17px -apple-system;letter-spacing:.12em;color:rgba(34,29,22,.65)}`;
 function videoFrame(raw, scene) {
   const size = VIDEO_SIZE;
   const band = 300; // caption band above the screen: captions never sit over the app
   const pt = (VH - band - 40) / size.height;
   const sw = size.width * pt, sh = size.height * pt;
   const left = (VW - sw) / 2;
-  const css = `body{background-image:radial-gradient(circle at 50% 0, rgba(233,145,45,.2), rgba(233,145,45,0) 700px)}
-.full{position:absolute;left:${left}px;top:${band}px;width:${sw}px;height:${sh}px;overflow:hidden;border-radius:${46 * pt}px;background:${C.bg};box-shadow:0 0 0 2px #3A332B, 0 30px 80px rgba(0,0,0,.6)}
+  const css = `body{background-image:${PAPER_GRAIN}}
+.full{position:absolute;left:${left}px;top:${band}px;width:${sw}px;height:${sh}px;overflow:hidden;border-radius:${46 * pt}px;background:${C.bg};box-shadow:0 0 0 ${11 * pt}px #060504, ${paperShadow(0.7)}}
 .full img{position:absolute;left:0;top:${STATUS * pt}px;width:100%;height:${(size.height - STATUS - FOOT) * pt}px}
-.cap{position:absolute;left:60px;right:60px;top:70px;height:${band - 110}px;display:flex;align-items:center;justify-content:center;text-align:center;font:500 60px/1.12 NY,serif;color:${C.ink};letter-spacing:-0.01em}${tag}`;
-  return page(VW, VH, C.deep, `<div class="cap">${esc(SCENES[scene])}</div><div class="full"><img src="${pathToFileURL(raw)}">${chrome(pt)}</div><div class="tag">DRAFT MOCKUP</div>`, css);
+.cap{position:absolute;left:60px;right:60px;top:70px;height:${band - 110}px;display:flex;align-items:center;justify-content:center;text-align:center;font:500 60px/1.12 NY,serif;color:${C.paperInk};letter-spacing:-0.01em}${tag}`;
+  return page(VW, VH, C.paper, `<div class="cap">${esc(SCENES[scene])}</div><div class="full"><img src="${pathToFileURL(raw)}">${chrome(pt)}</div><div class="tag">DRAFT MOCKUP</div>`, css);
 }
 function endCard() {
-  const css = `body{background-image:radial-gradient(circle at 50% 42%, rgba(233,145,45,.28), rgba(233,145,45,0) 520px)}
-.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:${C.ink};text-align:center}
-.icon{width:250px;height:250px;border-radius:56px;overflow:hidden;box-shadow:0 0 0 3px rgba(246,240,226,.14), 0 30px 80px rgba(0,0,0,.6)}
+  const css = `body{background-image:${PAPER_GRAIN}}
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:${C.paperInk};text-align:center}
+.icon{width:250px;height:250px;border-radius:56px;overflow:hidden;box-shadow:0 20px 50px rgba(70,45,20,.3)}
 .icon svg{width:100%;height:100%;display:block}
 .n{font:500 104px/1 NY,serif;margin-top:56px;letter-spacing:-0.015em}
-.t{font:400 42px/1.3 -apple-system,system-ui;color:${C.dim};margin-top:26px}${tag}`;
-  return page(VW, VH, C.deep, `<div class="c"><div class="icon">${ICON_SVG}</div><div class="n">${esc(APP_NAME)}</div><div class="t">${esc(TAGLINE)}</div></div><div class="tag">DRAFT MOCKUP</div>`, css);
+.t{font:400 42px/1.3 -apple-system,system-ui;color:${C.paperDim};margin-top:26px}${tag}`;
+  return page(VW, VH, C.paper, `<div class="c"><div class="icon">${ICON_SVG}</div><div class="n">${esc(APP_NAME)}</div><div class="t">${esc(TAGLINE)}</div></div><div class="tag">DRAFT MOCKUP</div>`, css);
 }
 
 // ---- rendering
@@ -473,7 +479,7 @@ async function compose() {
   const work = mkdtempSync(join(tmpdir(), 'nightturn-package-frames-'));
   const b = await browser();
   try {
-    for (const size of SIZES.filter(picked)) {
+    for (const size of artOnly ? [] : SIZES.filter(picked)) {
       const { W, H } = layout(size);
       const out = join(base, 'screenshots', 'paper', size.name);
       mkdirSync(out, { recursive: true });
@@ -483,7 +489,7 @@ async function compose() {
       }
       console.log(`composed screenshots/paper/${size.name}`);
     }
-    for (const size of overviews) {
+    for (const size of artOnly ? [] : overviews) {
       const files = SHOTS.map((s) => join(base, 'screenshots', 'paper', size.name, `${s.file}.png`));
       const w = size.wide ? 520 : 402, h = Math.round((w * size.height) / size.width);
       writeFileSync(join(base, 'screenshots', 'paper', `overview${suffix(size)}.png`), await render(b, work, 'strip', 96 + files.length * w + (files.length - 1) * 36, h + 96, strip(files, w, h)));
