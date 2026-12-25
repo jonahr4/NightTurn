@@ -33,7 +33,7 @@ import { coverHeight } from '../lib/coverSize';
 import { dayOf } from '../lib/dates';
 import { haptic } from '../lib/haptics';
 import { BOOK_OUTLINE_PATHS, MOON_BOX, MOON_PATH, PAGE_PATHS } from '../lib/mark';
-import { act, useLib } from '../lib/store';
+import { act, useLib, useStore } from '../lib/store';
 import {
   BOOKS_MAX,
   booksQuestion,
@@ -88,7 +88,8 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const screen = useWindowDimensions();
-  const settings = useLib().settings;
+  const { settings } = useLib();
+  const cloud = useStore((s) => s.cloud);
 
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState(0);
@@ -158,7 +159,7 @@ export default function Welcome() {
             </Intro>
             <Intro k={3} reduce={reduce}>
               <Text variant="caption" center>
-                No account. Everything stays on this phone.
+                {cloud ? 'No account. Your library stays on your devices and in your own iCloud.' : 'No account. Everything stays on this device.'}
               </Text>
             </Intro>
           </Stage>

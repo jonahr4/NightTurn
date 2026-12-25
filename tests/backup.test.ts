@@ -38,7 +38,7 @@ describe('backupStatus', () => {
 });
 
 describe('backupLine', () => {
-  test('never', () => expect(backupLine({ last: '', daysAgo: null, unsaved: 3, remind: true })).toBe('No backup yet. 3 sessions are only on this phone.'));
+  test('never', () => expect(backupLine({ last: '', daysAgo: null, unsaved: 3, remind: true })).toBe('No backup yet. 3 sessions are only on this device.'));
   test('today, nothing new', () => expect(backupLine({ last: '2026-12-09', daysAgo: 0, unsaved: 0, remind: false })).toBe('Last backup today.'));
   test('yesterday, one new', () => expect(backupLine({ last: '2026-12-08', daysAgo: 1, unsaved: 1, remind: false })).toBe('Last backup yesterday. 1 session since.'));
   test('weeks ago', () => expect(backupLine({ last: '2026-11-01', daysAgo: 38, unsaved: 12, remind: true })).toBe('Last backup 38 days ago. 12 sessions since.'));

@@ -1,6 +1,6 @@
 # NightTurn App Store package (Dec 24, 2026 refresh)
 
-**Draft. Paper is the set to ship (Jonah, Dec 24); the other three are kept for comparison.** Nothing here has been uploaded to App Store Connect or
+**Draft. Paper is the look (Jonah, Dec 24: "Paper is the best look"), and the only one kept.** Nothing here has been uploaded to App Store Connect or
 anywhere else. This replaces the Dec 10 package on PR #22 (which stays open, untouched): the app has
 changed a lot since Dec 9, so every image is recaptured from today's `release/1.0.0`, with a fresh
 demo library of popular books.
@@ -14,16 +14,12 @@ Open `index.html` to see everything on one page.
 | Path | What it is | Status |
 |---|---|---|
 | `screenshots/paper/` | **The shipping set.** Cream paper, dark ink, dark phone | Near final: right sizes and format |
-| `screenshots/lamplight/` | Dark, upright phone, one warm glow across frames 1 to 3 | Alternative |
-| `screenshots/callout/` | The proof lifted out of the screen, larger, over a dimmed phone | Alternative |
-| `screenshots/overlay/` | No device: the real screen edge to edge under the words | Alternative |
-| `screenshots/<set>/iphone-6.3/` | 1206 x 2622, the size Apple requires (Dynamic Island, medium display) | |
-| `screenshots/<set>/iphone-6.9/` | 1320 x 2868 (large display), optional | |
-| `screenshots/<set>/ipad-13/` | 2064 x 2752 (iPad 13" display), required because the app runs on iPad | |
-| `screenshots/<set>/iphone-duo-inner/` | 2007 x 2853 (iPhone Duo, inner display) | Optional until April 2027 |
-| `screenshots/<set>/iphone-duo-outer/` | 1398 x 2034 (iPhone Duo, outer display) | Optional until April 2027; shows the Duo open |
-| `screenshots/<set>/overview-<size>.png`, `screenshots/compare-first-three-<size>.png` | Review strips for the iPad and Duo sets, not for upload | |
-| `screenshots/<set>/overview.png`, `screenshots/compare-first-three.png` | Review strips, not for upload | |
+| `screenshots/paper/iphone-6.3/` | 1206 x 2622, the size Apple requires (Dynamic Island, medium display) | |
+| `screenshots/paper/iphone-6.9/` | 1320 x 2868 (large display), optional | |
+| `screenshots/paper/ipad-13/` | 2064 x 2752 (iPad 13" display), required because the app runs on iPad | |
+| `screenshots/paper/iphone-duo-inner/` | 2007 x 2853 (iPhone Duo, inner display) | Optional until April 2027 |
+| `screenshots/paper/iphone-duo-outer/` | 1398 x 2034 (iPhone Duo, outer display) | Optional until April 2027; shows the Duo open |
+| `screenshots/paper/overview.png`, `overview-<size>.png` | Review strips (iPhone, iPad and Duo), not for upload | |
 | `header/header.png` | Product page header, 3840 x 1646 (21:9) | Draft |
 | `header/search.png` | Search results asset, 3840 x 2560 (3:2) | Draft |
 | `header/universal.png` | One asset for both, 5244 x 2950 (16:9) | Draft, alternative to the pair |
@@ -31,10 +27,10 @@ Open `index.html` to see everything on one page.
 | `LISTING-DRAFT.md` | Name, subtitle, promo text, description, keywords, within limits | Draft; `../LISTING.md` is kept |
 | `RESEARCH.md` | Apple's current specs and rules, what tends to convert, sources, dated | Reference |
 | `seed/` | The demo library the screens show (`library.json`), and Open Library keys for its books | Source |
-| `raw/` | The captured app screens (and the boxes callout and overlay use) the images are built from | Source |
+| `raw/` | The captured app screens the images are built from | Source |
 | `raw/banner/` | The banners' own captures, frozen so the approved banners never change with the screenshots | Source |
 
-## The frames (every set, same order)
+## The frames (every size, same order)
 
 | # | Headline | Screen (real, from `release/1.0.0`) |
 |---|---|---|
@@ -47,10 +43,7 @@ Open `index.html` to see everything on one page.
 | 7 | Watch yourself read faster | Progress, Speed: "Your last four sessions are ...% faster than your first four" |
 
 Order, no logo and no highlights are Jonah's, from his PR #45 comment of Dec 24. The screens are shown as
-the app draws them: nothing is outlined, lit or dimmed (the callout set still lifts one part out, without an
-outline, because that is what the set is).
-
-In Lamplight, frames 1 to 3 share one glow, because search results show those three side by side.
+the app draws them: nothing is outlined, lit or dimmed.
 
 ## iPad and iPhone Duo
 
@@ -58,14 +51,17 @@ Sizes are from Apple's [screenshot specifications](https://developer.apple.com/h
 read Dec 24, 2026. The words, the order and the demo library are the iPhone sets'. What differs, and why:
 
 - **Headline on one line, device larger.** These canvases are much wider for their height, so the iPhone layout
-  left little room for the screen (`screenshots/layout-before-after-ipad-13.png`).
-- **The app sits in its 640 pt column on iPad**, with empty page beside it. That is how the app draws. Callout and
-  overlay enlarge the column, so nothing there is empty.
-- **Tonight:** the backup reminder ("only on this phone") is dismissed with the app's own Not now.
+  left little room for the screen.
+- **The app sits in its 640 pt column on iPad**, with empty page beside it. That is how the app draws.
+- **Tonight:** the backup reminder is dismissed with the app's own Not now.
 - **The Duo's outer slot shows the Duo open.** Closed, iOS moves the status bar and tab bar to the side of the
   screen, which the web preview can't draw.
-- **Not in any capture:** the system tab bar (iPadOS may place it at the top). The status bar and device frame are
-  drawn, and Apple publishes no status bar height for the Duo, so that one is an estimate. Compare with a simulator.
+- **Not in any capture:** the system tab bar. On iPad the system shows it near the top of the screen (Apple's
+  [tab bar guidelines](https://developer.apple.com/design/human-interface-guidelines/tab-bars), read Dec 24, 2026), so on a
+  real iPad the page should start lower than it does here. The timer frame has no tab bar on any device.
+- **Not compared with a simulator or a device yet** (the Mac these were made on has no Xcode). The status bars and device
+  frames are drawn, and Apple publishes no status bar height for the Duo, so that one is an estimate.
+- **No separate 12.9" or 11" set:** Apple's page says scaled 13" screenshots are used when those are missing.
 
 ## The demo library
 
@@ -90,7 +86,7 @@ fresh capture; the week's list changes.
 ## How to change something
 
 - **Words or order:** edit `SHOTS`, `BANNER` or `SCENES` at the top of `scripts/appstore-package.mjs`,
-  then `npm run appstore:package -- --compose` (a few minutes; `--set paper` for one set).
+  then `npm run appstore:package -- --compose` (a few minutes).
 - **Books or reading:** edit the lists at the top of `scripts/appstore-seed.mjs`, run
   `node scripts/appstore-seed.mjs`, then `npm run appstore:package` (captures again, about 20 min).
 - **Listing:** edit `LISTING-DRAFT.md`, then `node scripts/appstore-listing-check.mjs`.
@@ -99,4 +95,4 @@ fresh capture; the week's list changes.
   and the preview mockup are left alone.
 
 Every PNG is checked for its exact Apple size and RGB with no alpha as it is written.
-`npm run appstore:check-images` checks every screenshot on disk again, and that no frame is missing.
+`npm run appstore:check-images` checks every screenshot on disk again, that no frame is missing, and that Paper is the only look there.

@@ -22,7 +22,7 @@ export function backupStatus(sessions: Session[], backup: Settings['backup'], to
 }
 
 export function backupLine({ daysAgo, unsaved }: BackupStatus) {
-  if (daysAgo === null) return unsaved ? `No backup yet. ${plural(unsaved, 'session')} ${unsaved === 1 ? 'is' : 'are'} only on this phone.` : 'No backup yet.';
+  if (daysAgo === null) return unsaved ? `No backup yet. ${plural(unsaved, 'session')} ${unsaved === 1 ? 'is' : 'are'} only on this device.` : 'No backup yet.';
   const when = daysAgo <= 0 ? 'today' : daysAgo === 1 ? 'yesterday' : `${daysAgo} days ago`;
   return `Last backup ${when}.${unsaved ? ` ${plural(unsaved, 'session')} since.` : ''}`;
 }

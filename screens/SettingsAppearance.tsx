@@ -35,7 +35,7 @@ export default function SettingsAppearance() {
         {lib.settings.theme === 'custom' ? <CustomLook look={lib.settings.custom ?? DEFAULT_LOOK} /> : null}
       </Section>
 
-      <Section title="Font" note="Every font is built into the phone, so nothing is downloaded.">
+      <Section title="Font" note="Every font is built into the device, so nothing is downloaded.">
         <View accessibilityRole="radiogroup" accessibilityLabel="Font">
           {FONT_NAMES.map((f: FontName) => {
             const on = f === font;

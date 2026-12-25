@@ -1,11 +1,10 @@
 // Checks every App Store screenshot on disk: exact pixel size for its slot, 8-bit RGB, no alpha, and all seven
-// frames present in all four sets.   npm run appstore:check-images
+// frames present for every size, and nothing left over from another look.   npm run appstore:check-images
 // Sizes: Apple's screenshot specifications, read Dec 24, 2026 (see appstore/package/README.md).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const shots = join(import.meta.dirname, '..', 'appstore', 'package', 'screenshots');
-const SETS = ['paper', 'lamplight', 'callout', 'overlay'];
 const FRAMES = ['01-timer', '02-finish', '03-discover', '04-tonight', '05-months', '06-sessions', '07-faster'];
 const SIZES = {
   'iphone-6.3': [1206, 2622],
@@ -31,18 +30,18 @@ function read(file) {
   return { w: png.readUInt32BE(16), h: png.readUInt32BE(20), depth: png[24], colour: png[25], trns };
 }
 
-for (const set of SETS) {
-  for (const [size, [w, h]] of Object.entries(SIZES)) {
-    const dir = join(shots, set, size);
-    const files = existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')).sort() : [];
-    const want = FRAMES.map((f) => `${f}.png`);
-    if (files.join() !== want.join()) problems.push(`${set}/${size}: expected ${want.length} frames, found: ${files.join(', ') || 'none'}`);
-    for (const f of files) {
-      const p = read(join(dir, f));
-      const ok = p && p.w === w && p.h === h && p.depth === 8 && p.colour === 2 && !p.trns;
-      if (ok) seen[size] = (seen[size] ?? 0) + 1;
-      else problems.push(`${set}/${size}/${f}: ${JSON.stringify(p)}, wanted ${w}x${h}, 8-bit RGB, no alpha`);
-    }
+const looks = readdirSync(shots).filter((f) => !f.startsWith('.'));
+if (looks.join() !== 'paper') problems.push(`screenshots/ should hold only paper, found: ${looks.join(', ')}`);
+for (const [size, [w, h]] of Object.entries(SIZES)) {
+  const dir = join(shots, 'paper', size);
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')).sort() : [];
+  const want = FRAMES.map((f) => `${f}.png`);
+  if (files.join() !== want.join()) problems.push(`${size}: expected ${want.length} frames, found: ${files.join(', ') || 'none'}`);
+  for (const f of files) {
+    const p = read(join(dir, f));
+    const ok = p && p.w === w && p.h === h && p.depth === 8 && p.colour === 2 && !p.trns;
+    if (ok) seen[size] = (seen[size] ?? 0) + 1;
+    else problems.push(`${size}/${f}: ${JSON.stringify(p)}, wanted ${w}x${h}, 8-bit RGB, no alpha`);
   }
 }
 

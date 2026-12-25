@@ -104,7 +104,7 @@ export default function SettingsData() {
 
       <Overlaps list={twice} />
 
-      <Section title="Export and import" note="Without iCloud, everything is stored only on this phone, so export now and then and keep a copy somewhere safe. Importing the same file twice adds nothing the second time.">
+      <Section title="Export and import" note="Without iCloud, everything is stored only on this device, so export now and then and keep a copy somewhere safe. Importing the same file twice adds nothing the second time.">
         {out('Everything', 'A full backup you can import again (JSON)', () => send(() => backUpNow()))}
         {out('Sessions', 'Spreadsheet (CSV)', () => send(() => shareText(name('sessions', 'csv'), sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')))}
         {out('Library', 'Spreadsheet (CSV)', () => send(() => shareText(name('library', 'csv'), libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')))}

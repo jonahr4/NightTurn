@@ -85,7 +85,7 @@ export default function Timer() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: Math.max(insets.top, space.md) }}>
-      <View style={styles.header}>
+      <View style={[styles.column, styles.header]}>
         <IconButton icon="down" label="Hide the timer. It keeps running" onPress={close} />
         <Text maxFontSizeMultiplier={CHROME_SCALE} variant="heading" center numberOfLines={1} style={{ flex: 1 }}>
           {book?.title ?? 'Reading'}
@@ -103,7 +103,7 @@ export default function Timer() {
         />
       </View>
 
-      <View style={[styles.stage, compact && { paddingVertical: 0 }]}>
+      <View style={[styles.column, styles.stage, compact && { paddingVertical: 0 }]}>
         <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
           {lapTitle}
           {target ? `, pages ${page} to ${page + target}` : ''}
@@ -148,7 +148,7 @@ export default function Timer() {
         ) : null}
       </View>
 
-      <View style={{ paddingHorizontal: space.side }}>
+      <View style={[styles.column, { paddingHorizontal: space.side }]}>
         <Figures
           maxScale={CHROME_SCALE}
           items={[
@@ -159,7 +159,7 @@ export default function Timer() {
         />
       </View>
 
-      <View style={{ flex: 1, minHeight: 0, paddingHorizontal: space.side, marginTop: space.md, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+      <View style={[styles.column, { flex: 1, minHeight: 0, paddingHorizontal: space.side, marginTop: space.md }]}>
         {splits.length ? (
           <FlashList
             data={splits}
@@ -189,7 +189,7 @@ export default function Timer() {
         )}
       </View>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
+      <View style={[styles.column, styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
           <Tool icon="undo" label="Undo lap" disabled={!live.splits.length} onPress={undoLap} />
           <Tool
@@ -244,11 +244,13 @@ function Tool({ icon, label, onPress, disabled }: { icon: IconName; label: strin
 }
 
 const styles = StyleSheet.create({
+  // Every part of the screen keeps the same column, so on an iPad the bar, figures, laps and buttons share their edges.
+  column: { width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
   stage: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.side, paddingVertical: space.lg },
   track: { alignSelf: 'stretch', height: 4, borderRadius: 2, overflow: 'hidden', marginTop: space.sm },
   verdict: { position: 'absolute', left: space.side, right: space.side, top: 0, bottom: 0, borderRadius: radius.panel, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: space.md },
   split: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth },
-  footer: { paddingHorizontal: space.side, paddingTop: space.sm, gap: space.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  footer: { paddingHorizontal: space.side, paddingTop: space.sm, gap: space.md },
   lap: { minHeight: 112, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });
