@@ -122,7 +122,7 @@ iCloud and the book catalogues are servers, just not ours.
 https://nightturn.jonahrothman.com/support
 ```
 
-Live. The email address on it does not work yet: TODO 2 in the guide.
+Live. Support mail goes to `jonahrothman@me.com`.
 
 ## Marketing URL (web address)
 

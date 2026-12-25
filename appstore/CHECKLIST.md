@@ -22,7 +22,7 @@ The site is plain HTML in `site/` (product page, privacy, terms, support), with 
 - Vercel: import the repo, set Root Directory to `site`, framework preset "Other", and leave Web
   Analytics and Speed Insights off (the policy promises no trackers).
 - Add `nightturn.jonahrothman.com` as the project's domain and create the DNS record Vercel shows.
-- Make `support@jonahrothman.com` receive mail, or change it. On 2026-12-24 the domain had no MX record, so it can't yet.
+- Support mail goes to `jonahrothman@me.com` (changed 2026-12-24; `jonahrothman.com` has no mailbox).
 - A different address or email goes in `lib/site.ts` and the `site/` pages, then in `LISTING.md` and `PRIVACY.md`.
 - Check `/`, `/privacy`, `/terms` and `/support` load on your phone. Read the policy and terms and agree with them.
 
