@@ -8,9 +8,9 @@ may differ slightly. Where I could not confirm a location, it says so.
 
 | # | What | Why it blocks | What to do |
 |---|---|---|---|
-| 1 | **iPad screenshots (none exist)** | The app has run on iPad since `46896b8` (Dec 24). Apple marks the 13-inch set "Required if app runs on iPad" | Have an agent session make a paper set at 2064 x 2752, or leave iPad out of 1.0. Once iPad ships it can't be dropped |
+| 1 | **Look at the iPad screenshots next to a real iPad** | The required 13-inch set exists (PR #47): seven Paper frames, 2064 x 2752. They come from the browser preview, so the system's tab bar, which iPadOS puts near the top, is not in them | Merge PR #47. Install the TestFlight build on an iPad and compare one frame. If it looks different enough to mislead, retake it. Once iPad ships it can't be dropped |
 | 2 | **`support@jonahrothman.com` can't receive mail** | The domain has no MX record (checked 2026-12-24), so mail to it should bounce. Apple requires the Support URL to lead to working contact information. The address is on the support and privacy pages and in the crash screen | Set up a mailbox or a forwarding service, add its MX records in Vercel DNS, then send a test message from another account |
-| 3 | **The live privacy policy is out of date** | The live page (dated December 20) names only Open Library. The version on `release/1.0.0` (dated December 22) adds Google Books and Apple's book search, which the app now uses | Merge `release/1.0.0` into `main`, then check that `/privacy` says "Effective December 22, 2026" |
+| 3 | **The live privacy policy is out of date** | The live page (dated December 20, checked again 2026-12-24) names only Open Library. The version on `release/1.0.0` (dated December 22) adds Google Books and Apple's book search, which the app now uses. PR #46 also corrects how books are deleted and dates it December 24 | Merge PR #46, then `release/1.0.0` into `main`. Then check that `/privacy` says "Effective December 24, 2026" |
 | 4 | **iCloud sync not yet proven on a device** | The description promises it. It needs the CloudKit schema deployed to Production | `docs/sync.md`, "Check it on the phone", steps 1 to 7. If you ship before it works, delete the iCloud sentence from the description and the review notes, and the end of the What's New text |
 | 5 | Your contact details for App Review | Required, and seen only by Apple | Type them straight into App Store Connect. Don't put them in the repo |
 
@@ -113,7 +113,12 @@ Dynamic Island (medium display)" and `package/screenshots/paper/iphone-6.9/` to 
 | 6 | `06-sessions.png` | Every night against your best | Each session on one chart, with your records. |
 | 7 | `07-faster.png` | Watch yourself read faster | Your first sessions in a book against your latest. |
 
-**Screenshots, iPad 13-inch.** TODO 1. Don't upload iPhone images here.
+**Screenshots, iPad 13-inch (required).** Same seven files, same order, from `package/screenshots/paper/ipad-13/` (2064 x 2752,
+from PR #47). Leave the 12.9-inch and 11-inch slots empty: Apple scales the 13-inch set down for them
+([screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), read 2026-12-24).
+
+**Screenshots, iPhone Duo (optional until April 2027).** Same order: `package/screenshots/paper/iphone-duo-inner/` to the inner
+display slot and `iphone-duo-outer/` to the outer one.
 
 **App Preview:** leave empty. The video in `package/preview/` is a mockup, and Apple only accepts real screen recordings.
 

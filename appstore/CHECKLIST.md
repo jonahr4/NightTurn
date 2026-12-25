@@ -65,15 +65,10 @@ These builds use CloudKit's Production environment. Sync stays off there until t
 deployed from Development in the CloudKit Console (see `docs/sync.md`, "Check it on the phone",
 step 6). Without it, Settings shows "Synced, with changes still waiting" and iCloud's reason.
 
-**Re-take the screenshots from the phone (recommended, 30 minutes).** The current set is the real
-app rendered in a browser. On an iPhone that takes 1206 x 2622 screenshots (for example 16 Pro or
-17) or 1320 x 2868 (Pro Max), screenshot the six screens, save them over the matching names in
-`appstore/raw/iphone-6.3/` or `iphone-6.9/`, then:
-
-    npm run appstore:screenshots -- --compose
-
-Keep `--compose`: without it the browser captures overwrite yours. To have your library on screen,
-take them from a development build with your library loaded.
+**Compare the screenshots with the real app (15 minutes).** The Paper sets are the real app rendered in a browser. In the
+TestFlight build, open the timer and Tonight on your iPhone and on an iPad next to `package/screenshots/paper/`. Expect one
+difference: the system tab bar, near the top on iPad and at the bottom on iPhone, is not in the images. If anything else differs,
+have an agent session fix the frames before you submit.
 
 ## 7. Create the app record (10 minutes)
 
@@ -94,8 +89,17 @@ Created 2026-12-20 with SKU `nightturn`.
 Follow [`CONNECT-GUIDE.md`](CONNECT-GUIDE.md): every field in dashboard order, with the text to paste, and the five things to
 settle before you submit. The reasons behind the copy are in `LISTING.md`, `KEYWORDS.md` and `PRIVACY.md`.
 
-iPad screenshots are required: the app runs on iPad (portrait, full screen). Once a version with
-iPad support is on the App Store, later versions can't drop it.
+Screenshots, from `package/screenshots/paper/`, 01 to 07 in order in every slot:
+
+| App Store Connect slot | Folder | Pixels | Needed |
+|---|---|---|---|
+| iPhone with Dynamic Island (medium display) | `iphone-6.3/` | 1206 x 2622 | Required |
+| iPhone with Dynamic Island (large display) | `iphone-6.9/` | 1320 x 2868 | Optional |
+| iPad 13" display | `ipad-13/` | 2064 x 2752 | Required, the app runs on iPad |
+| iPhone Duo, inner and outer display | `iphone-duo-inner/`, `iphone-duo-outer/` | 2007 x 2853, 1398 x 2034 | Optional until April 2027 |
+
+The iPad and Duo folders arrive with PR #47. The older `appstore/screenshots/` folder has no iPad set and is not the one to upload.
+Once a version with iPad support is on the App Store, later versions can't drop it.
 
 ## 9. Submit (5 minutes; review usually takes a day or two)
 

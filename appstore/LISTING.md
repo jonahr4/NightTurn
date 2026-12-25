@@ -202,7 +202,7 @@ Apple's table puts infrequent mature or suggestive themes, and infrequent horror
 
 ## Screenshots
 
-The paper set from PR #45, in Jonah's order. Files: `package/screenshots/paper/`.
+The Paper set (iPhone from PR #45, iPad and Duo from PR #47), in Jonah's order. Files: `package/screenshots/paper/`.
 
 | Order | File | Caption (already in the image) | Line under it |
 |---|---|---|---|
@@ -214,7 +214,8 @@ The paper set from PR #45, in Jonah's order. Files: `package/screenshots/paper/`
 | 6 | `06-sessions.png` | Every night against your best | Each session on one chart, with your records. |
 | 7 | `07-faster.png` | Watch yourself read faster | Your first sessions in a book against your latest. |
 
-iPad set: **missing**, TODO 1 in the guide.
+iPad 13-inch set (required): the same seven frames in `package/screenshots/paper/ipad-13/`, 2064 x 2752, from PR #47. Apple scales
+it down for smaller iPads. The iPhone Duo sets beside it are optional until April 2027.
 
 ## Price and availability
 
