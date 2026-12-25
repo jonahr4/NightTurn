@@ -35,7 +35,7 @@ export default function Scan() {
   if (!permission.granted) {
     return (
       <Sheet title="Scan a barcode">
-        <Text>The camera reads the barcode on the back of a book to find its edition and page count. Nothing is recorded or kept, and nothing leaves the phone except the ISBN looked up in Open Library and Google Books.</Text>
+        <Text>The camera reads the barcode on the back of a book to find its edition and page count. Nothing is recorded or kept, and nothing leaves the device except the ISBN looked up in Open Library and Google Books.</Text>
         {permission.canAskAgain ? <Button kind="primary" title="Allow the camera" onPress={ask} /> : <Button title="Open Settings to allow the camera" onPress={() => Linking.openSettings()} />}
         <Text variant="caption">Or type the ISBN into the search instead.</Text>
       </Sheet>

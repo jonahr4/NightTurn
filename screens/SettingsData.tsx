@@ -15,7 +15,7 @@ import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { enrich } from '../lib/library';
 import { openOverlaps } from '../lib/sync/overlaps';
-import { syncView } from '../lib/syncStatus';
+import { libraryPlace, syncView } from '../lib/syncStatus';
 import { act, useLib, useStore } from '../lib/store';
 import { useColors } from '../theme';
 
@@ -35,6 +35,7 @@ export default function SettingsData() {
   const name = (kind: string, ext: string) => `nightturn-${kind}-${dayOf()}.${ext}`;
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
   const view = syncView({ cloud, build, report, syncedAt });
+  const place = libraryPlace({ cloud, report, syncedAt });
   const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok);
 
   /** Runs an export, showing why it failed under the list. */
@@ -98,13 +99,20 @@ export default function SettingsData() {
           {view.detail}
         </Text>
         <Text variant="caption" color={backup.remind ? 'accent' : 'dim'}>
-          {backupLine(backup)}
+          {backupLine(backup, place)}
         </Text>
       </Section>
 
       <Overlaps list={twice} />
 
-      <Section title="Export and import" note="Without iCloud, everything is stored only on this phone, so export now and then and keep a copy somewhere safe. Importing the same file twice adds nothing the second time.">
+      <Section
+        title="Export and import"
+        note={`${
+          place === 'icloud'
+            ? 'Your library is also in your own iCloud. What you delete here is deleted there too, so export now and then and keep a copy somewhere safe.'
+            : 'Without iCloud, everything is stored only on this device, so export now and then and keep a copy somewhere safe.'
+        } Importing the same file twice adds nothing the second time.`}
+      >
         {out('Everything', 'A full backup you can import again (JSON)', () => send(() => backUpNow()))}
         {out('Sessions', 'Spreadsheet (CSV)', () => send(() => shareText(name('sessions', 'csv'), sessionsCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')))}
         {out('Library', 'Spreadsheet (CSV)', () => send(() => shareText(name('library', 'csv'), libraryCSV(useStore.getState().lib), 'text/csv', 'public.comma-separated-values-text')))}
