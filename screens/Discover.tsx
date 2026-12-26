@@ -151,8 +151,8 @@ export default function Discover() {
         style={{ borderRadius: radius.action }}
         trailing={
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-            {Platform.OS !== 'web' ? <IconButton icon="barcode" label="Scan a barcode" onPress={() => router.push('/scan')} /> : null}
             <IconButton icon="search" label="Search" filled onPress={submit} />
+            {Platform.OS !== 'web' ? <IconButton icon="barcode" label="Scan a barcode" onPress={() => router.push('/scan')} /> : null}
           </View>
         }
       />
