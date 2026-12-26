@@ -61,4 +61,13 @@ describe('History session row cover', () => {
     const order = leading.filter((e) => e.type === Cover || (e.props.variant === 'figure'));
     expect(order.map((e) => (e.type === Cover ? 'cover' : 'date'))).toEqual(['date', 'cover']);
   });
+
+  test('the day number and weekday are centred together beside the cover', () => {
+    const tree = draw(SessionRow, { session, book, hasNote: false, average: 80, onPress: () => {} }) as El;
+    const leading = tree.props.leading as El;
+    const [date, cover] = elements(leading.props.children as ReactNode).filter((e) => e.type === Cover || (e.props.style as { width?: number })?.width === 44);
+    expect(leading.props.style).toMatchObject({ alignItems: 'center' });
+    expect((date.props.style as { marginTop?: number }).marginTop).toBeUndefined();
+    expect(cover.type).toBe(Cover);
+  });
 });

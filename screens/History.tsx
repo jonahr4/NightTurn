@@ -34,7 +34,8 @@ export const SessionRow = memo(function SessionRow({ session: s, book, hasNote, 
       label={`${weekdayName(s.date)} ${monthName(s.date)} ${Number(s.date.slice(8))}. ${book?.title}. ${summary}${s.pace ? `. ${paceText(s.pace)} seconds a page, ${speed === 'good' ? 'faster' : 'slower'} than usual` : ''}`}
       style={{ alignItems: 'flex-start' }}
       leading={
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
+        // The day number and weekday are centred together against the cover.
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={{ width: 44, alignItems: 'center' }}>
             <Text variant="figure">{Number(s.date.slice(8))}</Text>
             <Text variant="caption">{weekdayName(s.date).slice(0, 3)}</Text>
