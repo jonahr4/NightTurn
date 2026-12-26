@@ -141,6 +141,7 @@ export default function Discover() {
       <PageTitle label="From Open Library" title="Discover" />
       <Field
         label="Search Open Library"
+        labelHidden
         placeholder="Title, author or ISBN"
         value={text}
         onChangeText={setText}
