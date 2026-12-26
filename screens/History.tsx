@@ -8,6 +8,7 @@ import { Cover } from '../components/Cover';
 import { Empty, Panel, Row, useSidePad } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { NoteRow } from '../components/NoteRow';
+import { leftRule } from '../components/rule';
 import { Text } from '../components/Text';
 import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { monthName, weekdayName } from '../lib/dates';
@@ -20,8 +21,9 @@ import { space, useColors } from '../theme';
 
 type Item = { type: 'month'; key: string; name: string; sum: string } | { type: 'session'; session: Session; book?: Book; hasNote: boolean };
 
-/** A session in the log: its date, its book's cover (as on the book's Books row), what was read, and the pace. */
+/** A session in the log: its date, its book's cover (as on the book's Books row), what was read, and the pace, with the accent rule beside it. */
 export const SessionRow = memo(function SessionRow({ session: s, book, hasNote, average, onPress }: { session: Session; book?: Book; hasNote: boolean; average: number | null; onPress: (id: string) => void }) {
+  const c = useColors();
   const range =
     s.start_page != null && s.end_page != null
       ? `p. ${s.start_page} to ${s.end_page}${book?.total_pages ? ` (${percentOf(s.start_page, book.total_pages)} to ${percentOf(s.end_page, book.total_pages)}%)` : ''}`
@@ -34,7 +36,8 @@ export const SessionRow = memo(function SessionRow({ session: s, book, hasNote, 
       label={`${weekdayName(s.date)} ${monthName(s.date)} ${Number(s.date.slice(8))}. ${book?.title}. ${summary}${s.pace ? `. ${paceText(s.pace)} seconds a page, ${speed === 'good' ? 'faster' : 'slower'} than usual` : ''}`}
       style={{ alignItems: 'flex-start' }}
       leading={
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
+        // Stretched, so the rule runs the row's full height when large text makes the words taller than the cover.
+        <View style={[leftRule(c), { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'flex-start', gap: space.md }]}>
           <View style={{ width: 44, alignItems: 'center' }}>
             <Text variant="figure">{Number(s.date.slice(8))}</Text>
             <Text variant="caption">{weekdayName(s.date).slice(0, 3)}</Text>
