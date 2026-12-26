@@ -18,6 +18,9 @@ import { averagePace, totals } from '../lib/stats';
 import type { Book, Note, Session } from '../lib/types';
 import { space, useColors } from '../theme';
 
+/** The empty space above the digits inside the date figure's 36 point line (7.1 in the iPhone's serif). */
+const DATE_LEADING = 7;
+
 type Item = { type: 'month'; key: string; name: string; sum: string } | { type: 'session'; session: Session; book?: Book; hasNote: boolean };
 
 /** A session in the log: its date, its book's cover (as on the book's Books row), what was read, and the pace. */
@@ -35,7 +38,8 @@ export const SessionRow = memo(function SessionRow({ session: s, book, hasNote, 
       style={{ alignItems: 'flex-start' }}
       leading={
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
-          <View style={{ width: 44, alignItems: 'center' }}>
+          {/* Lifted so the digits, not the empty top of their line, start level with the cover. */}
+          <View style={{ width: 44, alignItems: 'center', marginTop: -DATE_LEADING }}>
             <Text variant="figure">{Number(s.date.slice(8))}</Text>
             <Text variant="caption">{weekdayName(s.date).slice(0, 3)}</Text>
           </View>

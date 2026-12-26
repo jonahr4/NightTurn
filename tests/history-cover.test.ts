@@ -61,4 +61,15 @@ describe('History session row cover', () => {
     const order = leading.filter((e) => e.type === Cover || (e.props.variant === 'figure'));
     expect(order.map((e) => (e.type === Cover ? 'cover' : 'date'))).toEqual(['date', 'cover']);
   });
+
+  test('the date starts at the top of the cover, not centred beside it', () => {
+    const tree = draw(SessionRow, { session, book, hasNote: false, average: 80, onPress: () => {} }) as El;
+    const leading = tree.props.leading as El;
+    const [date, cover] = elements(leading.props.children as ReactNode).filter((e) => e.type === Cover || (e.props.style as { width?: number })?.width === 44);
+    expect(tree.props.style).toMatchObject({ alignItems: 'flex-start' });
+    expect(leading.props.style).toMatchObject({ alignItems: 'flex-start' });
+    // The figure's line has 7 points of empty space above its digits; the date is lifted by that much.
+    expect(date.props.style).toMatchObject({ marginTop: -7 });
+    expect(cover.type).toBe(Cover);
+  });
 });
