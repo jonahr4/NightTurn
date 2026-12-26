@@ -8,6 +8,7 @@ import { BookRow } from '../components/BookRow';
 import { Button, IconButton, SearchBox, Segments } from '../components/controls';
 import { MenuRow, OptionList } from '../components/OptionList';
 import { Cover } from '../components/Cover';
+import { entrance } from '../components/entrance';
 import { Icon } from '../components/Icon';
 import { COLUMN, Empty, Meter, useSidePad } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
@@ -149,7 +150,7 @@ export default function Books() {
               </View>
             ) : null}
             {options && onShelf.length && !searching ? (
-              <Animated.View entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(120).reduceMotion(ReduceMotion.System)} style={[styles.panel, { backgroundColor: c.surface }]}>
+              <Animated.View entering={entrance(FadeIn.duration(180).reduceMotion(ReduceMotion.System))} exiting={FadeOut.duration(120).reduceMotion(ReduceMotion.System)} style={[styles.panel, { backgroundColor: c.surface }]}>
                 {/* Letterboxd's shape: one row per setting with its current value; tap it for the choices. */}
                 <View>
                   <MenuRow first label="Sort by" value={`${SORT_NAMES[view.sort]}, ${orderWords(view.sort, view.order).toLowerCase()}`} open={menu === 'sort'} onPress={() => toggleMenu('sort')} />

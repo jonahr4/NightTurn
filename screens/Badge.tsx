@@ -7,6 +7,7 @@ import Animated, { FadeInDown, ReduceMotion, ZoomIn } from 'react-native-reanima
 import { BadgePage } from '../components/BadgePage';
 import { Button } from '../components/controls';
 import { Cover } from '../components/Cover';
+import { entrance } from '../components/entrance';
 import { Icon } from '../components/Icon';
 import { Ladder } from '../components/Ladder';
 import { Panel, Sheet } from '../components/layout';
@@ -18,7 +19,10 @@ import { useLib } from '../lib/store';
 import { earned as allEarned } from '../lib/trends';
 import { space, useColors } from '../theme';
 
-const enter = (i: number) => FadeInDown.delay(160 + i * 60).duration(240).reduceMotion(ReduceMotion.System);
+const enter = (i: number) => entrance(FadeInDown.delay(160 + i * 60).duration(240).reduceMotion(ReduceMotion.System));
+// One small bounce, settled in about 0.4 s (peaks at about 1.06x; it was 1.16x at damping 15). Reanimated 4
+// fills unset spring values with mass 4 and stiffness 900, so all three are set.
+const PAGE_IN = entrance(ZoomIn.springify().mass(1).stiffness(220).damping(20).reduceMotion(ReduceMotion.System));
 
 export default function Badge() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,9 +46,7 @@ export default function Badge() {
 
   return (
     <Sheet title={tile.name} subtitle={story ? story.when : 'Not earned yet'} footer={footer}>
-      {/* One small bounce, settled in about 0.4 s (peaks at about 1.06x; it was 1.16x at damping 15). Reanimated 4
-          fills unset spring values with mass 4 and stiffness 900, so all three are set. */}
-      <Animated.View entering={ZoomIn.springify().mass(1).stiffness(220).damping(20).reduceMotion(ReduceMotion.System)} style={{ alignItems: 'center', paddingVertical: space.lg }}>
+      <Animated.View entering={PAGE_IN} style={{ alignItems: 'center', paddingVertical: space.lg }}>
         <BadgePage kind={tile.kind} value={tile.value} pct={tile.progress.pct} earned={!!tile.earned} book={book} size={132} delay={180} />
       </Animated.View>
 
