@@ -12,6 +12,7 @@ import { Empty, Figures, Row, Screen, Section } from '../components/layout';
 import { openBrowserAsync } from 'expo-web-browser';
 import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
+import { leftRule } from '../components/rule';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { SessionPoint } from '../components/SessionPoint';
@@ -219,11 +220,14 @@ export default function BookScreen() {
               .slice(0, all ? mine.length : 4)
               .map((s) => (
                 <Row key={s.id} onPress={() => router.push(`/session/${s.id}`)} label={`${shortDate(s.date)}, ${s.pages} pages${s.seconds ? ` in ${clock(s.seconds)}` : ''}`} chevron>
+                  {/* The same accent rule as a History session, so each one reads as its own block. */}
+                  <View style={leftRule(c)}>
                   <Text>
                     {shortDate(s.date)}
                     {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : `, ${plural(s.pages, 'page')}`}
                   </Text>
                   <Text variant="caption">{s.pace ? `${clock(s.seconds!)}, ${paceWithUnit(s.pace)}` : 'Logged by hand'}</Text>
+                  </View>
                 </Row>
               ))}
           </View>
