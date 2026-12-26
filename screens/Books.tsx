@@ -229,6 +229,6 @@ function SegmentsShelf({ shelf, count, onChange }: { shelf: Shelf; count: (s: Sh
 }
 
 const styles = StyleSheet.create({
-  sortButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.control, borderWidth: StyleSheet.hairlineWidth },
+  sortButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.control, borderWidth: 1 },
   panel: { borderRadius: radius.panel, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.sm, overflow: 'hidden' },
 });

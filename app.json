@@ -2,7 +2,7 @@
   "expo": {
     "name": "NightTurn",
     "slug": "nightturn",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "scheme": "nightturn",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
     "platforms": ["ios", "android", "web"],
     "ios": {
       "bundleIdentifier": "com.jonahrothman.nightturn",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "supportsTablet": true,
       "requireFullScreen": true,
       "config": { "usesNonExemptEncryption": false },

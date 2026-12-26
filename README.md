@@ -5,12 +5,12 @@
 <h1 align="center">NightTurn</h1>
 
 <p align="center">
-  <strong>A Reading Timer and Book Log for iPhone</strong><br/>
+  <strong>A Reading Timer and Book Log for iPhone and iPad</strong><br/>
   Built with React Native & Expo
 </p>
 
 <p align="center">
-  <em>Not on the App Store yet.</em>
+  <a href="https://apps.apple.com/app/nightturn/id6850059398"><em>Download on the App Store</em></a>
 </p>
 
 <p align="center">
