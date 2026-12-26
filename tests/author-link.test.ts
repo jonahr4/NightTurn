@@ -67,7 +67,8 @@ describe('the author on a book page', () => {
     const { link, button, name } = draw({ meta: { author_keys: ['OL25712A'] } });
     expect(link).toMatchObject({ accessibilityRole: 'link', accessibilityLabel: 'More books by Terry Pratchett' });
     expect(name).toHaveLength(1);
-    expect(name[0].color).toBe('accent');
+    // Tappable, but the same colour as a plain author name.
+    expect(name[0].color).toBeUndefined();
     (link.onPress as () => void)();
     (button.onPress as () => void)();
     expect(mockPush.mock.calls[0]).toEqual([{ pathname: '/discover', params: { author: 'OL25712A', name: 'Terry Pratchett' } }]);

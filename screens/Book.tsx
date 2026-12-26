@@ -117,9 +117,8 @@ export default function BookScreen() {
               hitSlop={{ top: 12, bottom: 4, left: 8, right: 8 }}
               style={{ minHeight: 0, minWidth: 0, alignSelf: 'flex-start' }}
             >
-              <Text variant="label" color="accent">
-                {book.author}
-              </Text>
+              {/* The same colour as before; the tap is the only change. */}
+              <Text variant="label">{book.author}</Text>
             </Press>
           ) : (
             <Text variant="label">{book.author}</Text>
