@@ -8,7 +8,7 @@ export default function Landing() {
       <Logo size={96} tile />
       <H1>A reading stopwatch for one person.</H1>
       <P>Start it when you open the book. Tap Lap every ten pages. NightTurn keeps your pace, your streak and your notes, and tells you honestly when you will finish.</P>
-      <P dim>Made for iPhone, for reading in bed with one thumb. It is not on the App Store yet.</P>
+      <P dim>Made for iPhone and iPad, for reading in bed with one thumb. <A href="https://apps.apple.com/app/nightturn/id6850059398">Download it on the App Store</A>.</P>
 
       <View style={{ borderTopWidth: 1, borderColor: c.line, marginTop: space.lg }} />
       <H2>Time yourself, gently</H2>
