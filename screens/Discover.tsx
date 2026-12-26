@@ -150,9 +150,10 @@ export default function Discover() {
         autoCorrect={false}
         style={{ borderRadius: radius.action }}
         trailing={
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+          {/* The same gap as the Books row, so the search button sits where the Books one does. */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <IconButton icon="search" label="Search" filled onPress={submit} />
-            {Platform.OS !== 'web' ? <IconButton icon="barcode" label="Scan a barcode" onPress={() => router.push('/scan')} /> : null}
+            {Platform.OS !== 'web' ? <IconButton icon="barcode" label="Scan a barcode" filled onPress={() => router.push('/scan')} /> : null}
           </View>
         }
       />
