@@ -19,3 +19,6 @@ One ideas doc: how to learn how people use the app without weakening its privacy
 - Jonah: is "no analytics" permanent, or tradeable for opt-in feature counts?
 - Uncertain, marked in the doc: whether CloudKit Console's active users figure covers a private-database app; whether a host can guarantee no IP logs.
 - No bot GitHub account on the mini: commits use the agent identity, but the push and PR go through the `jonahr4` login.
+
+## Pointers
+- PR: https://github.com/jonahr4/NightTurn/pull/50
