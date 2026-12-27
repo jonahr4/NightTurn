@@ -45,6 +45,12 @@ export const restartLap = () => {
   useStore.setState({ verdict: null });
 };
 
+/** The clock's -15s and +15s buttons. */
+export const nudgeLap = (ms: number) => {
+  change((l, now) => T.nudgeLap(l, ms, now));
+  haptic.tap();
+};
+
 /** Pause for a note. Returns whether it was running, to hand to resumeAfterNote. */
 export function pauseForNote(): boolean {
   const live = useStore.getState().live;

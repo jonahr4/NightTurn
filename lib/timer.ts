@@ -4,6 +4,7 @@ import { buildSession, records } from './stats';
 import type { Session } from './types';
 
 export const MIN_LAP_MS = 3000; // a second tap this soon is a fumble, not a lap
+export const NUDGE_MS = 15_000; // one tap of the buttons beside the clock
 
 export type Live = {
   sessionId: string;
@@ -87,6 +88,12 @@ export function undoLap(l: Live, now: number): Live {
 
 /** For dozing off: throw away the running lap's time and start it over. */
 export const restartLap = (l: Live, now: number): Live => ({ ...l, accumMs: 0, runningSince: l.runningSince ? now : null, savedAt: now });
+
+/**
+ * Correct the running lap's clock by hand: ms is added to its time, or taken off when negative,
+ * never below zero. Recorded laps, pages and pause state stay as they are.
+ */
+export const nudgeLap = (l: Live, ms: number, now: number): Live => ({ ...l, accumMs: Math.max(0, lapMs(l, now) + ms), runningSince: l.runningSince ? now : null, savedAt: now });
 
 /** What would be logged if the session stopped at endPage. */
 export const preview = (l: Live, endPage: number, now: number) => buildSession({ startPage: l.startPage, endPage, laps: l.splits, tailMs: lapMs(l, now) });
