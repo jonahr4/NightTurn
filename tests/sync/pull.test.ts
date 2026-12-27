@@ -1,5 +1,6 @@
 // Change pull: what changed elsewhere, into this library.
 import { describe, expect, test } from '@jest/globals';
+import { dayOf } from '../../lib/dates';
 import { importLibrary } from '../../lib/db/import';
 import { readLibrary } from '../../lib/db/read';
 import * as W from '../../lib/db/write';
@@ -35,7 +36,7 @@ describe('pullChanges', () => {
     W.setGoals(phone.db, 50, 20);
     await phone.sync(T + 1000);
     expect(await pullChanges(ipad.db, ipad.transport, T + 2000)).toBe(1);
-    expect(readLibrary(ipad.db).settings.goals).toEqual({ books_year: 50, pages_day: 20 });
+    expect(readLibrary(ipad.db).settings.goals).toEqual({ books_year: 50, pages_day: 20, year: Number(dayOf().slice(0, 4)) });
     expect(getState(ipad.db, 'token')).toBe(`0:${cloud.seq}`);
   });
 

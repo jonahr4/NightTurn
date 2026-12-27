@@ -1,13 +1,16 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Appearance, AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Button } from '../components/controls';
 import { Empty } from '../components/layout';
+import { dayOf } from '../lib/dates';
+import { setSetting } from '../lib/db/write';
+import { shouldAskGoal } from '../lib/goals';
 import { enrich, warmShelves } from '../lib/library';
-import { boot, setLive, useStore } from '../lib/store';
+import { act, boot, setLive, useStore } from '../lib/store';
 import { startCloudSync } from '../lib/sync/live';
 import { shouldWelcome } from '../lib/welcome';
 import { palettes, space, useColors, useFaces, useLight } from '../theme';
@@ -102,6 +105,7 @@ export default function RootLayout() {
         </Stack>
         <Recovery />
         <FirstRun />
+        <NewYear />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
@@ -134,5 +138,36 @@ function FirstRun() {
     // Only the first answer matters: once shown it marks itself done.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  return null;
+}
+
+/**
+ * The first time the app is opened in a new year with last year's goal still standing, Goals opens to ask
+ * for this year's. Once a year: after that the question waits in Goals. Only over a tab, never over
+ * a timer or something half done, and only on opening, so midnight does not interrupt anyone.
+ */
+function NewYear() {
+  const router = useRouter();
+  const onTab = useRef(false);
+  onTab.current = (useSegments() as string[])[0] === '(tabs)';
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const ask = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const { lib, live } = useStore.getState();
+        const today = dayOf();
+        if (!onTab.current || !shouldAskGoal(lib, today, !!live)) return;
+        act((db) => setSetting(db, 'goal_asked', Number(today.slice(0, 4))));
+        router.push('/goals');
+      }, 50);
+    };
+    ask();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && ask());
+    return () => {
+      clearTimeout(t);
+      sub.remove();
+    };
+  }, [router]);
   return null;
 }

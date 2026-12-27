@@ -12,7 +12,7 @@ import { Text } from '../../components/Text';
 import { MONTHS } from '../../lib/dates';
 import { count, duration, plural } from '../../lib/format';
 import { milestones } from '../../lib/insights';
-import { yearPace, type YearPace } from '../../lib/goals';
+import { pastGoal, pastGoalLine, yearPace, type YearPace } from '../../lib/goals';
 import { useLib } from '../../lib/store';
 import { PaceBar, toneOf } from './GoalParts';
 import { totals } from '../../lib/stats';
@@ -29,6 +29,7 @@ export function BooksView({ today }: { today: string }) {
   const { mark, year } = data;
 
   const pace = yearPace(lib, today);
+  const past = pastGoal(lib.settings.goals, Number(year));
   // One shelf: a spine for each book of the goal, else a dozen (more if you have outgrown it). The past year
   // you compare with lives in the Goals sheet, so the top of the page stays short.
   const slots = pace?.goal ?? Math.max(12, done + data.reading.length);
@@ -75,7 +76,7 @@ export function BooksView({ today }: { today: string }) {
           {pace ? `${pace.goal} spines, one for each book of your ${year} goal.` : `A spine for each book you finish in ${year}.`} Finished books light up
           {near ? `; ${near.book.title} is ${near.percent}% filled` : ''}.
         </Text>
-        <GoalStrip pace={pace} year={year} mark={mark ? mark.year : null} />
+        <GoalStrip pace={pace} past={past ? pastGoalLine(lib, past) : null} year={year} mark={mark ? mark.year : null} />
       </View>
 
       {reach.length ? (
@@ -120,11 +121,11 @@ export function BooksView({ today }: { today: string }) {
 }
 
 /** The yearly goal at a glance: the bar and the verdict. The full detail is in the Goals sheet, one tap away. */
-function GoalStrip({ pace, year, mark }: { pace: YearPace | null; year: string; mark: number | null }) {
+function GoalStrip({ pace, past, year, mark }: { pace: YearPace | null; past: string | null; year: string; mark: number | null }) {
   const router = useRouter();
   const c = useColors();
   return (
-    <Press accessibilityRole="button" accessibilityLabel={pace ? `${year} goal. ${pace.words} Opens Goals.` : `Set a ${year} goal. Opens Goals.`} onPress={() => router.push('/goals')}>
+    <Press accessibilityRole="button" accessibilityLabel={pace ? `${year} goal. ${pace.words} Opens Goals.` : `Set a ${year} goal. ${past ? `${past} ` : ''}Opens Goals.`} onPress={() => router.push('/goals')}>
       <Panel style={{ gap: space.sm }}>
         {pace ? <PaceBar pace={pace} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: pace ? space.xs : 0 }}>
@@ -132,7 +133,7 @@ function GoalStrip({ pace, year, mark }: { pace: YearPace | null; year: string; 
             <Text weight="600" color={pace ? toneOf(pace) : 'ink'}>
               {pace ? pace.words : `Set a goal for ${year}`}
             </Text>
-            <Text variant="caption">{pace ? (pace.status === 'done' ? `${pace.done} of ${pace.goal} books.` : `${plural(pace.left, 'book')} to go in ${plural(pace.nightsLeft, 'night')}.`) : 'A books a year or pages a night target, with where you are heading.'}{mark ? ` Comparing with ${mark}.` : ''}</Text>
+            <Text variant="caption">{pace ? (pace.status === 'done' ? `${pace.done} of ${pace.goal} books.` : `${plural(pace.left, 'book')} to go in ${plural(pace.nightsLeft, 'night')}.`) : past ?? 'A books a year or pages a night target, with where you are heading.'}{mark ? ` Comparing with ${mark}.` : ''}</Text>
           </View>
           <Icon name="chevron" size={14} color={c.dim} />
         </View>

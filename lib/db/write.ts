@@ -3,6 +3,7 @@
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
 import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { pastGoal } from '../goals';
 import { one, run, transaction, type Db } from './driver';
 import { readSettings, toBook } from './read';
 
@@ -349,10 +350,34 @@ export function setSetting<K extends keyof Settings>(db: Db, key: K, value: Sett
   run(db, 'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, JSON.stringify(value)]);
 }
 
-export function setGoals(db: Db, books_year: number, pages_day: number) {
+/**
+ * Save both goals; the books goal is for `year`. The first goal of a new year keeps the old one as
+ * `last`, and makes that year the one to compare with unless the reader has picked their own.
+ */
+export function setGoals(db: Db, books_year: number, pages_day: number, year = Number(dayOf().slice(0, 4))) {
   need(isInt(books_year, 0, BOOKS_GOAL_MAX), `Books a year: a whole number up to ${BOOKS_GOAL_MAX}.`);
   need(isInt(pages_day, 0, PAGES_GOAL_MAX), `Pages a night: a whole number up to ${PAGES_GOAL_MAX}.`);
-  setSetting(db, 'goals', { books_year, pages_day });
+  transaction(db, () => {
+    const before = readSettings(db).goals;
+    const past = pastGoal(before, year);
+    const last = past ?? before.last;
+    setSetting(db, 'goals', { books_year, pages_day, ...(books_year ? { year } : {}), ...(last ? { last } : {}) });
+    if (past) compareWith(db, past.year);
+  });
+}
+
+/** Pages a night is not a yearly goal: changing it alone leaves the books goal, and the year it was for, as they were. */
+export function setPagesGoal(db: Db, pages_day: number) {
+  need(isInt(pages_day, 0, PAGES_GOAL_MAX), `Pages a night: a whole number up to ${PAGES_GOAL_MAX}.`);
+  setSetting(db, 'goals', { ...readSettings(db).goals, pages_day });
+}
+
+/** Compare with a year just ended. Figures the reader typed, or a comparison they switched off, are never touched. */
+function compareWith(db: Db, year: number) {
+  const saved = readSettings(db).benchmark;
+  if (saved && (!saved.auto || saved.off)) return;
+  const books = one<{ n: number }>(db, "SELECT COUNT(*) AS n FROM books WHERE shelf = 'read' AND finished LIKE ?", [`${year}-%`])!.n;
+  if (books) setSetting(db, 'benchmark', { year, books, auto: true });
 }
 
 export function setBenchmark(db: Db, year: number, books: number) {

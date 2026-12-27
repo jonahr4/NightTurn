@@ -11,8 +11,22 @@ export const lapChoices = (current: number) => (LAP_SIZES.includes(current) ? LA
 export const BOOKS_GOAL_MAX = 60;
 export const PAGES_GOAL_MAX = 2000;
 const goalNumber = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
+/** A yearly goal and the year it was for. */
+export type PastGoal = { year: number; books: number };
+/**
+ * `year` is the calendar year the books goal was set for. Goals saved before goals carried a year have
+ * none (see goalYear in lib/goals.ts). `last` is the goal before this one, kept when a new year's is set.
+ */
+export type Goals = { books_year: number; pages_day: number; year?: number; last?: PastGoal };
+export const isYear = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1950 && v <= 3000;
 /** Goals as stored, made safe to draw: whole numbers, never negative, never past the caps. */
-export const cleanGoals = (g: any): { books_year: number; pages_day: number } => ({ books_year: goalNumber(g?.books_year, BOOKS_GOAL_MAX), pages_day: goalNumber(g?.pages_day, PAGES_GOAL_MAX) });
+export const cleanGoals = (g: any): Goals => {
+  const out: Goals = { books_year: goalNumber(g?.books_year, BOOKS_GOAL_MAX), pages_day: goalNumber(g?.pages_day, PAGES_GOAL_MAX) };
+  if (out.books_year && isYear(g.year)) out.year = g.year;
+  const last = goalNumber(g?.last?.books, BOOKS_GOAL_MAX);
+  if (last && isYear(g.last.year)) out.last = { year: g.last.year, books: last };
+  return out;
+};
 
 export type Series = { name: string; position: number | null };
 
@@ -91,9 +105,11 @@ export type Note = {
 
 export type Settings = {
   lap_pages: number;
-  goals: { books_year: number; pages_day: number };
-  /** `off` keeps the figures but hides every comparison with them. */
-  benchmark?: { year: number; books: number; off?: boolean };
+  goals: Goals;
+  /** The year the new-year goal sheet last opened by itself, so it does that once a year. */
+  goal_asked?: number;
+  /** `off` keeps the figures but hides every comparison with them. `auto`: filled in when a new year's goal was set, not typed by the reader. */
+  benchmark?: { year: number; books: number; off?: boolean; auto?: boolean };
   theme: ThemeName;
   /** The typeface. Missing means Classic. */
   font?: FontName;

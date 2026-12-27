@@ -5,6 +5,7 @@ import { STACK_MAX } from '../components/BookStack';
 import { importLibrary } from '../lib/db/import';
 import { readSettings } from '../lib/db/read';
 import * as W from '../lib/db/write';
+import { dayOf } from '../lib/dates';
 import { stepGoal, stepPages, typedGoal } from '../lib/goals';
 import { BOOKS_GOAL_MAX, cleanGoals, PAGES_GOAL_MAX } from '../lib/types';
 import { memoryDb } from './sqlite';
@@ -70,7 +71,7 @@ describe('saving', () => {
     W.setGoals(db, 24, 20);
     expect(() => W.setGoals(db, BOOKS_GOAL_MAX + 1, 20)).toThrow(/up to 60/);
     expect(() => W.setGoals(db, 1000, 20)).toThrow();
-    expect(readSettings(db).goals).toEqual({ books_year: 24, pages_day: 20 });
+    expect(readSettings(db).goals).toEqual({ books_year: 24, pages_day: 20, year: Number(dayOf().slice(0, 4)) });
   });
   test('the cap itself is allowed', () => {
     const db = memoryDb();

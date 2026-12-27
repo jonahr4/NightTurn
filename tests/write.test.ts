@@ -4,6 +4,7 @@ import { one } from '../lib/db/driver';
 import { importLibrary } from '../lib/db/import';
 import { readLibrary } from '../lib/db/read';
 import * as W from '../lib/db/write';
+import { dayOf } from '../lib/dates';
 import { memoryDb, seed } from './sqlite';
 
 type Db = ReturnType<typeof memoryDb>;
@@ -363,7 +364,7 @@ describe('settings', () => {
   test('setGoals within bounds', () => {
     const db = memoryDb();
     W.setGoals(db, 50, 30);
-    expect(readLibrary(db).settings.goals).toEqual({ books_year: 50, pages_day: 30 });
+    expect(readLibrary(db).settings.goals).toEqual({ books_year: 50, pages_day: 30, year: Number(dayOf().slice(0, 4)) });
     expect(() => W.setGoals(db, -1, 0)).toThrow(/Books a year/);
     expect(() => W.setGoals(db, 0, 2001)).toThrow(/Pages a night/);
   });

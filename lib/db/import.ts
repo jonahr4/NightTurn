@@ -3,7 +3,7 @@
 import { cleanCover, cleanHistory, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, round2, text, uid } from '../clean';
 import { bookKey, goodreadsBooks } from '../csv';
 import { dayOf, isDay } from '../dates';
-import { FONT_NAMES, LAP_MAX, LAP_MIN, SHELVES, type Book, type Library } from '../types';
+import { BOOKS_GOAL_MAX, FONT_NAMES, isYear, LAP_MAX, LAP_MIN, SHELVES, type Book, type Library } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { readLibrary } from './read';
 import { addBook, addNote, insertBook, insertSplits, setSetting } from './write';
@@ -139,8 +139,8 @@ export function importLibrary(db: Db, data: any, saveCover?: (name: string, base
     const has = (key: string) => !!one(db, 'SELECT 1 AS x FROM settings WHERE key = ?', [key]);
     const s = data.settings ?? {};
     if (!has('lap_pages') && isInt(s.lap_pages, LAP_MIN, LAP_MAX)) setSetting(db, 'lap_pages', s.lap_pages);
-    if (!has('goals') && (s.goals?.books_year || s.goals?.pages_day)) setSetting(db, 'goals', { books_year: s.goals.books_year || 0, pages_day: s.goals.pages_day || 0 });
-    if (!has('benchmark') && isInt(s.benchmark?.year, 1950, 3000) && isInt(s.benchmark?.books, 0, 1000)) setSetting(db, 'benchmark', { year: s.benchmark.year, books: s.benchmark.books, ...(s.benchmark.off === true ? { off: true } : {}) });
+    if (!has('goals') && (s.goals?.books_year || s.goals?.pages_day)) setSetting(db, 'goals', { books_year: s.goals.books_year || 0, pages_day: s.goals.pages_day || 0, ...(isYear(s.goals.year) ? { year: s.goals.year } : {}), ...(isYear(s.goals.last?.year) && isInt(s.goals.last.books, 1, BOOKS_GOAL_MAX) ? { last: { year: s.goals.last.year, books: s.goals.last.books } } : {}) });
+    if (!has('benchmark') && isInt(s.benchmark?.year, 1950, 3000) && isInt(s.benchmark?.books, 0, 1000)) setSetting(db, 'benchmark', { year: s.benchmark.year, books: s.benchmark.books, ...(s.benchmark.off === true ? { off: true } : {}), ...(s.benchmark.auto === true ? { auto: true } : {}) });
     if (!has('theme') && ['night', 'ember', 'paper', 'custom'].includes(s.theme)) setSetting(db, 'theme', s.theme);
     if (!has('font') && FONT_NAMES.includes(s.font)) setSetting(db, 'font', s.font);
     if (!has('awake') && typeof s.awake === 'boolean') setSetting(db, 'awake', s.awake);
