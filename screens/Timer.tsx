@@ -8,8 +8,9 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, IconButton, Segments } from '../components/controls';
+import { Button, IconButton } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
+import { LapSize } from '../components/LapSize';
 import { COLUMN, Empty, Figures } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -17,6 +18,7 @@ import { useClose, useNow } from '../hooks';
 import { changeLapSize, discardTimer, nudgeLap, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
 import { clock, paceText } from '../lib/format';
+import { lapWords, splitWords } from '../lib/laps';
 import { useBook, useLive, useStore } from '../lib/store';
 import * as T from '../lib/timer';
 import { lapChoices } from '../lib/types';
@@ -77,12 +79,13 @@ export default function Timer() {
   const total = book?.total_pages ?? 0;
   const target = T.lapTarget(live, total);
   const page = T.currentPage(live);
+  const words = lapWords(live, total);
   const seconds = T.lapMs(live, now) / 1000;
   const budget = live.par && target ? live.par * target : null;
   const pace = T.livePace(live);
   const behind = !!budget && seconds > budget;
 
-  let margin = target ? `${target} pages this lap` : 'You reached the last page.';
+  let margin = target ? words.size : 'You reached the last page.';
   if (budget) {
     if (seconds > budget * 4 && seconds > 900) margin = 'Dozed off? You can restart this lap’s clock.';
     else if (!behind) margin = `${clock(Math.floor(budget) - Math.floor(seconds))} left to beat ${clock(budget)}`;
@@ -116,7 +119,7 @@ export default function Timer() {
       <View style={[styles.column, styles.stage, compact && { paddingVertical: 0 }]}>
         <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
           {lapTitle}
-          {target ? `, pages ${page} to ${page + target}` : ''}
+          {target ? `, ${words.range}` : ''}
         </Text>
         <View style={{ alignSelf: 'stretch' }}>
           <Text
@@ -147,7 +150,7 @@ export default function Timer() {
           <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} exiting={FadeOut.reduceMotion(ReduceMotion.System)} style={[styles.verdict, { backgroundColor: c.raised, borderColor: verdict.record ? c.accent : c.line }]}>
             <Press accessibilityLabel="Dismiss lap result" onPress={() => useStore.setState({ verdict: null })} style={{ alignSelf: 'stretch', alignItems: 'center' }}>
               <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
-                Lap {verdict.n}, {verdict.pages} pages in {clock(verdict.seconds)}
+                Lap {verdict.n}, {splitWords(live, verdict.n - 1, total)} in {clock(verdict.seconds)}
               </Text>
               <Text variant="figure" color={verdict.delta == null || Math.abs(verdict.delta) < 1 ? 'ink' : verdict.delta < 0 ? 'good' : 'bad'}>
                 {verdictWords(verdict.delta)}
@@ -186,14 +189,15 @@ export default function Timer() {
             maintainVisibleContentPosition={{ disabled: true }}
             keyExtractor={(s) => String(s.n)}
             renderItem={({ item }) => {
+              const read = splitWords(live, item.n - 1, total);
               const delta = live.par ? item.ms / 1000 - live.par * item.pages : null;
               return (
-                <View style={[styles.split, { borderColor: c.line }]} accessible accessibilityLabel={`Lap ${item.n}, ${item.pages} pages, ${spoken(item.ms / 1000)}${delta == null ? '' : `, ${verdictWords(delta)}`}`}>
+                <View style={[styles.split, { borderColor: c.line }]} accessible accessibilityLabel={`Lap ${item.n}, ${read}, ${spoken(item.ms / 1000)}${delta == null ? '' : `, ${verdictWords(delta)}`}`}>
                   <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" style={{ width: 64 }}>
                     Lap {item.n}
                   </Text>
                   <Text maxFontSizeMultiplier={CHROME_SCALE} variant="caption" style={{ flex: 1 }}>
-                    {item.pages} pages
+                    {read}
                   </Text>
                   <Text maxFontSizeMultiplier={CHROME_SCALE} variant="heading">{clock(item.ms / 1000)}</Text>
                   <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color={delta == null ? 'dim' : delta <= 0 ? 'good' : 'bad'} style={{ width: 62, textAlign: 'right' }}>
@@ -205,7 +209,7 @@ export default function Timer() {
           />
         ) : (
           <Text maxFontSizeMultiplier={CHROME_SCALE} variant="caption" center style={{ paddingTop: space.sm }}>
-            {live.par ? (target ? `Tap Lap when you reach page ${page + target}.` : 'Tap Stop to log it.') : 'No pace on record yet. This lap sets it.'}
+            {live.par ? (target ? `Tap Lap when you reach ${words.goal}.` : 'Tap Stop to log it.') : 'No pace on record yet. This lap sets it.'}
           </Text>
         )}
       </View>
@@ -228,13 +232,13 @@ export default function Timer() {
             onPress={() => confirmDestructive("Restart this lap's clock?", 'The time on the running lap is thrown away. Earlier laps stay.', 'Restart lap', restartLap, 'Keep the time')}
           />
         </View>
-        <Segments label="Pages per lap" options={lapChoices(live.lapPages).map((n) => [n, `${n} pages`])} value={live.lapPages} onChange={changeLapSize} />
+        <LapSize live={live} total={total} />
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <Button title={running ? 'Pause' : 'Resume'} icon={running ? 'pause' : 'play'} onPress={running ? pauseTimer : resumeTimer} style={{ flex: 1, minHeight: 56 }} />
           <Button title="Stop and log" icon="stop" onPress={() => router.push('/stop')} style={{ flex: 1, minHeight: 56 }} />
         </View>
         <Press
-          accessibilityLabel={!running ? 'Resume the timer' : target ? `Lap. Tap when you reach page ${page + target}` : 'Finish the book'}
+          accessibilityLabel={!running ? 'Resume the timer' : target ? `Lap. Tap when you reach ${words.goal}` : 'Finish the book'}
           accessibilityHint={running && target ? 'Records a lap split' : undefined}
           onPress={!running ? resumeTimer : target ? recordLap : () => router.push('/stop')}
           scale={0.96}
@@ -245,7 +249,7 @@ export default function Timer() {
           </Text>
           {running && target ? (
             <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color="onAccent">
-              at page {page + target}
+              at {words.goal}
             </Text>
           ) : null}
         </Press>
