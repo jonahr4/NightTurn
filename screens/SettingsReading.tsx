@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Button, Field, Segments, Toggle } from '../components/controls';
 import { readWhole } from '../components/forms';
 import { Row, Screen, Section } from '../components/layout';
 import { Text } from '../components/Text';
 import { useAttempt } from '../hooks';
-import { setBenchmarkOn, setKeepAwake, setLapPages, unhideAll } from '../lib/db/write';
+import { setBenchmarkOn, setKeepAwake, setLapPages, setLiveActivity, unhideAll } from '../lib/db/write';
 import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
@@ -73,6 +73,14 @@ export default function SettingsReading() {
 
       <Section title="Timer">
         <Toggle label="Keep the screen on" note="While the clock is running." value={lib.settings.awake !== false} onChange={(on) => act((db) => setKeepAwake(db, on))} />
+        {Platform.OS === 'ios' ? (
+          <Toggle
+            label="Live Activity"
+            note="The running lap on the Lock Screen and in the Dynamic Island, with Pause and Lap buttons."
+            value={lib.settings.live_activity !== false}
+            onChange={(on) => act((db) => setLiveActivity(db, on))}
+          />
+        ) : null}
       </Section>
 
       {lib.hidden.length ? (

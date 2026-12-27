@@ -22,19 +22,22 @@ export function startTimer(bookId: string, startPage: number, lapPages: number, 
   haptic.tap();
 }
 
-const change = (f: (l: T.Live, now: number) => T.Live) => {
+const change = (f: (l: T.Live, now: number) => T.Live, now = Date.now()) => {
   const live = useStore.getState().live;
-  if (live) setLive(f(live, Date.now()));
+  if (live) setLive(f(live, now));
 };
 
-export const pauseTimer = () => {
-  change(T.pause);
+// The `At` forms take the moment of the tap: one made on the Live Activity can reach the app late.
+export const pauseAt = (now: number) => {
+  change(T.pause, now);
   haptic.tap();
 };
-export const resumeTimer = () => {
-  change(T.resume);
+export const resumeAt = (now: number) => {
+  change(T.resume, now);
   haptic.tap();
 };
+export const pauseTimer = () => pauseAt(Date.now());
+export const resumeTimer = () => resumeAt(Date.now());
 export const undoLap = () => {
   change(T.undoLap);
   useStore.setState({ verdict: null });
@@ -66,11 +69,13 @@ export function changeLapSize(n: number) {
 
 export const verdictWords = (delta: number | null) => (delta == null ? 'Logged' : Math.abs(delta) < 1 ? 'Dead even' : `${clock(Math.abs(delta))} ${delta < 0 ? 'faster' : 'slower'}`);
 
-export function recordLap() {
+export const recordLap = () => lapAt(Date.now());
+
+export function lapAt(now: number) {
   const { live, lib } = useStore.getState();
   if (!live) return;
   const book = lib.books.find((b) => b.id === live.bookId);
-  const result = T.lap(live, book?.total_pages ?? 0, lib.sessions, Date.now());
+  const result = T.lap(live, book?.total_pages ?? 0, lib.sessions, now);
   if (!result) return;
   setLive(result.live);
   useStore.setState({ verdict: result.verdict });
