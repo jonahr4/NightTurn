@@ -12,7 +12,7 @@ import UIKit
 final class LiveTaps {
   static let shared = LiveTaps()
 
-  /// `onUserInteraction` in expo-widgets' WidgetsModule.swift. tests/live-taps.test.ts checks it.
+  /// `onUserInteraction` in expo-widgets' WidgetsModule.swift. tests/live-activity.test.ts checks it.
   static let posted = Notification.Name("onExpoWidgetsUserInteraction")
   private static let key = "NightTurnLiveTaps"
   /// Long enough to start React Native and open the library; iOS allows about 30 seconds.
