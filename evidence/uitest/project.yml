@@ -1,0 +1,8 @@
+name: Evidence
+options: { bundleIdPrefix: com.jonahrothman.evidence, deploymentTarget: { iOS: "17.0" } }
+settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-" }
+targets:
+  Host: { type: application, platform: iOS, sources: [Host] }
+  UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: Host }] }
+schemes:
+  UI: { build: { targets: { Host: all, UI: [test] } }, test: { targets: [UI] } }
