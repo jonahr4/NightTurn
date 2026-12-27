@@ -90,6 +90,17 @@ Every chart's heading says what it shows, in a sentence. Values are written on c
 so there are no axes to decode. Months before tracking began are marked untracked, not
 zero. With too little data the panel says what is needed instead of drawing.
 
+## Clock faces
+
+Settings, Appearance picks how the timer draws the running lap. All three write the same time.
+
+- Original (default): 88pt figures, the margin line, a 4pt bar toward the time to beat.
+- Dial: a 14pt ring that fills clockwise from the top, the time in the middle, no margin line.
+- Hybrid: the 4pt bar bent into a ring round the largest time that fits, margin line below.
+
+A ring is full, and turns `bad`, only once the time to beat has passed. With no pace on record
+it stays empty. It is sized from the height left over, so the laps and buttons keep their room.
+
 ## Haptics
 
 Lap: medium impact. Record lap: success notification. Start, pause, stop: light impact.

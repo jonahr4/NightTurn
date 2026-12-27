@@ -1,7 +1,7 @@
 // Reads the whole library. One reader's data is small enough that every screen can
 // work from one consistent snapshot, re-read after each write.
 import { cleanMeta, round2 } from '../clean';
-import { cleanGoals, DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
+import { cleanGoals, CLOCK_FACES, DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
 import type { Db } from './driver';
 import { DEFAULT_LOOK, isLook } from '../../theme/custom';
 
@@ -35,6 +35,7 @@ export function readSettings(db: Db): Settings {
   if (Array.isArray(map.overlaps_ok) && map.overlaps_ok.every((k: unknown) => typeof k === 'string')) out.overlaps_ok = map.overlaps_ok;
   if (map.benchmark) out.benchmark = map.benchmark;
   if (FONT_NAMES.includes(map.font)) out.font = map.font;
+  if (CLOCK_FACES.includes(map.clock_face)) out.clock_face = map.clock_face;
   if (typeof map.awake === 'boolean') out.awake = map.awake;
   if (isLook(map.custom)) out.custom = map.custom;
   if (out.theme === 'custom' && !out.custom) out.custom = { ...DEFAULT_LOOK };

@@ -97,6 +97,8 @@ export type Settings = {
   theme: ThemeName;
   /** The typeface. Missing means Classic. */
   font?: FontName;
+  /** How the timer draws the running lap. Missing means Original. */
+  clock_face?: ClockFaceName;
   /** Keep the screen on while the timer runs. Missing means yes. */
   awake?: boolean;
   /** Only used when theme is 'custom'. */
@@ -113,6 +115,8 @@ export type Settings = {
 
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
 export const FONT_NAMES: FontName[] = ['classic', 'book', 'georgia', 'palatino', 'modern', 'mono'];
+export type ClockFaceName = 'original' | 'dial' | 'hybrid';
+export const CLOCK_FACES: ClockFaceName[] = ['original', 'dial', 'hybrid'];
 export type BaseTheme = 'night' | 'ember' | 'paper';
 export type ThemeName = BaseTheme | 'custom';
 export type AccentName = 'orange' | 'amber' | 'rose' | 'sage' | 'blue' | 'violet';

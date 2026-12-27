@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ClockFace, ringSize } from '../components/ClockFace';
 import { Button, IconButton, Segments } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
 import { COLUMN, Empty, Figures } from '../components/layout';
@@ -16,16 +17,11 @@ import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
 import { changeLapSize, discardTimer, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
-import { clock, paceText } from '../lib/format';
+import { clock, paceText, spoken } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
 import * as T from '../lib/timer';
 import { lapChoices } from '../lib/types';
 import { CHROME_SCALE, radius, space, useColors } from '../theme';
-
-const spoken = (seconds: number) => {
-  const s = Math.floor(seconds);
-  return `${Math.floor(s / 60)} minutes ${s % 60} seconds`;
-};
 
 export default function Timer() {
   const live = useLive();
@@ -34,11 +30,13 @@ export default function Timer() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const close = useClose();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const running = !!live?.runningSince;
   const now = useNow(running);
   const verdict = useStore((s) => s.verdict);
   const compact = height < 740;
+  const face = useStore((s) => s.lib.settings.clock_face ?? 'original');
+  const ring = face === 'original' ? 0 : ringSize(face, { height, top: Math.max(insets.top, space.md), bottom: Math.max(insets.bottom, space.md), fontScale, compact });
 
   // The screen stays on while the clock runs, unless Settings says otherwise.
   const awake = useStore((s) => s.lib.settings.awake !== false);
@@ -108,23 +106,7 @@ export default function Timer() {
           {lapTitle}
           {target ? `, pages ${page} to ${page + target}` : ''}
         </Text>
-        <Text
-          variant="timer"
-          color={running ? 'ink' : 'dim'}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          accessibilityRole="timer"
-          accessibilityLabel={`${running ? 'Current lap' : 'Paused, current lap'} ${spoken(seconds)}`}
-          style={[{ alignSelf: 'stretch', textAlign: 'center' }, compact && { fontSize: 68, lineHeight: 78 }]}
-        >
-          {clock(seconds)}
-        </Text>
-        <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color={marginTone}>
-          {margin}
-        </Text>
-        <View style={[styles.track, { backgroundColor: c.raised }]} aria-hidden>
-          {budget ? <View style={{ height: 4, width: `${Math.min(100, (seconds / budget) * 100)}%`, backgroundColor: behind ? c.bad : c.good }} /> : null}
-        </View>
+        <ClockFace face={face} seconds={seconds} budget={budget} running={running} margin={margin} marginTone={marginTone} compact={compact} size={ring} />
         {verdict ? (
           <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} exiting={FadeOut.reduceMotion(ReduceMotion.System)} style={[styles.verdict, { backgroundColor: c.raised, borderColor: verdict.record ? c.accent : c.line }]}>
             <Press accessibilityLabel="Dismiss lap result" onPress={() => useStore.setState({ verdict: null })} style={{ alignSelf: 'stretch', alignItems: 'center' }}>
@@ -248,7 +230,6 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
   stage: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.side, paddingVertical: space.lg },
-  track: { alignSelf: 'stretch', height: 4, borderRadius: 2, overflow: 'hidden', marginTop: space.sm },
   verdict: { position: 'absolute', left: space.side, right: space.side, top: 0, bottom: 0, borderRadius: radius.panel, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: space.md },
   split: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth },
   footer: { paddingHorizontal: space.side, paddingTop: space.sm, gap: space.md },

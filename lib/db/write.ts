@@ -2,7 +2,7 @@
 // completely or throws and changes nothing. Rules match the web app's.
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
-import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { BOOKS_GOAL_MAX, CLOCK_FACES, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type ClockFaceName, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { readSettings, toBook } from './read';
 
@@ -378,6 +378,11 @@ export function setKeepAwake(db: Db, on: boolean) {
 export function setFont(db: Db, font: FontName) {
   need(FONT_NAMES.includes(font), 'Pick one of the listed fonts.');
   setSetting(db, 'font', font);
+}
+
+export function setClockFace(db: Db, face: ClockFaceName) {
+  need(CLOCK_FACES.includes(face), 'Pick one of the listed clock faces.');
+  setSetting(db, 'clock_face', face);
 }
 
 /** The reader looked at a flagged session and it is right. Ids of deleted sessions are dropped. */
