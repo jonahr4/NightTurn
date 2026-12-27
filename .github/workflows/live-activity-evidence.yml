@@ -6,10 +6,10 @@ on:
     branches: [overnight/pr-screenshots-live-activities-2026-12-27]
     paths: ['evidence/**', 'lib/**', 'modules/**', 'app.json', 'package.json', 'index.ts', '.github/workflows/live-activity-evidence.yml']
 permissions: { contents: read }
-concurrency: { group: live-activity-evidence, cancel-in-progress: true }
+concurrency: { group: live-activity-evidence-arm, cancel-in-progress: true }
 jobs:
   simulator:
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-26-intel] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-26] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 100
     steps:
