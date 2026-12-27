@@ -80,14 +80,13 @@ final class LiveTaps {
     UserDefaults.standard.array(forKey: Self.key) as? [[String: Any]] ?? []
   }
 
-  /// Starts JavaScript without a screen, when nothing has yet. The scene delegate uses the same
-  /// host when the app is opened. Not in development builds: the dev launcher picks their bundle.
+  /// Starts JavaScript without a screen. Does nothing if it is already running, and the scene
+  /// delegate uses the same host when the app is opened. Not in development builds: the dev launcher picks their bundle.
   @MainActor
   private static func startReactNative() {
     #if !DEBUG
     guard let provider = UIApplication.shared.delegate as? ExpoReactNativeFactoryProvider,
-          let factory = provider.reactNativeFactory,
-          factory.rootViewFactory.reactHost == nil else { return }
+          let factory = provider.reactNativeFactory else { return }
     factory.rootViewFactory.initializeReactHost(
       launchOptions: nil,
       bundleConfiguration: factory.bundleConfiguration,
