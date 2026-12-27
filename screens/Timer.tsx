@@ -1,10 +1,10 @@
 // The heart of the app. One thumb, half asleep: the Lap button is the biggest thing
 // on screen and says which page to tap it at. Nothing here scrolls, so text size is
 // capped before it could push that button off screen.
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,6 +53,16 @@ export default function Timer() {
     const timer = setTimeout(() => useStore.setState({ verdict: null }), 4500);
     return () => clearTimeout(timer);
   }, [verdict]);
+
+  // Laps run newest first, so a new lap lands at the top: bring the list there when one is recorded.
+  // Undo, pause and resume leave it where it was scrolled.
+  const list = useRef<FlashListRef<T.Live['splits'][number] & { n: number }>>(null);
+  const laps = live?.splits.length ?? 0;
+  const lapsBefore = useRef(laps);
+  useEffect(() => {
+    if (laps > lapsBefore.current) list.current?.scrollToOffset({ offset: 0, animated: false });
+    lapsBefore.current = laps;
+  }, [laps]);
 
   if (!live) {
     return (
@@ -162,7 +172,10 @@ export default function Timer() {
       <View style={[styles.column, { flex: 1, minHeight: 0, paddingHorizontal: space.side, marginTop: space.md }]}>
         {splits.length ? (
           <FlashList
+            ref={list}
             data={splits}
+            // On by default, this holds the previous lap in place and pushes the new one out of sight above it.
+            maintainVisibleContentPosition={{ disabled: true }}
             keyExtractor={(s) => String(s.n)}
             renderItem={({ item }) => {
               const delta = live.par ? item.ms / 1000 - live.par * item.pages : null;
