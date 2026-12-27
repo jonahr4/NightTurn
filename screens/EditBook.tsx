@@ -38,6 +38,8 @@ function Form({ book }: { book: Book }) {
   const [series, setSeries] = useState(book.series?.name ?? '');
   const [position, setPosition] = useState(book.series?.position ? String(book.series.position) : '');
   const [finished, setFinished] = useState(book.finished);
+  // A backup can bring in a finish date on a book that is not on Read. The book page shows that date, so it can be changed here too.
+  const hasFinish = book.shelf === 'read' || !!book.finished;
 
   const save = () =>
     attempt(() => {
@@ -53,7 +55,7 @@ function Form({ book }: { book: Book }) {
           current_page: page,
           series: series.trim() ? { name: series, position: Number(position) || null } : null,
           confirm_pages: true,
-          ...(book.shelf === 'read' && finished ? { finished } : {}),
+          ...(hasFinish && finished ? { finished } : {}),
         }),
       );
       haptic.tap();
@@ -81,7 +83,7 @@ function Form({ book }: { book: Book }) {
       <PageField label="Current page" value={current} onChange={setCurrent} total={Number(total) || 0} />
       <Field label="Series" value={series} onChangeText={setSeries} placeholder="None" />
       <Field label="Book number in the series" value={position} onChangeText={setPosition} keyboardType="decimal-pad" />
-      {book.shelf === 'read' ? <DateField label={finished ? 'Finished on' : 'Finished on (not recorded)'} value={finished} max={dayOf()} onChange={setFinished} /> : null}
+      {hasFinish ? <DateField label={finished ? 'Finished on' : 'Finished on (not recorded)'} value={finished} max={dayOf()} onChange={setFinished} /> : null}
       {/* The one way off the shelf, the same as the long press on Books and the book page. */}
       <View style={{ gap: space.xs, paddingTop: space.lg }}>
         <Button kind="danger" title={REMOVE_LABEL} disabled={timed} onPress={() => confirmRemove(book, close)} />
