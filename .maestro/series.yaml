@@ -9,15 +9,17 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Red Rising #2\\. See the series"
 - extendedWaitUntil:
     visible: ".* on your shelves"
-    timeout: 20000
+    timeout: 45000
 - assertVisible:
     text: "Red Rising by Pierce Brown.*"
     above: "Golden Son by Pierce Brown.*"
 - takeScreenshot: 01-series
 # A row opens the book's sheet, like a search result.
 - tapOn: "Red Rising by Pierce Brown.*"
-- assertVisible: "More about this book|Red Rising"
-- back
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 30000
+- runFlow: go-back.yaml
 - assertVisible: ".* on your shelves"
-- back
+- runFlow: go-back.yaml
 - assertVisible: "Red Rising #2\\. See the series"

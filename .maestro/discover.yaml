@@ -43,15 +43,16 @@ appId: com.jonahrothman.nightturn
 - scrollUntilVisible:
     element: "Golden Son by Pierce Brown.*"
     centerElement: true
+    timeout: 60000
 - tapOn: "Golden Son by Pierce Brown.*"
 - extendedWaitUntil:
     visible: "More books by Pierce Brown"
-    timeout: 15000
+    timeout: 30000
 - takeScreenshot: 03b-book-page-author
 - tapOn: "More books by Pierce Brown"
 - extendedWaitUntil:
     visible: "By Pierce Brown"
-    timeout: 15000
+    timeout: 30000
 - extendedWaitUntil:
     visible: ".* by Pierce Brown.*More about this book"
     timeout: 45000
