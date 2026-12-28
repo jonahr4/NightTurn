@@ -66,7 +66,7 @@ function step(command) {
     case 'waitForAnimationToEndCommand': return 'Wait for the screen to settle';
     case 'takeScreenshotCommand': return `Screenshot "${c.path}"`;
     case 'runFlowCommand': {
-      const when = c.condition?.visible ? ` if "${selector(c.condition.visible)}" shows` : c.condition?.notVisible ? ` if "${selector(c.condition.notVisible)}" is not there` : c.condition?.platform ? ` on ${c.condition.platform}` : '';
+      const when = c.condition?.visible ? ` if "${selector(c.condition.visible)}" shows` : c.condition?.notVisible ? ` if "${selector(c.condition.notVisible)}" is not there` : c.condition?.platform ? ` on ${{ ANDROID: 'Android', IOS: 'iPhone' }[c.condition.platform] ?? c.condition.platform}` : '';
       return `Run ${c.sourceDescription ?? 'a shared step'}${when}`;
     }
     default: return kind.replace(/Command$/, '');
