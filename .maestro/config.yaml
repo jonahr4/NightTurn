@@ -3,6 +3,7 @@
 # they only run inside the flows below.
 flows:
   - timer-lap.yaml
+  - start-change.yaml
   - timer-note.yaml
   - log-by-hand.yaml
   - add-book.yaml
