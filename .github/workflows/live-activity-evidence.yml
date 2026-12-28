@@ -7,7 +7,7 @@ on:
     paths: ['evidence/**', 'lib/**', 'modules/**', 'app.json', 'package.json', 'index.ts', '.github/workflows/live-activity-evidence.yml']
 permissions: { contents: read }
 concurrency: { group: live-activity-evidence-arm, cancel-in-progress: true }
-env: { TEST: testQuick }
+env: { TEST: testAll }
 jobs:
   simulator:
     strategy: { fail-fast: false, matrix: { os: [macos-26] } }
