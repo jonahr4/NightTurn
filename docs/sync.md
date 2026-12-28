@@ -48,6 +48,7 @@ stays the source of truth; sync runs underneath it.
 | Bookmark | Follows the newest session, the same rule `logSession` uses. A late-arriving older session never moves it backwards. |
 | Settings | Per key, latest wins. |
 | Live timer | Device-local, never synced. |
+| App Store review asks | Device-local (a row in `sync_state`), never synced or exported. |
 | Overlapping page ranges in one book | Flagged for the reader to resolve, never silently counted twice. |
 
 ## Setup only Jonah can do
