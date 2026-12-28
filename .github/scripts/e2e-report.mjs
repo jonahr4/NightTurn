@@ -128,7 +128,7 @@ const total = ran.reduce((s, f) => s + f.seconds, 0);
 const icon = (f) => (!f.ran ? '⚪' : f.passed ? '✅' : '❌');
 const label = (f) => (!f.ran ? 'did not run' : f.passed ? 'passed' : 'failed');
 const statusIcon = { COMPLETED: '✓', FAILED: '✗', SKIPPED: '–', RUNNING: '…' };
-// Why this run happened, in words (set by e2e.yml).
+// Why this run happened, in words (set by e2e.yml and e2e-ios.yml).
 const why = process.env.E2E_WHY ?? '';
 // What the flows ran on, and the artifact this report goes into (the iPhone job sets both).
 const device = process.env.E2E_DEVICE ?? 'Android emulator (API 34)';

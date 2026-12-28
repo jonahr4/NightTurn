@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The iPhone version of run.sh: install the app on the booted simulator and run every flow, one at
-# a time, recording each one. Used by .github/workflows/e2e.yml; also works on a Mac with Xcode:
+# a time, recording each one. Used by .github/workflows/e2e-ios.yml; also works on a Mac with Xcode:
 #   bash .maestro/build-ios.sh /tmp/nightturn && bash .maestro/run-ios.sh /tmp/nightturn/NightTurn.app
 #
 # Writes the same e2e-results/<flow>/ folders as run.sh (see there), with these differences:

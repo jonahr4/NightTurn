@@ -1,0 +1,179 @@
+# The Maestro flows (.maestro/) on an iPhone simulator, the phone the app is really for. The same
+# flows, triggers and report as End to end (e2e.yml), which runs them on an Android emulator.
+#
+# Advisory while it is new: Android is still the one to go by. It is a workflow of its own, not a
+# job in e2e.yml, because GitHub sometimes has no macOS runner free: it gives up after 15 minutes,
+# and that marked the whole End to end run as failed with every Android flow passing. Once this has
+# proven steady, the Android workflow can go.
+#
+# If it is red, look at the job first. No steps and "The job was not acquired by Runner" means GitHub
+# had no Mac to run it on: Re-run jobs. Anything else has a report.
+#
+# Cost: the repo is public, so standard macOS runners cost no Actions minutes, but they can queue.
+# About 45 minutes with the app from an earlier run, 60 when it has to be built.
+#
+# What each run leaves behind:
+#   Summary page     every flow with pass/fail, time, and each step
+#   e2e-report-ios   the results page (index.html), a video and screenshots of every flow, Maestro's
+#                    logs, what the app logged, and any crash reports
+name: End to end (iPhone)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'appstore/**'
+      - 'docs/**'
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths-ignore:
+      - '**.md'
+      - 'appstore/**'
+      - 'docs/**'
+  schedule:
+    - cron: '17 8 * * *' # 3:17 AM Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-ios-${{ github.ref }}
+  # As in e2e.yml: a newer push to a PR replaces its run, runs on main are never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Which PRs run it: the same rule as e2e.yml. Other events always do.
+  decide:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.pick.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
+          ACTION: ${{ github.event.action }}
+          NEW_LABEL: ${{ github.event.label.name }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -E '^(\.maestro/|\.github/workflows/e2e-ios\.yml$|\.github/scripts/e2e-report\.mjs$)' || true)
+          run=false
+          if [ "$ACTION" = labeled ] && [ "$NEW_LABEL" != e2e ]; then
+            echo "A label other than e2e was added: no new run."
+          elif [ "$BASE_REF" = main ]; then run=true; echo "Into main: a release about to merge."
+          elif [ "$LABELLED" = true ]; then run=true; echo "Has the e2e label."
+          elif [ -n "$changed" ]; then run=true; echo "Changes the flows or the workflow:"; echo "$changed"
+          else echo "Into $BASE_REF without flow changes or the e2e label: Checks only."
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+  maestro-ios:
+    name: maestro (iPhone)
+    needs: decide
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.decide.outputs.run == 'true') }}
+    runs-on: macos-26
+    timeout-minutes: 100
+    env:
+      MAESTRO_VERSION: 2.13.0
+      # Maestro's helper app can be slow to start on a simulator that has just booted.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
+      E2E_ARTIFACT: e2e-report-ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      # The built app is kept between runs and used again only when nothing it is made from has
+      # changed: every file in the repo counts, except the ones listed here, and so does Xcode.
+      - name: Pick Xcode, and work out which app this commit needs
+        id: app
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+          files=$(git ls-files -s -- . ':!.github' ':!.maestro' ':!tests' ':!docs' ':!sessions' ':!site' ':!appstore' ':!*.md'; git ls-files -s .maestro/build-ios.sh)
+          echo "key=e2e-ios-app-$( { echo "$files"; xcodebuild -version; uname -m; } | shasum -a 256 | cut -c1-40)" >> "$GITHUB_OUTPUT"
+      - name: Use the app from an earlier run
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ios-app
+          key: ${{ steps.app.outputs.key }}
+      - name: Build the iPhone app
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          bash .maestro/build-ios.sh ios-app
+      - name: Keep the app for the next run
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ios-app
+          key: ${{ steps.app.outputs.key }}
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Start the simulator
+        run: |
+          runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | last | .identifier')
+          udid=$(xcrun simctl create e2e "iPhone 17 Pro" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "E2E_DEVICE=iPhone 17 Pro simulator (iOS $(echo "$runtime" | sed 's/.*iOS-//; s/-/./g'))" >> "$GITHUB_ENV"
+      - name: Run the flows
+        run: bash .maestro/run-ios.sh ios-app/NightTurn.app
+      - name: Write the report
+        if: ${{ !cancelled() }}
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.head_ref }}
+          PR_BASE: ${{ github.base_ref }}
+          REF: ${{ github.ref_name }}
+        run: |
+          case "$EVENT" in
+            push)
+              # "Merge pull request #12 from owner/release/1.0.0" on a GitHub merge.
+              from=$(printf '%s' "$HEAD_MESSAGE" | head -1 | sed -n 's/^Merge pull request \(#[0-9]*\) from [^/]*\/\(.*\)$/\2 (PR \1)/p')
+              if [ -n "$from" ]; then export E2E_WHY="Ran on the merge of $from into main"; else export E2E_WHY="Ran on a push to main"; fi ;;
+            pull_request) export E2E_WHY="Ran on PR #$PR_NUMBER ($PR_HEAD into $PR_BASE)" ;;
+            schedule) export E2E_WHY="Nightly run on $REF" ;;
+            *) export E2E_WHY="Started by hand on $REF" ;;
+          esac
+          mkdir -p e2e-results
+          node .github/scripts/e2e-report.mjs e2e-results
+          cat e2e-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        id: report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report-ios
+          path: e2e-results/
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Link the report in the summary
+        if: ${{ !cancelled() }}
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          {
+            echo
+            echo "### Artifacts"
+            [ -n "$REPORT_URL" ] && echo "- [e2e-report-ios]($REPORT_URL): results page (index.html), videos, screenshots, logs. Unzip and open index.html."
+            true
+          } >> "$GITHUB_STEP_SUMMARY"

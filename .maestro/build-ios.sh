@@ -3,7 +3,7 @@
 # no Metro server is needed, with the seed library (the default outside production). Ad hoc signed,
 # so no certificate or Apple account is involved. Needs a Mac with Xcode, and `npm ci` done.
 #   bash .maestro/build-ios.sh path/to/output-folder     leaves NightTurn.app in that folder
-# Used by .github/workflows/e2e.yml, whose cache of the built app is keyed on this file too.
+# Used by .github/workflows/e2e-ios.yml, whose cache of the built app is keyed on this file too.
 set -euo pipefail
 out="$1"
 cd "$(dirname "$0")/.."
