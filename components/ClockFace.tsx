@@ -101,11 +101,14 @@ export function ClockFace({ face, seconds, label, budget, running, margin, margi
   );
 }
 
-const ArcCircle = Animated.createAnimatedComponent(Circle);
+// Made on first use, so a screen that only imports this file needs nothing from Reanimated.
+let arcCircle: ReturnType<typeof makeArc> | undefined;
+const makeArc = () => Animated.createAnimatedComponent(Circle);
 
 /** The ring that fills with the seconds, the marks, and the hands. They tick, and wind back when the lap starts over. */
 export function Hands({ seconds, size, running }: { seconds: number; size: number; running: boolean }) {
   const c = useColors();
+  const ArcCircle = (arcCircle ??= makeArc());
   const whole = Math.max(0, Math.floor(seconds));
   const last = useRef(whole);
   const second = useSharedValue(handMove('second', whole, whole)[0]);
