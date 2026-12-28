@@ -1,1 +1,1 @@
-export { default } from '@/screens/Pages';
+export { default } from '@/screens/EditBook';
