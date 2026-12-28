@@ -2,7 +2,8 @@
 // choosing changes the book, and closing keeps it.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import type { ReactElement, ReactNode } from 'react';
-import { pickerColumns } from '../lib/start';
+import { pickerColumns, startChoices } from '../lib/start';
+import type { Book } from '../lib/types';
 
 type El = ReactElement<Record<string, any>>;
 
@@ -95,9 +96,12 @@ function picker() {
   mockParams = to.params;
   const els = elements(StartBook());
   mockParams = formParams;
-  const list = els.find((e) => e.props.renderItem)!.props;
+  // The list has to be the whole sheet: iOS draws one placed under a separate header over that header.
+  expect(els[0].props.renderItem).toBeDefined();
+  const list = els[0].props;
+  expect(list.stickyHeaderIndices).toEqual([0]);
   const covers = list.data.map((item: unknown) => elements(list.renderItem({ item })).find((e) => e.props.onPress)!) as El[];
-  return { els, list, labels: covers.map((e) => e.props.accessibilityLabel), tap: (title: string) => covers.find((e) => e.props.accessibilityLabel.startsWith(title))!.props.onPress() };
+  return { els: elements(list.ListHeaderComponent), list, labels: covers.map((e) => e.props.accessibilityLabel), tap: (title: string) => covers.find((e) => e.props.accessibilityLabel.startsWith(title))!.props.onPress() };
 }
 /** What the router does with dismissTo: the form underneath gets the params it was sent. */
 function choose(title: string) {
@@ -141,6 +145,10 @@ describe('opening the picker', () => {
     const p = picker();
     expect(p.labels).toEqual(['Red Rising by An Author, current choice', 'Golden Son by An Author']);
     expect(p.list.numColumns).toBe(3);
+  });
+
+  test('the books you are reading come before the ones you only want to read', () => {
+    expect(startChoices([{ id: 'w', shelf: 'want' }, { id: 'c', shelf: 'current' }, { id: 'x', shelf: 'want' }] as Book[], 'x').map((b) => b.id)).toEqual(['x', 'c', 'w']);
   });
 
   test('is only offered when there is another book', () => {
