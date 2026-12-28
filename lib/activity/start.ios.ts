@@ -32,7 +32,8 @@ function begin() {
 
   const sync = () => {
     const { ready, live, lib } = useStore.getState();
-    if (!ready) return;
+    // With taps waiting this session is out of date. `drain` applies them and draws once.
+    if (!ready || taps?.waiting()) return;
     const { settings } = lib;
     if (!live || settings.live_activity === false) return controller.show(null);
     const colors = colorsFor(settings);
@@ -60,7 +61,9 @@ function begin() {
     if (s.ready !== was.ready || s.live !== was.live || s.lib !== was.lib) sync();
   });
   AppState.addEventListener('change', (state) => {
-    if (state === 'active') sync();
+    if (state !== 'active') return;
+    if (taps?.waiting()) void drain();
+    else sync();
   });
   addUserInteractionListener((e) => void drain({ target: e.target, timestamp: e.timestamp }));
   // Taps from before JavaScript was running, which may be what started it.

@@ -159,6 +159,27 @@ describe('when iOS is told', () => {
     expect(calls).toEqual(['End of book', 'end']);
   });
 
+  test('an update iOS never answers does not hold back the next', async () => {
+    let first = true;
+    const c = createController({
+      existing: () => [],
+      start: () => ({
+        update: (p) => {
+          calls.push(p.lap);
+          if (!first) return Promise.resolve();
+          first = false;
+          return new Promise(() => {});
+        },
+        end: async () => {},
+      }),
+    });
+    c.show(view(fresh(), T0));
+    c.show(view(T.pause(fresh(), T0 + 9000), T0 + 9000));
+    c.show(view(fresh({ startPage: 245 }), T0 + 10_000));
+    await c.settled();
+    expect(calls).toEqual(['Lap 1', 'End of book']);
+  });
+
   test('refused by iOS: no error, and it tries again at the next change', () => {
     const c = make();
     refuse = true;

@@ -13,6 +13,9 @@ export type ActivityPort = {
   start(props: ActivityProps, behindAt: number | null): Shown;
 };
 
+/** iOS can leave a call unanswered in an app it started in the background. Then the next one goes ahead. */
+const PATIENCE = 2000;
+
 export function createController(port: ActivityPort) {
   let shown: Shown | null = null;
   /** The session `shown` belongs to. Kept after a swipe away, so a dismissed one stays gone. */
@@ -22,7 +25,13 @@ export function createController(port: ActivityPort) {
 
   // One call to iOS at a time, in order. A dismissed activity rejects; there is nothing to do about it.
   const then = (step: () => Promise<void>) => {
-    queue = queue.then(step).catch(() => {});
+    queue = queue
+      .then(() => {
+        let timer: ReturnType<typeof setTimeout>;
+        const waited = new Promise<void>((done) => (timer = setTimeout(done, PATIENCE)));
+        return Promise.race([step(), waited]).finally(() => clearTimeout(timer));
+      })
+      .catch(() => {});
   };
   const existing = () => {
     try {
