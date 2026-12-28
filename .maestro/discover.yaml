@@ -25,7 +25,9 @@ appId: com.jonahrothman.nightturn
     visible: "Dune by .*More about this book"
     timeout: 45000
 - takeScreenshot: 01-results
-- tapOn: "Dune by .*More about this book"
+- tapOn:
+    text: "Dune by .*More about this book"
+    point: "12%, 50%"
 - scrollUntilVisible:
     element: "Ratings and reviews"
     timeout: 60000
@@ -44,7 +46,10 @@ appId: com.jonahrothman.nightturn
     element: "Golden Son by Pierce Brown.*"
     centerElement: true
     timeout: 60000
-- tapOn: "Golden Son by Pierce Brown.*"
+# On the cover: the middle of the row can be the series link.
+- tapOn:
+    text: "Golden Son by Pierce Brown.*"
+    point: "12%, 50%"
 - extendedWaitUntil:
     visible: "More books by Pierce Brown"
     timeout: 30000

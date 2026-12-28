@@ -19,6 +19,8 @@ Run the Maestro flows on an iPhone simulator too, beside the Android emulator.
 - A new simulator is busy for minutes after it says it has booted, and GitHub's Mac has 3 cores. The first runs failed a flow or two each, never the same ones, with a load of 200 to 690. Turning off Spotlight and the simulator's push, widgets and search services, and waiting before the first flow, brought it to 5 to 60: 12 of 12.
 - Page fields select their text on focus. On an iPhone that can land after the first typed digit, so "300" became "00". `type-page.yaml` looks, and types it again.
 - GitHub can go hours without a free Mac: one run took 8 tries, 7 of them 15 minutes of waiting for nothing.
+- On an iPhone the series link in the middle of a shelf row takes the tap, and the hold too: the series opens, not the book or its menu. The flows press the cover.
 
 ## Open items
+- Jonah to decide: should holding a row on its series link open the book's menu? (`SeriesLink` with `inline`, in `BookRow`.)
 - Watch it for a week or two, then decide on dropping Android.

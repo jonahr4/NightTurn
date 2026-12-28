@@ -5,7 +5,10 @@ appId: com.jonahrothman.nightturn
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"
-- tapOn: "Golden Son by Pierce Brown.*"
+# Rows are tapped on the cover: the middle of a row can be the series link.
+- tapOn:
+    text: "Golden Son by Pierce Brown.*"
+    point: "12%, 50%"
 - tapOn: "Red Rising #2\\. See the series"
 - extendedWaitUntil:
     visible: ".* on your shelves"
@@ -15,7 +18,9 @@ appId: com.jonahrothman.nightturn
     above: "Golden Son by Pierce Brown.*"
 - takeScreenshot: 01-series
 # A row opens the book's sheet, like a search result.
-- tapOn: "Red Rising by Pierce Brown.*"
+- tapOn:
+    text: "Red Rising by Pierce Brown.*"
+    point: "12%, 50%"
 - extendedWaitUntil:
     visible: "Close"
     timeout: 30000
