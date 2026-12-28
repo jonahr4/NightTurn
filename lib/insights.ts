@@ -1,6 +1,7 @@
 // Everything the app works out from the log: forecasts, goals, milestones, recaps.
 import { addDays, dayOf, daysBetween, longDate, shortDate, weekdayName } from './dates';
 import { clock, count, duration, paceWithUnit, percentOf, plural } from './format';
+import { pastGoal, pastGoalLine, readIn } from './goals';
 import { averagePace, isTimed, records, streaks, totals } from './stats';
 import { chronological, HOUR_MARKS, PAGE_MARKS, thenNow } from './trends';
 import type { Book, Library, Session } from './types';
@@ -201,8 +202,8 @@ export function goalStatus(lib: Library, today = dayOf()) {
     books?: { goal: number; done: number; left: number; expected: number; projected: number; daysLeft: number; behind: number; year: string };
     pages?: { goal: number; done: number; left: number; hit: number };
   } = {};
-  if (goals.books_year) {
-    const done = lib.books.filter((b) => b.shelf === 'read' && b.finished.startsWith(year)).length;
+  if (goals.books_year && !pastGoal(goals, Number(year))) {
+    const done = readIn(lib, year);
     const dayNo = daysBetween(`${year}-01-01`, today) + 1;
     const length = daysBetween(`${year}-01-01`, `${year}-12-31`) + 1;
     const expected = (goals.books_year * dayNo) / length;
@@ -274,7 +275,7 @@ export type Insight = {
   kind: string;
   tone?: 'good' | 'bad';
   text: string;
-  go: { to: 'book'; id: string } | { to: 'progress'; view: 'habit' | 'speed' | 'books' } | { to: 'start' };
+  go: { to: 'book'; id: string } | { to: 'progress'; view: 'habit' | 'speed' | 'books' } | { to: 'start' } | { to: 'goals' };
 };
 
 /** Live lines for Tonight, each pointing at where the detail lives. */
@@ -296,6 +297,8 @@ export function insights(lib: Library, book: Book | undefined, today = dayOf()):
     });
   }
   if (goals.books) out.push({ kind: 'This year', tone: goals.books.behind ? 'bad' : 'good', text: goalShort(goals.books), go: { to: 'progress', view: 'books' } });
+  const past = pastGoal(lib.settings.goals, Number(today.slice(0, 4)));
+  if (past) out.push({ kind: 'New year', text: `Set your ${today.slice(0, 4)} goal. ${pastGoalLine(lib, past)}`, go: { to: 'goals' } });
   // Per book: the book of the latest timed session, never a mix. One session a side is too thin
   // for Tonight; the Speed view still shows it, marked early days.
   const latest = chronological(lib.sessions.filter(isTimed)).pop();

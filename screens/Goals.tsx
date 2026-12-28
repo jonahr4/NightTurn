@@ -12,10 +12,10 @@ import { BookStack, STACK_MARKS } from '../components/BookStack';
 import { Button, IconButton } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
 import { Text } from '../components/Text';
-import { useToday } from '../hooks';
-import { setGoals } from '../lib/db/write';
+import { useClose, useToday } from '../hooks';
+import { setGoals, setPagesGoal } from '../lib/db/write';
 import { plural } from '../lib/format';
-import { stepGoal, stepPages, typedGoal, yearPace } from '../lib/goals';
+import { pastGoal, pastGoalLine, stepGoal, stepPages, typedGoal, yearPace } from '../lib/goals';
 import { haptic } from '../lib/haptics';
 import { goalStatus } from '../lib/insights';
 import { act, useLib } from '../lib/store';
@@ -38,6 +38,10 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
   const year = today.slice(0, 4);
   const goals = lib.settings.goals;
   const status = goalStatus(lib, today);
+  const close = useClose();
+  // A new year with last year's goal still standing: ask for this year's, starting from that number.
+  const past = pastGoal(goals, Number(year));
+  const before = past ?? goals.last;
 
   // What the finger and the arrows say, before it is saved.
   const [draft, setDraft] = useState(goals.books_year || 12);
@@ -47,9 +51,10 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [settle, setSettle] = useState(0);
-  const booksChanged = draft !== goals.books_year;
-  const changed = booksChanged || pages !== goals.pages_day;
-  const ahead = useMemo(() => yearPace({ ...lib, settings: { ...lib.settings, goals: { ...goals, books_year: draft } } }, today), [lib, goals, draft, today]);
+  const pagesChanged = pages !== goals.pages_day;
+  const booksChanged = !!past || draft !== goals.books_year;
+  const changed = booksChanged || pagesChanged;
+  const ahead = useMemo(() => yearPace({ ...lib, settings: { ...lib.settings, goals: { ...goals, books_year: draft, year: Number(year) } } }, today), [lib, goals, draft, today, year]);
   const days = Math.max(1, Math.round(365 / Math.max(1, draft)));
 
   /** Any change that did not come from typing clears what was typed, so the number never goes stale. */
@@ -75,12 +80,16 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
   const save = () => {
     if (!changed) return;
     press.value = withSequence(withSpring(1, { stiffness: 500, damping: 12 }), withSpring(0));
-    act((db) => setGoals(db, draft, pages));
+    act((db) => setGoals(db, draft, pages, Number(year)));
     haptic.record();
     setSettle((n) => n + 1);
     setTyped('');
     setOver(false);
     Keyboard.dismiss();
+  };
+  const savePages = () => {
+    act((db) => setPagesGoal(db, pages));
+    haptic.record();
   };
   const press = useSharedValue(0);
   const button = useAnimatedStyle(() => ({ transform: [{ scale: 1 + press.value * 0.03 }] }));
@@ -93,13 +102,17 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
       ? pages
         ? `Set ${pages} pages a night`
         : 'Clear the pages a night goal'
-      : pages !== goals.pages_day
+      : pagesChanged
         ? 'Save goals'
-        : draft === 0
-          ? 'Clear the goal'
-          : goals.books_year
-            ? `Change goal to ${draft} books`
-            : `Set a goal of ${draft} books`;
+        : past
+          ? draft
+            ? `Set ${plural(draft, 'book')} for ${year}`
+            : `No book goal for ${year}`
+          : draft === 0
+            ? 'Clear the goal'
+            : goals.books_year
+              ? `Change goal to ${draft} books`
+              : `Set a goal of ${draft} books`;
 
   return (
     <View style={{ flex: 1, backgroundColor: pushed ? c.bg : c.surface }}>
@@ -116,6 +129,7 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
             <Text variant="title" accessibilityRole="header">
               How many books in {year}?
             </Text>
+            {before ? <Text variant="caption">{pastGoalLine(lib, before)}</Text> : null}
           </View>
         </View>
       )}
@@ -130,9 +144,12 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
         contentContainerStyle={{ paddingHorizontal: space.side, paddingTop: pushed ? space.lg : space.sm, paddingBottom: insets.bottom + space.lg, gap: space.lg }}
       >
         {pushed ? (
-          <Text variant="title" accessibilityRole="header">
-            How many books in {year}?
-          </Text>
+          <View>
+            <Text variant="title" accessibilityRole="header">
+              How many books in {year}?
+            </Text>
+            {before ? <Text variant="caption">{pastGoalLine(lib, before)}</Text> : null}
+          </View>
         ) : null}
         <View style={{ flexDirection: 'row', gap: space.lg, alignItems: 'stretch' }}>
           <View style={{ flex: 1, justifyContent: 'space-between', gap: space.lg }}>
@@ -200,9 +217,12 @@ export default function Goals({ pushed = false }: { pushed?: boolean }) {
           <Step icon="up" label="Five more pages a night" onStep={() => (pages < PAGES_GOAL_MAX ? (haptic.select(), setPages(stepPages(pages, 1))) : haptic.warn())} disabled={pages >= PAGES_GOAL_MAX} />
         </View>
 
-        <Animated.View style={button}>
-          <Button kind="primary" title={title} onPress={save} />
-        </Animated.View>
+        <View>
+          <Animated.View style={button}>
+            <Button kind="primary" title={title} onPress={save} />
+          </Animated.View>
+          {past ? <Button kind="text" title={pagesChanged ? 'Save only pages a night' : 'Not now'} onPress={pagesChanged ? savePages : close} /> : null}
+        </View>
       </ScrollView>
     </View>
   );

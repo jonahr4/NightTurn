@@ -5,9 +5,10 @@ import { Button, Field, Segments, Toggle } from '../components/controls';
 import { readWhole } from '../components/forms';
 import { Row, Screen, Section } from '../components/layout';
 import { Text } from '../components/Text';
-import { useAttempt } from '../hooks';
+import { useAttempt, useToday } from '../hooks';
 import { setBenchmarkOn, setKeepAwake, setLapPages, unhideAll } from '../lib/db/write';
 import { plural } from '../lib/format';
+import { pastGoal } from '../lib/goals';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
 import { benchmarkFigures, benchmarkOff } from '../lib/trends';
@@ -19,6 +20,7 @@ export default function SettingsReading() {
   const { goals, lap_pages } = lib.settings;
   const figures = benchmarkFigures(lib);
   const off = benchmarkOff(lib);
+  const past = pastGoal(goals, Number(useToday().slice(0, 4)));
   const [custom, setCustom] = useState('');
   const { error, attempt } = useAttempt();
   const setLap = (n: number) => attempt(() => act((db) => setLapPages(db, n)));
@@ -55,7 +57,7 @@ export default function SettingsReading() {
           <Text>Goals</Text>
           <Text variant="caption">
             {goals.books_year || goals.pages_day
-              ? [goals.books_year ? `${goals.books_year} books a year` : '', goals.pages_day ? `${goals.pages_day} pages a night` : ''].filter(Boolean).join(', ')
+              ? [past ? `${past.year} goal was ${plural(past.books, 'book')}` : goals.books_year ? `${goals.books_year} books a year` : '', goals.pages_day ? `${goals.pages_day} pages a night` : ''].filter(Boolean).join(', ')
               : 'None set'}
           </Text>
         </Row>
