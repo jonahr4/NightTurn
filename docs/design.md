@@ -107,6 +107,13 @@ Reduce Motion.
 Plain, quiet, specific. State what is known and how it was worked out. Never invent a
 number. Empty states say what will appear and how to make it appear.
 
+## Asking for a review
+
+Apple's own prompt only, never our own question first. It can follow Done on Logged or You
+finished it, after a book is finished or a session clearly beats the usual pace. Three asks
+at most, 120 days apart, none a year after the first. Settings has "Don't ask me again". The rules are in
+`lib/review.ts`; nothing else may call `askForReview`.
+
 ## Navigation (Nav Read)
 
 NAV READ

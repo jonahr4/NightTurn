@@ -6,6 +6,7 @@ import { Row, Section, Sheet } from '../components/layout';
 import { SessionSummary, SummaryFigures } from '../components/SessionSummary';
 import { Text } from '../components/Text';
 import { useClose } from '../hooks';
+import { askForReview } from '../lib/askReview';
 import { newlyEarned } from '../lib/badges';
 import { dayOf, shortDate } from '../lib/dates';
 import { updateBook } from '../lib/db/write';
@@ -28,13 +29,17 @@ export default function Finished() {
   const next = inSeries ?? lib.books.find((b) => b.shelf === 'want');
   const r = session && before ? recap(before, lib, session) : null;
   const fresh = session && before ? newlyEarned(before, lib) : [];
+  const done = () => {
+    close();
+    askForReview(session);
+  };
   const go = (path: '/discover' | `/book/${string}`) => {
     router.dismissAll();
     router.push(path);
   };
 
   return (
-    <Sheet hero title="You finished it" subtitle={`${book.title}, ${shortDate(book.finished || dayOf())}`} footer={<Button kind="primary" title="Done" onPress={close} />}>
+    <Sheet hero title="You finished it" subtitle={`${book.title}, ${shortDate(book.finished || dayOf())}`} footer={<Button kind="primary" title="Done" onPress={done} />}>
       <View style={{ alignItems: 'center', gap: space.md }}>
         <Cover book={book} size="xl" />
         <Text variant="label">How was it?</Text>
