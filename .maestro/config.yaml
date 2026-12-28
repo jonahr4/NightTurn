@@ -7,6 +7,7 @@ flows:
   - log-by-hand.yaml
   - add-book.yaml
   - book-actions.yaml
+  - series.yaml
   - finish-book.yaml
   - notes-quotes.yaml
   - shelf-sort-filter.yaml

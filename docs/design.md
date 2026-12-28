@@ -122,6 +122,7 @@ app/
     progress/                  Habit | Speed | Books segments
     history/                   Sessions | Notes segments
   book/[id]                    push
+  series                       push: a series' books in order, from the series line on a book
   settings                     push (gear on Tonight)
   timer                        full-screen modal, Hide returns; a bar on Tonight reopens it
   start                        sheet: book, start page, lap size

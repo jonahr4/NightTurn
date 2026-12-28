@@ -125,9 +125,19 @@ export default function BookScreen() {
             <Text variant="label">{book.author}</Text>
           )}
           {book.series ? (
-            <Text variant="label" color="accent">
-              {seriesText(book)}
-            </Text>
+            // The same words and colour as on a shelf; the arrow says it opens the series. It sits above the page line's touch area, which reaches up over it.
+            <Press
+              onPress={() => router.push({ pathname: '/series', params: { name: book.series!.name } })}
+              accessibilityRole="link"
+              accessibilityLabel={`${seriesText(book)}. See the series`}
+              hitSlop={{ top: 4, bottom: 8, left: 8, right: 8 }}
+              style={{ minHeight: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', zIndex: 1 }}
+            >
+              <Text variant="label" color="accent" style={{ flexShrink: 1 }}>
+                {seriesText(book)}
+              </Text>
+              <Icon name="chevron" size={11} color={c.accent} />
+            </Press>
           ) : null}
           {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. Right under a tappable author, its touch area stops short of the name. */}
           <Press

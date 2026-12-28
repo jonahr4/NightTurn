@@ -1,0 +1,20 @@
+# The series line on a book's page opens the series: its books from every shelf in order, each
+# opening its own page, and back returns to the book.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
+- tapOn: "Golden Son by Pierce Brown.*"
+- tapOn: "Red Rising #2\\. See the series"
+- assertVisible: "2 books on your shelves\\. Reading: 1, Want to Read: 1"
+- assertVisible:
+    text: "Red Rising by Pierce Brown.*"
+    above: "Golden Son by Pierce Brown.*"
+- takeScreenshot: 01-series
+- tapOn: "Red Rising by Pierce Brown.*"
+- assertVisible: "Red Rising #1\\. See the series"
+- back
+- assertVisible: "2 books on your shelves\\. Reading: 1, Want to Read: 1"
+- back
+- assertVisible: "Red Rising #2\\. See the series"
