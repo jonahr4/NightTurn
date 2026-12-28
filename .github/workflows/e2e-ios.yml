@@ -10,7 +10,7 @@
 # had no Mac to run it on: Re-run jobs. Anything else has a report.
 #
 # Cost: the repo is public, so standard macOS runners cost no Actions minutes, but they can queue.
-# About 45 minutes with the app from an earlier run, 60 when it has to be built.
+# About 35 minutes with the app from an earlier run, 55 when it has to be built.
 #
 # What each run leaves behind:
 #   Summary page     every flow with pass/fail, time, and each step

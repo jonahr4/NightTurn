@@ -15,7 +15,7 @@ Run the Maestro flows on an iPhone simulator too, beside the Android emulator.
 ## Gotchas
 - An iPhone hides the text inside a button from Maestro (and VoiceOver) when the button has its own label.
 - Maestro counts a wait from the last tap, so short waits run out on a slow runner.
-- A new simulator is busy for minutes after it says it has booted.
+- A new simulator is busy for minutes after it says it has booted, and GitHub's Mac has 3 cores. The first runs failed a flow or two each, never the same ones, with a load of 200 to 690. Turning off Spotlight and the simulator's push, widgets and search services, and waiting before the first flow, brought it to 5 to 60: 12 of 12.
 
 ## Open items
 - Release 1.0.1's `series.yaml` uses plain `back` twice: change both to `runFlow: go-back.yaml` when the two meet.
