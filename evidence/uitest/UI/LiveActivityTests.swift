@@ -8,11 +8,16 @@ final class LiveActivityTests: XCTestCase {
   override func setUp() { continueAfterFailure = true }
 
   func shot(_ name: String) {
-    let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    let screen = XCUIScreen.main.screenshot()
+    // Straight to the runner's disk too: the result bundle is not always readable.
+    try? screen.pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/evidence/\(name).png"))
+    let a = XCTAttachment(screenshot: screen)
     a.name = name; a.lifetime = .keepAlways; add(a)
   }
   func tree(_ name: String, _ of: XCUIApplication) {
-    let a = XCTAttachment(string: of.debugDescription); a.name = name + "-tree"; a.lifetime = .keepAlways; add(a)
+    let text = of.debugDescription
+    try? text.write(toFile: "/tmp/evidence/\(name).txt", atomically: true, encoding: .utf8)
+    let a = XCTAttachment(string: text); a.name = name + "-tree"; a.lifetime = .keepAlways; add(a)
   }
   func wait(_ s: TimeInterval) { Thread.sleep(forTimeInterval: s) }
   func any(_ root: XCUIApplication, _ text: String) -> XCUIElement {
@@ -112,8 +117,17 @@ final class LiveActivityTests: XCTestCase {
 
   func testQuick() {
     app.launch(); _ = any(app, "Start reading").waitForExistence(timeout: 60)
-    start(); XCUIDevice.shared.press(.home); wait(2); lock(); allow()
+    start(); shot("q0-timer")
+    XCUIDevice.shared.press(.home); wait(3); shot("q0-home")
+    let island = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035))
+    island.press(forDuration: 1.2); wait(2); shot("q0-island"); allow()
     press("Pause", expect: "Resume", "q1-paused")
+    press("Resume", expect: "Pause", "q2-resumed")
+    XCUIDevice.shared.press(.home); wait(2)
+    lock(); shot("q3-lock"); allow(); wait(1)
+    press("Pause", expect: "Resume", "q4-lock-paused")
+    unlock(); app.terminate(); wait(3); lock(); shot("q5-killed")
+    press("Resume", expect: "Pause", "q6-killed-resumed")
   }
 
   func start() {

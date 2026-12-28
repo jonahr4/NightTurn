@@ -45,6 +45,8 @@ jobs:
       - name: Drive it
         run: |
           set -o pipefail
+          mkdir -p /tmp/evidence
+          defaults write com.apple.CrashReporter DialogType none
           which xcodegen || brew install xcodegen
           (cd evidence/uitest && xcodegen generate)
           D=$(xcrun simctl create evidence "iPhone 17 Pro" "$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and r['platform']=='iOS'][-1])")")
@@ -55,7 +57,8 @@ jobs:
       - if: always()
         run: |
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
-          mkdir -p shots/crash; sleep 20; cp -R ~/Library/Logs/DiagnosticReports/* shots/crash/ || true
+          mkdir -p shots/crash shots/direct; cp /tmp/evidence/* shots/direct/ || true
+          sleep 45; sudo cp -R ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports shots/crash/ || true; sudo chmod -R a+rX shots/crash; find shots/crash | head -40
           tail -c 20000000 device.log > device-tail.log || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
