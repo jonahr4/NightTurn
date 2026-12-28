@@ -8,6 +8,7 @@ import {
   activityBackgroundTint,
   background,
   buttonStyle,
+  fixedSize,
   font,
   foregroundStyle,
   frame,
@@ -48,8 +49,9 @@ export const layout: LiveActivityComponent<ActivityProps> = (p, env) => {
     return p.running ? <Text timerInterval={{ lower: from, upper: new Date(p.startedAt + FAR) }} countsDown={false} modifiers={look} /> : <Text modifiers={look}>{p.held}</Text>;
   };
 
+  // The expanded Dynamic Island shrank this line to its smallest though it had the room, so `fixedSize`.
   const paceLine = (size: number, c: ActivityColors) => {
-    const look = [font({ size, weight: 'medium' }), monospacedDigit(), foregroundStyle(p.budget ? tone(c) : c.dim), lineLimit(1), minimumScaleFactor(0.7), frame({ maxWidth: Infinity, alignment: 'leading' })];
+    const look = [font({ size, weight: 'medium' }), monospacedDigit(), foregroundStyle(p.budget ? tone(c) : c.dim), lineLimit(1), fixedSize({ horizontal: true, vertical: true }), frame({ maxWidth: Infinity, alignment: 'leading' })];
     if (!p.budget) return <Text modifiers={look}>{p.note}</Text>;
     const words = behind ? ` over your usual ${p.budgetText}` : ` left to beat ${p.budgetText}`;
     const lead = behind ? 'Behind, ' : 'Ahead, ';
