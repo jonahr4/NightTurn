@@ -2,6 +2,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { Row, Screen, Section } from '../components/layout';
+import { ReviewAsks } from '../components/ReviewAsks';
 import { Wordmark } from '../components/Mark';
 import { Text } from '../components/Text';
 import { backupStatus } from '../lib/backup';
@@ -56,6 +57,8 @@ export default function Settings() {
           <Text variant="caption">{appearanceLine(lib.settings)}</Text>
         </Row>
       </View>
+
+      <ReviewAsks />
 
       <Section
         title="About"
