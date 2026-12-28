@@ -1,6 +1,6 @@
 // The Live Activity in the running app. Imported by index.ts rather than a screen, because a
 // button tapped on the Lock Screen can start the app in the background, where no screen is drawn.
-import { requireOptionalNativeModule } from 'expo';
+import { requireOptionalNativeModule, type NativeModule } from 'expo';
 import { AppState, Platform } from 'react-native';
 import { colorsFor, palettes } from '../../theme';
 import { boot, useStore } from '../store';
@@ -10,13 +10,17 @@ import { activityView, type ActivityProps } from './state';
 import { applyTaps, type Tap } from './taps';
 
 /** modules/live-taps: keeps taps until JavaScript is up to take them. */
-type LiveTaps = { waiting(): boolean; take(): Tap[]; done(): void };
+declare class LiveTaps extends NativeModule<{ tap(): void }> {
+  waiting(): boolean;
+  take(): Tap[];
+  done(): void;
+}
 
 // Expo Go, and builds made before this feature, have no widgets module to load.
 if (requireOptionalNativeModule('ExpoWidgets')) begin();
 
 function begin() {
-  const { addUserInteractionListener, createLiveActivity } = require('expo-widgets') as typeof import('expo-widgets');
+  const { createLiveActivity } = require('expo-widgets') as typeof import('expo-widgets');
   const taps = requireOptionalNativeModule<LiveTaps>('NightTurnLiveTaps');
   const factory = createLiveActivity<ActivityProps>('ReadingTimer', layout);
   const date = (ms: number | null) => (ms == null ? undefined : new Date(ms));
@@ -44,16 +48,14 @@ function begin() {
     );
   };
 
-  const drain = async (heard?: Tap) => {
+  const drain = async () => {
     await boot();
     // The library did not open: leave the taps where they are for the next try.
     if (!useStore.getState().ready) return taps?.done();
-    const kept = taps?.take() ?? [];
-    // The event itself is the fallback for a build whose native queue did not catch it.
-    applyTaps(kept.length || !heard ? kept : [heard]);
+    applyTaps(taps?.take() ?? []);
     sync();
     await controller.settled();
-    // The tap is on the Lock Screen now, so iOS may suspend the app again.
+    // The tap is on the Lock Screen now, so the intent can finish and iOS can suspend the app.
     taps?.done();
   };
 
@@ -65,7 +67,7 @@ function begin() {
     if (taps?.waiting()) void drain();
     else sync();
   });
-  addUserInteractionListener((e) => void drain({ target: e.target, timestamp: e.timestamp }));
+  taps?.addListener('tap', () => void drain());
   // Taps from before JavaScript was running, which may be what started it.
   if (taps?.waiting()) void drain();
 }
