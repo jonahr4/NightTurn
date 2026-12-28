@@ -78,7 +78,7 @@ final class LiveActivityTests: XCTestCase {
     // Dynamic Island, over the Home Screen.
     XCUIDevice.shared.press(.home); wait(3); shot("04-island-compact")
     let island = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035))
-    island.press(forDuration: 1.2); wait(1); shot("05-island-expanded"); tree("05-island", springboard)
+    island.press(forDuration: 1.2); wait(2); shot("05-island-expanded"); tree("05-island", springboard)
     press("Pause", expect: "Resume", "06-island-paused")
     press("Resume", expect: "Pause", "07-island-resumed")
     XCUIDevice.shared.press(.home); wait(2)
