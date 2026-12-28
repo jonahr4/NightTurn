@@ -470,16 +470,29 @@ describe('the end-to-end workflow', () => {
     for (const trigger of [e2e.on.push, e2e.on.pull_request]) expect(trigger['paths-ignore']).toEqual(expect.arrayContaining(['**.md', 'docs/**', 'appstore/**']));
   });
 
-  test('runs the flows on Android and on an iPhone, at the same times and with the same Maestro', () => {
-    const { maestro, 'maestro-ios': ios } = e2e.jobs;
-    expect(ios['runs-on']).toMatch(/^macos-/);
-    expect(ios.if).toBe(maestro.if);
-    expect(ios.env.MAESTRO_VERSION).toBe(maestro.env.MAESTRO_VERSION);
+  // The iPhone run is a workflow of its own, so what the two share is written twice.
+  const ios = yaml.load(read(path.join(root, '.github', 'workflows', 'e2e-ios.yml'))) as typeof e2e;
+  const step = (job: any, name: string) => job.steps.find((s: { name?: string }) => s.name === name);
+
+  test('the iPhone workflow runs at the same times, with the same Maestro', () => {
+    expect(ios.on).toEqual(e2e.on);
+    const [android, iphone] = [e2e.jobs.maestro, ios.jobs['maestro-ios']];
+    expect(iphone['runs-on']).toMatch(/^macos-/);
+    expect(iphone.if).toBe(android.if);
+    expect(iphone.env.MAESTRO_VERSION).toBe(android.env.MAESTRO_VERSION);
   });
 
-  test('only the iPhone job is advisory: a failure on Android still fails the run', () => {
-    expect(e2e.jobs['maestro-ios']['continue-on-error']).toBe(true);
-    expect(e2e.jobs.maestro).not.toHaveProperty('continue-on-error');
+  test('it picks its PRs and says why it ran the same way', () => {
+    const rule = (jobs: Record<string, any>) => jobs.decide.steps[1].run.replace('e2e-ios\\.yml', 'e2e\\.yml');
+    expect(rule(ios.jobs)).toBe(rule(e2e.jobs));
+    const name = 'Write the report';
+    expect(step(ios.jobs['maestro-ios'], name)).toEqual(step(e2e.jobs.maestro, name));
+  });
+
+  test('the two never cancel each other, and a missing Mac cannot fail the Android run', () => {
+    const group = (w: unknown) => (w as { concurrency: { group: string } }).concurrency.group;
+    expect(group(ios)).not.toBe(group(e2e));
+    expect(Object.values(e2e.jobs).map((j) => j['runs-on'])).toEqual(['ubuntu-latest', 'ubuntu-latest']);
   });
 
   test('keeps the nightly run and the manual button', () => {

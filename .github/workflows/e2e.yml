@@ -1,10 +1,6 @@
-# Maestro flows: the main journeys driven through the real UI (.maestro/), in two jobs.
-#   maestro       On an Android emulator. Android is only the test harness here (the app is iOS
-#                 only): the APK is built for the emulator and thrown away, not kept. The iCloud
-#                 module is Apple-only, so sync is off on Android.
-#   maestro-ios   The same flows on an iPhone simulator, on a macOS runner. New and advisory for
-#                 now: if it fails, its own check goes red but the run does not. Once it has proven
-#                 steady it can take over and the Android job can go.
+# Maestro flows on an Android emulator: the main journeys driven through the real UI (.maestro/).
+# Android is only the test harness here (the app is iOS only): the APK is built for the emulator
+# and thrown away, not kept. The iCloud module is Apple-only, so sync is off on Android.
 #
 # When the whole suite runs:
 #   Merge into main   Every push to main, so every merge of a release branch (release/1.0.0 or any
@@ -18,15 +14,14 @@
 # Pushes and PRs that only change docs (.md files, docs/, appstore/) skip it: nothing the app runs
 # changed. Scheduled and push-to-main runs only start once this file is on main, because GitHub
 # reads those triggers from the default branch.
-# Cost: the repo is public, so standard Linux and macOS runners cost no Actions minutes. The
-# Android job takes about 30 to 40 minutes, most of it the Android build.
+# Cost: the repo is public, so standard Linux runners cost no Actions minutes. A run takes about
+# 30 to 40 minutes, most of it the Android build.
 #
 # What each run leaves behind:
 #   Summary page   every flow with pass/fail, time, and each step (failed step and message
 #                  shown), plus a link to the report below
 #   e2e-report     the results page (index.html), a video and screenshots of every flow,
 #                  Maestro's logs and the device log. Download, unzip, open index.html.
-#   e2e-report-ios the same from the iPhone simulator
 name: End to end
 
 on:
@@ -149,14 +144,14 @@ jobs:
           script: bash .maestro/run.sh ${{ runner.temp }}/app.apk
       - name: Write the report
         if: ${{ !cancelled() }}
-        env: &why-env
+        env:
           EVENT: ${{ github.event_name }}
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD: ${{ github.head_ref }}
           PR_BASE: ${{ github.base_ref }}
           REF: ${{ github.ref_name }}
-        run: &write-report |
+        run: |
           case "$EVENT" in
             push)
               # "Merge pull request #12 from owner/release/1.0.0" on a GitHub merge.
@@ -187,93 +182,5 @@ jobs:
             echo
             echo "### Artifacts"
             [ -n "$REPORT_URL" ] && echo "- [e2e-report]($REPORT_URL): results page (index.html), videos, screenshots, logs. Unzip and open index.html."
-            true
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  # The same flows on an iPhone simulator. Advisory while it is new: continue-on-error keeps a
-  # failure here from failing the run (this job's own check still shows it).
-  maestro-ios:
-    name: maestro (iPhone, advisory)
-    needs: decide
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.decide.outputs.run == 'true') }}
-    runs-on: macos-26
-    continue-on-error: true
-    timeout-minutes: 100
-    env:
-      MAESTRO_VERSION: 2.13.0
-      # Maestro's helper app can be slow to start on a simulator that has just booted.
-      MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
-      E2E_ARTIFACT: e2e-report-ios
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 17
-      # The built app is kept between runs and used again only when nothing it is made from has
-      # changed: every file in the repo counts, except the ones listed here, and so does Xcode.
-      - name: Pick Xcode, and work out which app this commit needs
-        id: app
-        run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
-          xcodebuild -version
-          files=$(git ls-files -s -- . ':!.github' ':!.maestro' ':!tests' ':!docs' ':!sessions' ':!site' ':!appstore' ':!*.md'; git ls-files -s .maestro/build-ios.sh)
-          echo "key=e2e-ios-app-$( { echo "$files"; xcodebuild -version; uname -m; } | shasum -a 256 | cut -c1-40)" >> "$GITHUB_OUTPUT"
-      - name: Use the app from an earlier run
-        id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ios-app
-          key: ${{ steps.app.outputs.key }}
-      - name: Build the iPhone app
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          npm ci
-          bash .maestro/build-ios.sh ios-app
-      - name: Keep the app for the next run
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ios-app
-          key: ${{ steps.app.outputs.key }}
-      - name: Install Maestro
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-      - name: Start the simulator
-        run: |
-          runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | last | .identifier')
-          udid=$(xcrun simctl create e2e "iPhone 17 Pro" "$runtime")
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          echo "E2E_DEVICE=iPhone 17 Pro simulator (iOS $(echo "$runtime" | sed 's/.*iOS-//; s/-/./g'))" >> "$GITHUB_ENV"
-      - name: Run the flows
-        run: bash .maestro/run-ios.sh ios-app/NightTurn.app
-      - name: Write the report
-        if: ${{ !cancelled() }}
-        env: *why-env
-        run: *write-report
-      - name: Upload the report
-        id: report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: e2e-report-ios
-          path: e2e-results/
-          if-no-files-found: ignore
-          retention-days: 30
-      - name: Link the report in the summary
-        if: ${{ !cancelled() }}
-        env:
-          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
-        run: |
-          {
-            echo
-            echo "### Artifacts"
-            [ -n "$REPORT_URL" ] && echo "- [e2e-report-ios]($REPORT_URL): results page (index.html), videos, screenshots, logs. Unzip and open index.html."
             true
           } >> "$GITHUB_STEP_SUMMARY"
