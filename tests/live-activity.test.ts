@@ -266,8 +266,10 @@ describe('the layout, run as iOS runs it', () => {
     }
     expect(targets(v.banner)).toEqual(['pause', 'lap']);
     expect(targets(v.expandedBottom)).toEqual(['pause', 'lap']);
-    for (const text of ['Piranesi', 'Lap 1, pages 100 to 110', 'Ahead, ', ' left to beat 10:00', 'Lap at page 110']) expect(words(v.banner)).toContain(text);
-    expect(words(v.expandedLeading) + words(v.expandedBottom)).toMatch(/Lap 1.*Piranesi.*Ahead/);
+    for (const text of ['Piranesi', 'Lap 1, pages 100 to 110', ' left to beat 10:00', 'Lap at page 110']) expect(words(v.banner)).toContain(text);
+    expect(words(v.expandedLeading) + words(v.expandedBottom)).toMatch(/Lap 1.*Piranesi.*left to beat/);
+    // iOS may redraw late, so a running lap never says Ahead when it might not be.
+    expect(words(v.banner)).not.toContain('Ahead');
   });
 
   test('when iOS marks it stale the lap has passed its time: it says behind, with the app asleep', () => {

@@ -22,8 +22,9 @@ plugin adds the widget extension, and the layout is a TSX function drawn with Sw
 
 - **Nothing polls.** The clocks are SwiftUI timer texts that iOS counts by itself. The app sends
   an update only on a lap, pause, resume, undo, restart, or lap size change.
-- **Ahead turns to Behind with the app asleep.** The moment the lap passes the time to beat is sent
-  as the activity's stale date. iOS redraws at that moment, and the layout reads `isStale`.
+- **A lap turns to Behind with the app asleep.** The moment the lap passes the time to beat is sent
+  as the activity's stale date. iOS redraws some time after it (over a minute late in the
+  simulator), and the layout reads `isStale`. Until then the line says "0:00 left to beat 10:00".
 - **Why `live-taps` exists.** `expo-widgets` tells JavaScript about a tap and keeps nothing. If iOS
   has closed the app, a tap starts it in the background, but React Native only starts with a
   screen. `live-taps` saves the tap, starts React Native without a screen, and asks iOS for
