@@ -76,17 +76,18 @@ final class LiveActivityTests: XCTestCase {
     app.open(URL(string: "nightturn:///timer")!); wait(3); shot("03-timer")
 
     // Dynamic Island, over the Home Screen.
-    XCUIDevice.shared.press(.home); wait(3); shot("04-island-compact")
+    XCUIDevice.shared.press(.home); wait(6); shot("04-island-compact")
     let island = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035))
-    island.press(forDuration: 1.2); wait(2); shot("05-island-expanded"); tree("05-island", springboard)
+    island.press(forDuration: 1.2); wait(4); shot("05-island-expanded"); tree("05-island", springboard)
     press("Pause", expect: "Resume", "06-island-paused")
-    press("Resume", expect: "Pause", "07-island-resumed")
+    press("Resume", expect: "Lap at page", "07-island-resumed")
+    XCUIDevice.shared.press(.home); wait(4); shot("07-island-compact")
     XCUIDevice.shared.press(.home); wait(2)
 
     // Lock Screen, app asleep.
     lock(); shot("08-lock-first"); tree("08-lock", springboard); allow(); wait(1); shot("09-lock-running")
     press("Pause", expect: "Resume", "10-lock-paused")
-    press("Resume", expect: "Pause", "11-lock-resumed")
+    press("Resume", expect: "Lap at page", "11-lock-resumed")
     wait(4)
     press("Lap at page", expect: "Lap 2", "12-lock-lapped")
     // Nothing touches it now: iOS alone must turn it to Behind at about 70 seconds.
@@ -98,13 +99,13 @@ final class LiveActivityTests: XCTestCase {
     unlock(); app.terminate(); wait(3); print("EVIDENCE killed: app state \(app.state.rawValue)")
     lock(); shot("14-killed-lock")
     press("Pause", expect: "Resume", "15-killed-paused")
-    press("Resume", expect: "Pause", "16-killed-resumed")
+    press("Resume", expect: "Lap at page", "16-killed-resumed")
     app.terminate(); wait(3)
     press("Lap at page", expect: "Lap 3", "17-killed-lapped")
 
     // Open the app: the laps are there, and it draws normally after a background start.
     unlock(); app.activate(); wait(5); shot("18-app-after"); tree("18-app", app)
-    if app.buttons["Resume the timer"].firstMatch.exists { app.buttons["Resume the timer"].firstMatch.tap(); wait(3) }
+    if button(app, "Back to the timer").exists { button(app, "Back to the timer").tap(); wait(3) }
     shot("19-timer-after"); tree("19-timer", app)
     XCTAssertTrue(any(app, "Lap 2, 1 pages").exists || any(app, "Lap 2").exists)
     // Tapping the activity itself opens the timer.
@@ -122,12 +123,12 @@ final class LiveActivityTests: XCTestCase {
     let island = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035))
     island.press(forDuration: 1.2); wait(2); shot("q0-island"); allow()
     press("Pause", expect: "Resume", "q1-paused")
-    press("Resume", expect: "Pause", "q2-resumed")
+    press("Resume", expect: "Lap at page", "q2-resumed")
     XCUIDevice.shared.press(.home); wait(2)
     lock(); shot("q3-lock"); allow(); wait(1)
     press("Pause", expect: "Resume", "q4-lock-paused")
     unlock(); app.terminate(); wait(3); lock(); shot("q5-killed")
-    press("Resume", expect: "Pause", "q6-killed-resumed")
+    press("Resume", expect: "Lap at page", "q6-killed-resumed")
   }
 
   func start() {

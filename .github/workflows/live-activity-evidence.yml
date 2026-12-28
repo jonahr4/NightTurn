@@ -52,7 +52,7 @@ jobs:
           D=$(xcrun simctl create evidence "iPhone 17 Pro" "$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and r['platform']=='iOS'][-1])")")
           xcrun simctl boot $D && xcrun simctl bootstatus $D -b
           xcrun simctl install $D app-out/NightTurn.app
-          xcrun simctl spawn $D log stream --level debug --predicate 'process == "NightTurn" OR process == "ExpoWidgetsTarget" OR eventMessage CONTAINS "nightturn"' > device.log 2>&1 &
+          xcrun simctl spawn $D log stream --level debug --predicate '(subsystem == "com.apple.activitykit") OR (process == "NightTurn" AND (subsystem == "com.facebook.react.log" OR category == "BackgroundTask" OR subsystem == "dev.expo.modules" OR subsystem == "com.apple.appintents"))' > device.log 2>&1 &
           xcodebuild test -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -project evidence/uitest/Evidence.xcodeproj -scheme UI -only-testing:UI/LiveActivityTests/${{ env.TEST }} -destination "id=$D" -resultBundlePath result.xcresult 2>&1 | tee uitest.log | grep -E "EVIDENCE|error:|Test Case|\*\*" 
       - if: always()
         run: |
