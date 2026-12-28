@@ -25,6 +25,7 @@ describe('defaults', () => {
     expect(s).toMatchObject({ lap_pages: 10, theme: 'night' });
     expect(s.font).toBeUndefined();
     expect(s.awake).toBeUndefined();
+    expect(s.live_activity).toBeUndefined();
     expect(benchmarkOff({ settings: s })).toBe(true);
     expect(benchmarkOf({ settings: s }).books).toBe(0);
     expect(booksByYear({ books: [], sessions: [], notes: [], hidden: [], settings: s }, '2026-12-08').map((y) => y.year)).toEqual(['2026']);
@@ -128,8 +129,19 @@ describe('keep the screen on', () => {
   });
 });
 
+describe('Live Activity', () => {
+  test('on unless switched off, and it persists', () => {
+    const db = memoryDb();
+    expect(readSettings(db).live_activity).toBeUndefined();
+    W.setLiveActivity(db, false);
+    expect(readSettings(db).live_activity).toBe(false);
+    W.setLiveActivity(db, true);
+    expect(readSettings(db).live_activity).toBe(true);
+  });
+});
+
 describe('settings travel with backups', () => {
-  test('export and import carry lap size, font, benchmark off and keep-awake', () => {
+  test('export and import carry lap size, font, benchmark off, keep-awake and Live Activity', () => {
     const a = memoryDb();
     importLibrary(a, seed());
     W.setLapPages(a, 25);
@@ -137,10 +149,11 @@ describe('settings travel with backups', () => {
     W.setBenchmark(a, 2019, 40);
     W.setBenchmarkOn(a, false);
     W.setKeepAwake(a, false);
+    W.setLiveActivity(a, false);
     const out = JSON.parse(JSON.stringify(exportLibrary(readLibrary(a), () => null)));
     const b = memoryDb();
     importLibrary(b, out);
-    expect(readSettings(b)).toMatchObject({ lap_pages: 25, font: 'georgia', awake: false, benchmark: { year: 2019, books: 40, off: true } });
+    expect(readSettings(b)).toMatchObject({ lap_pages: 25, font: 'georgia', awake: false, live_activity: false, benchmark: { year: 2019, books: 40, off: true } });
   });
 
   test('an import never replaces what was chosen here, and rejects bad values', () => {
@@ -150,7 +163,7 @@ describe('settings travel with backups', () => {
     importLibrary(db, file({ lap_pages: 15, font: 'book' }));
     expect(readSettings(db)).toMatchObject({ lap_pages: 20, font: 'mono' });
     const fresh = memoryDb();
-    importLibrary(fresh, file({ lap_pages: 500, font: 'comic', awake: 'yes', benchmark: { year: 2020, books: 5, off: 'sure' } }));
+    importLibrary(fresh, file({ lap_pages: 500, font: 'comic', awake: 'yes', live_activity: 'yes', benchmark: { year: 2020, books: 5, off: 'sure' } }));
     const s = readSettings(fresh);
     expect(s.lap_pages).toBe(10);
     expect(s.font).toBeUndefined();

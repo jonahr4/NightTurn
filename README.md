@@ -46,6 +46,7 @@
 | **Real Pace** | Seconds a page from timed laps only, measured against your usual pace, with a quiet note when you read your fastest 10 pages yet. |
 | **Finish Date** | How long the rest of the book will take you, worked out from how you actually read, with the reasoning shown. |
 | **Tonight** | Your current book, pages and time today, your night streak, and a progress bar drawn as the book's fore-edge. |
+| **Live Activity** | The running lap on the Lock Screen and in the Dynamic Island, with Pause and Lap buttons that work without opening the app. Optional, in Settings. |
 | **Notes & Quotes** | Jot a note or save a quote without leaving the timer. The timer pauses while you write. |
 | **Progress** | A calendar of the nights you read, pace then and now, records, goals, and a year in review. |
 | **The Shelf** | A row of spines that fills as you finish books, measured against a past year of your choosing. |
@@ -67,6 +68,7 @@
 | **Storage** | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/), with versioned migrations |
 | **State** | [Zustand](https://zustand.docs.pmnd.rs/) |
 | **Sync** | CloudKit private database, via a local Expo module in Swift (`modules/marginalia-sync`) |
+| **Live Activity** | [expo-widgets](https://docs.expo.dev/versions/latest/sdk/widgets/), plus a small Swift module for its buttons (`modules/live-taps`). See [`docs/live-activity.md`](docs/live-activity.md) |
 | **Book Data** | [Open Library](https://openlibrary.org/developers/api), plus the [Google Books API](https://developers.google.com/books/docs/v1/using). Optional `EXPO_PUBLIC_GOOGLE_BOOKS_KEY` at build time: without it the Volumes API shares a public daily quota and the app falls back to Open Library when that runs out. Covers by ISBN need no key. A book's default cover is the publisher's artwork from the [iTunes Search API](https://performance-partners.apple.com/search-api) (no key), then Google's, then Open Library's. Goodreads closed its API in 2020, so the app links out for reviews. |
 | **Charts** | [react-native-svg](https://github.com/software-mansion/react-native-svg) |
 | **Testing** | [Jest](https://jestjs.io/) with jest-expo |
@@ -88,10 +90,12 @@
 ├── hooks/                  # useAsync, useKeyboardHeight
 ├── theme/                  # Design tokens: ink, cream type, the orange accent
 ├── lib/                    # Reading logic (timer, stats, trends, insights, imports)
+│   ├── activity/           # The Live Activity: state, layout, buttons
 │   ├── db/                 # SQLite schema, migrations, reads and writes
 │   ├── sync/               # iCloud sync engine: outbox, clock, merge, resolve
 │   └── store.ts            # Zustand store
 ├── modules/
+│   ├── live-taps/          # Keeps taps on the Live Activity's buttons (Swift)
 │   └── marginalia-sync/    # Native CloudKit transport (Swift)
 ├── web/                    # The public website: landing, privacy, support
 ├── seed/                   # First-run library, left out of production builds

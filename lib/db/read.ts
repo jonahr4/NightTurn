@@ -38,6 +38,7 @@ export function readSettings(db: Db): Settings {
   if (map.benchmark) out.benchmark = map.benchmark;
   if (FONT_NAMES.includes(map.font)) out.font = map.font;
   if (typeof map.awake === 'boolean') out.awake = map.awake;
+  if (typeof map.live_activity === 'boolean') out.live_activity = map.live_activity;
   if (isLook(map.custom)) out.custom = map.custom;
   if (out.theme === 'custom' && !out.custom) out.custom = { ...DEFAULT_LOOK };
   if (map.backup && typeof map.backup === 'object') out.backup = { last: String(map.backup.last || ''), snoozed: String(map.backup.snoozed || '') };

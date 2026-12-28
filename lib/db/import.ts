@@ -146,6 +146,7 @@ export function importLibrary(db: Db, data: any, saveCover?: (name: string, base
     if (!has('theme') && ['night', 'ember', 'paper', 'custom'].includes(s.theme)) setSetting(db, 'theme', s.theme);
     if (!has('font') && FONT_NAMES.includes(s.font)) setSetting(db, 'font', s.font);
     if (!has('awake') && typeof s.awake === 'boolean') setSetting(db, 'awake', s.awake);
+    if (!has('live_activity') && typeof s.live_activity === 'boolean') setSetting(db, 'live_activity', s.live_activity);
     if (!has('custom') && isLook(s.custom)) setSetting(db, 'custom', { base: s.custom.base, accent: s.custom.accent, text: s.custom.text });
   });
   return result;
