@@ -18,7 +18,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - id: app
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: app-out
           key: app-${{ runner.arch }}-${{ hashFiles('lib/**', 'modules/**', 'screens/**', 'components/**', 'theme/**', 'app/**', 'app.json', 'package-lock.json', 'package.json', 'index.ts') }}
@@ -36,6 +36,11 @@ jobs:
           cd .. && mkdir -p app-out && cp -R dd/Build/Products/Release-iphonesimulator/NightTurn.app app-out/
           ls app-out/NightTurn.app/PlugIns
           codesign -d --entitlements - app-out/NightTurn.app || true
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: app-out
+          key: ${{ steps.app.outputs.cache-primary-key }}
       - name: Drive it
         run: |
           set -o pipefail
@@ -45,7 +50,7 @@ jobs:
           xcrun simctl boot $D && xcrun simctl bootstatus $D -b
           xcrun simctl install $D app-out/NightTurn.app
           xcrun simctl spawn $D log stream --level debug --predicate 'process == "NightTurn" OR process == "ExpoWidgetsTarget" OR eventMessage CONTAINS "nightturn"' > device.log 2>&1 &
-          xcodebuild test -project evidence/uitest/Evidence.xcodeproj -scheme UI -destination "id=$D" -resultBundlePath result.xcresult 2>&1 | tee uitest.log | grep -E "EVIDENCE|error:|Test Case|\*\*" 
+          xcodebuild test -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -project evidence/uitest/Evidence.xcodeproj -scheme UI -destination "id=$D" -resultBundlePath result.xcresult 2>&1 | tee uitest.log | grep -E "EVIDENCE|error:|Test Case|\*\*" 
       - if: always()
         run: |
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true

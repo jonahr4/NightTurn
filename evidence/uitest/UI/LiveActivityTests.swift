@@ -54,21 +54,19 @@ final class LiveActivityTests: XCTestCase {
     app.open(URL(string: "nightturn:///settings-reading")!); wait(4)
     let toggle = app.switches["Live Activity"]
     XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-    app.swipeUp(); wait(1); shot("01-settings-toggle"); tree("01-settings", app)
-    app.swipeDown(); wait(1)
     let field = app.textFields.firstMatch
-    field.tap(); field.typeText("1"); app.buttons["Use"].tap(); wait(1)
-
-    // Toggle off: a session starts no activity.
-    if app.keyboards.count > 0 { app.swipeDown() }
-    if !toggle.isHittable { app.swipeUp() }
+    field.tap(); field.typeText("1"); app.buttons["Use"].tap(); wait(2)
+    // Relaunch puts the keyboard away and shows the setting was saved.
+    app.terminate(); app.launch(); wait(4)
+    app.open(URL(string: "nightturn:///settings-reading")!); wait(4)
+    app.swipeUp(); wait(1); shot("01-settings-toggle"); tree("01-settings", app)
     toggle.tap(); wait(1)
     start(); lock(); shot("02-toggle-off-lock-screen")
     XCTAssertFalse(any(springboard, "usual").exists || any(springboard, "left to beat").exists, "activity shown while off")
     unlock(); app.activate(); wait(2)
     // Turned on during a session, it appears.
     app.open(URL(string: "nightturn:///settings-reading")!); wait(3)
-    if !toggle.isHittable { app.swipeUp() }
+    app.swipeUp(); wait(1)
     toggle.tap(); wait(2)
     app.open(URL(string: "nightturn:///timer")!); wait(3); shot("03-timer")
 
