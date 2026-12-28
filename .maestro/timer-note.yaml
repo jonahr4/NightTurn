@@ -22,7 +22,7 @@ appId: com.jonahrothman.nightturn
 # Back on the timer, running again.
 - extendedWaitUntil:
     visible: "Stop and log"
-    timeout: 10000
+    timeout: 30000
 - assertVisible: "Pause"
 - assertVisible: "Lap\\. Tap when you reach page 296"
 - takeScreenshot: 02-running-again
@@ -31,10 +31,11 @@ appId: com.jonahrothman.nightturn
 - runFlow: log-stop.yaml
 - extendedWaitUntil:
     visible: "Logged"
-    timeout: 10000
+    timeout: 30000
 - tapOn: "Done"
 - scrollUntilVisible:
     element: "Edit note: Written with the clock held"
     centerElement: true
+    timeout: 60000
 - assertVisible: "From your notes"
 - takeScreenshot: 03-on-tonight

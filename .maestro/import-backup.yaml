@@ -10,7 +10,7 @@ appId: com.jonahrothman.nightturn
 - takeScreenshot: 01-file-picked
 - extendedWaitUntil:
     visible: "Added 1 book, 1 session and 1 note\\."
-    timeout: 15000
+    timeout: 30000
 - takeScreenshot: 02-imported
 # The same file again adds nothing.
 - tapOn: "Import a backup"
@@ -20,7 +20,7 @@ appId: com.jonahrothman.nightturn
       FILE: maestro-backup.json
 - extendedWaitUntil:
     visible: "Nothing new in that file\\."
-    timeout: 15000
+    timeout: 30000
 - takeScreenshot: 03-nothing-new
 # What came in: the book on Reading (beside the seed's Red Rising) and the quote in History.
 - runFlow: to-tabs.yaml

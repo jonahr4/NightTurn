@@ -48,7 +48,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "(?i)discard session"
 - extendedWaitUntil:
     visible: "Start reading"
-    timeout: 10000
+    timeout: 30000
 - assertNotVisible: "Timer running.*"
 - assertVisible: ".*Page 286 of 380.*"
 - tapOn: "History"

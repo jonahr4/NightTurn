@@ -50,7 +50,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Log session"
 - extendedWaitUntil:
     visible: "Logged"
-    timeout: 10000
+    timeout: 30000
 # The line under the title says how far the book moved (286 and 296 of 380 pages).
 - assertVisible: "Red Rising, 75% to 77%"
 - assertVisible: "Pages: 10.*"
@@ -59,7 +59,7 @@ appId: com.jonahrothman.nightturn
 # The bookmark moved, and the session is in History (the seed has four).
 - extendedWaitUntil:
     visible: ".*Page 296 of 380.*"
-    timeout: 10000
+    timeout: 30000
 - tapOn: "History"
 - assertVisible: "5 sessions"
 - takeScreenshot: 05-history

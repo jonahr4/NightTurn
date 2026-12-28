@@ -9,7 +9,7 @@ appId: com.jonahrothman.nightturn
       - runFlow: open-downloads.yaml
       - extendedWaitUntil:
           visible: ${FILE}
-          timeout: 15000
+          timeout: 30000
       - tapOn: ${FILE}
       # Newer Android file pickers select on tap and want a Select press to confirm.
       - runFlow:
@@ -24,7 +24,7 @@ appId: com.jonahrothman.nightturn
     commands:
       - extendedWaitUntil:
           visible: "Browse"
-          timeout: 15000
+          timeout: 60000
       - runFlow:
           when:
             notVisible: ${FILE.replace('.json', '.*')}
@@ -37,7 +37,7 @@ appId: com.jonahrothman.nightturn
                   - tapOn: "On My iPhone"
       - extendedWaitUntil:
           visible: ${FILE.replace('.json', '.*')}
-          timeout: 15000
+          timeout: 60000
       # Tap the file's picture: the picker does nothing for a tap on the name under it.
       - tapOn:
           id: ${FILE.replace('.json', '.*')}

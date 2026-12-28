@@ -25,6 +25,9 @@ for setting in KeyboardAutocorrection KeyboardPrediction KeyboardCheckSpelling K
 done
 xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 
+# Reduce Motion on, as run.sh's emulator has animations off, so screens settle sooner.
+xcrun simctl spawn "$udid" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+
 xcrun simctl install "$udid" "$app" || exit 1
 
 # The backups the import flows pick (shared step pick-file.yaml) go where the Files app keeps
