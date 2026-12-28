@@ -1,0 +1,5 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Don't ask me again"
+- waitForAnimationToEnd
+- takeScreenshot: 4-settings-on

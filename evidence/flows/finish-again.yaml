@@ -1,0 +1,14 @@
+# Same book, same finish, with "Don't ask me again" on (no clearState).
+appId: com.jonahrothman.nightturn
+---
+- launchApp
+- extendedWaitUntil: { visible: "Start reading", timeout: 60000 }
+- tapOn: "History"
+- tapOn: "Log pages by hand"
+- extendedWaitUntil: { visible: "Log by hand", timeout: 10000 }
+- tapOn: "To"
+- inputText: "380"
+- tapOn: "For pages you read away from the timer."
+- tapOn: "Log pages"
+- extendedWaitUntil: { visible: "You finished it", timeout: 15000 }
+- tapOn: "Done"

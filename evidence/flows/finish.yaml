@@ -1,0 +1,17 @@
+# Finish Red Rising by hand, press Done, and wait for whatever comes next.
+appId: com.jonahrothman.nightturn
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: "Start reading", timeout: 60000 }
+- tapOn: "History"
+- tapOn: "Log pages by hand"
+- extendedWaitUntil: { visible: "Log by hand", timeout: 10000 }
+- tapOn: "To"
+- inputText: "380"
+- tapOn: "For pages you read away from the timer."
+- tapOn: "Log pages"
+- extendedWaitUntil: { visible: "You finished it", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 1-finished
+- tapOn: "Done"

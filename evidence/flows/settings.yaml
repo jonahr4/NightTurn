@@ -1,0 +1,9 @@
+appId: com.jonahrothman.nightturn
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: "Start reading", timeout: 60000 }
+- tapOn: "Settings"
+- extendedWaitUntil: { visible: "Appearance", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: 3-settings
