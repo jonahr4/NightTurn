@@ -339,15 +339,18 @@ describe('Maestro flows', () => {
   test('steps an iPhone does not have only run on Android', () => {
     // Maestro skips `back` on an iPhone without a word, so a flow would carry on from the wrong screen;
     // its hideKeyboard is a small swipe that need not work.
+    const instead: Record<string, string> = { back: 'go-back.yaml', hideKeyboard: 'hide-keyboard.yaml' };
+    const wrong: string[] = [];
     const check = (name: string, steps: Step[], android: boolean) => {
       for (const step of steps) {
         const [kind, arg] = typeof step === 'string' ? [step, null] : Object.entries(step)[0];
-        if (kind === 'back' || kind === 'hideKeyboard') expect([name, kind, android]).toEqual([name, kind, true]);
+        if (instead[kind] && !android) wrong.push(`${name}: ${kind} does nothing on an iPhone, use "runFlow: ${instead[kind]}"`);
         const block = arg as { commands?: Step[]; when?: { platform?: string } } | null;
         if (Array.isArray(block?.commands)) check(name, block.commands, android || block.when?.platform === 'Android');
       }
     };
     for (const flow of flows.values()) check(flow.name, flow.steps, false);
+    expect(wrong).toEqual([]);
   });
 
   test('every shared step a flow runs exists, and gets the variables it uses', () => {
