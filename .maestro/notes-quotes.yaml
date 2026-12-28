@@ -14,7 +14,8 @@ appId: com.jonahrothman.nightturn
 - runFlow:
     file: tap-field.yaml
     env:
-      LABEL: "Text"
+      # An iPhone adds the hint in an empty box to its name ("Text A line worth keeping...").
+      LABEL: "Text.*"
 - inputText: "Maestro kept this line"
 - takeScreenshot: 01-quote-form
 - runFlow: hide-keyboard.yaml

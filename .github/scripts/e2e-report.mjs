@@ -66,7 +66,7 @@ function step(command) {
     case 'waitForAnimationToEndCommand': return 'Wait for the screen to settle';
     case 'takeScreenshotCommand': return `Screenshot "${c.path}"`;
     case 'runFlowCommand': {
-      const when = c.condition?.visible ? ` if "${selector(c.condition.visible)}" shows` : c.condition?.notVisible ? ` if "${selector(c.condition.notVisible)}" is not there` : '';
+      const when = c.condition?.visible ? ` if "${selector(c.condition.visible)}" shows` : c.condition?.notVisible ? ` if "${selector(c.condition.notVisible)}" is not there` : c.condition?.platform ? ` on ${c.condition.platform}` : '';
       return `Run ${c.sourceDescription ?? 'a shared step'}${when}`;
     }
     default: return kind.replace(/Command$/, '');
@@ -93,7 +93,8 @@ function readFlow(flow) {
       const kind = Object.keys(command)[0];
       if (HIDDEN.has(kind)) continue;
       flowResult.steps.push({
-        text: step(command),
+        // The step as it ran, with ${...} filled in, when Maestro recorded that.
+        text: step(metadata.evaluatedCommand ?? command),
         status: metadata.status,
         ms: metadata.duration ?? 0,
         depth: metadata.depth ?? 0,

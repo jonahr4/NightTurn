@@ -21,7 +21,8 @@ appId: com.jonahrothman.nightturn
     env:
       LABEL: "Total pages.*"
 - inputText: "10"
-- runFlow: hide-keyboard.yaml
+# Enter puts the number pad away; the Shelf choice is behind the foot of the sheet until then.
+- pressKey: Enter
 - tapOn: "Reading"
 - tapOn: "Add book"
 - extendedWaitUntil:
