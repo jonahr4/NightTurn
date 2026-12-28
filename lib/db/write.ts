@@ -2,7 +2,7 @@
 // completely or throws and changes nothing. Rules match the web app's.
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
-import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, LAP_PERCENTS, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type LapUnit, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { readSettings, toBook } from './read';
 
@@ -404,14 +404,6 @@ export function keepOverlap(db: Db, a: string, b: string) {
 export function setLapPages(db: Db, n: number) {
   need(isInt(n, LAP_MIN, LAP_MAX), `Pages per lap: a whole number from ${LAP_MIN} to ${LAP_MAX}.`);
   setSetting(db, 'lap_pages', n);
-}
-
-/** How laps are measured, remembered for the next timer. Writes only what changed, so page laps leave no trace. */
-export function setLapChoice(db: Db, unit: LapUnit, percent: number | null) {
-  need(percent === null || LAP_PERCENTS.includes(percent), `Percent per lap: ${LAP_PERCENTS.join(', ')}.`);
-  const now = readSettings(db);
-  if (unit !== (now.lap_unit ?? 'page')) setSetting(db, 'lap_unit', unit);
-  if (unit === 'percent' && percent !== null && percent !== now.lap_percent) setSetting(db, 'lap_percent', percent);
 }
 
 export function hideRec(db: Db, work: string) {

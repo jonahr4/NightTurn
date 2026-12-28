@@ -140,10 +140,6 @@ export const MIGRATIONS: string[] = [
   `
   CREATE TABLE default_covers (key TEXT PRIMARY KEY NOT NULL, cover TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
   `,
-  // 4: laps by percent. Null means the running timer laps in pages.
-  `
-  ALTER TABLE live_session ADD COLUMN lap_percent INTEGER;
-  `,
 ];
 
 export function migrate(db: Db, steps = MIGRATIONS) {

@@ -2,25 +2,21 @@
 import { AccessibilityInfo } from 'react-native';
 import { uid } from './clean';
 import { discardLive, finishLive, saveLive } from './db/live';
-import { moveBook, setLapChoice, updateBook } from './db/write';
+import { moveBook, updateBook } from './db/write';
 import { clock } from './format';
 import { haptic } from './haptics';
 import { act, database, setLive, useStore } from './store';
 import { averagePace } from './stats';
 import * as T from './timer';
-import type { LapUnit } from './types';
 
-export function startTimer(bookId: string, startPage: number, lapPages: number, totalPages: number, laps?: { unit: LapUnit; percent: number }) {
+export function startTimer(bookId: string, startPage: number, lapPages: number, totalPages: number) {
   act((db) => {
     const lib = useStore.getState().lib;
     const book = lib.books.find((b) => b.id === bookId)!;
     if (totalPages !== book.total_pages || (book.meta?.pages_estimated && totalPages)) updateBook(db, bookId, { total_pages: totalPages, confirm_pages: true });
     if (book.shelf !== 'current') moveBook(db, bookId, 'current');
-    if (laps) setLapChoice(db, laps.unit, laps.percent);
-    // Percent laps need a page count. Without one this sitting laps in pages, and the choice is kept for the next book.
-    const lapPercent = laps?.unit === 'percent' && totalPages ? laps.percent : null;
     // The pace to beat is fixed for the whole sitting.
-    saveLive(db, T.startLive({ sessionId: uid('s'), bookId, startPage, lapPages, lapPercent, par: averagePace(lib.sessions) }, Date.now()));
+    saveLive(db, T.startLive({ sessionId: uid('s'), bookId, startPage, lapPages, par: averagePace(lib.sessions) }, Date.now()));
   });
   useStore.setState({ verdict: null, recovered: false });
   haptic.tap();
@@ -66,12 +62,6 @@ export function resumeAfterNote(held: boolean) {
 /** Lap size for this sitting only. The default lives in Settings, Reading. */
 export function changeLapSize(n: number) {
   change((l, now) => ({ ...l, lapPages: n, savedAt: now }));
-}
-
-/** Switch this sitting between percent laps and page laps (null), from the next lap on. The next timer starts the same way. */
-export function changeLapPercent(percent: number | null) {
-  act((db) => setLapChoice(db, percent === null ? 'page' : 'percent', percent));
-  change((l, now) => ({ ...l, lapPercent: percent, savedAt: now }));
 }
 
 export const verdictWords = (delta: number | null) => (delta == null ? 'Logged' : Math.abs(delta) < 1 ? 'Dead even' : `${clock(Math.abs(delta))} ${delta < 0 ? 'faster' : 'slower'}`);

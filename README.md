@@ -42,7 +42,7 @@
 
 | Feature | Description |
 |---------|-------------|
-| **Lap Timer** | Start it when you open the book, tap Lap every 5, 10 or 20 pages, or every 1, 3 or 5% on a Kindle, and stop when you put it down. A big one-thumb Lap button made for reading in bed. |
+| **Lap Timer** | Start it when you open the book, tap Lap every 5, 10 or 20 pages, and stop when you put it down. A big one-thumb Lap button made for reading in bed. |
 | **Real Pace** | Seconds a page from timed laps only, measured against your usual pace, with a quiet note when you read your fastest 10 pages yet. |
 | **Finish Date** | How long the rest of the book will take you, worked out from how you actually read, with the reasoning shown. |
 | **Tonight** | Your current book, pages and time today, your night streak, and a progress bar drawn as the book's fore-edge. |

@@ -7,12 +7,6 @@ export const LAP_MIN = 1;
 export const LAP_MAX = 100;
 /** The quick choices, plus the current size when it is a custom one, smallest first. */
 export const lapChoices = (current: number) => (LAP_SIZES.includes(current) ? LAP_SIZES : [...LAP_SIZES, current].sort((a, b) => a - b));
-/** Laps by percent, for a Kindle: the choices, and the one offered first. */
-export const LAP_PERCENTS = [1, 3, 5];
-export const DEFAULT_LAP_PERCENT = 3;
-export type LapUnit = 'page' | 'percent';
-/** A percent of the book in whole pages, never less than one. Needs a page count: 0 without one. */
-export const percentPages = (percent: number, totalPages: number) => (totalPages > 0 ? Math.max(1, Math.round((percent / 100) * totalPages)) : 0);
 /** The largest yearly book goal: the Goals pile and the year's shelf both draw one book per goal book. */
 export const BOOKS_GOAL_MAX = 60;
 export const PAGES_GOAL_MAX = 2000;
@@ -97,10 +91,6 @@ export type Note = {
 
 export type Settings = {
   lap_pages: number;
-  /** How the last timer measured its laps. Missing means pages. */
-  lap_unit?: LapUnit;
-  /** The last percent chosen for a lap. */
-  lap_percent?: number;
   goals: { books_year: number; pages_day: number };
   /** `off` keeps the figures but hides every comparison with them. */
   benchmark?: { year: number; books: number; off?: boolean };

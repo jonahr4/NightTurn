@@ -1,7 +1,7 @@
 // The lap timer as plain data. All time comes from timestamps, so the app can be
 // backgrounded, locked or killed and the clock is still right.
 import { buildSession, records } from './stats';
-import { percentPages, type Session } from './types';
+import type { Session } from './types';
 
 export const MIN_LAP_MS = 3000; // a second tap this soon is a fumble, not a lap
 
@@ -10,23 +10,19 @@ export type Live = {
   bookId: string;
   startPage: number;
   lapPages: number;
-  /** Set while laps are a percent of the book. null, or a book with no page count, means laps of `lapPages`. */
-  lapPercent: number | null;
   startedAt: number;
   /** null while paused. */
   runningSince: number | null;
   /** Time on the current lap from before the last resume. */
   accumMs: number;
-  /** `percent` marks a lap read in percent, so it keeps reading that way after a switch. */
-  splits: { pages: number; ms: number; percent?: true }[];
+  splits: { pages: number; ms: number }[];
   /** Seconds per page to beat, fixed for the whole sitting. */
   par: number | null;
   savedAt: number;
 };
 
-export const startLive = (x: Pick<Live, 'sessionId' | 'bookId' | 'startPage' | 'lapPages' | 'par'> & { lapPercent?: number | null }, now: number): Live => ({
+export const startLive = (x: Pick<Live, 'sessionId' | 'bookId' | 'startPage' | 'lapPages' | 'par'>, now: number): Live => ({
   ...x,
-  lapPercent: x.lapPercent ?? null,
   startedAt: now,
   runningSince: now,
   accumMs: 0,
@@ -49,12 +45,8 @@ export const livePace = (l: Live) => {
   return pages > 0 ? lappedMs(l) / 1000 / pages : null;
 };
 
-export const inPercent = (l: Live, totalPages: number) => l.lapPercent !== null && totalPages > 0;
-/** Pages in a full lap. */
-export const lapSize = (l: Live, totalPages: number) => (l.lapPercent !== null && totalPages > 0 ? percentPages(l.lapPercent, totalPages) : l.lapPages);
-
 /** Pages in the lap now running; the last lap of a book may be short. */
-export const lapTarget = (l: Live, totalPages: number) => (totalPages ? Math.max(0, Math.min(lapSize(l, totalPages), totalPages - currentPage(l))) : l.lapPages);
+export const lapTarget = (l: Live, totalPages: number) => (totalPages ? Math.max(0, Math.min(l.lapPages, totalPages - currentPage(l))) : l.lapPages);
 
 export const pause = (l: Live, now: number): Live => (l.runningSince ? { ...l, accumMs: lapMs(l, now), runningSince: null, savedAt: now } : l);
 export const resume = (l: Live, now: number): Live => (l.runningSince ? l : { ...l, runningSince: now, savedAt: now });
@@ -79,7 +71,7 @@ export function lap(l: Live, totalPages: number, history: Session[], now: number
   const pages = lapTarget(l, totalPages);
   const ms = lapMs(l, now);
   if (!l.runningSince || !pages || ms < MIN_LAP_MS) return null;
-  const live: Live = { ...l, splits: [...l.splits, inPercent(l, totalPages) ? { pages, ms, percent: true } : { pages, ms }], accumMs: 0, runningSince: now, savedAt: now };
+  const live: Live = { ...l, splits: [...l.splits, { pages, ms }], accumMs: 0, runningSince: now, savedAt: now };
   const seconds = ms / 1000;
   const bestTonight = l.splits.length > 0 && l.splits.every((s) => ms / pages < s.ms / s.pages);
   const fastest = records(history).fastest;
