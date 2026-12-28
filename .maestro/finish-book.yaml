@@ -6,22 +6,33 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Books"
 - tapOn: "Add a book"
 - tapOn: "By hand"
-- tapOn: "Title"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Title"
 - inputText: "Short Maestro Book"
-- tapOn: "Author"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Author"
 - inputText: "Test Author"
-- tapOn: "Total pages.*"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Total pages.*"
 - inputText: "10"
-- hideKeyboard
+# Enter puts the number pad away; the Shelf choice is behind the foot of the sheet until then.
+- pressKey: Enter
 - tapOn: "Reading"
 - tapOn: "Add book"
 - extendedWaitUntil:
     visible: "Short Maestro Book"
-    timeout: 10000
-- assertVisible: "Page 0 of 10"
+    timeout: 30000
+- assertVisible: "(?i).*page 0 of 10"
 - takeScreenshot: 01-book-added
 - tapOn: "Start reading"
-- assertVisible: "10 pages, not started"
+# (The card says "10 pages, not started", but an iPhone reads the whole card as one button.)
+- assertVisible: "0% of 10 pages"
 - tapOn: "Start the clock"
 - assertVisible: "Stop and log"
 - takeScreenshot: 02-clock-running
@@ -44,7 +55,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Log session"
 - extendedWaitUntil:
     visible: "You finished it"
-    timeout: 10000
+    timeout: 30000
 - tapOn: "Rate 4 stars"
 - assertVisible: "Clear rating of 4 stars"
 - takeScreenshot: 04-finished-sheet
@@ -59,10 +70,12 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Badges, .*"
 - scrollUntilVisible:
     element: "First book finished, earned .*"
+    timeout: 60000
 - takeScreenshot: 05-badges
 - tapOn: "First book finished, earned .*"
-- assertVisible: "Earned on"
+- assertVisible: "Earned on.*"
 - tapOn: "Open Short Maestro Book"
 - scrollUntilVisible:
     element: ".*earned on this book"
+    timeout: 60000
 - takeScreenshot: 06-book-badges

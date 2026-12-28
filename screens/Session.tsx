@@ -54,7 +54,7 @@ function Detail({ session: s, book }: { session: Session; book: Book }) {
   };
 
   return (
-    <Sheet title={book.title} subtitle={`${longDate(s.date)}, logged ${timeOfClock(s.at)}`}>
+    <Sheet title={book.title} subtitle={`${longDate(s.date)}, logged ${timeOfClock(s.at)}`} onTitle={() => router.push(`/book/${book.id}`)}>
       {flag ? (
         <Text color="bad" accessibilityLiveRegion="polite">
           {flag.reason}

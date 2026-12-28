@@ -9,6 +9,7 @@ const ICONS = {
   undo: ['arrow.uturn.backward', 'undo'],
   note: ['square.and.pencil', 'edit_note'],
   pencil: ['pencil', 'edit'],
+  trash: ['trash', 'delete'],
   restart: ['arrow.counterclockwise', 'restart_alt'],
   down: ['chevron.down', 'keyboard_arrow_down'],
   updown: ['chevron.up.chevron.down', 'unfold_more'],

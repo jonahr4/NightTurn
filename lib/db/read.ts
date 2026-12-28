@@ -1,9 +1,10 @@
 // Reads the whole library. One reader's data is small enough that every screen can
 // work from one consistent snapshot, re-read after each write.
 import { cleanMeta, round2 } from '../clean';
-import { cleanGoals, DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
+import { cleanGoals, DEFAULT_SETTINGS, FONT_NAMES, isYear, LAP_MAX, LAP_MIN, LAP_PERCENTS, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
 import type { Db } from './driver';
 import { DEFAULT_LOOK, isLook } from '../../theme/custom';
+import { CLOCK_FACES } from '../clockFace';
 
 type BookRow = Omit<Book, 'series' | 'meta'> & { series_name: string | null; series_position: number | null; meta: string | null };
 
@@ -33,8 +34,12 @@ export function readSettings(db: Db): Settings {
   };
   if (Array.isArray(map.outliers_ok) && map.outliers_ok.every((k: unknown) => typeof k === 'string')) out.outliers_ok = map.outliers_ok;
   if (Array.isArray(map.overlaps_ok) && map.overlaps_ok.every((k: unknown) => typeof k === 'string')) out.overlaps_ok = map.overlaps_ok;
+  if (isYear(map.goal_asked)) out.goal_asked = map.goal_asked;
+  if (map.lap_unit === 'page' || map.lap_unit === 'percent') out.lap_unit = map.lap_unit;
+  if (LAP_PERCENTS.includes(map.lap_percent)) out.lap_percent = map.lap_percent;
   if (map.benchmark) out.benchmark = map.benchmark;
   if (FONT_NAMES.includes(map.font)) out.font = map.font;
+  if (CLOCK_FACES.includes(map.clock_face)) out.clock_face = map.clock_face;
   if (typeof map.awake === 'boolean') out.awake = map.awake;
   if (isLook(map.custom)) out.custom = map.custom;
   if (out.theme === 'custom' && !out.custom) out.custom = { ...DEFAULT_LOOK };

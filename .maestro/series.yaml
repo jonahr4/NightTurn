@@ -1,0 +1,30 @@
+# The series line on a book's page opens the series: every book in it from Open Library, in order,
+# drawn like search results, and back returns to the book. Needs the network.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Books"
+- tapOn: "Want 2"
+# Rows are tapped on the cover: the middle of a row can be the series link.
+- tapOn:
+    text: "Golden Son by Pierce Brown.*"
+    point: "12%, 50%"
+- tapOn: "Red Rising #2\\. See the series"
+- extendedWaitUntil:
+    visible: ".* on your shelves"
+    timeout: 45000
+- assertVisible:
+    text: "Red Rising by Pierce Brown.*"
+    above: "Golden Son by Pierce Brown.*"
+- takeScreenshot: 01-series
+# A row opens the book's sheet, like a search result.
+- tapOn:
+    text: "Red Rising by Pierce Brown.*"
+    point: "12%, 50%"
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 30000
+- runFlow: go-back.yaml
+- assertVisible: ".* on your shelves"
+- runFlow: go-back.yaml
+- assertVisible: "Red Rising #2\\. See the series"

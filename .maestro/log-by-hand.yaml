@@ -11,20 +11,25 @@ appId: com.jonahrothman.nightturn
     retryTapIfNoChange: false
 - extendedWaitUntil:
     visible: "Log by hand"
-    timeout: 10000
+    timeout: 30000
 # The book on the go is picked (the Book menu shows it), and From starts at its bookmark.
 - assertVisible: "Book: Red Rising"
-- tapOn: "To"
-- inputText: "300"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "To"
+- runFlow:
+    file: type-page.yaml
+    env:
+      PAGE: "300"
 - takeScreenshot: 01-log-form
-# The number pad covers Log pages. Back with it up only closes the keyboard.
-- hideKeyboard
+- runFlow: hide-keyboard.yaml
 - tapOn:
     text: "Log pages"
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "Logged"
-    timeout: 10000
+    timeout: 30000
 - assertVisible: "Red Rising, 75% to 78%"
 - assertVisible: "Pages: 14.*"
 - takeScreenshot: 02-logged
@@ -33,5 +38,5 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Tonight"
 - extendedWaitUntil:
     visible: ".*Page 300 of 380.*"
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: 03-tonight

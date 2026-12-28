@@ -12,6 +12,8 @@ import { Empty, Figures, Row, Screen, Section } from '../components/layout';
 import { openBrowserAsync } from 'expo-web-browser';
 import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
+import { leftRule } from '../components/rule';
+import { SeriesLink } from '../components/SeriesLink';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { SessionPoint } from '../components/SessionPoint';
@@ -90,6 +92,9 @@ export default function BookScreen() {
     .sort((a, b) => a.x - b.x);
 
   const author = book.author.split(',')[0];
+  // The author's books, in Discover. Needs their Open Library key, which a book added by hand may not have.
+  const authorKey = meta.author_keys?.[0];
+  const openAuthor = () => router.push({ pathname: '/discover', params: { author: authorKey, name: author } });
   const pagesLine = !book.total_pages
     ? 'Add the page count'
     : book.shelf === 'current'
@@ -106,17 +111,28 @@ export default function BookScreen() {
           <Text variant="title" accessibilityRole="header">
             {book.title}
           </Text>
-          <Text variant="label">{book.author}</Text>
+          {authorKey ? (
+            <Press
+              accessibilityRole="link"
+              accessibilityLabel={`More books by ${author}`}
+              onPress={openAuthor}
+              hitSlop={{ top: 12, bottom: 4, left: 8, right: 8 }}
+              style={{ minHeight: 0, minWidth: 0, alignSelf: 'flex-start' }}
+            >
+              {/* The same colour as before; the tap is the only change. */}
+              <Text variant="label">{book.author}</Text>
+            </Press>
+          ) : (
+            <Text variant="label">{book.author}</Text>
+          )}
           {book.series ? (
-            <Text variant="label" color="accent">
-              {seriesText(book)}
-            </Text>
+            <SeriesLink name={book.series.name} text={seriesText(book)} />
           ) : null}
-          {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. */}
+          {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. Right under a tappable author, its touch area stops short of the name. */}
           <Press
             onPress={() => router.push(`/pages/${book.id}`)}
             accessibilityLabel={`${pagesLine}. Edit the page count or choose your edition`}
-            hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+            hitSlop={{ top: authorKey && !book.series ? space.xs : 12, bottom: 12, left: 8, right: 8 }}
             style={{ minHeight: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', marginTop: space.xs }}
           >
             <Text variant="label" color={book.total_pages ? 'ink' : 'accent'}>
@@ -203,11 +219,14 @@ export default function BookScreen() {
               .slice(0, all ? mine.length : 4)
               .map((s) => (
                 <Row key={s.id} onPress={() => router.push(`/session/${s.id}`)} label={`${shortDate(s.date)}, ${s.pages} pages${s.seconds ? ` in ${clock(s.seconds)}` : ''}`} chevron>
+                  {/* The same accent rule as a History session, so each one reads as its own block. */}
+                  <View style={leftRule(c)}>
                   <Text>
                     {shortDate(s.date)}
                     {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : `, ${plural(s.pages, 'page')}`}
                   </Text>
                   <Text variant="caption">{s.pace ? `${clock(s.seconds!)}, ${paceWithUnit(s.pace)}` : 'Logged by hand'}</Text>
+                  </View>
                 </Row>
               ))}
           </View>
@@ -264,7 +283,7 @@ export default function BookScreen() {
       ) : null}
 
       <Section>
-        {meta.author_keys?.[0] ? <Button icon="search" title={`Find more by ${author}`} onPress={() => router.push({ pathname: '/discover', params: { author: meta.author_keys![0], name: author } })} /> : null}
+        {authorKey ? <Button icon="search" title={`Find more by ${author}`} onPress={openAuthor} /> : null}
         <Button title="Edit details" onPress={() => router.push(`/edit-book/${book.id}`)} />
         <Button title={meta.work ? 'Change edition and cover' : 'Find cover and details'} onPress={() => router.push(`/edition/${book.id}`)} />
         {/* The same remove as Edit details and the long press on Books: it works on a book you have read too, and says what goes with it. */}

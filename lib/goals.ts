@@ -1,7 +1,33 @@
 // The yearly books goal, paced: what it takes from tonight, and how the recent pace compares.
 // The words follow the data; with under a week of reading on record no pace is claimed.
 import { addDays, daysBetween, shortDate } from './dates';
-import { BOOKS_GOAL_MAX, PAGES_GOAL_MAX, type Library } from './types';
+import { plural } from './format';
+import { BOOKS_GOAL_MAX, PAGES_GOAL_MAX, type Goals, type Library, type PastGoal } from './types';
+
+/** Goals first shipped in 2026 without a year on them, so a goal with none was set for 2026. */
+const FIRST_YEAR = 2026;
+export const goalYear = (goals: Goals) => goals.year ?? FIRST_YEAR;
+
+/** The books goal of an earlier year with none set since: it is not this year's goal. Null when the goal is current, or there is none. */
+export function pastGoal(goals: Goals, year: number): PastGoal | null {
+  const set = goalYear(goals);
+  return goals.books_year && set < year ? { year: set, books: goals.books_year } : null;
+}
+
+/** Books finished in a calendar year. */
+export const readIn = (lib: Pick<Library, 'books'>, year: string | number) => lib.books.filter((b) => b.shelf === 'read' && b.finished.startsWith(String(year))).length;
+
+/** "Your 2026 goal was 24 books. You read 21." */
+export const pastGoalLine = (lib: Pick<Library, 'books'>, past: PastGoal) => `Your ${past.year} goal was ${plural(past.books, 'book')}. You read ${readIn(lib, past.year)}.`;
+
+/**
+ * Whether to open the Goals sheet by itself when the app comes up: a new year, last year's goal still
+ * standing, and not asked yet this year. Never over a running timer.
+ */
+export const shouldAskGoal = (lib: Pick<Library, 'settings'>, today: string, timing: boolean) => {
+  const year = Number(today.slice(0, 4));
+  return !timing && !!pastGoal(lib.settings.goals, year) && lib.settings.goal_asked !== year;
+};
 
 /** A goal nudged by the arrows: never below zero, never past its cap. */
 export const stepGoal = (n: number, by: number, max = BOOKS_GOAL_MAX) => Math.max(0, Math.min(max, Math.round(n) + by));
@@ -49,9 +75,10 @@ const MIN_DAYS = 7;
 
 export function yearPace(lib: Library, today: string): YearPace | null {
   const goal = lib.settings.goals.books_year;
-  if (!goal) return null;
   const year = today.slice(0, 4);
-  const done = lib.books.filter((b) => b.shelf === 'read' && b.finished.startsWith(year)).length;
+  // Last year's goal says nothing about this year's pace.
+  if (!goal || pastGoal(lib.settings.goals, Number(year))) return null;
+  const done = readIn(lib, year);
   const left = Math.max(0, goal - done);
   const yearLength = daysBetween(`${year}-01-01`, `${year}-12-31`) + 1;
   const dayNo = daysBetween(`${year}-01-01`, today) + 1;

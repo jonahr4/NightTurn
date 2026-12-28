@@ -1,12 +1,14 @@
 // History's session rows show the book's cover, drawn the same way as the book's row on Books.
 import { describe, expect, jest, test } from '@jest/globals';
 import type { ReactElement, ReactNode } from 'react';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import type { Book, Session } from '../lib/types';
 
 jest.mock('@shopify/flash-list', () => ({ FlashList: () => null }));
 jest.mock('expo-router', () => ({ useRouter: () => ({}) }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: () => null }, ReduceMotion: {}, ZoomIn: {} }));
 jest.mock('../components/Cover', () => ({ Cover: function Cover() { return null; } }));
+jest.mock('../components/Press', () => ({ Press: function Press() { return null; } }));
 jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, IconButton: () => null, Segments: () => null, Stars: () => null }));
 jest.mock('../components/layout', () => ({ Empty: () => null, Panel: () => null, Row: function Row() { return null; }, Meter: () => null }));
 jest.mock('../components/Masthead', () => ({ PageTitle: () => null, TopBar: () => null }));
@@ -60,5 +62,14 @@ describe('History session row cover', () => {
     const leading = elements(tree.props.leading as ReactNode);
     const order = leading.filter((e) => e.type === Cover || (e.props.variant === 'figure'));
     expect(order.map((e) => (e.type === Cover ? 'cover' : 'date'))).toEqual(['date', 'cover']);
+  });
+
+  test('the day number and weekday are centred together beside the cover', () => {
+    const tree = draw(SessionRow, { session, book, hasNote: false, average: 80, onPress: () => {} }) as El;
+    const leading = tree.props.leading as El;
+    const [date, cover] = elements(leading.props.children as ReactNode).filter((e) => e.type === Cover || (e.props.style as { width?: number })?.width === 44);
+    expect(StyleSheet.flatten(leading.props.style as StyleProp<ViewStyle>)).toMatchObject({ alignItems: 'center' });
+    expect((date.props.style as { marginTop?: number }).marginTop).toBeUndefined();
+    expect(cover.type).toBe(Cover);
   });
 });

@@ -2,6 +2,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { Row, Screen, Section } from '../components/layout';
+import { ReviewAsks } from '../components/ReviewAsks';
 import { Wordmark } from '../components/Mark';
 import { Text } from '../components/Text';
 import { backupStatus } from '../lib/backup';
@@ -11,6 +12,7 @@ import { openOverlaps } from '../lib/sync/overlaps';
 import { syncView } from '../lib/syncStatus';
 import { useLib, useStore } from '../lib/store';
 import { benchmarkOf } from '../lib/trends';
+import { DEFAULT_LAP_PERCENT } from '../lib/types';
 import { badgeBoard } from '../lib/badges';
 import { space } from '../theme';
 import { appearanceLine } from './SettingsAppearance';
@@ -24,7 +26,7 @@ export default function Settings() {
   const syncedAt = useStore((s) => s.syncedAt);
   const mark = benchmarkOf(lib);
   const backup = backupStatus(lib.sessions, lib.settings.backup, dayOf());
-  const readingLine = `${lib.settings.lap_pages} pages a lap${mark.books ? '' : ', no benchmark'}`;
+  const readingLine = `${lib.settings.lap_unit === 'percent' ? `${lib.settings.lap_percent ?? DEFAULT_LAP_PERCENT}%` : `${lib.settings.lap_pages} pages`} a lap${mark.books ? '' : ', no benchmark'}`;
   const twice = openOverlaps(lib.sessions, lib.settings.overlaps_ok).length;
   // A build that should have iCloud but doesn't says so here, not only one page down.
   const brokenBuild = build === 'noModule' || build === 'noContainer';
@@ -55,6 +57,8 @@ export default function Settings() {
           <Text variant="caption">{appearanceLine(lib.settings)}</Text>
         </Row>
       </View>
+
+      <ReviewAsks />
 
       <Section
         title="About"

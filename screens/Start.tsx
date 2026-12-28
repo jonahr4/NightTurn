@@ -1,10 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Button, Field, Segments } from '../components/controls';
-import { PageField, pageValue, readPage } from '../components/forms';
-import { ScrollView, View } from 'react-native';
+import { PageField, pageValue, readPage, type PageValue } from '../components/forms';
+import { Keyboard, View } from 'react-native';
 import { Cover } from '../components/Cover';
-import { CoverChoice } from '../components/CoverChoice';
 import { Empty, Figures, Meter, Section, Sheet } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
@@ -15,7 +14,7 @@ import { readTotal } from '../lib/pages';
 import { startChoices } from '../lib/start';
 import { useLib, useLive } from '../lib/store';
 import { averagePace, currentBooks } from '../lib/stats';
-import { lapChoices, type Book } from '../lib/types';
+import { DEFAULT_LAP_PERCENT, LAP_PERCENTS, lapChoices, percentPages, type Book, type LapUnit, type Settings } from '../lib/types';
 import { radius, space, useColors } from '../theme';
 
 export default function Start() {
@@ -23,8 +22,9 @@ export default function Start() {
   const live = useLive();
   const router = useRouter();
   const params = useLocalSearchParams<{ book?: string }>();
-  const [chosen, setChosen] = useState(params.book);
-  const book = lib.books.find((b) => b.id === chosen) ?? currentBooks(lib)[0] ?? lib.books[0];
+  // What is typed, kept for each book, so changing the book and back loses nothing.
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const book = lib.books.find((b) => b.id === params.book) ?? currentBooks(lib)[0] ?? lib.books[0];
   const choices = startChoices(lib.books, book?.id);
 
   if (live) {
@@ -43,33 +43,65 @@ export default function Start() {
       </Sheet>
     );
   }
-  // Keyed by book, so each one starts from its own bookmark, and every book gets this same layout:
-  // the book card, with Change to pick another from their covers.
-  return <StartForm key={book.id} book={book} choices={choices} onChoose={setChosen} />;
+  // Every book gets this same layout: the book card, with Change to pick another in a sheet over
+  // the form (screens/StartBook), which comes back here with ?book=. The form stays put under it.
+  const draft = drafts[book.id] ?? freshDraft(book, lib.settings);
+  return (
+    <StartForm
+      book={book}
+      draft={draft}
+      onEdit={(d) => setDrafts({ ...drafts, [book.id]: { ...draft, ...d } })}
+      onChange={
+        choices.length > 1
+          ? () => {
+              Keyboard.dismiss();
+              // navigate, not push: a double tap opens one sheet.
+              router.navigate({ pathname: '/start-book', params: { book: book.id } });
+            }
+          : undefined
+      }
+    />
+  );
 }
 
-function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; onChoose: (id: string) => void }) {
+/** What the form holds for one book until the clock starts. */
+type Draft = { total: string; from: PageValue; size: number; unit: LapUnit; percent: number };
+
+/** A book's own starting point: its page count and bookmark, and your usual laps. */
+const freshDraft = (book: Book, settings: Settings): Draft => ({
+  total: book.total_pages ? String(book.total_pages) : '',
+  from: pageValue(book.total_pages && book.current_page >= book.total_pages ? 0 : book.current_page),
+  size: settings.lap_pages,
+  unit: settings.lap_unit ?? 'page',
+  percent: settings.lap_percent ?? DEFAULT_LAP_PERCENT,
+});
+
+function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft; onEdit: (d: Partial<Draft>) => void; onChange?: () => void }) {
   const lib = useLib();
   const router = useRouter();
   const estimated = !!book.meta?.pages_estimated;
-  const [total, setTotal] = useState(book.total_pages ? String(book.total_pages) : '');
-  const [from, setFrom] = useState(pageValue(book.total_pages && book.current_page >= book.total_pages ? 0 : book.current_page));
-  const [size, setSize] = useState(lib.settings.lap_pages);
-  const [picking, setPicking] = useState(false);
+  const { total, from, size, unit, percent } = draft;
   const { error, attempt } = useAttempt();
+  // The book the error is about, so it does not follow you to another one.
+  const [tried, setTried] = useState('');
   const pace = averagePace(lib.sessions);
   const totalNumber = Number(total) || 0;
 
-  const start = () =>
+  const start = () => {
+    setTried(book.id);
     attempt(() => {
       const pages = readTotal(total, book.total_pages);
       const page = readPage(from, pages, 'Starting page');
       if (pages && page >= pages) throw new Error("That's the last page. Start from an earlier one.");
-      startTimer(book.id, page, size, pages);
+      startTimer(book.id, page, size, pages, { unit, percent });
       router.replace('/timer');
     });
+  };
 
   const fromPage = parsePage(from.text, from.unit, totalNumber);
+  // A percent of the book is only a number of pages once the page count is known.
+  const byPercent = unit === 'percent' && totalNumber > 0;
+  const lapPages = byPercent ? percentPages(percent, totalNumber) : size;
   const left = totalNumber && fromPage !== null ? Math.max(0, totalNumber - fromPage) : null;
 
   return (
@@ -77,7 +109,7 @@ function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; o
       title="Start reading"
       footer={
         <>
-          {error ? (
+          {error && tried === book.id ? (
             <Text color="bad" accessibilityLiveRegion="polite">
               {error}
             </Text>
@@ -86,26 +118,37 @@ function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; o
         </>
       }
     >
-      {picking ? <CoverPicker books={choices} value={book.id} onChoose={(id) => { onChoose(id); setPicking(false); }} /> : <Tonight book={book} onChange={choices.length > 1 ? () => setPicking(true) : undefined} />}
+      <Tonight book={book} onChange={onChange} />
 
       <Section title="Where you are" first>
-        <PageField label="Starting from" value={from} onChange={setFrom} total={totalNumber} />
+        <PageField label="Starting from" value={from} onChange={(from) => onEdit({ from })} total={totalNumber} />
         <Field
           label={book.total_pages || estimated ? 'Pages in your copy' : 'How many pages is it? (optional)'}
           value={total}
-          onChangeText={setTotal}
+          onChangeText={(total) => onEdit({ total })}
           keyboardType="number-pad"
           hint={estimated ? 'The catalogue guessed this. Check it against your book.' : book.total_pages ? 'Change it if your edition is longer or shorter.' : 'Used for progress and finish estimates.'}
         />
       </Section>
 
       <Section title="Laps" note="The timer marks each one as you read.">
-        <Segments label="Pages per lap" options={lapChoices(lib.settings.lap_pages).map((n) => [n, `${n} pages`])} value={size} onChange={setSize} />
+        <Segments label="Measure laps in" options={[['page', 'Pages per lap'], ['percent', 'Percent per lap']]} value={unit} onChange={(unit) => onEdit({ unit })} />
+        {byPercent ? (
+          <Segments key="percent" label="Percent per lap" options={LAP_PERCENTS.map((n) => [n, `${n}%`])} value={percent} onChange={(percent) => onEdit({ percent })} />
+        ) : (
+          <Segments key="pages" label="Pages per lap" options={lapChoices(lib.settings.lap_pages).map((n) => [n, `${n} pages`])} value={size} onChange={(size) => onEdit({ size })} />
+        )}
+        {byPercent ? <Text variant="caption">{`${percent}% of ${plural(totalNumber, 'page')} is ${plural(lapPages, 'page')} a lap.`}</Text> : null}
+        {unit === 'percent' && !byPercent ? (
+          <Text variant="caption" accessibilityLiveRegion="polite">
+            Percent laps need the number of pages in your copy.{book.total_pages ? '' : ' Add it above, or this session will lap in pages.'}
+          </Text>
+        ) : null}
         {pace ? (
           <Figures
             items={[
-              { label: 'Time to beat each lap', value: clock(pace * size) },
-              ...(left ? [{ label: 'To the last page', value: plural(Math.ceil(left / size), 'lap') }] : []),
+              { label: 'Time to beat each lap', value: clock(pace * lapPages) },
+              ...(left ? [{ label: 'To the last page', value: plural(Math.ceil(left / lapPages), 'lap') }] : []),
             ]}
           />
         ) : (
@@ -155,33 +198,6 @@ function Tonight({ book, onChange }: { book: Book; onChange?: () => void }) {
   ) : (
     <View style={style} accessible accessibilityLabel={`${book.title}${book.author ? ` by ${book.author}` : ''}`}>
       {body}
-    </View>
-  );
-}
-
-/** Your books side by side by their covers. Choosing one goes back to the usual Start view for it. */
-function CoverPicker({ books, value, onChoose }: { books: Book[]; value: string; onChoose: (id: string) => void }) {
-  return (
-    <View style={{ gap: space.sm }}>
-      <Text variant="label">Which book?</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }}>
-        {books.map((b) => {
-          const now = b.id === value;
-          return (
-            <Press
-              key={b.id}
-              onPress={() => onChoose(b.id)}
-              accessibilityLabel={`${b.title}${b.author ? ` by ${b.author}` : ''}${now ? ', current choice' : ''}`}
-              style={{ width: 100, gap: space.xs, alignItems: 'center', justifyContent: 'flex-start', minHeight: 0, minWidth: 0 }}
-            >
-              <CoverChoice book={b} current={now} />
-              <Text variant="caption" numberOfLines={2} color={now ? 'ink' : 'dim'} style={{ textAlign: 'center' }}>
-                {b.title}
-              </Text>
-            </Press>
-          );
-        })}
-      </ScrollView>
     </View>
   );
 }

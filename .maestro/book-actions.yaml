@@ -8,7 +8,10 @@ appId: com.jonahrothman.nightturn
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"
-- longPressOn: "Golden Son by Pierce Brown.*"
+# The hold is on the cover: the middle of the row can be the series link, which opens the series.
+- longPressOn:
+    text: "Golden Son by Pierce Brown.*"
+    point: "12%, 50%"
 - assertVisible: "Move to"
 - assertVisible: "Edit details"
 - takeScreenshot: 01-hold-menu
@@ -21,7 +24,9 @@ appId: com.jonahrothman.nightturn
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"
-- longPressOn: "Golden Son by Pierce Brown.*"
+- longPressOn:
+    text: "Golden Son by Pierce Brown.*"
+    point: "12%, 50%"
 - swipe:
     from: "Move to"
     direction: UP
@@ -36,7 +41,9 @@ appId: com.jonahrothman.nightturn
 - runFlow: fresh-start.yaml
 - tapOn: "Books"
 - tapOn: "Want 2"
-- longPressOn: "Golden Son by Pierce Brown.*"
+- longPressOn:
+    text: "Golden Son by Pierce Brown.*"
+    point: "12%, 50%"
 - tapOn: "Reading"
 - assertVisible: "Want 1"
 - tapOn: "Reading 2"

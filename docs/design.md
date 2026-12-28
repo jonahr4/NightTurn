@@ -77,9 +77,11 @@ buttons and segmented controls capped at 1.4.
 - Primary button: accent fill, 56pt, one per screen, bottom half (thumb).
 - Secondary: raised fill, 48pt. Text button: accent text, 44pt.
 - Every touchable: 44pt minimum, scale 0.97 spring on press, accessibility role + label.
+- Beside a catalogue book: one 56pt plus that opens Reading, Want to Read, Read. What applies is checked; the book's own shelf opens the book.
 - Segmented control: native UISegmentedControl.
 - Icons: SF Symbols through `expo-symbols` only.
 - Lists: FlashList. Rows are cover or day number, two lines, trailing value.
+- Swipe actions: the Books list only. Left for Edit and Delete; Delete always asks first, and a full swipe never deletes.
 - Forms: label above field, error text below, submit stays above the keyboard.
 - Sheets: native formSheet with grabber; pull down closes. Each has a Close button.
 - Confirmations: system alert, destructive actions only. Success is a state change plus a haptic.
@@ -89,6 +91,22 @@ buttons and segmented controls capped at 1.4.
 Every chart's heading says what it shows, in a sentence. Values are written on columns,
 so there are no axes to decode. Months before tracking began are marked untracked, not
 zero. With too little data the panel says what is needed instead of drawing.
+
+## Clock faces
+
+Settings, Appearance picks how the timer draws the running lap. All three show the same time.
+
+- Original (default): 88pt figures, the margin line, a 4pt bar toward the time to beat.
+- Dial: clock hands, no figures. The rim is Tonight's 6pt progress bar bent into a ring; it fills with
+  the seconds, level with the second hand. An hour hand appears once a lap passes an hour.
+- Hybrid: the same clock, with the lap time in figures in the middle.
+
+When a lap starts over the hands wind back to the top in 850ms, the second hand by an extra turn, and
+the lap result waits for them. Reduce Motion skips the winding. The margin line sits under every face,
+and is what says ahead or behind. The clock is sized from the height left over, 220pt at most.
+
+The 15 second buttons sit left and right of the clock, at its middle height. Past an hour Original's
+figures need the whole row, so there they move up to the corners; on Dial and Hybrid they stay put.
 
 ## Haptics
 
@@ -106,6 +124,13 @@ Reduce Motion.
 Plain, quiet, specific. State what is known and how it was worked out. Never invent a
 number. Empty states say what will appear and how to make it appear.
 
+## Asking for a review
+
+Apple's own prompt only, never our own question first. It can follow Done on Logged or You
+finished it, after a book is finished or a session clearly beats the usual pace. Three asks
+at most, 120 days apart, none a year after the first. Settings has "Don't ask me again". The rules are in
+`lib/review.ts`; nothing else may call `askForReview`.
+
 ## Navigation (Nav Read)
 
 NAV READ
@@ -121,9 +146,11 @@ app/
     progress/                  Habit | Speed | Books segments
     history/                   Sessions | Notes segments
   book/[id]                    push
+  series                       push: a series' books in order, from the series line on a book
   settings                     push (gear on Tonight)
   timer                        full-screen modal, Hide returns; a bar on Tonight reopens it
   start                        sheet: book, start page, lap size
+  start-book                   part-height sheet over start: which book, by its cover
   stop                         sheet: where did you stop
   recap/[id]                   sheet: what this session changed
   finished/[id]                sheet: rate it, next book

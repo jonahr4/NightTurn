@@ -5,7 +5,8 @@ import { Icon } from '../components/Icon';
 import { Panel, Screen, Section } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
-import { setFont, setSetting } from '../lib/db/write';
+import { setClockFace, setFont, setSetting } from '../lib/db/write';
+import type { ClockFaceName } from '../lib/clockFace';
 import { act, useLib } from '../lib/store';
 import { FONT_NAMES, type FontName, type Settings, type ThemeName } from '../lib/types';
 import { radius, space, TARGET, useColors } from '../theme';
@@ -14,6 +15,12 @@ import { facesFor, FONT_INFO } from '../theme/fonts';
 
 const THEME_NAMES: Record<ThemeName, string> = { night: 'Night', ember: 'Ember', paper: 'Paper', custom: 'Custom' };
 
+const FACE_NOTES: Record<ClockFaceName, string> = {
+  original: 'On the timer: the lap time in large figures.',
+  dial: 'On the timer: clock hands, in a ring that fills with the seconds. They wind back on each lap.',
+  hybrid: 'On the timer: the same hands and ring, with the lap time in figures in the middle.',
+};
+
 /** The one line under "Appearance" on the main Settings page. */
 export const appearanceLine = (s: Pick<Settings, 'theme' | 'font'>) => `${THEME_NAMES[s.theme] ?? 'Night'}, ${FONT_INFO[s.font ?? 'classic'].name}`;
 
@@ -21,6 +28,7 @@ export default function SettingsAppearance() {
   const lib = useLib();
   const c = useColors();
   const font = lib.settings.font ?? 'classic';
+  const clockFace = lib.settings.clock_face ?? 'original';
   return (
     <Screen>
       <Section title="Theme" note={lib.settings.theme === 'custom' ? 'Start from a base, then pick the accent and how bright the text is.' : 'Ember is true black with little blue light, for a dark room.'} first>
@@ -33,6 +41,10 @@ export default function SettingsAppearance() {
           }
         />
         {lib.settings.theme === 'custom' ? <CustomLook look={lib.settings.custom ?? DEFAULT_LOOK} /> : null}
+      </Section>
+
+      <Section title="Clock face" note={FACE_NOTES[clockFace]}>
+        <Segments<ClockFaceName> label="Clock face" options={[['original', 'Original'], ['dial', 'Dial'], ['hybrid', 'Hybrid']]} value={clockFace} onChange={(face) => act((db) => setClockFace(db, face))} />
       </Section>
 
       <Section title="Font" note="Every font is built into the device, so nothing is downloaded.">

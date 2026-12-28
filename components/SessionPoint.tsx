@@ -3,6 +3,7 @@ import { longDate } from '../lib/dates';
 import { clock } from '../lib/format';
 import { sessionDetail, ordinal } from '../lib/speedWords';
 import { useLib } from '../lib/store';
+import { Cover } from './Cover';
 import { Row } from './layout';
 import { Text } from './Text';
 
@@ -25,7 +26,7 @@ export function SessionPoint({ id }: { id: string | null }) {
         .join(' ')
     : '';
   return (
-    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}. ${more}`} chevron>
+    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}. ${more}`} leading={book ? <Cover book={book} size="m" /> : undefined} chevron>
       <Text variant="label" color="ink">
         {longDate(s.date)}, {book?.title}
         {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : ''}

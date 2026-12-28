@@ -53,6 +53,7 @@ export default function Tonight() {
   const open = (go: Insight['go']) => {
     if (go.to === 'book') router.push(`/book/${go.id}`);
     else if (go.to === 'progress') router.push({ pathname: '/progress', params: { view: go.view } });
+    else if (go.to === 'goals') router.push('/goals');
     else router.push({ pathname: '/start', params: book ? { book: book.id } : {} });
   };
 

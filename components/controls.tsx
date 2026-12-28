@@ -109,8 +109,8 @@ export function Toggle({ label, note, value, onChange }: { label: string; note?:
 }
 
 /** A horizontal row of choices when there are too many for a segmented control. */
-export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; hint?: string; error?: string; trailing?: ReactNode }>(function Field(
-  { label, hint, error, trailing, style, multiline, ...rest },
+export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; labelHidden?: boolean; hint?: string; error?: string; trailing?: ReactNode }>(function Field(
+  { label, labelHidden, hint, error, trailing, style, multiline, ...rest },
   ref,
 ) {
   const c = useColors();
@@ -118,7 +118,8 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
   const { body } = useFaces();
   return (
     <View style={{ gap: space.xs }}>
-      <Text variant="label">{label}</Text>
+      {/* Hidden, it is still what a screen reader calls the input. */}
+      {labelHidden ? null : <Text variant="label">{label}</Text>}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <TextInput
           ref={ref}

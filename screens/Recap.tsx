@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '../components/controls';
 import { Sheet } from '../components/layout';
 import { SessionSummary, SummaryFigures } from '../components/SessionSummary';
+import { askForReview } from '../lib/askReview';
 import { newlyEarned } from '../lib/badges';
 import { useClose } from '../hooks';
 import { clock, paceText } from '../lib/format';
@@ -21,6 +22,10 @@ export default function Recap() {
   const fresh = before ? newlyEarned(before, lib) : [];
   // The page range is in the figures below; the line under the title says how far the book moved.
   const subtitle = r.progress ? `${book.title}, ${r.progress.from}% to ${r.progress.to}%` : book.title;
+  const done = () => {
+    close();
+    askForReview(id);
+  };
   return (
     <Sheet
       hero
@@ -28,7 +33,7 @@ export default function Recap() {
       subtitle={subtitle}
       footer={
         <>
-          <Button kind="primary" title="Done" onPress={close} />
+          <Button kind="primary" title="Done" onPress={done} />
           <Button kind="text" icon="note" title="Add a note about tonight" onPress={() => router.push({ pathname: '/note', params: { book: book.id, session: s.id, page: String(s.end_page) } })} />
         </>
       }

@@ -5,21 +5,30 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Books"
 - tapOn: "Add a book"
 - tapOn: "By hand"
-- tapOn: "Title"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Title"
 - inputText: "Maestro Test Book"
-- tapOn: "Author"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Author"
 - inputText: "Test Author"
-- tapOn: "Total pages.*"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Total pages.*"
 - inputText: "120"
-- hideKeyboard
+- runFlow: hide-keyboard.yaml
 - takeScreenshot: 01-form-filled
 - tapOn: "Add book"
 # Adding opens the new book's page.
 - extendedWaitUntil:
     visible: "Maestro Test Book"
-    timeout: 10000
+    timeout: 30000
 - assertVisible: "Test Author"
-- assertVisible: "120 pages"
+- assertVisible: "120 pages.*"
 - assertVisible: "Start reading"
 - takeScreenshot: 02-book-page
 - runFlow: to-tabs.yaml

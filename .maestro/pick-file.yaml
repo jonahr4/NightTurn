@@ -1,0 +1,44 @@
+# Shared: pick ${FILE} in the system file picker, which is open. run.sh puts the fixtures in
+# Android's Downloads, run-ios.sh in the iPhone's On My iPhone folder.
+appId: com.jonahrothman.nightturn
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow: open-downloads.yaml
+      - extendedWaitUntil:
+          visible: ${FILE}
+          timeout: 30000
+      - tapOn: ${FILE}
+      # Newer Android file pickers select on tap and want a Select press to confirm.
+      - runFlow:
+          when:
+            visible: "1 selected"
+          commands:
+            - tapOn: "Select"
+# The iPhone's picker opens on Recents or on the last folder used, and can leave .json off the name.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Browse"
+          timeout: 60000
+      - runFlow:
+          when:
+            notVisible: ${FILE.replace('.json', '.*')}
+          commands:
+            - tapOn: "Browse"
+            - runFlow:
+                when:
+                  visible: "On My iPhone"
+                commands:
+                  - tapOn: "On My iPhone"
+      - extendedWaitUntil:
+          visible: ${FILE.replace('.json', '.*')}
+          timeout: 60000
+      # Tap the file's picture: the picker does nothing for a tap on the name under it.
+      - tapOn:
+          id: ${FILE.replace('.json', '.*')}
+          point: "50%, 25%"

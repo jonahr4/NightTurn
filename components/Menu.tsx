@@ -17,6 +17,8 @@ import { Text } from './Text';
 export type MenuGroup = { title?: string; options: [string, string][]; value: string | null; onChange: (v: string) => void };
 /** A plain command under the choices, such as "Clear filters". A danger one is drawn in red. */
 export type MenuAction = { label: string; onPress: () => void; tone?: 'danger' };
+/** One line of an action menu: a checkmark when it already applies, a chevron when it opens a page. `says` is what VoiceOver reads. */
+export type MenuItem = { label: string; says: string; on: boolean; opens?: boolean; onPress: () => void };
 
 // The card fades in on iOS. On Android a layout animation inside a Modal sometimes never runs and
 // leaves the card at zero opacity, out of sight and out of the accessibility tree (seen on the
@@ -24,7 +26,7 @@ export type MenuAction = { label: string; onPress: () => void; tone?: 'danger' }
 const CARD_IN = Platform.OS === 'android' ? undefined : FadeIn.duration(140).reduceMotion(ReduceMotion.System);
 
 /** Where the menu should sit for the view in `anchor`, measured on screen. */
-function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean, from: 'auto' | 'left' = 'auto', liftY: number = MENU.lift) {
+function useMenuPlace(groups: { title?: string; options: unknown[] }[], actions: MenuAction[], head: boolean, from: 'auto' | 'left' = 'auto', liftY: number = MENU.lift) {
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -46,7 +48,7 @@ function useMenuPlace(groups: MenuGroup[], actions: MenuAction[], head: boolean,
  * with a checkmark beside the one in use, then the plain commands. Shared by the pop-up buttons and
  * by the menus a long press opens, so every menu in the app looks the same.
  */
-function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place: Placement | null; heading?: { title: string; sub?: string }; groups: MenuGroup[]; actions: MenuAction[]; onClose: () => void; lifted?: { box: Box | null; node: ReactNode; liftY: number } }) {
+function MenuCard({ place, heading, groups, actions, items = [], onClose, lifted, over }: { place: Placement | null; heading?: { title: string; sub?: string }; groups: MenuGroup[]; actions: MenuAction[]; items?: MenuItem[]; onClose: () => void; lifted?: { box: Box | null; node: ReactNode; liftY: number }; over?: { box: Box | null; node: ReactNode } }) {
   const c = useColors();
   const pick = (g: MenuGroup, v: string) => {
     haptic.select();
@@ -57,10 +59,12 @@ function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place:
     <Modal visible={!!place} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait', 'landscape']}>
       <Pressable accessibilityLabel="Close the menu" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.28)' }]} />
       {place && lifted?.box ? <Lifted box={lifted.box} liftY={lifted.liftY}>{lifted.node}</Lifted> : null}
+      {place && over?.box ? <View style={{ position: 'absolute', left: over.box.x, top: over.box.y, width: over.box.width, height: over.box.height }}>{over.node}</View> : null}
       {place ? (
         <Animated.View
           entering={CARD_IN}
           accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
           style={[styles.card, { backgroundColor: c.raised, borderColor: c.line, left: place.left, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight }]}
         >
           <ScrollView bounces={false} contentContainerStyle={{ paddingVertical: MENU.pad }}>
@@ -100,6 +104,25 @@ function MenuCard({ place, heading, groups, actions, onClose, lifted }: { place:
                   );
                 })}
               </View>
+            ))}
+            {items.map((a, i) => (
+              <Press
+                key={a.label}
+                accessibilityLabel={a.says}
+                accessibilityState={{ selected: a.on }}
+                onPress={() => {
+                  onClose();
+                  a.onPress();
+                }}
+                scale={1}
+                style={[styles.option, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }]}
+              >
+                <View style={styles.check}>{a.on ? <Icon name="check" size={15} color={c.accent} weight="semibold" /> : null}</View>
+                <Text maxFontSizeMultiplier={CHROME_SCALE} numberOfLines={1} weight={a.on ? '600' : undefined} style={{ flex: 1 }}>
+                  {a.label}
+                </Text>
+                {a.opens ? <Icon name="chevron" size={12} color={c.dim} /> : null}
+              </Press>
             ))}
             {actions.length ? <View style={{ height: groups.length ? MENU.divider : 0, backgroundColor: c.surface }} /> : null}
             {actions.map((a, i) => (
@@ -148,6 +171,25 @@ export function Dropdown({ groups, action, children, label, style, active }: { g
         <Icon name={shown ? 'up' : 'down'} size={12} color={c.dim} />
       </Press>
       <MenuCard place={menu.place} groups={groups} actions={actions} onClose={menu.close} />
+    </View>
+  );
+}
+
+/**
+ * A button that opens a short list of things to do. `children` draws the button from whether the
+ * menu is open and what a tap does. While it is open the same button sits above the dimmed page,
+ * so a second tap on it closes the menu, as does a tap anywhere outside.
+ */
+export function ActionMenu({ items, children }: { items: MenuItem[]; children: (open: boolean, onPress: () => void) => ReactNode }) {
+  const menu = useMenuPlace([{ options: items }], [], false);
+  const open = () => {
+    haptic.select();
+    menu.open();
+  };
+  return (
+    <View ref={menu.anchor} collapsable={false}>
+      {children(!!menu.place, open)}
+      <MenuCard place={menu.place} groups={[]} actions={[]} items={items} onClose={menu.close} over={{ box: menu.box, node: children(true, menu.close) }} />
     </View>
   );
 }
