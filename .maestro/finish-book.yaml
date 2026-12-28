@@ -6,22 +6,32 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Books"
 - tapOn: "Add a book"
 - tapOn: "By hand"
-- tapOn: "Title"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Title"
 - inputText: "Short Maestro Book"
-- tapOn: "Author"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Author"
 - inputText: "Test Author"
-- tapOn: "Total pages.*"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Total pages.*"
 - inputText: "10"
-- hideKeyboard
+- runFlow: hide-keyboard.yaml
 - tapOn: "Reading"
 - tapOn: "Add book"
 - extendedWaitUntil:
     visible: "Short Maestro Book"
     timeout: 10000
-- assertVisible: "Page 0 of 10"
+- assertVisible: "(?i).*page 0 of 10"
 - takeScreenshot: 01-book-added
 - tapOn: "Start reading"
-- assertVisible: "10 pages, not started"
+# (The card says "10 pages, not started", but an iPhone reads the whole card as one button.)
+- assertVisible: "0% of 10 pages"
 - tapOn: "Start the clock"
 - assertVisible: "Stop and log"
 - takeScreenshot: 02-clock-running
@@ -61,7 +71,7 @@ appId: com.jonahrothman.nightturn
     element: "First book finished, earned .*"
 - takeScreenshot: 05-badges
 - tapOn: "First book finished, earned .*"
-- assertVisible: "Earned on"
+- assertVisible: "Earned on.*"
 - tapOn: "Open Short Maestro Book"
 - scrollUntilVisible:
     element: ".*earned on this book"

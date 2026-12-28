@@ -1,4 +1,4 @@
-# Shared: press Back until the tab bar shows again (from a book page, a sheet, or Settings).
+# Shared: go back until the tab bar shows again (from a book page, a sheet, or Settings).
 appId: com.jonahrothman.nightturn
 ---
 - repeat:
@@ -6,6 +6,6 @@ appId: com.jonahrothman.nightturn
     while:
       notVisible: "History"
     commands:
-      - back
+      - runFlow: go-back.yaml
       - waitForAnimationToEnd
 - assertVisible: "History"

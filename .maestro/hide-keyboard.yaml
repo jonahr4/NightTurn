@@ -1,0 +1,10 @@
+# Shared: on the small Android emulator the keyboard covers the button at the foot of a sheet, so it
+# is put away first (Back with it up only closes the keyboard). On an iPhone the sheet keeps that
+# button above the keyboard, and the number pad has no key to put it away with.
+appId: com.jonahrothman.nightturn
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard

@@ -4,7 +4,10 @@ appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
 - tapOn: "Start reading"
-- assertVisible: "Bookmark at page 286 of 380"
+# Starting from the bookmark, page 286. (The card above says so too, but an iPhone reads the whole
+# card as one button.)
+- assertVisible: "286"
+- assertVisible: "75% of 380 pages"
 - tapOn: "Start the clock"
 - assertVisible: "Stop and log"
 - assertVisible: "Lap 1, pages 286 to 296"

@@ -1,5 +1,5 @@
-# Shared: Settings, Your data, Import a backup, then pick ${FILE} from Downloads (run.sh pushes
-# every file in fixtures/ there). The caller checks the message the import leaves.
+# Shared: Settings, Your data, Import a backup, then pick ${FILE} (run.sh puts every file
+# in fixtures/ where the picker can reach it). The caller checks the message the import leaves.
 appId: com.jonahrothman.nightturn
 ---
 - tapOn: "Settings"
@@ -7,14 +7,7 @@ appId: com.jonahrothman.nightturn
 - scrollUntilVisible:
     element: "Import a backup"
 - tapOn: "Import a backup"
-- runFlow: open-downloads.yaml
-- extendedWaitUntil:
-    visible: ${FILE}
-    timeout: 15000
-- tapOn: ${FILE}
-# Newer Android file pickers select on tap and want a Select press to confirm.
 - runFlow:
-    when:
-      visible: "1 selected"
-    commands:
-      - tapOn: "Select"
+    file: pick-file.yaml
+    env:
+      FILE: ${FILE}

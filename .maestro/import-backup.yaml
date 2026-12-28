@@ -14,16 +14,10 @@ appId: com.jonahrothman.nightturn
 - takeScreenshot: 02-imported
 # The same file again adds nothing.
 - tapOn: "Import a backup"
-- runFlow: open-downloads.yaml
-- extendedWaitUntil:
-    visible: "maestro-backup.json"
-    timeout: 15000
-- tapOn: "maestro-backup.json"
 - runFlow:
-    when:
-      visible: "1 selected"
-    commands:
-      - tapOn: "Select"
+    file: pick-file.yaml
+    env:
+      FILE: maestro-backup.json
 - extendedWaitUntil:
     visible: "Nothing new in that file\\."
     timeout: 15000

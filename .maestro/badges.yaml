@@ -14,7 +14,7 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Not earned yet"
 - assertVisible: "Finish a book\\. One imported from Goodreads counts\\."
 - takeScreenshot: 02-not-yet
-- back
+- runFlow: go-back.yaml
 # The seed's first timed session earned this one (Beginnings, the last family).
 - scrollUntilVisible:
     element: "First session on the clock, earned .*"
