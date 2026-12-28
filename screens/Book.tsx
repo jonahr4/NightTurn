@@ -13,6 +13,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
 import { leftRule } from '../components/rule';
+import { SeriesLink } from '../components/SeriesLink';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { SessionPoint } from '../components/SessionPoint';
@@ -125,9 +126,7 @@ export default function BookScreen() {
             <Text variant="label">{book.author}</Text>
           )}
           {book.series ? (
-            <Text variant="label" color="accent">
-              {seriesText(book)}
-            </Text>
+            <SeriesLink name={book.series.name} text={seriesText(book)} />
           ) : null}
           {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. Right under a tappable author, its touch area stops short of the name. */}
           <Press

@@ -8,6 +8,7 @@ jest.mock('@shopify/flash-list', () => ({ FlashList: () => null }));
 jest.mock('expo-router', () => ({ useRouter: () => ({}) }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: () => null }, ReduceMotion: {}, ZoomIn: {} }));
 jest.mock('../components/Cover', () => ({ Cover: function Cover() { return null; } }));
+jest.mock('../components/Press', () => ({ Press: function Press() { return null; } }));
 jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, IconButton: () => null, Segments: () => null, Stars: () => null }));
 jest.mock('../components/layout', () => ({ Empty: () => null, Panel: () => null, Row: function Row() { return null; }, Meter: () => null }));
 jest.mock('../components/Masthead', () => ({ PageTitle: () => null, TopBar: () => null }));

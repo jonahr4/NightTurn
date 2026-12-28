@@ -86,6 +86,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
           <Stack.Screen name="book/[id]" options={{ title: '' }} />
+          <Stack.Screen name="series" options={{ title: '' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="settings-appearance" options={{ title: 'Appearance' }} />
           <Stack.Screen name="settings-reading" options={{ title: 'Reading' }} />

@@ -18,6 +18,7 @@ import { Cover } from './Cover';
 import { Icon, type IconName } from './Icon';
 import { ActionMenu, type MenuItem } from './Menu';
 import { Press } from './Press';
+import { SeriesLink } from './SeriesLink';
 import { ratingLine } from './Ratings';
 import { Text } from './Text';
 
@@ -159,11 +160,7 @@ export function FoundRow({ card, onHide }: { card: Card; onHide?: () => void }) 
           <Text variant="label" numberOfLines={1}>
             {card.author}
           </Text>
-          {series ? (
-            <Text variant="caption" color="accent" numberOfLines={1}>
-              {series}
-            </Text>
-          ) : null}
+          {series ? <SeriesLink name={card.series!.name} text={series} variant="caption" /> : null}
           {facts ? <Text variant="caption">{facts}</Text> : null}
           {edition ? (
             <Text variant="caption" numberOfLines={2}>
