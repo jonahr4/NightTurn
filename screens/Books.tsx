@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
@@ -13,6 +13,7 @@ import { Icon } from '../components/Icon';
 import { COLUMN, Empty, Meter, useSidePad } from '../components/layout';
 import { PageTitle, TopBar } from '../components/Masthead';
 import { Press } from '../components/Press';
+import { SwipeRow, useSwipeRows } from '../components/SwipeRow';
 import { Text } from '../components/Text';
 import { ThumbBar, useThumbRoom } from '../components/ThumbBar';
 import { percentOf, plural } from '../lib/format';
@@ -92,7 +93,10 @@ export default function Books() {
   const shown = needle ? arranged.filter((b) => `${b.title} ${b.author} ${b.series?.name ?? ''}`.toLowerCase().includes(needle)) : arranged;
   const listed = withHeads(shown, view);
   const items: Shown[] = look === 'covers' ? inRows(listed, (i): i is Extract<Item, { type: 'book' }> => i.type === 'book', PER_ROW) : listed;
+  const rows = useSwipeRows();
   const open = useCallback((id: string) => router.push(`/book/${id}`), [router]);
+  const edit = useCallback((id: string) => router.push(`/edit-book/${id}`), [router]);
+  useFocusEffect(useCallback(() => () => { rows.close(); }, [rows]));
   const count = (s: Shelf) => lib.books.filter((b) => b.shelf === s).length;
   const filters = filterCount(view);
   // A short shelf fits on the screen; search is offered once it doesn't.
@@ -112,6 +116,7 @@ export default function Books() {
         // Re-sorting should leave the list where it is, not chase the first visible book.
         maintainVisibleContentPosition={{ disabled: true }}
         keyboardShouldPersistTaps="handled"
+        onScrollBeginDrag={() => rows.close()}
         contentContainerStyle={{ paddingHorizontal: side, paddingTop: space.xl, paddingBottom: space.xl + room }}
         extraData={lib.sessions}
         ListHeaderComponent={
@@ -213,12 +218,14 @@ export default function Books() {
               ))}
             </View>
           ) : (
-            <BookHold book={item.book} liftY={-space.xs}>{(hold) => <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={open} hold={hold} />}</BookHold>
+            <SwipeRow book={item.book} rows={rows} bleed={Math.min(side, space.side)} onEdit={edit}>
+              {(guard) => <BookHold book={item.book} liftY={-space.xs}>{(hold) => <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={(id) => { if (guard.taps()) open(id); }} beforeSeries={guard.taps} hold={guard.hold(hold)} />}</BookHold>}
+            </SwipeRow>
           )
         }
       />
       <ThumbBar action={{ icon: 'plus', label: 'Add a book', onPress: () => router.push('/add') }}>
-        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { setShelf(s); stopSearch(); setOptions(false); setMenu(null); }} />
+        <SegmentsShelf shelf={shelf} count={count} onChange={(s) => { rows.close(); setShelf(s); stopSearch(); setOptions(false); setMenu(null); }} />
       </ThumbBar>
     </View>
   );
