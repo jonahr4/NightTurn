@@ -1,4 +1,4 @@
-// The plus beside each cover on Discover: opens Want, Star and Read, and each one does what it says.
+// The plus beside each cover on Discover: opens Reading, Want to Read and Read, and each one does what it says.
 // The menu, the row and the library changes are the real ones, on a test database.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { createElement } from 'react';
@@ -40,7 +40,7 @@ import { draw, forget } from './helpers/draw';
 /* eslint-enable import/first */
 
 const card: Card = toCard({ key: '/works/OL50W', title: 'Morning Star', author_name: ['Pierce Brown'], cover_i: 501, number_of_pages_median: 525, language: ['eng'] })!;
-const OPTIONS = ['Want', 'Star', 'Read'];
+const OPTIONS = ['Reading', 'Want to Read', 'Read'];
 
 const db = () => mockState.db!;
 const books = () => readLibrary(db()).books;
@@ -80,7 +80,7 @@ describe('opening and closing', () => {
     expect(menu()).toEqual([]);
   });
 
-  test('a tap opens Want, Star and Read, none applied yet', () => {
+  test('a tap opens Reading, Want to Read and Read, none applied yet', () => {
     openMenu();
     expect(menu().map((m) => m.label)).toEqual(OPTIONS);
     expect(menu().some((m) => m.on)).toBe(false);
@@ -105,11 +105,10 @@ describe('opening and closing', () => {
 });
 
 describe('a book you do not have', () => {
-  test('Want adds it to Want to Read, with one light tap', async () => {
+  test('Want to Read adds it to Want to Read, with one light tap', async () => {
     openMenu();
-    await choose('Want');
+    await choose('Want to Read');
     expect(books()).toMatchObject([{ title: 'Morning Star', shelf: 'want', finished: '' }]);
-    expect(books()[0].meta?.starred).toBeUndefined();
     expect(menu()).toEqual([]);
     expect(mockHaptic.tap).toHaveBeenCalledTimes(1);
   });
@@ -122,23 +121,19 @@ describe('a book you do not have', () => {
     expect(books()[0].finished).toBe('2026-12-01');
   });
 
-  test('Star puts it on Want to Read with a star, shown by the title', async () => {
-    const stars = () => row().filter((e) => e.type === 'Icon' && e.props.name === 'star').length;
-    expect(stars()).toBe(0);
+  test('Reading adds it to Reading', async () => {
     openMenu();
-    await choose('Star');
-    expect(books()).toMatchObject([{ shelf: 'want', meta: { starred: true } }]);
-    expect(stars()).toBe(1);
-    expect(labels()[0]).toContain('Starred');
+    await choose('Reading');
+    expect(books()).toMatchObject([{ shelf: 'current', finished: '' }]);
   });
 });
 
 describe('a book you have', () => {
-  test.each([['want', 'Want'], ['read', 'Read'], ['current', 'Reading']] as const)('on %s: that line is checked, and tapping it opens the book', async (shelf, label) => {
+  test.each([['want', 'Want to Read'], ['read', 'Read'], ['current', 'Reading']] as const)('on %s: that line is checked, and tapping it opens the book', async (shelf, label) => {
     own(shelf);
     openMenu();
     expect(menu().filter((m) => m.on).map((m) => m.label)).toEqual([label]);
-    expect(menu().map((m) => m.label).filter((l) => l !== 'Reading')).toEqual(OPTIONS);
+    expect(menu().map((m) => m.label)).toEqual(OPTIONS);
     const before = books();
     await choose(label);
     expect(mockRouter.dismissAll).toHaveBeenCalled();
@@ -152,54 +147,9 @@ describe('a book you have', () => {
     await choose('Read');
     expect(books()).toMatchObject([{ id: 'mine', shelf: 'read', finished: dayOf() }]);
     openMenu();
-    await choose('Want');
+    await choose('Want to Read');
     expect(books()).toMatchObject([{ id: 'mine', shelf: 'want', finished: '' }]);
     expect(mockRouter.push).not.toHaveBeenCalled();
     expect(mockHaptic.tap).toHaveBeenCalledTimes(2);
-  });
-
-  test('Star goes on and comes off the same way, leaving the shelf alone', async () => {
-    own('read', { finished: '2026-11-02' });
-    const before = books();
-    openMenu();
-    await choose('Star');
-    expect(books()).toMatchObject([{ shelf: 'read', finished: '2026-11-02', meta: { starred: true } }]);
-    openMenu();
-    expect(menu().filter((m) => m.on).map((m) => m.label)).toEqual(['Star', 'Read']);
-    await choose('Star');
-    expect(books()).toEqual(before);
-  });
-});
-
-describe('the star is kept', () => {
-  const starred = () => {
-    own('want');
-    W.starBook(db(), 'mine', true);
-  };
-
-  test('through a new edition, even one filed under another work, and a catalogue lookup', () => {
-    starred();
-    W.setEdition(db(), 'mine', { meta: { work: 'OL99W' }, total_pages: 544 });
-    expect(books()[0].meta).toMatchObject({ work: 'OL99W', starred: true });
-    W.enrichBook(db(), 'mine', { meta: { year: 2016 } });
-    expect(books()[0].meta?.starred).toBe(true);
-  });
-
-  test('a lookup never adds one', () => {
-    own('want');
-    W.enrichBook(db(), 'mine', { meta: { starred: true } });
-    W.setEdition(db(), 'mine', { meta: { work: 'OL50W', starred: true } });
-    expect(books()[0].meta?.starred).toBeUndefined();
-  });
-
-  test('in a backup and over iCloud', () => {
-    starred();
-    const file = JSON.parse(JSON.stringify(exportLibrary(readLibrary(db()))));
-    const record = readRecord(db(), 'book', 'mine', 1, 'phone');
-    for (const bring of [(to: ReturnType<typeof memoryDb>) => importLibrary(to, file), (to: ReturnType<typeof memoryDb>) => applyRecord(to, record)]) {
-      const other = memoryDb();
-      bring(other);
-      expect(readLibrary(other).books[0].meta?.starred).toBe(true);
-    }
   });
 });

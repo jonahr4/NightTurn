@@ -21,8 +21,7 @@ import { useToday } from '../hooks';
 import { badgesOnBook, badgeTile } from '../lib/badges';
 import { bookKey } from '../lib/csv';
 import { longDate, shortDate } from '../lib/dates';
-import { moveBook, starBook, updateBook } from '../lib/db/write';
-import { haptic } from '../lib/haptics';
+import { moveBook, updateBook } from '../lib/db/write';
 import { REMOVE_LABEL } from '../lib/remove';
 import { confirmRemove } from '../components/BookActions';
 import { clock, duration, paceText, paceWithUnit, percentOf, plural } from '../lib/format';
@@ -150,21 +149,6 @@ export default function BookScreen() {
               {meta.ratings_count ? ` (${plural(meta.ratings_count, 'rating')} on ${meta.rating_source ?? 'Open Library'})` : ''}
             </Text>
           ) : null}
-          {/* A favourite, said in words so it is not mistaken for the rating stars below. */}
-          <Press
-            onPress={() => {
-              act((db) => starBook(db, book.id, !meta.starred));
-              haptic.tap();
-            }}
-            accessibilityLabel={meta.starred ? `Remove the star from ${book.title}` : `Star ${book.title}`}
-            accessibilityState={{ selected: !!meta.starred }}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', justifyContent: 'flex-start' }}
-          >
-            <Icon name={meta.starred ? 'star' : 'starOutline'} size={16} color={c.accent} />
-            <Text variant="label" color={meta.starred ? 'ink' : 'accent'}>
-              {meta.starred ? 'Starred' : 'Star this book'}
-            </Text>
-          </Press>
         </View>
       </View>
 

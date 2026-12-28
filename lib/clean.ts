@@ -50,7 +50,6 @@ export function cleanMeta(m: any): BookMeta | undefined {
   put('pages_estimated', m.pages_estimated === true);
   put('checked', isDay(m.checked) ? m.checked : '');
   put('cover_chosen', m.cover_chosen === true);
-  put('starred', m.starred === true);
   return Object.keys(out).length ? (out as BookMeta) : undefined;
 }
 
