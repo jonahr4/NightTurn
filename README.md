@@ -155,16 +155,18 @@ A production build starts with an empty library. Import a backup from Settings.
 | Layer | What | When |
 |-------|------|------|
 | **Checks** ([`checks.yml`](.github/workflows/checks.yml)) | Typecheck and the whole Jest suite, about 2 minutes | Every push and pull request |
-| **End to end** ([`e2e.yml`](.github/workflows/e2e.yml)) | The [Maestro flows](.maestro/) on an Android emulator, against a release build with the seed library | Every merge into `main`, PRs into `main`, PRs that change the flows (or carry the `e2e` label), nightly, and by hand |
+| **End to end** ([`e2e.yml`](.github/workflows/e2e.yml)) | The [Maestro flows](.maestro/) on an Android emulator and an iPhone simulator, against a release build with the seed library | Every merge into `main`, PRs into `main`, PRs that change the flows (or carry the `e2e` label), nightly, and by hand |
 | **Release build** ([`release-build.yml`](.github/workflows/release-build.yml)) | An EAS production build for iOS (needs the `EXPO_TOKEN` secret) | A `v*` tag |
 
 **When a release branch is merged into main**, the merge is a push to `main`, and that push runs the whole Maestro suite on the merged code. The run's Summary page says which merge it was, lists every flow with pass or fail and each step, and links the `e2e-report` artifact: a results page (`index.html`) with a video and screenshots of every flow and the logs. Pushes that only change docs (`.md` files, `docs/`, `appstore/`) skip it. Scheduled and push-to-main runs start only once `e2e.yml` is on `main`, because GitHub reads those triggers from the default branch.
 
 **The flows** (`.maestro/config.yaml` has the order): `timer-lap`, `timer-note`, `log-by-hand`, `add-book`, `book-actions`, `finish-book`, `notes-quotes`, `shelf-sort-filter`, `import-backup`, `badges`, `settings`, `discover`. Each starts from a fresh install with the seed library. `discover` needs the network (Open Library, Google Books); the rest do not. Android is only the test harness here; the app ships on iOS.
 
+**Two jobs run the same flows.** `maestro` uses an Android emulator on Linux. `maestro (iPhone, advisory)` uses an iPhone simulator on a macOS runner and leaves its own report, `e2e-report-ios`. The iPhone job is new, so a failure there shows on its own check but does not fail the run; Android stays until the iPhone job has proven steady. Where the two differ (Back, the keyboard, the file picker, finding a text field), the difference sits in a shared step: `go-back`, `hide-keyboard`, `tap-field`, `pick-file`. The built iPhone app is kept between runs and used again when nothing it is made from has changed.
+
 **Before the emulator**, Jest checks the flows themselves (`tests/maestro-flows.test.ts`): valid YAML, real Maestro steps, shared steps that exist, and every text a flow looks for still being something the app shows. A renamed button fails there in a second, not half an hour into an emulator run. The import fixtures are checked against today's backup format in `tests/e2e-fixture.test.ts`.
 
-To run the flows against your own Android emulator: build the APK as `e2e.yml` does, then `bash .maestro/run.sh path/to/app-release.apk`.
+To run the flows against your own Android emulator: build the APK as `e2e.yml` does, then `bash .maestro/run.sh path/to/app-release.apk`. On a Mac with Xcode and a booted simulator: `bash .maestro/build-ios.sh /tmp/nightturn`, then `bash .maestro/run-ios.sh /tmp/nightturn/NightTurn.app`.
 
 ---
 
