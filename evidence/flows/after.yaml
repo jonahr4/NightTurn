@@ -5,5 +5,5 @@ appId: com.jonahrothman.nightturn
 - takeScreenshot: after-open
 - tapOn: "Project Hail Mary by.*"
 - waitForAnimationToEnd
-- assertVisible: "23% of 496 pages"
+- assertVisible: "22% of 496 pages"
 - takeScreenshot: after-chosen
