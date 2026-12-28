@@ -10,9 +10,9 @@ import { Text } from './Text';
 export type PageValue = { text: string; unit: 'page' | 'percent' };
 export const pageValue = (page: number | null | undefined): PageValue => ({ text: page == null ? '' : String(page), unit: 'page' });
 
-/** A page number that can also be typed as a percent. */
-export function PageField({ label, value, onChange, total, autoFocus }: { label: string; value: PageValue; onChange: (v: PageValue) => void; total: number; autoFocus?: boolean }) {
-  const page = parsePage(value.text, value.unit, total);
+/** A page number that can also be typed as a percent. `page` is the page it means, when the screen reads it its own way. */
+export function PageField({ label, value, onChange, total, autoFocus, page: given }: { label: string; value: PageValue; onChange: (v: PageValue) => void; total: number; autoFocus?: boolean; page?: number | null }) {
+  const page = given === undefined ? parsePage(value.text, value.unit, total) : given;
   const hint = page === null || !total ? undefined : value.unit === 'percent' ? `Page ${page} of ${total}` : `${percentOf(page, total)}% of ${total} pages`;
   return (
     <Field
