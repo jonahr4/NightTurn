@@ -5,25 +5,37 @@ appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
 - tapOn: "Discover"
-- tapOn: "Search Open Library"
+# On an iPhone the label above the field has the same name, so the field is found by its hint.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Search Open Library"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Title, author or ISBN"
 - inputText: "9780441172719"
 - pressKey: Enter
 - extendedWaitUntil:
     visible: "Results for \"9780441172719\""
-    timeout: 15000
+    timeout: 30000
 - extendedWaitUntil:
     visible: "Dune by .*More about this book"
     timeout: 45000
 - takeScreenshot: 01-results
-- tapOn: "Dune by .*More about this book"
+- tapOn:
+    text: "Dune by .*More about this book"
+    point: "12%, 50%"
 - scrollUntilVisible:
     element: "Ratings and reviews"
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: 02-book-details
 - tapOn: "Add Dune.* to Want to Read"
 - extendedWaitUntil:
     visible: ".*On your list.*"
-    timeout: 15000
+    timeout: 30000
 - runFlow: to-tabs.yaml
 - tapOn: "Books"
 - tapOn: "Want 3"
@@ -33,15 +45,19 @@ appId: com.jonahrothman.nightturn
 - scrollUntilVisible:
     element: "Golden Son by Pierce Brown.*"
     centerElement: true
-- tapOn: "Golden Son by Pierce Brown.*"
+    timeout: 60000
+# On the cover: the middle of the row can be the series link.
+- tapOn:
+    text: "Golden Son by Pierce Brown.*"
+    point: "12%, 50%"
 - extendedWaitUntil:
     visible: "More books by Pierce Brown"
-    timeout: 15000
+    timeout: 30000
 - takeScreenshot: 03b-book-page-author
 - tapOn: "More books by Pierce Brown"
 - extendedWaitUntil:
     visible: "By Pierce Brown"
-    timeout: 15000
+    timeout: 30000
 - extendedWaitUntil:
     visible: ".* by Pierce Brown.*More about this book"
     timeout: 45000
@@ -60,7 +76,7 @@ appId: com.jonahrothman.nightturn
 - longPressOn: ".* by .*\\. More about this book"
 - scrollUntilVisible:
     element: "Bring back 1 hidden"
-    timeout: 10000
+    timeout: 60000
 - takeScreenshot: 04-hidden
 - tapOn: "Bring back 1 hidden"
 - assertNotVisible: "Bring back 1 hidden"

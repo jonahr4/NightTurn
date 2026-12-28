@@ -1,0 +1,25 @@
+# Shared: one step back. Android has a Back button. An iPhone does not: a sheet is closed with its
+# Close button, and a page is left by swiping in from the left edge. (The page case comes first, so
+# that closing a sheet is never followed by a swipe on the page under it.)
+appId: com.jonahrothman.nightturn
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+      notVisible: "Close"
+    commands:
+      - swipe:
+          start: "0%, 50%"
+          end: "90%, 50%"
+          duration: 400
+- runFlow:
+    when:
+      platform: iOS
+      visible: "Close"
+    commands:
+      - tapOn: "Close"
