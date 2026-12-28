@@ -47,6 +47,19 @@ mkdir -p "$files" && cp "$root"/.maestro/fixtures/*.json "$files/"
 sleep 3
 xcrun simctl terminate "$udid" com.apple.DocumentsApp
 
+# A new simulator goes on setting itself up for minutes after it says it has booted, and the first
+# flow then stalls (one look at the screen took 48 seconds in a CI run). Open the app once, then
+# wait for the Mac to calm down: load under twice its cores, or 5 minutes at most.
+xcrun simctl launch "$udid" com.jonahrothman.nightturn > /dev/null
+calm=$(( $(sysctl -n hw.ncpu) * 2 ))
+for i in $(seq 1 20); do
+  load=$(sysctl -n vm.loadavg | awk '{print $2}')
+  echo "Load $load (starting under $calm)"
+  [ "$i" -gt 2 ] && [ "${load%%[.,]*}" -lt "$calm" ] && break
+  sleep 15
+done
+xcrun simctl terminate "$udid" com.jonahrothman.nightturn
+
 flows=$(sed -n 's/^  - \(.*\.yaml\)$/\1/p' "$root/.maestro/config.yaml")
 failed=0
 for file in $flows; do
@@ -86,7 +99,7 @@ for file in $flows; do
     find "$dir/maestro" -name device-simulator.log -delete
   fi
 
-  echo "$flow: exit $code in ${seconds}s"
+  echo "$flow: exit $code in ${seconds}s, load $(sysctl -n vm.loadavg)"
   echo "::endgroup::"
 done
 
