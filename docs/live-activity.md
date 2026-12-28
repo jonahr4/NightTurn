@@ -16,7 +16,7 @@ plugin adds the widget extension, and the layout is a TSX function drawn with Sw
 | `lib/activity/controller.ts` | Starts, updates and ends the one activity. |
 | `lib/activity/taps.ts` | Runs a button tap through the Timer's own pause, resume and lap actions, at the moment it was tapped. |
 | `lib/activity/start.ios.ts` | Connects the above to iOS. Loaded by `index.ts`, before any screen. |
-| `modules/live-taps/` | Native (Swift). Keeps taps until JavaScript takes them. |
+| `modules/live-taps/` | Native (Swift). Keeps each tap, and the app awake, until JavaScript has dealt with it. |
 
 ## Things worth knowing
 
@@ -25,10 +25,11 @@ plugin adds the widget extension, and the layout is a TSX function drawn with Sw
 - **A lap turns to Behind with the app asleep.** The moment the lap passes the time to beat is sent
   as the activity's stale date. iOS redraws some time after it (over a minute late in the
   simulator), and the layout reads `isStale`. Until then the line says "0:00 left to beat 10:00".
-- **Why `live-taps` exists.** `expo-widgets` tells JavaScript about a tap and keeps nothing. If iOS
-  has closed the app, a tap starts it in the background, but React Native only starts with a
-  screen. `live-taps` saves the tap, starts React Native without a screen, and asks iOS for
-  the few seconds that takes. It listens for a notification `expo-widgets` does not document;
+- **Why `live-taps` exists.** `expo-widgets` tells JavaScript about a tap, keeps nothing, and calls
+  the tap finished at once. If iOS has closed the app, a tap starts it in the background, but React
+  Native only starts with a screen. `live-taps` saves the tap, starts React Native without a screen,
+  and holds the tap open until the Lock Screen shows the result, so iOS does not slow the app down
+  halfway. It listens for a notification `expo-widgets` does not document;
   `tests/live-activity.test.ts` fails if an update changes it.
 - **Development builds** do not start JavaScript in the background (the dev launcher picks the
   bundle), so with the app closed a tap waits until it is opened. Test that case on a `preview`
