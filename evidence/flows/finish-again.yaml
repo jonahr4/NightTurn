@@ -6,9 +6,9 @@ appId: com.jonahrothman.nightturn
 - tapOn: "History"
 - tapOn: "Log pages by hand"
 - extendedWaitUntil: { visible: "Log by hand", timeout: 10000 }
-- tapOn: "To"
+- tapOn: { point: "35%,47%" }
 - inputText: "380"
 - tapOn: "For pages you read away from the timer."
+- assertVisible: "100% of 380 pages"
 - tapOn: "Log pages"
 - extendedWaitUntil: { visible: "You finished it", timeout: 15000 }
-- tapOn: "Done"

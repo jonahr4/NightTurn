@@ -6,4 +6,3 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Settings"
 - extendedWaitUntil: { visible: "Appearance", timeout: 10000 }
 - waitForAnimationToEnd
-- takeScreenshot: 3-settings
