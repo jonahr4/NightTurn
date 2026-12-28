@@ -6,6 +6,7 @@ import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, LAP_PERCENTS, PAGES_GOAL_
 import { pastGoal } from '../goals';
 import { one, run, transaction, type Db } from './driver';
 import { readSettings, toBook } from './read';
+import { CLOCK_FACES, type ClockFaceName } from '../clockFace';
 
 export function getBook(db: Db, id: string): Book {
   const row = one<any>(db, 'SELECT * FROM books WHERE id = ?', [id]);
@@ -403,6 +404,11 @@ export function setKeepAwake(db: Db, on: boolean) {
 export function setFont(db: Db, font: FontName) {
   need(FONT_NAMES.includes(font), 'Pick one of the listed fonts.');
   setSetting(db, 'font', font);
+}
+
+export function setClockFace(db: Db, face: ClockFaceName) {
+  need(CLOCK_FACES.includes(face), 'Pick one of the listed clock faces.');
+  setSetting(db, 'clock_face', face);
 }
 
 /** The reader looked at a flagged session and it is right. Ids of deleted sessions are dropped. */

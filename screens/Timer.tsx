@@ -12,6 +12,7 @@ import { Button, IconButton } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
 import { LapSize } from '../components/LapSize';
 import { COLUMN, Empty, Figures } from '../components/layout';
+import { ClockFace, ringSize } from '../components/ClockFace';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
@@ -20,6 +21,7 @@ import { confirmDestructive } from '../lib/confirm';
 import { clock, paceText } from '../lib/format';
 import { lapWords, splitWords } from '../lib/laps';
 import { useBook, useLive, useStore } from '../lib/store';
+import { REWIND_MS } from '../lib/clockFace';
 import * as T from '../lib/timer';
 import { lapChoices } from '../lib/types';
 import { CHROME_SCALE, radius, space, TARGET, useColors } from '../theme';
@@ -36,11 +38,13 @@ export default function Timer() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const close = useClose();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const running = !!live?.runningSince;
   const now = useNow(running);
   const verdict = useStore((s) => s.verdict);
   const compact = height < 740;
+  const face = useStore((s) => s.lib.settings.clock_face ?? 'original');
+  const ring = face === 'original' ? 0 : ringSize({ height, top: Math.max(insets.top, space.md), bottom: Math.max(insets.bottom, space.md), fontScale, compact });
 
   // The screen stays on while the clock runs, unless Settings says otherwise.
   const awake = useStore((s) => s.lib.settings.awake !== false);
@@ -121,33 +125,28 @@ export default function Timer() {
           {lapTitle}
           {target ? `, ${words.range}` : ''}
         </Text>
-        <View style={{ alignSelf: 'stretch' }}>
-          <Text
-            variant="timer"
-            color={running ? 'ink' : 'dim'}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            accessibilityRole="timer"
-            accessibilityLabel={`${running ? 'Current lap' : 'Paused, current lap'} ${spoken(seconds)}`}
-            style={[{ alignSelf: 'stretch', textAlign: 'center' }, compact && { fontSize: 68, lineHeight: 78 }]}
-          >
-            {clock(seconds)}
-          </Text>
-          {/* Laid over the row, so the clock keeps its size and place. Past an hour the digits need the
-              whole row on a phone, so the buttons move up to the corners above them. */}
-          <View style={[styles.nudges, seconds >= 3600 && { transform: [{ translateY: compact ? -44 : -54 }] }]}>
-            <Nudge title="-15s" label="Take 15 seconds off this lap" onPress={() => nudgeLap(-T.NUDGE_MS)} />
-            <Nudge title="+15s" label="Add 15 seconds to this lap" onPress={() => nudgeLap(T.NUDGE_MS)} />
-          </View>
-        </View>
-        <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color={marginTone}>
-          {margin}
-        </Text>
-        <View style={[styles.track, { backgroundColor: c.raised }]} aria-hidden>
-          {budget ? <View style={{ height: 4, width: `${Math.min(100, (seconds / budget) * 100)}%`, backgroundColor: behind ? c.bad : c.good }} /> : null}
-        </View>
+        <ClockFace
+          face={face}
+          seconds={seconds}
+          label={`${running ? 'Current lap' : 'Paused, current lap'} ${spoken(seconds)}`}
+          budget={budget}
+          running={running}
+          margin={margin}
+          marginTone={marginTone}
+          compact={compact}
+          size={ring}
+          beside={
+            // Past an hour Original's digits need the whole row on a phone, so there the buttons move up
+            // to the corners above them. The dials never grow, so theirs stay at the middle.
+            <View style={[styles.nudges, face === 'original' && seconds >= 3600 && { transform: [{ translateY: compact ? -44 : -54 }] }]}>
+              <Nudge title="-15s" label="Take 15 seconds off this lap" onPress={() => nudgeLap(-T.NUDGE_MS)} />
+              <Nudge title="+15s" label="Add 15 seconds to this lap" onPress={() => nudgeLap(T.NUDGE_MS)} />
+            </View>
+          }
+        />
+        {/* With hands, the result waits until they have wound back, or it would cover them. */}
         {verdict ? (
-          <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} exiting={FadeOut.reduceMotion(ReduceMotion.System)} style={[styles.verdict, { backgroundColor: c.raised, borderColor: verdict.record ? c.accent : c.line }]}>
+          <Animated.View entering={FadeInDown.duration(220).delay(face === 'original' ? 0 : REWIND_MS).reduceMotion(ReduceMotion.System)} exiting={FadeOut.reduceMotion(ReduceMotion.System)} style={[styles.verdict, { backgroundColor: c.raised, borderColor: verdict.record ? c.accent : c.line }]}>
             <Press accessibilityLabel="Dismiss lap result" onPress={() => useStore.setState({ verdict: null })} style={{ alignSelf: 'stretch', alignItems: 'center' }}>
               <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
                 Lap {verdict.n}, {splitWords(live, verdict.n - 1, total)} in {clock(verdict.seconds)}
@@ -287,7 +286,6 @@ const styles = StyleSheet.create({
   // Capped, so on an iPad the buttons stay beside the clock instead of out at the column's edges.
   nudges: { position: 'absolute', top: 0, bottom: 0, width: '100%', maxWidth: 360, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'box-none' },
   nudge: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center' },
-  track: { alignSelf: 'stretch', height: 4, borderRadius: 2, overflow: 'hidden', marginTop: space.sm },
   verdict: { position: 'absolute', left: space.side, right: space.side, top: 0, bottom: 0, borderRadius: radius.panel, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: space.md },
   split: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth },
   footer: { paddingHorizontal: space.side, paddingTop: space.sm, gap: space.md },

@@ -1,3 +1,5 @@
+import type { ClockFaceName } from './clockFace';
+
 export type Shelf = 'current' | 'want' | 'read';
 export const SHELVES: Shelf[] = ['current', 'want', 'read'];
 export const SHELF_NAMES: Record<Shelf, string> = { current: 'Reading', want: 'Want to Read', read: 'Read' };
@@ -123,6 +125,8 @@ export type Settings = {
   theme: ThemeName;
   /** The typeface. Missing means Classic. */
   font?: FontName;
+  /** How the timer draws the running lap. Missing means Original. */
+  clock_face?: ClockFaceName;
   /** Keep the screen on while the timer runs. Missing means yes. */
   awake?: boolean;
   /** Only used when theme is 'custom'. */
