@@ -1,0 +1,39 @@
+# Only on the evidence branch, never in the PR: what keeps a new simulator busy on GitHub's Mac,
+# and which remedy helps. No app, no secrets.
+name: Simulator load evidence
+on:
+  push:
+    branches: [overnight/pr-screenshots-maestro-ios-2026-12-28]
+    paths: ['.github/workflows/sim-load.yml']
+permissions: { contents: read }
+jobs:
+  load:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, rebooted, trimmed]
+    name: ${{ matrix.variant }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sysctl hw.ncpu hw.memsize; sysctl -n vm.loadavg
+          xcrun simctl list runtimes; mdutil -a -s || true
+          look() { echo "== $1 $(date +%T) load $(sysctl -n vm.loadavg) $(sysctl -n vm.swapusage)"; top -l 2 -s 5 -o cpu -n 14 -stats pid,command,cpu,mem,state | awk '/^PID/{n++} n==2' ; }
+          look "before the simulator"
+          rt=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | last | .identifier')
+          u=$(xcrun simctl create t "iPhone 17 Pro" "$rt")
+          start=$(date +%s)
+          xcrun simctl boot $u; xcrun simctl bootstatus $u -b > /dev/null; echo "booted in $(( $(date +%s) - start ))s"
+          case ${{ matrix.variant }} in
+            rebooted) sleep 90; xcrun simctl shutdown $u; sleep 5; xcrun simctl boot $u; xcrun simctl bootstatus $u -b > /dev/null; echo rebooted ;;
+            trimmed)
+              xcrun simctl spawn $u launchctl print user/$(id -u) 2>/dev/null | head -5
+              xcrun simctl spawn $u launchctl print system | grep -E "^\s+[0-9]+ " | awk '{print $1,$NF}' | sort -k2 | head -150 > services.txt; wc -l services.txt; cat services.txt
+              for s in com.apple.chronod com.apple.searchd com.apple.assetsd com.apple.photoanalysisd com.apple.mediaanalysisd com.apple.STExtractionService com.apple.suggestd com.apple.proactived com.apple.duetexpertd com.apple.healthd com.apple.newsd com.apple.siriknowledged com.apple.corespotlightservice com.apple.spotlightknowledged com.apple.intelligenceplatformd com.apple.biomed; do
+                xcrun simctl spawn $u launchctl disable system/$s; xcrun simctl spawn $u launchctl bootout system/$s 2>&1 | head -1
+              done ;;
+          esac
+          for i in $(seq 1 10); do look "minute $i"; sleep 45; done
+          ps -Ao comm= | sed 's/.*\///' | sort | uniq -c | sort -rn | head -40; ps -A | wc -l
