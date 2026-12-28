@@ -81,6 +81,7 @@ buttons and segmented controls capped at 1.4.
 - Segmented control: native UISegmentedControl.
 - Icons: SF Symbols through `expo-symbols` only.
 - Lists: FlashList. Rows are cover or day number, two lines, trailing value.
+- Swipe actions: the Books list only. Left for Edit and Delete; Delete always asks first, and a full swipe never deletes.
 - Forms: label above field, error text below, submit stays above the keyboard.
 - Sheets: native formSheet with grabber; pull down closes. Each has a Close button.
 - Confirmations: system alert, destructive actions only. Success is a state change plus a haptic.

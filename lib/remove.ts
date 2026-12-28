@@ -1,5 +1,5 @@
 // What removing a book from your bookshelf takes with it, in the words the confirmation uses.
-// One action, reached from Edit details, the book page and a long press on a shelf.
+// One action, reached from Edit details, the book page, and a long press or left swipe on a shelf.
 import { duration, plural } from './format';
 import { totals } from './stats';
 import type { Book, Session } from './types';
