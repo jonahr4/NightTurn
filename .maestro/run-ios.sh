@@ -49,16 +49,17 @@ xcrun simctl terminate "$udid" com.apple.DocumentsApp
 
 # A new simulator goes on setting itself up for minutes after it says it has booted, and the first
 # flow then stalls (one look at the screen took 48 seconds in a CI run). Open the app once, then
-# wait for the Mac to calm down: load under twice its cores, or 5 minutes at most.
+# wait for the Mac to calm down: 6 minutes at most.
 xcrun simctl launch "$udid" com.jonahrothman.nightturn > /dev/null
-calm=$(( $(sysctl -n hw.ncpu) * 2 ))
-for i in $(seq 1 20); do
+calm=$(( $(sysctl -n hw.ncpu) * 8 ))
+for i in $(seq 1 24); do
   load=$(sysctl -n vm.loadavg | awk '{print $2}')
   echo "Load $load (starting under $calm)"
   [ "$i" -gt 2 ] && [ "${load%%[.,]*}" -lt "$calm" ] && break
   sleep 15
 done
 xcrun simctl terminate "$udid" com.jonahrothman.nightturn
+echo "Busiest now:" && ps -Aro %cpu,comm | head -8
 
 flows=$(sed -n 's/^  - \(.*\.yaml\)$/\1/p' "$root/.maestro/config.yaml")
 failed=0
@@ -70,8 +71,6 @@ for file in $flows; do
 
   xcrun simctl io "$udid" recordVideo --codec h264 --force "$dir/video/$flow.mp4" > /dev/null 2>&1 &
   recorder=$!
-  xcrun simctl spawn "$udid" log stream --level default --predicate 'process == "NightTurn"' > "$dir/maestro/device.log" 2>&1 &
-  logger=$!
   sleep 1
 
   start=$(date +%s)
@@ -88,15 +87,16 @@ for file in $flows; do
   # Ctrl-C is how recordVideo is told to finish the file.
   kill -INT "$recorder" 2>/dev/null
   wait "$recorder" 2>/dev/null
-  kill "$logger" 2>/dev/null
-  wait "$logger" 2>/dev/null
 
   # Maestro's own run folder for this flow (commands, logs, screenshots on failure).
   after=$(ls -1 "$HOME/.maestro/tests" 2>/dev/null | sort | tail -1)
   if [ -n "$after" ] && [ "$after" != "$before" ]; then
     cp -R "$HOME/.maestro/tests/$after/." "$dir/maestro/"
-    # Everything the whole simulator logged, 30 MB or more a flow. device.log has the app's part.
-    find "$dir/maestro" -name device-simulator.log -delete
+    # Maestro keeps what the whole simulator logged, 30 MB or more a flow. Keep the app's part.
+    find "$dir/maestro" -name device-simulator.log | while read -r log; do
+      grep -a 'NightTurn' "$log" > "$dir/maestro/device.log"
+      rm "$log"
+    done
   fi
 
   echo "$flow: exit $code in ${seconds}s, load $(sysctl -n vm.loadavg)"

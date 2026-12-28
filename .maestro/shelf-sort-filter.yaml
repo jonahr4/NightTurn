@@ -75,34 +75,44 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Sort by: .*"
 - scrollUntilVisible:
     element: "My rating: Any rating"
+    timeout: 60000
 - tapOn: "My rating: Any rating"
 - scrollUntilVisible:
     element: "5 stars"
+    timeout: 60000
 - tapOn: "5 stars"
 - scrollUntilVisible:
     element: "2 of 8 books"
+    timeout: 60000
 - scrollUntilVisible:
     element: "Length: Any length"
     direction: UP
+    timeout: 60000
 - tapOn: "Length: Any length"
 - scrollUntilVisible:
     element: "Under 300 pages"
+    timeout: 60000
 - tapOn: "Under 300 pages"
 - scrollUntilVisible:
     element: "2 of 8 books"
+    timeout: 60000
 - scrollUntilVisible:
     element: "Year read: All years"
     direction: UP
+    timeout: 60000
 - tapOn: "Year read: All years"
 - scrollUntilVisible:
     element: "2025"
+    timeout: 60000
 - tapOn: "2025"
 - scrollUntilVisible:
     element: "1 of 8 books"
+    timeout: 60000
 - takeScreenshot: 03-filtered
 - scrollUntilVisible:
     element: "Sort and filter\\..*3 filters on"
     direction: UP
+    timeout: 60000
 - tapOn: "Sort and filter\\..*3 filters on"
 - assertVisible: "Alder Road by Ines Marlow.*"
 - assertNotVisible: "Driftwood Pear by Paul Okafor.*"
@@ -110,7 +120,9 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Sort and filter\\..*"
 - scrollUntilVisible:
     element: "Reset"
+    timeout: 60000
 - tapOn: "Reset"
 - scrollUntilVisible:
     element: "8 books"
+    timeout: 60000
 - takeScreenshot: 04-reset

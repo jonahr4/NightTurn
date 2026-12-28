@@ -6,6 +6,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Your data"
 - scrollUntilVisible:
     element: "Import a backup"
+    timeout: 60000
 - tapOn: "Import a backup"
 - runFlow:
     file: pick-file.yaml

@@ -70,10 +70,12 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Badges, .*"
 - scrollUntilVisible:
     element: "First book finished, earned .*"
+    timeout: 60000
 - takeScreenshot: 05-badges
 - tapOn: "First book finished, earned .*"
 - assertVisible: "Earned on.*"
 - tapOn: "Open Short Maestro Book"
 - scrollUntilVisible:
     element: ".*earned on this book"
+    timeout: 60000
 - takeScreenshot: 06-book-badges

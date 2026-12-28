@@ -10,6 +10,7 @@ appId: com.jonahrothman.nightturn
 # Finishing a book is still to come (Books finished, near the top).
 - scrollUntilVisible:
     element: "First book finished, not earned yet.*"
+    timeout: 60000
 - tapOn: "First book finished, not earned yet.*"
 - assertVisible: "Not earned yet"
 - assertVisible: "Finish a book\\. One imported from Goodreads counts\\."

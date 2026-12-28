@@ -28,7 +28,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Dune by .*More about this book"
 - scrollUntilVisible:
     element: "Ratings and reviews"
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: 02-book-details
 - tapOn: "Add Dune.* to Want to Read"
 - extendedWaitUntil:
@@ -70,7 +70,7 @@ appId: com.jonahrothman.nightturn
 - longPressOn: ".* by .*\\. More about this book"
 - scrollUntilVisible:
     element: "Bring back 1 hidden"
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: 04-hidden
 - tapOn: "Bring back 1 hidden"
 - assertNotVisible: "Bring back 1 hidden"
