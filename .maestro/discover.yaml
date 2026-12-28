@@ -5,7 +5,17 @@ appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
 - tapOn: "Discover"
-- tapOn: "Search Open Library"
+# On an iPhone the label above the field has the same name, so the field is found by its hint.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Search Open Library"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Title, author or ISBN"
 - inputText: "9780441172719"
 - pressKey: Enter
 - extendedWaitUntil:

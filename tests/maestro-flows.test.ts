@@ -49,7 +49,7 @@ const KNOWN = new Set([
   'extendedWaitUntil', 'scrollUntilVisible', 'swipe', 'back', 'hideKeyboard', 'pressKey', 'takeScreenshot',
   'runFlow', 'repeat', 'waitForAnimationToEnd', 'openLink',
 ]);
-const SELECTOR_KEYS = new Set(['text', 'id', 'index', 'above', 'below', 'leftOf', 'rightOf', 'enabled', 'checked', 'selected', 'retryTapIfNoChange', 'waitToSettleTimeoutMs', 'optional']);
+const SELECTOR_KEYS = new Set(['text', 'id', 'index', 'above', 'below', 'leftOf', 'rightOf', 'point', 'enabled', 'checked', 'selected', 'retryTapIfNoChange', 'waitToSettleTimeoutMs', 'optional']);
 
 /** Each text selector in a flow, with where it came from. */
 function selectors(flow: Flow): string[] {

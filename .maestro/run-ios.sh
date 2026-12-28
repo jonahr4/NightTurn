@@ -79,6 +79,8 @@ for file in $flows; do
   after=$(ls -1 "$HOME/.maestro/tests" 2>/dev/null | sort | tail -1)
   if [ -n "$after" ] && [ "$after" != "$before" ]; then
     cp -R "$HOME/.maestro/tests/$after/." "$dir/maestro/"
+    # Everything the whole simulator logged, 30 MB or more a flow. device.log has the app's part.
+    find "$dir/maestro" -name device-simulator.log -delete
   fi
 
   echo "$flow: exit $code in ${seconds}s"
