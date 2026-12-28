@@ -32,44 +32,47 @@ export default function StartBook() {
     router.dismissTo({ pathname: '/start', params: { book: b.id } });
   };
 
+  // The list is the whole sheet, with the title and Close as its sticky header: iOS sizes a sheet's
+  // list itself, and one placed under a separate header is drawn over that header. Only the covers in
+  // view are drawn, so a long shelf opens as smoothly as a short one.
   return (
-    <View style={{ flex: 1, backgroundColor: c.surface }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.side, paddingTop: space.xl, paddingBottom: space.md }}>
-        <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
-          Which book?
-        </Text>
-        <IconButton icon="close" label="Close" filled onPress={close} />
-      </View>
-      {/* A list, not a plain scroll view: only the covers in view are drawn, so a long shelf opens as smoothly as a short one. */}
-      <FlatList
-        key={columns}
-        style={{ flex: 1 }}
-        data={startChoices(lib.books, value)}
-        keyExtractor={(b) => b.id}
-        numColumns={columns}
-        initialNumToRender={columns * 4}
-        contentContainerStyle={{ paddingHorizontal: space.side, paddingBottom: insets.bottom + space.xl, rowGap: space.lg }}
-        renderItem={({ item: b }) => {
-          const now = b.id === value;
-          return (
-            <View style={{ width: `${100 / columns}%`, alignItems: 'center' }}>
-              <Press
-                onPress={() => choose(b)}
-                accessibilityLabel={`${b.title}${b.author ? ` by ${b.author}` : ''}${now ? ', current choice' : ''}`}
-                style={{ width: pickerCoverBox().width, gap: space.xs, alignItems: 'center', justifyContent: 'flex-start' }}
-              >
-                <CoverChoice book={b} current={now} />
-                <View style={{ flexDirection: 'row', gap: space.xs }}>
-                  {now ? <Icon name="check" size={13} color={c.accent} weight="semibold" /> : null}
-                  <Text variant="caption" numberOfLines={2} color={now ? 'ink' : 'dim'} style={{ flexShrink: 1, textAlign: 'center' }}>
-                    {b.title}
-                  </Text>
-                </View>
-              </Press>
-            </View>
-          );
-        }}
-      />
-    </View>
+    <FlatList
+      key={columns}
+      style={{ flex: 1, backgroundColor: c.surface }}
+      ListHeaderComponent={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.xl, paddingBottom: space.sm, backgroundColor: c.surface }}>
+          <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
+            Which book?
+          </Text>
+          <IconButton icon="close" label="Close" filled onPress={close} />
+        </View>
+      }
+      stickyHeaderIndices={[0]}
+      data={startChoices(lib.books, value)}
+      keyExtractor={(b) => b.id}
+      numColumns={columns}
+      initialNumToRender={columns * 4}
+      contentContainerStyle={{ paddingHorizontal: space.side, paddingBottom: insets.bottom + space.xl, rowGap: space.md }}
+      renderItem={({ item: b }) => {
+        const now = b.id === value;
+        return (
+          <View style={{ width: `${100 / columns}%`, alignItems: 'center' }}>
+            <Press
+              onPress={() => choose(b)}
+              accessibilityLabel={`${b.title}${b.author ? ` by ${b.author}` : ''}${now ? ', current choice' : ''}`}
+              style={{ width: pickerCoverBox().width, gap: space.xs, alignItems: 'center', justifyContent: 'flex-start' }}
+            >
+              <CoverChoice book={b} current={now} />
+              <View style={{ flexDirection: 'row', gap: space.xs }}>
+                {now ? <Icon name="check" size={13} color={c.accent} weight="semibold" /> : null}
+                <Text variant="caption" numberOfLines={2} color={now ? 'ink' : 'dim'} style={{ flexShrink: 1, textAlign: 'center' }}>
+                  {b.title}
+                </Text>
+              </View>
+            </Press>
+          </View>
+        );
+      }}
+    />
   );
 }
