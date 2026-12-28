@@ -62,8 +62,8 @@ async function record(card: Card, edition?: Edition) {
 
 const adding = new Set<string>();
 
-/** One tap: the book lands on a shelf with its cover and details. */
-export async function addFromCatalog(card: Card, edition: Edition | undefined = card.exact, shelf: Shelf = 'want'): Promise<string | null> {
+/** One tap: the book lands on a shelf with its cover and details, starred if asked. On Read, it was finished today. */
+export async function addFromCatalog(card: Card, edition: Edition | undefined = card.exact, shelf: Shelf = 'want', starred = false): Promise<string | null> {
   const owned = ownedBook(useStore.getState().lib.books, card);
   if (owned || adding.has(card.work)) return owned?.id ?? null;
   adding.add(card.work);
@@ -79,8 +79,9 @@ export async function addFromCatalog(card: Card, edition: Edition | undefined = 
         cover: r.cover,
         shelf,
         added: dayOf(),
+        finished: shelf === 'read' ? dayOf() : undefined,
         series: r.series ?? undefined,
-        meta: { ...r.meta, pages_estimated: !edition?.pages && r.pages > 0 },
+        meta: { ...r.meta, pages_estimated: !edition?.pages && r.pages > 0, starred },
       }),
     );
     keepCover(r.cover);

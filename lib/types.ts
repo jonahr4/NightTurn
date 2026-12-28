@@ -39,6 +39,8 @@ export type BookMeta = {
   checked?: string;
   /** The reader picked this book's cover or edition: it shows `cover`, not the default every other book follows. */
   cover_chosen?: boolean;
+  /** The reader starred this book as a favourite. */
+  starred?: boolean;
 };
 
 export type Book = {

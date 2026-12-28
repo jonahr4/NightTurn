@@ -77,6 +77,7 @@ buttons and segmented controls capped at 1.4.
 - Primary button: accent fill, 56pt, one per screen, bottom half (thumb).
 - Secondary: raised fill, 48pt. Text button: accent text, 44pt.
 - Every touchable: 44pt minimum, scale 0.97 spring on press, accessibility role + label.
+- Beside a catalogue book: one 56pt plus that opens Want, Star, Read. What applies is checked; the book's own shelf opens the book.
 - Segmented control: native UISegmentedControl.
 - Icons: SF Symbols through `expo-symbols` only.
 - Lists: FlashList. Rows are cover or day number, two lines, trailing value.

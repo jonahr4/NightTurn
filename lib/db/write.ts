@@ -241,10 +241,13 @@ export function removeBook(db: Db, id: string) {
 
 export type Found = { meta?: BookMeta; cover?: string; total_pages?: number; series?: Series | null; author?: string };
 
-/** Catalogue facts only: history belongs to the reader, never to a lookup. */
+/** Catalogue facts only: history and the star belong to the reader, never to a lookup. */
 const catalogMeta = (m: BookMeta | undefined) => {
   const clean = cleanMeta(m);
-  if (clean) delete clean.history;
+  if (clean) {
+    delete clean.history;
+    delete clean.starred;
+  }
   return clean;
 };
 
@@ -282,6 +285,19 @@ export function chooseCover(db: Db, id: string, cover: string | null) {
   });
 }
 
+/** Star a book as a favourite, or take the star off. Its shelf and everything else stay as they are. */
+export function starBook(db: Db, id: string, on: boolean) {
+  transaction(db, () => {
+    const book = getBook(db, id);
+    if (!!book.meta?.starred === on) return;
+    const meta: BookMeta = { ...book.meta };
+    if (on) meta.starred = true;
+    else delete meta.starred;
+    book.meta = Object.keys(meta).length ? meta : undefined;
+    saveBook(db, book);
+  });
+}
+
 /** A chosen edition does replace cover, length and catalogue facts. */
 export function setEdition(db: Db, id: string, chosen: Found) {
   transaction(db, () => {
@@ -289,6 +305,7 @@ export function setEdition(db: Db, id: string, chosen: Found) {
     let next: BookMeta = catalogMeta(chosen.meta) || {};
     if (next.work && book.meta?.work === next.work) next = { ...book.meta, ...next };
     if (book.meta?.history) next.history = book.meta.history;
+    if (book.meta?.starred) next.starred = true;
     delete next.pages_estimated;
     if (chosen.cover) book.cover = cleanCover(chosen.cover) || book.cover;
     if (chosen.total_pages) {
