@@ -50,8 +50,20 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Delete"
 - assertVisible: "It cannot be brought back from here\\."
 - takeScreenshot: 03-delete-alert
-- tapOn:
-    text: "(?i)delete"
-    below: "It cannot be brought back from here\\."
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "(?i)delete"
+          below: "It cannot be brought back from here\\."
+# On an iPhone the sheet's own Delete peeks out below the message too; the alert's is beside Keep it.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Delete"
+          rightOf: "Keep it"
 - assertNotVisible: "From your notes"
 - assertNotVisible: ".*Maestro kept this line.*"

@@ -33,7 +33,18 @@ appId: com.jonahrothman.nightturn
 - tapOn:
     text: "Title"
     below: "Sort by: .*"
-- assertVisible: "A to Z\\. Tap again to reverse\\."
+# An iPhone reads the option as just "Title", without the line under it, so there the row above says
+# the order.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: "A to Z\\. Tap again to reverse\\."
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: "Sort by: Title, a to z"
 - tapOn: "Sort and filter\\. Sorted by Title, A to Z"
 - assertVisible:
     text: "Alder Road by Ines Marlow.*"
@@ -43,7 +54,16 @@ appId: com.jonahrothman.nightturn
 - tapOn:
     text: "Title"
     below: "Sort by: .*"
-- assertVisible: "Z to A\\. Tap again to reverse\\."
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: "Z to A\\. Tap again to reverse\\."
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: "Sort by: Title, z to a"
 - tapOn: "Sort and filter\\. Sorted by Title, Z to A"
 - assertVisible:
     text: "Hawthorn Pear Tree by Sam Tull.*"
