@@ -93,9 +93,8 @@ export default function Books() {
   const shown = needle ? arranged.filter((b) => `${b.title} ${b.author} ${b.series?.name ?? ''}`.toLowerCase().includes(needle)) : arranged;
   const listed = withHeads(shown, view);
   const items: Shown[] = look === 'covers' ? inRows(listed, (i): i is Extract<Item, { type: 'book' }> => i.type === 'book', PER_ROW) : listed;
-  // One row at a time is swiped open. While one is, a tap on another only closes it, as in Mail.
   const rows = useSwipeRows();
-  const open = useCallback((id: string) => { if (!rows.close()) router.push(`/book/${id}`); }, [router, rows]);
+  const open = useCallback((id: string) => router.push(`/book/${id}`), [router]);
   const edit = useCallback((id: string) => router.push(`/edit-book/${id}`), [router]);
   useFocusEffect(useCallback(() => () => { rows.close(); }, [rows]));
   const count = (s: Shelf) => lib.books.filter((b) => b.shelf === s).length;
@@ -220,7 +219,7 @@ export default function Books() {
             </View>
           ) : (
             <SwipeRow book={item.book} rows={rows} bleed={Math.min(side, space.side)} onEdit={edit}>
-              {(guard) => <BookHold book={item.book} liftY={-space.xs}>{(hold) => <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={guard.press(open)} hold={guard.hold(hold)} />}</BookHold>}
+              {(guard) => <BookHold book={item.book} liftY={-space.xs}>{(hold) => <BookRow book={item.book} secondsLeft={item.book.shelf === 'current' ? forecast(lib, item.book)?.seconds : null} onPress={(id) => { if (guard.taps()) open(id); }} beforeSeries={guard.taps} hold={guard.hold(hold)} />}</BookHold>}
             </SwipeRow>
           )
         }

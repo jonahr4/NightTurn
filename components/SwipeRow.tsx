@@ -47,8 +47,11 @@ const ACTION = 76;
 /** How long after a swipe ends the press underneath may still report a tap for the same touch. */
 const LIFT_MS = 100;
 
-/** Wraps what a tap and a hold on the row do, so neither happens on the same touch as a swipe. */
-export type SwipeGuard = { press: (run: (id: string) => void) => (id: string) => void; hold: (hold: HoldProps) => HoldProps };
+/**
+ * Keeps a tap and a hold on the row apart from a swipe. `taps` is asked before a tap does anything:
+ * false at the end of a swipe, and when a row was open, which the tap closes instead, as in Mail.
+ */
+export type SwipeGuard = { taps: () => boolean; hold: (hold: HoldProps) => HoldProps };
 
 /**
  * `bleed` is how far the row reaches into the page's side margins, so the buttons come in from the
@@ -93,9 +96,7 @@ export function SwipeRow({ book, rows, bleed, onEdit, children }: { book: Book; 
     }, LIFT_MS);
   };
   const guard: SwipeGuard = {
-    press: (run) => (id) => {
-      if (!swiped.current) run(id);
-    },
+    taps: () => !swiped.current && !rows.close(),
     hold: (hold) => ({
       ...hold,
       // The finger that opened the menu is still down; it must not drag the row as well.

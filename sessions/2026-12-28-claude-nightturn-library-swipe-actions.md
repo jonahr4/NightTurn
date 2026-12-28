@@ -8,8 +8,9 @@ Swipe a book left on the Books list for Edit and Delete, like Mail.
 ## Did
 - `components/SwipeRow.tsx` (new) around each list row in `screens/Books.tsx`, on gesture-handler's ReanimatedSwipeable.
 - Edit opens `/edit-book/<id>`; Delete goes through the existing `confirmRemove`.
-- `tests/library-swipe.test.ts`: 19 tests on the real screen and a test database.
-- Checks: typecheck clean; Jest 78 suites / 998 tests before, 79 / 1017 after.
+- `tests/library-swipe.test.ts`: 20 tests on the real screen and a test database.
+- The PR's base was changed to release/1.0.1 after opening, so the branch was moved onto it; the row's new series link follows the swipe rules too.
+- Checks: typecheck clean; Jest 82 suites / 1027 tests before, 83 / 1047 after (on release/1.0.1).
 
 ## Decisions
 - No full-swipe delete. One open row at a time; tapping another book only closes it.

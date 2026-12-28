@@ -10,13 +10,14 @@ type Variant = 'label' | 'caption';
 
 /**
  * `inline` sits inside another line of text (after the author on a shelf row), so the words stay
- * text and only the tap is added. `before` runs first, for a sheet that must close before the page opens.
+ * text and only the tap is added. `before` runs first, for a sheet that must close before the page opens;
+ * if it returns false the page does not open (the tap was the end of a swipe on Books).
  */
-export function SeriesLink({ name, text, variant = 'label', inline, before }: { name: string; text: string; variant?: Variant; inline?: boolean; before?: () => void }) {
+export function SeriesLink({ name, text, variant = 'label', inline, before }: { name: string; text: string; variant?: Variant; inline?: boolean; before?: () => void | boolean }) {
   const router = useRouter();
   const c = useColors();
   const open = () => {
-    before?.();
+    if (before?.() === false) return;
     router.push({ pathname: '/series', params: { name } });
   };
   if (inline) {

@@ -74,6 +74,7 @@ jest.mock('../lib/store', () => {
   return { act: (change: (db: unknown) => unknown) => change(mockState.db), useLib: lib, useLive: () => mockState.live, useStore: { getState: () => ({ lib: lib() }) } };
 });
 /* eslint-disable import/first */
+import { SeriesLink } from '../components/SeriesLink';
 import { readLibrary } from '../lib/db/read';
 import * as W from '../lib/db/write';
 import Books from '../screens/Books';
@@ -257,6 +258,22 @@ describe('the tap and the hold', () => {
     rowOf('Dune').book.onPress('dune');
     expect(mockPush).not.toHaveBeenCalled();
     expect(isOpen('Dune')).toBe(false);
+    jest.useRealTimers();
+  });
+
+  test('the series name in a row follows the same rules as the row', () => {
+    jest.useFakeTimers();
+    swipeLeft('Dune');
+    expect(rowOf('Dune').book.beforeSeries()).toBe(false);
+    expect(isOpen('Dune')).toBe(true);
+    expect(rowOf('Emma').book.beforeSeries()).toBe(false);
+    expect(isOpen('Dune')).toBe(false);
+    expect(rowOf('Emma').book.beforeSeries()).toBe(true);
+    const link = (before: () => boolean) => (SeriesLink({ inline: true, name: 'Dune', text: 'Dune #1', before }) as El).props.onPress();
+    link(() => false);
+    expect(mockPush).not.toHaveBeenCalled();
+    link(() => true);
+    expect(mockPush.mock.calls).toEqual([[{ pathname: '/series', params: { name: 'Dune' } }]]);
     jest.useRealTimers();
   });
 
