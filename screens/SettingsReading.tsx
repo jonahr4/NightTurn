@@ -11,7 +11,7 @@ import { plural } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
 import { benchmarkFigures, benchmarkOff } from '../lib/trends';
-import { lapChoices, LAP_MAX, LAP_MIN } from '../lib/types';
+import { DEFAULT_LAP_PERCENT, lapChoices, LAP_MAX, LAP_MIN } from '../lib/types';
 
 export default function SettingsReading() {
   const lib = useLib();
@@ -25,7 +25,11 @@ export default function SettingsReading() {
 
   return (
     <Screen>
-      <Section title="Laps" note="The pages per lap a new timer starts with. You can still change it for one sitting from the timer." first>
+      <Section title="Laps" note={
+          lib.settings.lap_unit === 'percent'
+            ? `Your last timer used percent laps, so the next one starts at ${lib.settings.lap_percent ?? DEFAULT_LAP_PERCENT}%. This size is for page laps, and for a book with no page count.`
+            : 'The pages per lap a new timer starts with. You can still change it for one sitting from the timer.'
+        } first>
         <Segments label="Default pages per lap" options={lapChoices(lap_pages).map((n) => [n, String(n)])} value={lap_pages} onChange={setLap} />
         <Field
           label="Another size"

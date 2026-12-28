@@ -55,7 +55,7 @@ export const layout: LiveActivityComponent<ActivityProps> = (p, env) => {
     const words = behind ? ` over your usual ${p.budgetText}` : ` left to beat ${p.budgetText}`;
     const lead = behind ? 'Behind, ' : 'Ahead, ';
     if (!p.running) return <Text modifiers={look}>{`Paused. ${lead}${p.gap}${words}`}</Text>;
-    // iOS can be a minute or two late with the redraw above, so a running lap does not claim to be
+    // iOS can be late with the redraw above, so a running lap does not claim to be
     // Ahead: "0:00 left to beat 10:00" stays true until it turns to Behind.
     return (
       <Text modifiers={look}>

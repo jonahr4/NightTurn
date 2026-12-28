@@ -78,6 +78,11 @@ describe('what it shows', () => {
     expect(v.props).toMatchObject({ lap: 'End of book', pages: '', lapAt: '', budget: null });
   });
 
+  test('laps by percent are said in percent, as on the Timer', () => {
+    const v = view(fresh({ lapPercent: 3 }), T0);
+    expect(v.props).toMatchObject({ pages: '41% to 44%', lapAt: 'at 44%', budget: 420 });
+  });
+
   test('a short last lap is measured against its own pages', () => {
     expect(view(fresh({ startPage: 241 }), T0).props).toMatchObject({ pages: 'pages 241 to 245', budget: 240 });
   });
