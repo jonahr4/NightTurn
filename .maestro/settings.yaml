@@ -4,22 +4,35 @@ appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
 - tapOn: "Settings"
-- assertVisible: "10 pages a lap.*"
+# Settings says the lap size on its Reading row. An iPhone reads that row as just "Reading", so
+# there the timer below is what shows the new size.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: "10 pages a lap.*"
 - tapOn: "Reading"
-- tapOn: "Another size"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Another size"
 - inputText: "15"
 - tapOn:
     text: "Use"
     retryTapIfNoChange: true
 - takeScreenshot: 01-lap-size
 # The first Back may only close the keyboard.
-- repeat:
-    times: 3
-    while:
-      notVisible: "15 pages a lap.*"
+- runFlow:
+    when:
+      platform: Android
     commands:
-      - back
-- assertVisible: "15 pages a lap.*"
+      - repeat:
+          times: 3
+          while:
+            notVisible: "15 pages a lap.*"
+          commands:
+            - back
+      - assertVisible: "15 pages a lap.*"
 - runFlow: to-tabs.yaml
 - tapOn: "Start reading"
 # The lap sizes are under the fold on a small screen.

@@ -1,0 +1,17 @@
+# Shared: tap the text field labelled ${LABEL}. The label is written above the field and is also the
+# field's own name, so two things on screen match. Android taps the field, the one that can be
+# tapped; an iPhone does not say which that is, so there it is the second one down the screen.
+appId: com.jonahrothman.nightturn
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ${LABEL}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: ${LABEL}
+          index: 1

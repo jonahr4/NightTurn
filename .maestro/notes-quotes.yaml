@@ -11,11 +11,13 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Add a note or quote"
 - assertVisible: "Keep something"
 - tapOn: "Quote"
-- tapOn: "Text"
+- runFlow:
+    file: tap-field.yaml
+    env:
+      LABEL: "Text"
 - inputText: "Maestro kept this line"
 - takeScreenshot: 01-quote-form
-# The keyboard covers Save on the emulator. Back with it up only closes the keyboard.
-- hideKeyboard
+- runFlow: hide-keyboard.yaml
 - tapOn:
     text: "Save"
     retryTapIfNoChange: true

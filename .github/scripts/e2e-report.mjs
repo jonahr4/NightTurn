@@ -1,4 +1,4 @@
-// Turn e2e-results/ (written by .maestro/run.sh) into a report:
+// Turn e2e-results/ (written by .maestro/run.sh or run-ios.sh) into a report:
 //   e2e-results/index.html   the results page: every flow, its steps, screenshots and video
 //   e2e-results/summary.md   the same in Markdown, for the GitHub Actions job summary
 // No dependencies, so it runs after node_modules is gone.
@@ -113,7 +113,7 @@ function readFlow(flow) {
     ...(own.includes('zz-end-of-flow.png') ? [{ path: `${flow}/screenshots/zz-end-of-flow.png`, name: 'end of flow' }] : []),
   ];
   const log = (name) => maestroFiles.find((f) => f.endsWith(name));
-  flowResult.logs = { maestro: log('maestro.log'), device: log('device-logcat.txt') };
+  flowResult.logs = { maestro: log('maestro.log'), device: log('device-logcat.txt') ?? log('device.log') };
   flowResult.videos = list(join(dir, 'video'), '.mp4').map((f) => `${flow}/video/${f}`);
   flowResult.passed = flowResult.exit === 0;
   return flowResult;
@@ -129,6 +129,11 @@ const label = (f) => (!f.ran ? 'did not run' : f.passed ? 'passed' : 'failed');
 const statusIcon = { COMPLETED: '✓', FAILED: '✗', SKIPPED: '–', RUNNING: '…' };
 // Why this run happened, in words (set by e2e.yml).
 const why = process.env.E2E_WHY ?? '';
+// What the flows ran on, and the artifact this report goes into (the iPhone job sets both).
+const device = process.env.E2E_DEVICE ?? 'Android emulator (API 34)';
+const artifact = process.env.E2E_ARTIFACT ?? 'e2e-report';
+const machine = /simulator/i.test(device) ? 'simulator' : 'emulator';
+const title = machine === 'simulator' ? 'End to end on iPhone' : 'End to end';
 const run = process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : '';
 
@@ -136,9 +141,9 @@ const run = process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
 // A run where some flows never started is not a pass, even if every flow that ran passed.
 const missing = flows.length - ran.length;
 const headline = failed ? `❌ ${failed} of ${flows.length} flows failed${missing ? `, ${missing} did not run` : ''}` : missing ? `⚠️ ${passed} passed, ${missing} of ${flows.length} did not run` : `✅ all ${flows.length} flows passed`;
-let m = `## End to end: ${headline}\n\n`;
-m += `${why ? `${why}. ` : ''}Android emulator (API 34), release build of this commit, ${secs(total * 1000)} of flows.`;
-if (ran.length < flows.length) m += ` **${flows.length - ran.length} flow(s) did not run** (the emulator or an earlier step failed).`;
+let m = `## ${title}: ${headline}\n\n`;
+m += `${why ? `${why}. ` : ''}${device}, release build of this commit, ${secs(total * 1000)} of flows.`;
+if (ran.length < flows.length) m += ` **${flows.length - ran.length} flow(s) did not run** (the ${machine} or an earlier step failed).`;
 m += '\n\n| | Flow | What it checks | Time | Steps | Screenshots | Video |\n|---|---|---|---|---|---|---|\n';
 for (const f of flows) {
   const done = f.steps.filter((s) => s.status !== 'FAILED').length;
@@ -152,7 +157,7 @@ for (const f of flows.filter((x) => x.ran)) {
   }
   m += '\n</details>\n';
 }
-m += '\nScreenshots, videos and the full results page (`index.html`) are in the **e2e-report** artifact below.\n';
+m += '\nScreenshots, videos and the full results page (`index.html`) are in the **' + artifact + '** artifact below.\n';
 writeFileSync(join(out, 'summary.md'), m);
 
 // ---- HTML, the results page
@@ -162,9 +167,9 @@ table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px 
 .flow{background:#2A2621;border-radius:14px;padding:20px;margin:24px 0}.pass{color:#7FC48A}.fail{color:#FF7A6B}.skip{color:#ADA392}
 .shots{display:flex;gap:12px;overflow-x:auto;padding:8px 0}.shots figure{margin:0;flex:none}.shots img{height:420px;border-radius:10px;border:1px solid #3a352e}
 figcaption{font-size:13px;color:#ADA392;margin-top:4px}video{height:480px;border-radius:10px;margin-right:12px;background:#000}.err{color:#FF7A6B;font-weight:600}`;
-let h = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>End to end results</title><style>${css}</style><body>`;
-h += `<h1>End to end: <span class="${failed || missing ? 'fail' : 'pass'}">${esc(headline.replace(/^\S+ /, ''))}</span></h1>`;
-h += `<p class="dim">${why ? `${esc(why)}. ` : ''}Android emulator (API 34), release build${process.env.GITHUB_SHA ? ` of ${esc(process.env.GITHUB_SHA.slice(0, 7))}` : ''}. ${secs(total * 1000)} of flows. ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC${run ? `. <a href="${run}">The run on GitHub</a>` : ''}</p>`;
+let h = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)} results</title><style>${css}</style><body>`;
+h += `<h1>${esc(title)}: <span class="${failed || missing ? 'fail' : 'pass'}">${esc(headline.replace(/^\S+ /, ''))}</span></h1>`;
+h += `<p class="dim">${why ? `${esc(why)}. ` : ''}${esc(device)}, release build${process.env.GITHUB_SHA ? ` of ${esc(process.env.GITHUB_SHA.slice(0, 7))}` : ''}. ${secs(total * 1000)} of flows. ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC${run ? `. <a href="${run}">The run on GitHub</a>` : ''}</p>`;
 h += '<table><tr><th></th><th>Flow</th><th>What it checks</th><th>Time</th><th>Steps</th></tr>';
 for (const f of flows) {
   h += `<tr><td>${icon(f)}</td><td><a href="#${esc(f.flow)}">${esc(f.flow)}</a></td><td>${esc(f.description)}</td><td>${f.ran ? secs(f.seconds * 1000) : ''}</td><td>${f.ran ? `${f.steps.filter((s) => s.status !== 'FAILED').length}/${f.steps.length}` : 'did not run'}</td></tr>`;
@@ -175,7 +180,7 @@ for (const f of flows) {
   h += `<p class="dim">${esc(f.description)}</p>`;
   if (f.failure) h += `<p class="err">${esc(f.failure)}</p>`;
   if (f.videos.length) h += `<div>${f.videos.map((v) => `<video controls preload="metadata" src="${esc(v)}"></video>`).join('')}</div>`;
-  else if (f.ran) h += '<p class="dim">No video (the emulator did not record this flow).</p>';
+  else if (f.ran) h += `<p class="dim">No video (the ${machine} did not record this flow).</p>`;
   if (f.screenshots.length) h += `<div class="shots">${f.screenshots.map((s) => `<figure><a href="${esc(s.path)}"><img loading="lazy" src="${esc(s.path)}" alt="${esc(s.name)}"></a><figcaption>${esc(s.name)}</figcaption></figure>`).join('')}</div>`;
   if (f.steps.length) {
     h += '<table><tr><th></th><th>Step</th><th>Time</th></tr>';

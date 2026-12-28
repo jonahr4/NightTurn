@@ -1,4 +1,5 @@
-// The Maestro flows (.maestro/) only run on an Android emulator in CI, about half an hour a run.
+// The Maestro flows (.maestro/) only run on an Android emulator and an iPhone simulator in CI, about
+// half an hour a run or more.
 // These checks catch in a second what would otherwise fail there: a flow that is not valid YAML,
 // a step Maestro does not have, a shared step that is missing, and above all a flow still looking
 // for words the app no longer shows (a renamed button, a reworded heading).
@@ -71,6 +72,8 @@ function selectors(flow: Flow): string[] {
     if (kind === 'scrollUntilVisible') take((arg as { element: unknown }).element);
     if (kind === 'runFlow' && arg && typeof arg === 'object') condition((arg as { when?: unknown }).when);
     if (kind === 'repeat') condition((arg as { while?: unknown }).while);
+    // The label a flow hands to tap-field.yaml is a selector too.
+    if (kind === 'runFlow' && arg && typeof arg === 'object') take((arg as { env?: { LABEL?: string } }).env?.LABEL);
   });
   return out;
 }
@@ -155,8 +158,8 @@ function templates(src: string): string[][] {
   return out;
 }
 
-// The Android system file picker, which is not part of the app.
-const SYSTEM = ['Select', '1 selected', 'No items', 'Show roots', 'Downloads', 'Recent'];
+// The system file pickers, which are not part of the app: Android's, then the iPhone's.
+const SYSTEM = ['Select', '1 selected', 'No items', 'Show roots', 'Downloads', 'Recent', 'Browse', 'On My iPhone'];
 
 /** Book titles, authors and note text from the seed and fixtures, the fixture file names, and what the flows type: data, not copy. */
 function dataValues(): string[] {
@@ -295,7 +298,8 @@ function missingPhrase(run: Run, c: Corpus): string | null {
 describe('Maestro flows', () => {
   const app = JSON.parse(read(path.join(root, 'app.json'))).expo;
 
-  test('every flow drives the Android package the emulator build installs', () => {
+  test('every flow drives the app both builds install (one id on Android and iPhone)', () => {
+    expect(app.ios.bundleIdentifier).toBe(app.android.package);
     for (const flow of flows.values()) expect([flow.name, flow.appId]).toEqual([flow.name, app.android.package]);
   });
 
@@ -306,8 +310,8 @@ describe('Maestro flows', () => {
     expect(config.executionOrder?.continueOnFailure).toBe(true);
   });
 
-  test('run.sh and the report read the flow list the same way config.yaml is written', () => {
-    // Both read "  - name.yaml" lines rather than parsing YAML (the report runs with no node_modules).
+  test('run.sh, run-ios.sh and the report read the flow list the same way config.yaml is written', () => {
+    // All three read "  - name.yaml" lines rather than parsing YAML (the report runs with no node_modules).
     const lines = [...read(path.join(dir, 'config.yaml')).matchAll(/^ {2}- (.+\.yaml)$/gm)].map((m) => m[1]);
     expect(lines).toEqual(config.flows);
   });
@@ -332,6 +336,20 @@ describe('Maestro flows', () => {
     }
   });
 
+  test('steps an iPhone does not have only run on Android', () => {
+    // Maestro skips `back` on an iPhone without a word, so a flow would carry on from the wrong screen;
+    // its hideKeyboard is a small swipe that need not work.
+    const check = (name: string, steps: Step[], android: boolean) => {
+      for (const step of steps) {
+        const [kind, arg] = typeof step === 'string' ? [step, null] : Object.entries(step)[0];
+        if (kind === 'back' || kind === 'hideKeyboard') expect([name, kind, android]).toEqual([name, kind, true]);
+        const block = arg as { commands?: Step[]; when?: { platform?: string } } | null;
+        if (Array.isArray(block?.commands)) check(name, block.commands, android || block.when?.platform === 'Android');
+      }
+    };
+    for (const flow of flows.values()) check(flow.name, flow.steps, false);
+  });
+
   test('every shared step a flow runs exists, and gets the variables it uses', () => {
     for (const flow of flows.values()) {
       walk(flow.steps, (kind, arg) => {
@@ -340,7 +358,7 @@ describe('Maestro flows', () => {
         if (!file) return; // an inline runFlow with `when` and `commands`
         expect([flow.name, file, flows.has(file)]).toEqual([flow.name, file, true]);
         const env = typeof arg === 'object' ? Object.keys((arg as { env?: object }).env ?? {}) : [];
-        const used = [...new Set([...flows.get(file)!.text.matchAll(/\$\{(\w+)\}/g)].map((m) => m[1]))].filter((v) => !v.startsWith('MAESTRO_'));
+        const used = [...new Set([...flows.get(file)!.text.matchAll(/\$\{(\w+)[^}]*\}/g)].map((m) => m[1]))].filter((v) => !v.startsWith('MAESTRO_'));
         for (const v of used) expect([flow.name, file, v, env.includes(v)]).toEqual([flow.name, file, v, true]);
       });
     }
@@ -376,15 +394,16 @@ describe('Maestro flows', () => {
     }
   });
 
-  test('every file a flow picks from Downloads is in fixtures/ (run.sh pushes them all)', () => {
+  test('every file a flow picks is in fixtures/ (run.sh and run-ios.sh put them all on the device)', () => {
     const fixtures = fs.readdirSync(path.join(dir, 'fixtures'));
     for (const flow of flows.values()) {
       walk(flow.steps, (kind, arg) => {
         const file = kind === 'runFlow' && typeof arg === 'object' ? (arg as { env?: { FILE?: string } }).env?.FILE : undefined;
-        if (file) expect(fixtures).toContain(file);
+        // import-file.yaml hands its own ${FILE} on to pick-file.yaml.
+        if (file && file !== '${FILE}') expect(fixtures).toContain(file);
       });
     }
-    expect(read(path.join(dir, 'run.sh'))).toContain('fixtures/*.json');
+    for (const script of ['run.sh', 'run-ios.sh']) expect(read(path.join(dir, script))).toContain('fixtures/*.json');
   });
 
   test('every text a flow looks for is still in the app, the seed, the fixtures or what the flow typed', () => {
@@ -438,7 +457,7 @@ describe('the selector check itself', () => {
 });
 
 describe('the end-to-end workflow', () => {
-  const e2e = yaml.load(read(path.join(root, '.github', 'workflows', 'e2e.yml'))) as { on: Record<string, any> };
+  const e2e = yaml.load(read(path.join(root, '.github', 'workflows', 'e2e.yml'))) as { on: Record<string, any>; jobs: Record<string, any> };
 
   test('runs the whole suite when a release branch is merged into main (a push to main)', () => {
     expect(e2e.on.push.branches).toEqual(['main']);
@@ -446,6 +465,18 @@ describe('the end-to-end workflow', () => {
 
   test('skips the emulator for pushes and PRs that only change docs', () => {
     for (const trigger of [e2e.on.push, e2e.on.pull_request]) expect(trigger['paths-ignore']).toEqual(expect.arrayContaining(['**.md', 'docs/**', 'appstore/**']));
+  });
+
+  test('runs the flows on Android and on an iPhone, at the same times and with the same Maestro', () => {
+    const { maestro, 'maestro-ios': ios } = e2e.jobs;
+    expect(ios['runs-on']).toMatch(/^macos-/);
+    expect(ios.if).toBe(maestro.if);
+    expect(ios.env.MAESTRO_VERSION).toBe(maestro.env.MAESTRO_VERSION);
+  });
+
+  test('only the iPhone job is advisory: a failure on Android still fails the run', () => {
+    expect(e2e.jobs['maestro-ios']['continue-on-error']).toBe(true);
+    expect(e2e.jobs.maestro).not.toHaveProperty('continue-on-error');
   });
 
   test('keeps the nightly run and the manual button', () => {
