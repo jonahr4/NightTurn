@@ -102,6 +102,8 @@ export default function RootLayout() {
             <Stack.Screen key={name} name={name} options={sheet} />
           ))}
           <Stack.Screen name="pages/[id]" options={sheet} />
+          {/* A picker over the Start form: part of the screen, so the form shows, dimmed and still, above it. */}
+          <Stack.Screen name="start-book" options={{ ...sheet, presentation: 'formSheet', sheetAllowedDetents: [0.6, 1], sheetGrabberVisible: true }} />
           <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', gestureEnabled: false }} />
         </Stack>
         <Recovery />
