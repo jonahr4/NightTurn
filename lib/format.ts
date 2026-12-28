@@ -23,7 +23,8 @@ export function parseClock(raw: string): number | null {
   return parts.reduce((n, p) => n * 60 + p, 0);
 }
 
-export const percentOf = (page: number, total: number) => (total > 0 ? Math.min(100, Math.floor((page / total) * 100)) : 0);
+/** Whole percent, rounded down. Multiplies first: 58 / 200 * 100 comes out just under 29. */
+export const percentOf = (page: number, total: number) => (total > 0 ? Math.min(100, Math.floor((page * 100) / total)) : 0);
 
 /** A page number, or a percent when `unit` says so or the text ends in %. */
 export function parsePage(raw: string, unit: 'page' | 'percent', total: number): number | null {

@@ -1,6 +1,6 @@
 // How numbers are written: one pace format and one plural rule for every screen.
 import { describe, expect, test } from '@jest/globals';
-import { PACE_UNIT, paceText, paceWithUnit, plural } from '../lib/format';
+import { PACE_UNIT, paceText, paceWithUnit, percentOf, plural } from '../lib/format';
 import { agoLine } from '../lib/syncStatus';
 
 describe('paceText', () => {
@@ -39,5 +39,19 @@ describe('plural', () => {
     const now = Date.parse('2026-12-24T12:00:00Z');
     expect(agoLine(now - 60_000, now)).toBe('1 minute ago');
     expect(agoLine(now - 5 * 60_000, now)).toBe('5 minutes ago');
+  });
+});
+
+describe('percentOf', () => {
+  test('an exact percent is not shown one short', () => {
+    for (const total of [100, 200, 300, 400, 500]) {
+      for (let n = 0; n <= 100; n++) expect(percentOf((n * total) / 100, total)).toBe(n);
+    }
+  });
+  test('rounds down, so only the last page is 100%; past the end stays 100, no page count is 0', () => {
+    expect(percentOf(999, 1000)).toBe(99);
+    expect(percentOf(1000, 1000)).toBe(100);
+    expect(percentOf(1001, 1000)).toBe(100);
+    expect(percentOf(10, 0)).toBe(0);
   });
 });
