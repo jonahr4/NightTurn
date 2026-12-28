@@ -39,15 +39,12 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - run: bash evidence/run.sh ${{ matrix.which }} "iPhone 17 Pro" shots
-        env: { MAESTRO_CLI_NO_ANALYTICS: 1 }
-      - if: ${{ !cancelled() && matrix.which == 'after' }}
-        env: { FLOWS: "after typed" }
-        run: bash evidence/run.sh after "iPad (A16)" shots-ipad || true
+        env: { MAESTRO_CLI_NO_ANALYTICS: 1, FLOWS: "dismiss typed" }
       - if: always()
         name: Frames for the GIFs
         run: |
           brew install ffmpeg > /dev/null 2>&1 || true
-          for v in shots/*.mp4 shots-ipad/*.mp4; do n=$(echo ${v%.mp4} | tr / -); mkdir -p frames/$n; ffmpeg -loglevel error -i $v -vf "fps=30,scale=402:-2" -q:v 3 frames/$n/%05d.jpg; done
+          for v in shots/*.mp4; do n=$(echo ${v%.mp4} | tr / -); mkdir -p frames/$n; ffmpeg -loglevel error -i $v -vf "fps=30,scale=402:-2" -q:v 3 frames/$n/%05d.jpg; done
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "evidence-${{ matrix.which }}", path: "shots/\nshots-ipad/\nframes/", retention-days: 14 }

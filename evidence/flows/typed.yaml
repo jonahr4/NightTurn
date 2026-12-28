@@ -1,11 +1,20 @@
 appId: com.jonahrothman.nightturn
 ---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: "Start reading", timeout: 60000 }
+- tapOn: "Start reading"
+- assertVisible: "286"
+- waitForAnimationToEnd
+- swipe: { start: "50%,60%", end: "50%,58%", duration: 200 }
 - tapOn: "286"
 - eraseText: 6
 - inputText: "290"
+- assertVisible: "76% of 380 pages"
 - takeScreenshot: t1-typed
 - tapOn: "Red Rising\\. Read a different book"
 - waitForAnimationToEnd
+- assertVisible: "Which book\\?"
 - takeScreenshot: t2-open-after-typing
 - swipe: { start: "50%,80%", end: "50%,30%", duration: 400 }
 - waitForAnimationToEnd
