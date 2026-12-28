@@ -92,14 +92,16 @@ zero. With too little data the panel says what is needed instead of drawing.
 
 ## Clock faces
 
-Settings, Appearance picks how the timer draws the running lap. All three write the same time.
+Settings, Appearance picks how the timer draws the running lap. All three show the same time.
 
 - Original (default): 88pt figures, the margin line, a 4pt bar toward the time to beat.
-- Dial: a 14pt ring that fills clockwise from the top, the time in the middle, no margin line.
-- Hybrid: the 4pt bar bent into a ring round the largest time that fits, margin line below.
+- Dial: clock hands, no figures. The rim is Tonight's 6pt progress bar bent into a ring; it fills with
+  the seconds, level with the second hand. An hour hand appears once a lap passes an hour.
+- Hybrid: the same clock, with the lap time in figures in the middle.
 
-A ring is full, and turns `bad`, only once the time to beat has passed. With no pace on record
-it stays empty. It is sized from the height left over, so the laps and buttons keep their room.
+When a lap starts over the hands wind back to the top in 850ms, the second hand by an extra turn, and
+the lap result waits for them. Reduce Motion skips the winding. The margin line sits under every face,
+and is what says ahead or behind. The clock is sized from the height left over, 220pt at most.
 
 ## Haptics
 

@@ -1,3 +1,5 @@
+import type { ClockFaceName } from './clockFace';
+
 export type Shelf = 'current' | 'want' | 'read';
 export const SHELVES: Shelf[] = ['current', 'want', 'read'];
 export const SHELF_NAMES: Record<Shelf, string> = { current: 'Reading', want: 'Want to Read', read: 'Read' };
@@ -115,8 +117,6 @@ export type Settings = {
 
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
 export const FONT_NAMES: FontName[] = ['classic', 'book', 'georgia', 'palatino', 'modern', 'mono'];
-export type ClockFaceName = 'original' | 'dial' | 'hybrid';
-export const CLOCK_FACES: ClockFaceName[] = ['original', 'dial', 'hybrid'];
 export type BaseTheme = 'night' | 'ember' | 'paper';
 export type ThemeName = BaseTheme | 'custom';
 export type AccentName = 'orange' | 'amber' | 'rose' | 'sage' | 'blue' | 'violet';

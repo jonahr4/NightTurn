@@ -6,12 +6,6 @@ export function clock(seconds: number): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
 }
 
-/** A clock time as a screen reader should say it. */
-export const spoken = (seconds: number) => {
-  const s = Math.floor(seconds);
-  return `${Math.floor(s / 60)} minutes ${s % 60} seconds`;
-};
-
 export function duration(seconds: number): string {
   if (!seconds) return '0m';
   if (seconds < 60) return `${Math.round(seconds)}s`;

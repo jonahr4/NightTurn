@@ -3,10 +3,11 @@
 import { cleanCover, cleanHistory, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, round2, text, uid } from '../clean';
 import { bookKey, goodreadsBooks } from '../csv';
 import { dayOf, isDay } from '../dates';
-import { CLOCK_FACES, FONT_NAMES, LAP_MAX, LAP_MIN, SHELVES, type Book, type Library } from '../types';
+import { FONT_NAMES, LAP_MAX, LAP_MIN, SHELVES, type Book, type Library } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { readLibrary } from './read';
 import { addBook, addNote, insertBook, insertSplits, setSetting } from './write';
+import { CLOCK_FACES } from '../clockFace';
 import { isLook } from '../../theme/custom';
 
 export type ImportResult = { books: number; sessions: number; notes: number; skipped: number };

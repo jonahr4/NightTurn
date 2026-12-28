@@ -8,20 +8,26 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ClockFace, ringSize } from '../components/ClockFace';
 import { Button, IconButton, Segments } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
 import { COLUMN, Empty, Figures } from '../components/layout';
+import { ClockFace, ringSize } from '../components/ClockFace';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
 import { changeLapSize, discardTimer, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
-import { clock, paceText, spoken } from '../lib/format';
+import { clock, paceText } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
+import { REWIND_MS } from '../lib/clockFace';
 import * as T from '../lib/timer';
 import { lapChoices } from '../lib/types';
 import { CHROME_SCALE, radius, space, useColors } from '../theme';
+
+const spoken = (seconds: number) => {
+  const s = Math.floor(seconds);
+  return `${Math.floor(s / 60)} minutes ${s % 60} seconds`;
+};
 
 export default function Timer() {
   const live = useLive();
@@ -36,7 +42,7 @@ export default function Timer() {
   const verdict = useStore((s) => s.verdict);
   const compact = height < 740;
   const face = useStore((s) => s.lib.settings.clock_face ?? 'original');
-  const ring = face === 'original' ? 0 : ringSize(face, { height, top: Math.max(insets.top, space.md), bottom: Math.max(insets.bottom, space.md), fontScale, compact });
+  const ring = face === 'original' ? 0 : ringSize({ height, top: Math.max(insets.top, space.md), bottom: Math.max(insets.bottom, space.md), fontScale, compact });
 
   // The screen stays on while the clock runs, unless Settings says otherwise.
   const awake = useStore((s) => s.lib.settings.awake !== false);
@@ -116,9 +122,10 @@ export default function Timer() {
           {lapTitle}
           {target ? `, pages ${page} to ${page + target}` : ''}
         </Text>
-        <ClockFace face={face} seconds={seconds} budget={budget} running={running} margin={margin} marginTone={marginTone} compact={compact} size={ring} />
+        <ClockFace face={face} seconds={seconds} label={`${running ? 'Current lap' : 'Paused, current lap'} ${spoken(seconds)}`} budget={budget} running={running} margin={margin} marginTone={marginTone} compact={compact} size={ring} />
+        {/* With hands, the result waits until they have wound back, or it would cover them. */}
         {verdict ? (
-          <Animated.View entering={FadeInDown.duration(220).reduceMotion(ReduceMotion.System)} exiting={FadeOut.reduceMotion(ReduceMotion.System)} style={[styles.verdict, { backgroundColor: c.raised, borderColor: verdict.record ? c.accent : c.line }]}>
+          <Animated.View entering={FadeInDown.duration(220).delay(face === 'original' ? 0 : REWIND_MS).reduceMotion(ReduceMotion.System)} exiting={FadeOut.reduceMotion(ReduceMotion.System)} style={[styles.verdict, { backgroundColor: c.raised, borderColor: verdict.record ? c.accent : c.line }]}>
             <Press accessibilityLabel="Dismiss lap result" onPress={() => useStore.setState({ verdict: null })} style={{ alignSelf: 'stretch', alignItems: 'center' }}>
               <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label">
                 Lap {verdict.n}, {verdict.pages} pages in {clock(verdict.seconds)}

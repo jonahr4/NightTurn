@@ -2,9 +2,10 @@
 // completely or throws and changes nothing. Rules match the web app's.
 import { checkRange, checkSeconds, cleanCover, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, text } from '../clean';
 import { dayOf, isDay } from '../dates';
-import { BOOKS_GOAL_MAX, CLOCK_FACES, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type ClockFaceName, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
+import { BOOKS_GOAL_MAX, FONT_NAMES, LAP_MAX, LAP_MIN, PAGES_GOAL_MAX, SHELVES, type Book, type FontName, type BookMeta, type NoteKind, type Series, type Settings, type Shelf, type Split } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { readSettings, toBook } from './read';
+import { CLOCK_FACES, type ClockFaceName } from '../clockFace';
 
 export function getBook(db: Db, id: string): Book {
   const row = one<any>(db, 'SELECT * FROM books WHERE id = ?', [id]);

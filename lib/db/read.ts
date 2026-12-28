@@ -1,9 +1,10 @@
 // Reads the whole library. One reader's data is small enough that every screen can
 // work from one consistent snapshot, re-read after each write.
 import { cleanMeta, round2 } from '../clean';
-import { cleanGoals, CLOCK_FACES, DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
+import { cleanGoals, DEFAULT_SETTINGS, FONT_NAMES, LAP_MAX, LAP_MIN, type Book, type Library, type Note, type Session, type Settings, type Split } from '../types';
 import type { Db } from './driver';
 import { DEFAULT_LOOK, isLook } from '../../theme/custom';
+import { CLOCK_FACES } from '../clockFace';
 
 type BookRow = Omit<Book, 'series' | 'meta'> & { series_name: string | null; series_position: number | null; meta: string | null };
 

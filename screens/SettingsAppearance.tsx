@@ -6,8 +6,9 @@ import { Panel, Screen, Section } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { setClockFace, setFont, setSetting } from '../lib/db/write';
+import type { ClockFaceName } from '../lib/clockFace';
 import { act, useLib } from '../lib/store';
-import { FONT_NAMES, type ClockFaceName, type FontName, type Settings, type ThemeName } from '../lib/types';
+import { FONT_NAMES, type FontName, type Settings, type ThemeName } from '../lib/types';
 import { radius, space, TARGET, useColors } from '../theme';
 import { DEFAULT_LOOK } from '../theme/custom';
 import { facesFor, FONT_INFO } from '../theme/fonts';
@@ -16,8 +17,8 @@ const THEME_NAMES: Record<ThemeName, string> = { night: 'Night', ember: 'Ember',
 
 const FACE_NOTES: Record<ClockFaceName, string> = {
   original: 'On the timer: the lap time in large figures.',
-  dial: 'On the timer: the lap time in a ring that fills toward your time to beat.',
-  hybrid: 'On the timer: the lap time in a thin ring, with how far you are from your time to beat under it.',
+  dial: 'On the timer: clock hands, in a ring that fills with the seconds. They wind back on each lap.',
+  hybrid: 'On the timer: the same hands and ring, with the lap time in figures in the middle.',
 };
 
 /** The one line under "Appearance" on the main Settings page. */

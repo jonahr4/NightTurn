@@ -6,7 +6,8 @@ import { exportLibrary, importLibrary } from '../lib/db/import';
 import { readLibrary, readSettings } from '../lib/db/read';
 import * as W from '../lib/db/write';
 import * as T from '../lib/timer';
-import { CLOCK_FACES, DEFAULT_SETTINGS, type ClockFaceName } from '../lib/types';
+import { CLOCK_FACES, handMove, REWIND_MS, type ClockFaceName } from '../lib/clockFace';
+import { DEFAULT_SETTINGS } from '../lib/types';
 import { contrast } from '../theme/custom';
 import { palettes } from '../theme/tokens';
 import { device, FakeCloud, settle } from './helpers/cloud';
@@ -18,13 +19,29 @@ let mockDb: ReturnType<typeof memoryDb>;
 let mockLive: T.Live;
 let mockNow = 0;
 let mockHeight = 844;
-jest.mock('react', () => ({ ...(jest.requireActual('react') as object), useEffect: () => {}, useRef: (current: unknown) => ({ current }) }));
+// There is no renderer in this project. While the hands are drawn, what they remember is kept here from one draw to the next.
+const mockHands = { on: false, at: 0, slots: [] as any[], effects: [] as (() => void)[], moves: [] as { to: number; duration: number }[] };
+const mockKept = (first: () => object) => (mockHands.on ? (mockHands.slots[mockHands.at++] ??= first()) : first());
+jest.mock('react', () => ({
+  ...(jest.requireActual('react') as object),
+  useEffect: (run: () => void) => mockHands.on && mockHands.effects.push(run),
+  useRef: (current: unknown) => mockKept(() => ({ current })),
+}));
 jest.mock('@shopify/flash-list', () => ({ FlashList: () => null }));
 jest.mock('expo-keep-awake', () => ({}));
 jest.mock('expo-router', () => ({ useRouter: () => ({}) }));
 // The Node preset compiles react-native's exports to react-native-web's own modules.
 jest.mock('react-native-web/dist/exports/useWindowDimensions', () => ({ __esModule: true, default: () => ({ width: 390, height: mockHeight, fontScale: 1 }) }));
-jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: () => null }, ReduceMotion: {} }));
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: () => null, createAnimatedComponent: (c: unknown) => c },
+  Easing: { inOut: () => 0, out: () => 0 },
+  ReduceMotion: {},
+  useAnimatedProps: (read: () => object) => read(),
+  useAnimatedStyle: (read: () => object) => read(),
+  useSharedValue: (value: number) => mockKept(() => ({ value })),
+  withTiming: (to: number, { duration }: { duration: number }) => (mockHands.moves.push({ to, duration }), to),
+}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 34 }) }));
 jest.mock('../components/controls', () => ({ Button: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/CustomLook', () => ({ CustomLook: () => null }));
@@ -47,7 +64,7 @@ jest.mock('../lib/store', () => {
 });
 /* eslint-disable import/first */
 import { Circle } from 'react-native-svg';
-import { ClockFace, ringSize, timeEms } from '../components/ClockFace';
+import { ClockFace, Hands, ringSize, timeEms } from '../components/ClockFace';
 import { Segments } from '../components/controls';
 import { Section } from '../components/layout';
 import { Text } from '../components/Text';
@@ -68,17 +85,45 @@ function timer() {
   const screen = elements(Timer());
   const face = screen.find((e) => e.type === ClockFace)!;
   const drawn = elements(ClockFace(face.props as never));
-  const clock = drawn.find((e) => e.props.accessibilityRole === 'timer')!;
-  const rings = drawn.filter((e) => e.type === Circle);
+  const figures = drawn.find((e) => e.type === (Text as unknown) && e.props.accessibilityRole === 'timer');
   return {
     face: face.props.face as ClockFaceName,
-    clock,
-    time: words(clock),
-    lines: drawn.filter((e) => e.type === (Text as unknown) && e !== clock).map(words),
-    rings,
-    /** The part of the ring that is filled, 0 to 1. */
-    filled: rings[1] ? rings[1].props.strokeDasharray[0] / rings[1].props.strokeDasharray[1] : 0,
+    size: face.props.size as number,
+    /** What a screen reader finds as the timer, and says. */
+    spoken: drawn.filter((e) => e.props.accessibilityRole === 'timer').map((e) => e.props.accessibilityLabel),
+    figures,
+    time: figures && words(figures),
+    lines: drawn.filter((e) => e.type === (Text as unknown) && e !== figures).map(words),
+    hands: drawn.find((e) => e.type === Hands)?.props as { seconds: number; size: number; running: boolean } | undefined,
+    drawn,
     rest: JSON.stringify(screen.filter((e) => e.type !== ClockFace && !elements(e.props.children).some((x) => x.type === ClockFace)).map((e) => e.props)),
+  };
+}
+
+/** Draw the hands at a lap time, let them move, and read where they came to rest. */
+function hands(seconds: number, running = true) {
+  mockHands.on = true;
+  const draw = () => {
+    mockHands.at = 0;
+    mockHands.effects = [];
+    return elements(Hands({ seconds, size: 200, running }));
+  };
+  mockHands.moves = [];
+  draw();
+  mockHands.effects.forEach((run) => run());
+  const drawn = draw();
+  mockHands.on = false;
+  const bars = drawn.filter((e) => 'angle' in e.props);
+  const [track, fill] = drawn.filter((e) => e.type === Circle);
+  const angle = (e: El) => ((e.props.angle.value % 360) + 360) % 360;
+  return {
+    second: angle(bars.at(-1)!),
+    minute: angle(bars.at(-2)!),
+    hour: bars.length > 2 ? angle(bars[0]) : null,
+    ring: 1 - fill.props.animatedProps.strokeDashoffset / fill.props.strokeDasharray[0],
+    ringWidth: [track.props.strokeWidth, fill.props.strokeWidth],
+    colors: new Set([fill.props.stroke, bars.at(-1)!.props.color]),
+    moves: mockHands.moves,
   };
 }
 
@@ -93,6 +138,7 @@ beforeEach(() => {
   mockLive = start();
   mockNow = 1 + 4 * MIN;
   mockHeight = 844;
+  mockHands.slots = [];
 });
 
 describe('the setting', () => {
@@ -152,51 +198,37 @@ describe('the setting', () => {
 describe('the faces on the timer', () => {
   const each = <R,>(read: () => R) => CLOCK_FACES.map((f) => (W.setClockFace(mockDb, f), read()));
 
-  test('Original is the large figures, the margin line and the bar, with no ring', () => {
+  test('Original is the large figures, the margin line and the bar, with no hands', () => {
     const t = timer();
-    expect(t.rings).toHaveLength(0);
-    expect(t.clock.props).toMatchObject({ variant: 'timer', color: 'ink', numberOfLines: 1, adjustsFontSizeToFit: true, accessibilityLabel: 'Current lap 4 minutes 0 seconds' });
-    expect(t.clock.props.style).toEqual([{ alignSelf: 'stretch', textAlign: 'center' }, false]);
+    expect(t.hands).toBeUndefined();
+    expect(t.figures!.props).toMatchObject({ variant: 'timer', color: 'ink', numberOfLines: 1, adjustsFontSizeToFit: true, accessibilityLabel: 'Current lap 4 minutes 0 seconds' });
+    expect(t.figures!.props.style).toEqual([{ alignSelf: 'stretch', textAlign: 'center' }, false]);
     expect(t.lines).toEqual(['6:00 left to beat 10:00']);
-    const face = elements(Timer()).find((e) => e.type === ClockFace)!;
-    expect(elements(ClockFace(face.props as never)).some((e) => e.props.style?.width === '40%' && e.props.style.height === 4)).toBe(true);
+    expect(t.drawn.some((e) => e.props.style?.width === '40%' && e.props.style.height === 4)).toBe(true);
   });
 
-  test('Dial is a ring round the time; Hybrid adds the margin line and larger figures', () => {
+  test('Dial is hands only; Hybrid is the same clock with the time in the middle', () => {
     const [, dial, hybrid] = each(timer);
-    for (const t of [dial, hybrid]) expect(t.filled).toBeCloseTo(0.4);
-    expect(dial.lines).toEqual([]);
-    expect(dial.clock.props.accessibilityLabel).toBe('Current lap 4 minutes 0 seconds. 6:00 left to beat 10:00');
-    expect(hybrid.lines).toEqual(['6:00 left to beat 10:00']);
-    expect(hybrid.clock.props.style.fontSize).toBeGreaterThan(dial.clock.props.style.fontSize);
+    expect(dial.figures).toBeUndefined();
+    expect(hybrid.time).toBe('4:00');
+    expect(dial.hands).toEqual({ seconds: 240, size: dial.size, running: true });
+    expect(hybrid.hands).toEqual(dial.hands);
   });
 
-  test.each([0, 999, 59_999, 9 * MIN + 59_400, 61 * MIN + 1500])('all three write the same time %i ms in, running, paused and resumed', (ms) => {
+  test.each([0, 999, 59_999, 9 * MIN + 59_400, 61 * MIN + 1500])('every face says the same time and margin %i ms in, running, paused and resumed', (ms) => {
     mockNow = 1 + ms;
-    const running = each(() => timer().time);
-    expect(new Set(running).size).toBe(1);
+    const read = () => each(timer).map((t) => [t.spoken, t.lines]);
+    const running = read();
+    expect(running[0][0]).toHaveLength(1);
+    expect(new Set(running.map((r) => JSON.stringify(r))).size).toBe(1);
+    const written = each(timer).map((t) => t.time);
+    expect(written[2]).toBe(written[0]);
     mockLive = T.pause(mockLive, mockNow);
     mockNow += 20 * MIN;
-    expect(each(() => timer().time)).toEqual(running);
-    expect(each(() => timer().clock.props.color)).toEqual(['dim', 'dim', 'dim']);
+    expect(each(timer).map((t) => t.time)).toEqual(written);
+    expect(each(timer).map((t) => t.hands?.running)).toEqual([undefined, false, false]);
     mockLive = T.resume(mockLive, mockNow);
-    expect(each(() => timer().time)).toEqual(running);
-    expect(each(() => timer().clock.props.color)).toEqual(['ink', 'ink', 'ink']);
-  });
-
-  test('the ring turns from ahead to behind only past the time to beat, and stays full', () => {
-    W.setClockFace(mockDb, 'dial');
-    const { good, bad } = palettes.night;
-    const at = (ms: number) => ((mockNow = 1 + ms), timer());
-    expect(at(9.9 * MIN).filled).toBeLessThan(1);
-    expect(at(9.9 * MIN).rings[1].props.stroke).toBe(good);
-    expect(at(12 * MIN).filled).toBe(1);
-    expect(at(12 * MIN).rings[1].props.stroke).toBe(bad);
-  });
-
-  test('with no pace on record the ring stays empty', () => {
-    mockLive = start(null);
-    for (const t of each(timer).slice(1)) expect(t.rings).toHaveLength(1);
+    expect(read()).toEqual(running);
   });
 
   test('nothing else on the timer changes with the face', () => {
@@ -204,14 +236,12 @@ describe('the faces on the timer', () => {
     expect(new Set(each(() => timer().rest)).size).toBe(1);
   });
 
-  test('the ring fits small phones, tall phones and iPads', () => {
+  test('the clock is no wider than 220, and fits small phones and iPads', () => {
     const room = { top: 47, bottom: 34, fontScale: 1, compact: false, height: 844 };
-    expect(ringSize('dial', room)).toBe(232);
-    expect(ringSize('hybrid', room)).toBe(209);
-    expect(ringSize('dial', { ...room, height: 667, top: 20, bottom: 12, compact: true })).toBe(164);
-    expect(ringSize('dial', { ...room, fontScale: 3 })).toBeLessThan(232);
-    expect(ringSize('dial', { ...room, height: 1366 })).toBe(300);
-    expect(ringSize('dial', { ...room, height: 400 })).toBe(120);
+    expect(ringSize(room)).toBe(167);
+    expect(ringSize({ ...room, height: 667, top: 20, bottom: 12, compact: true })).toBe(120);
+    expect(ringSize({ ...room, fontScale: 3 })).toBeLessThan(167);
+    expect(ringSize({ ...room, height: 1366 })).toBe(220);
   });
 
   test('the figures keep their size from 0:00 to 59:59, and are smaller past an hour or in Typewriter', () => {
@@ -219,12 +249,58 @@ describe('the faces on the timer', () => {
     expect(timeEms('1:00:00', false)).toBeGreaterThan(timeEms('59:59', false));
     expect(timeEms('59:59', true)).toBeGreaterThan(timeEms('59:59', false));
     W.setClockFace(mockDb, 'hybrid');
-    const plain = timer().clock.props.style.fontSize;
+    const plain = timer().figures!.props.style.fontSize;
     W.setFont(mockDb, 'mono');
-    expect(timer().clock.props.style.fontSize).toBeLessThan(plain);
+    expect(timer().figures!.props.style.fontSize).toBeLessThan(plain);
   });
 
-  test('ring colours stand out from the page on every theme', () => {
-    for (const { bg, good, bad } of Object.values(palettes)) for (const tone of [good, bad]) expect(contrast(tone, bg)).toBeGreaterThanOrEqual(3);
+  test('the hands and ring stand out from the page on every theme', () => {
+    for (const { bg, accent, ink, dim } of Object.values(palettes)) for (const tone of [accent, ink, dim]) expect(contrast(tone, bg)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('the hands', () => {
+  test('the ring fills with the seconds, level with the second hand, as thick as the bar on Tonight', () => {
+    const at = hands(6 * 60 + 20);
+    expect(at.second).toBeCloseTo(120);
+    expect(at.ring).toBeCloseTo(1 / 3);
+    expect(at.minute).toBeCloseTo(38);
+    expect(at.ringWidth).toEqual([6, 6]);
+    expect(at.colors).toEqual(new Set([palettes.night.accent]));
+  });
+
+  test('an hour hand appears only once a lap passes an hour', () => {
+    expect(hands(3599).hour).toBeNull();
+    mockHands.slots = [];
+    expect(hands(5400).hour).toBeCloseTo(45);
+  });
+
+  test('a second passing is one short step, and nothing moves in between', () => {
+    hands(59);
+    expect(hands(59.6).moves).toEqual([]);
+    const top = hands(60);
+    expect(top.moves[0].duration).toBeLessThan(250);
+    expect(top.second).toBeCloseTo(0);
+    expect(top.ring).toBeCloseTo(0);
+  });
+
+  test('a new lap winds every hand back to the top, and the next second carries on', () => {
+    hands(6 * 60 + 20);
+    const lap = hands(0);
+    expect(lap.moves).toEqual([0, 0, 0].map((to) => ({ to, duration: REWIND_MS })));
+    expect([lap.second, lap.minute, lap.ring]).toEqual([0, 0, 0]);
+    expect(hands(1).second).toBeCloseTo(6);
+  });
+
+  test('starting over runs backwards, the second hand by an extra turn; other moves take the short way', () => {
+    expect(handMove('second', 380, 0)).toEqual([480, 0]);
+    expect(handMove('minute', 380, 0)).toEqual([38, 0]);
+    // Exactly on the hour the minute hand is already at the top.
+    expect(handMove('minute', 3600, 0)).toEqual([0, 0]);
+    expect(handMove('minute', 3600, 1)[0]).toBeGreaterThan(handMove('minute', 3600, 1)[1]);
+    expect(handMove('second', 59, 60)).toEqual([354, 360]);
+    // Undo lap, or 15 seconds taken off.
+    expect(handMove('second', 320, 305)).toEqual([120, 30]);
+    expect(handMove('second', 5, 350)).toEqual([30, -60]);
   });
 });

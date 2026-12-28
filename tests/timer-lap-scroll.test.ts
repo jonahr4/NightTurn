@@ -27,6 +27,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({}) }));
 jest.mock('react-native-web/dist/exports/useWindowDimensions', () => ({ __esModule: true, default: () => ({ width: 390, height: 844 }) }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: () => null }, ReduceMotion: {} }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
+jest.mock('../components/ClockFace', () => ({ ClockFace: () => null }));
 jest.mock('../components/controls', () => ({ Button: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/Icon', () => ({ Icon: () => null }));
 jest.mock('../components/layout', () => ({ COLUMN: 600, Empty: () => null, Figures: () => null }));
