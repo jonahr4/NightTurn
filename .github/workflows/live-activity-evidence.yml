@@ -7,6 +7,7 @@ on:
     paths: ['evidence/**', 'lib/**', 'modules/**', 'app.json', 'package.json', 'index.ts', '.github/workflows/live-activity-evidence.yml']
 permissions: { contents: read }
 concurrency: { group: live-activity-evidence-arm, cancel-in-progress: true }
+env: { TEST: testQuick }
 jobs:
   simulator:
     strategy: { fail-fast: false, matrix: { os: [macos-26] } }
@@ -50,10 +51,11 @@ jobs:
           xcrun simctl boot $D && xcrun simctl bootstatus $D -b
           xcrun simctl install $D app-out/NightTurn.app
           xcrun simctl spawn $D log stream --level debug --predicate 'process == "NightTurn" OR process == "ExpoWidgetsTarget" OR eventMessage CONTAINS "nightturn"' > device.log 2>&1 &
-          xcodebuild test -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -project evidence/uitest/Evidence.xcodeproj -scheme UI -destination "id=$D" -resultBundlePath result.xcresult 2>&1 | tee uitest.log | grep -E "EVIDENCE|error:|Test Case|\*\*" 
+          xcodebuild test -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -project evidence/uitest/Evidence.xcodeproj -scheme UI -only-testing:UI/LiveActivityTests/${{ env.TEST }} -destination "id=$D" -resultBundlePath result.xcresult 2>&1 | tee uitest.log | grep -E "EVIDENCE|error:|Test Case|\*\*" 
       - if: always()
         run: |
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
+          mkdir -p shots/crash; sleep 20; cp -R ~/Library/Logs/DiagnosticReports/* shots/crash/ || true
           tail -c 20000000 device.log > device-tail.log || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

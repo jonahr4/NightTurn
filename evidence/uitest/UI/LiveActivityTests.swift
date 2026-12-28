@@ -110,6 +110,12 @@ final class LiveActivityTests: XCTestCase {
     XCTAssertFalse(any(springboard, "your usual").exists || any(springboard, "left to beat").exists, "still shown after the session ended")
   }
 
+  func testQuick() {
+    app.launch(); _ = any(app, "Start reading").waitForExistence(timeout: 60)
+    start(); XCUIDevice.shared.press(.home); wait(2); lock(); allow()
+    press("Pause", expect: "Resume", "q1-paused")
+  }
+
   func start() {
     app.open(URL(string: "nightturn:///start")!); wait(3)
     button(app, "Start the clock").tap(); wait(3)
