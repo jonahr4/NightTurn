@@ -1,0 +1,53 @@
+# Only on the evidence branch, never in the PR: builds the app before and after the change and
+# drives Change on an iPhone simulator, for pictures. No secrets, no signing, nothing published.
+name: Start change evidence
+on:
+  push:
+    branches: [overnight/pr-screenshots-start-change-picker-2026-12-28]
+    paths: ['evidence/**', '.github/workflows/start-change-evidence.yml']
+permissions: { contents: read }
+concurrency: { group: start-change-evidence, cancel-in-progress: true }
+jobs:
+  simulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { which: before, sha: 627f3af84e8088481135c8801ce4864cb78dfa42 }
+          - { which: after, sha: f340dd859ba8a4a91198bc9e719b2bddf8eed261 }
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - id: app
+        uses: actions/cache/restore@v4
+        with: { path: app-out, key: "sc-${{ matrix.sha }}-${{ hashFiles('evidence/demo-seed.py') }}" }
+      - if: steps.app.outputs.cache-hit != 'true'
+        name: Build that version of the app
+        run: |
+          git worktree add ../src ${{ matrix.sha }}
+          cp .maestro/build-ios.sh ../src/.maestro/build-ios.sh
+          out=$PWD/app-out
+          cd ../src && python3 "$GITHUB_WORKSPACE/evidence/demo-seed.py" && npm ci && bash .maestro/build-ios.sh "$out"
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: app-out, key: "${{ steps.app.outputs.cache-primary-key }}" }
+      - run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - run: bash evidence/run.sh ${{ matrix.which }} "iPhone 17 Pro" shots
+        env: { MAESTRO_CLI_NO_ANALYTICS: 1 }
+      - if: ${{ !cancelled() && matrix.which == 'after' }}
+        run: bash evidence/run.sh after "iPad (A16)" shots-ipad || true
+      - if: always()
+        name: Frames for the GIFs
+        run: |
+          brew install ffmpeg > /dev/null 2>&1 || true
+          for v in shots/*.mp4; do n=$(basename $v .mp4); mkdir -p frames/$n; ffmpeg -loglevel error -i $v -vf "fps=30,scale=402:-2" -q:v 3 frames/$n/%05d.jpg; done
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "evidence-${{ matrix.which }}", path: "shots/\nshots-ipad/\nframes/", retention-days: 14 }

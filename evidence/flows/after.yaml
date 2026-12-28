@@ -1,0 +1,9 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
+- takeScreenshot: after-open
+- tapOn: "Project Hail Mary by.*"
+- waitForAnimationToEnd
+- assertVisible: "23% of 496 pages"
+- takeScreenshot: after-chosen

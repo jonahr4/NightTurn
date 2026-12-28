@@ -1,0 +1,8 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
+- takeScreenshot: before-picking
+- tapOn: "Project Hail Mary.*"
+- waitForAnimationToEnd
+- takeScreenshot: before-chosen

@@ -1,0 +1,24 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "286"
+- eraseText: 6
+- inputText: "290"
+- takeScreenshot: t1-typed
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
+- takeScreenshot: t2-open-after-typing
+- swipe: { start: "50%,80%", end: "50%,30%", duration: 400 }
+- waitForAnimationToEnd
+- takeScreenshot: t3-expanded
+- swipe: { start: "50%,80%", end: "50%,30%", duration: 400 }
+- waitForAnimationToEnd
+- takeScreenshot: t4-scrolled
+- tapOn: "Dune by.*"
+- waitForAnimationToEnd
+- assertVisible: "0% of 604 pages"
+- tapOn: "Dune\\. Read a different book"
+- waitForAnimationToEnd
+- tapOn: "Red Rising by.*"
+- waitForAnimationToEnd
+- assertVisible: "290"
+- takeScreenshot: t5-back-still-290

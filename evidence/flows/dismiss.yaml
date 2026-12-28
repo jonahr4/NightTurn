@@ -1,0 +1,21 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
+- swipe: { start: "50%,42%", end: "50%,95%", duration: 300 }
+- waitForAnimationToEnd
+- assertNotVisible: "Which book\\?"
+- takeScreenshot: d1-swiped-away
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
+- tapOn: { point: "50%,20%" }
+- waitForAnimationToEnd
+- assertNotVisible: "Which book\\?"
+- assertVisible: "75% of 380 pages"
+- takeScreenshot: d2-tapped-outside
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
+- tapOn: "Close"
+- waitForAnimationToEnd
+- assertNotVisible: "Which book\\?"
+- takeScreenshot: d3-closed

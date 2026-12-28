@@ -1,0 +1,4 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
