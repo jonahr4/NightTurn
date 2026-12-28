@@ -150,6 +150,7 @@ app/
   settings                     push (gear on Tonight)
   timer                        full-screen modal, Hide returns; a bar on Tonight reopens it
   start                        sheet: book, start page, lap size
+  start-book                   part-height sheet over start: which book, by its cover
   stop                         sheet: where did you stop
   recap/[id]                   sheet: what this session changed
   finished/[id]                sheet: rate it, next book

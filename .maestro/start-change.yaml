@@ -1,0 +1,27 @@
+# Change the book on Start reading: the covers open in a sheet over the form, closing it keeps the
+# book, and choosing one comes back to the form with that book and its own page.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "Start reading"
+- assertVisible: "286"
+- tapOn: "Red Rising\\. Read a different book"
+- assertVisible: "Which book\\?"
+- assertVisible: "Red Rising by .*, current choice"
+- waitForAnimationToEnd
+- takeScreenshot: 01-picker-open
+# Closing it changes nothing.
+- tapOn: "Close"
+- assertNotVisible: "Which book\\?"
+- assertVisible: "75% of 380 pages"
+- tapOn: "Red Rising\\. Read a different book"
+- tapOn: "Golden Son by .*"
+- assertNotVisible: "Which book\\?"
+- assertVisible: "Golden Son\\. Read a different book"
+- assertVisible: "0% of 464 pages"
+- waitForAnimationToEnd
+- takeScreenshot: 02-changed
+# And back: Red Rising is still at its bookmark.
+- tapOn: "Golden Son\\. Read a different book"
+- tapOn: "Red Rising by .*"
+- assertVisible: "75% of 380 pages"
