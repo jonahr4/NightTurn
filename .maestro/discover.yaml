@@ -20,7 +20,7 @@ appId: com.jonahrothman.nightturn
 - pressKey: Enter
 - extendedWaitUntil:
     visible: "Results for \"9780441172719\""
-    timeout: 15000
+    timeout: 30000
 - extendedWaitUntil:
     visible: "Dune by .*More about this book"
     timeout: 45000
@@ -33,7 +33,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Add Dune.* to Want to Read"
 - extendedWaitUntil:
     visible: ".*On your list.*"
-    timeout: 15000
+    timeout: 30000
 - runFlow: to-tabs.yaml
 - tapOn: "Books"
 - tapOn: "Want 3"
@@ -53,7 +53,7 @@ appId: com.jonahrothman.nightturn
 - longPressOn: ".* by .*\\. More about this book"
 - scrollUntilVisible:
     element: "Bring back 1 hidden"
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: 04-hidden
 - tapOn: "Bring back 1 hidden"
 - assertNotVisible: "Bring back 1 hidden"

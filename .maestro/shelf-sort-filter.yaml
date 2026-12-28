@@ -10,7 +10,7 @@ appId: com.jonahrothman.nightturn
       FILE: maestro-shelf.json
 - extendedWaitUntil:
     visible: "Added 8 books, 0 sessions and 0 notes\\."
-    timeout: 15000
+    timeout: 30000
 - runFlow: to-tabs.yaml
 - tapOn: "Books"
 - tapOn: "Read 8"

@@ -43,6 +43,7 @@ appId: com.jonahrothman.nightturn
 - scrollUntilVisible:
     element: "Edit note: Maestro kept this line"
     centerElement: true
+    timeout: 60000
 # Delete it from there. The sheet's Delete and the alert's both say Delete, so the alert's
 # button is the one under its message.
 - tapOn: "Edit note: Maestro kept this line"

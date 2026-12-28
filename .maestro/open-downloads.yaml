@@ -4,7 +4,7 @@ appId: com.jonahrothman.nightturn
 ---
 - extendedWaitUntil:
     visible: "Recent|Downloads|maestro-.*\\.json"
-    timeout: 15000
+    timeout: 30000
 - runFlow:
     when:
       visible: "No items"

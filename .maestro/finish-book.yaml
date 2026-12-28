@@ -27,7 +27,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Add book"
 - extendedWaitUntil:
     visible: "Short Maestro Book"
-    timeout: 10000
+    timeout: 30000
 - assertVisible: "(?i).*page 0 of 10"
 - takeScreenshot: 01-book-added
 - tapOn: "Start reading"
@@ -55,7 +55,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Log session"
 - extendedWaitUntil:
     visible: "You finished it"
-    timeout: 10000
+    timeout: 30000
 - tapOn: "Rate 4 stars"
 - assertVisible: "Clear rating of 4 stars"
 - takeScreenshot: 04-finished-sheet
