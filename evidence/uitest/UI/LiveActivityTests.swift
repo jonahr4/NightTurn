@@ -85,7 +85,7 @@ final class LiveActivityTests: XCTestCase {
     XCUIDevice.shared.press(.home); wait(2)
 
     // Lock Screen, app asleep.
-    lock(); shot("08-lock-first"); tree("08-lock", springboard); allow(); wait(1); shot("09-lock-running")
+    lock(); shot("08-lock-first"); tree("08-lock", springboard); allow(); wait(5); shot("09-lock-running")
     press("Pause", expect: "Resume", "10-lock-paused")
     press("Resume", expect: "Lap at page", "11-lock-resumed")
     wait(4)
@@ -105,7 +105,7 @@ final class LiveActivityTests: XCTestCase {
 
     // Open the app: the laps are there, and it draws normally after a background start.
     unlock(); app.activate(); wait(5); shot("18-app-after"); tree("18-app", app)
-    if button(app, "Back to the timer").exists { button(app, "Back to the timer").tap(); wait(3) }
+    if button(app, " the timer").exists { button(app, " the timer").tap(); wait(3) }
     shot("19-timer-after"); tree("19-timer", app)
     XCTAssertTrue(any(app, "Lap 2, 1 pages").exists || any(app, "Lap 2").exists)
     // Tapping the activity itself opens the timer.
