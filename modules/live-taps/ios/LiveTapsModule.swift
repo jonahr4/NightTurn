@@ -87,10 +87,11 @@ final class LiveTaps {
     #if !DEBUG
     guard let provider = UIApplication.shared.delegate as? ExpoReactNativeFactoryProvider,
           let factory = provider.reactNativeFactory else { return }
+    // Not RCTDevMenuConfiguration.default(): it is nil in release builds, which Swift is not told.
     factory.rootViewFactory.initializeReactHost(
       launchOptions: nil,
       bundleConfiguration: factory.bundleConfiguration,
-      devMenuConfiguration: factory.devMenuConfiguration ?? RCTDevMenuConfiguration.default()
+      devMenuConfiguration: factory.devMenuConfiguration ?? RCTDevMenuConfiguration()
     )
     #endif
   }
