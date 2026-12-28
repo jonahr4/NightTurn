@@ -8,7 +8,6 @@ import {
   activityBackgroundTint,
   background,
   buttonStyle,
-  fixedSize,
   font,
   foregroundStyle,
   frame,
@@ -49,9 +48,11 @@ export const layout: LiveActivityComponent<ActivityProps> = (p, env) => {
     return p.running ? <Text timerInterval={{ lower: from, upper: new Date(p.startedAt + FAR) }} countsDown={false} modifiers={look} /> : <Text modifiers={look}>{p.held}</Text>;
   };
 
-  // The expanded Dynamic Island shrank this line to its smallest though it had the room, so `fixedSize`.
-  const paceLine = (size: number, c: ActivityColors) => {
-    const look = [font({ size, weight: 'medium' }), monospacedDigit(), foregroundStyle(p.budget ? tone(c) : c.dim), lineLimit(1), fixedSize({ horizontal: true, vertical: true }), frame({ maxWidth: Infinity, alignment: 'leading' })];
+  // Never `fixedSize` on a timer text: its own width is endless, and SwiftUI crashes placing it.
+  // `least` is how far the line may shrink. The expanded Dynamic Island shrinks a running one as
+  // far as it is allowed even with room to spare, so there it may not.
+  const paceLine = (size: number, c: ActivityColors, least = 0.7) => {
+    const look = [font({ size, weight: 'medium' }), monospacedDigit(), foregroundStyle(p.budget ? tone(c) : c.dim), lineLimit(1), minimumScaleFactor(least), frame({ maxWidth: Infinity, alignment: 'leading' })];
     if (!p.budget) return <Text modifiers={look}>{p.note}</Text>;
     const words = behind ? ` over your usual ${p.budgetText}` : ` left to beat ${p.budgetText}`;
     const lead = behind ? 'Behind, ' : 'Ahead, ';
@@ -140,7 +141,7 @@ export const layout: LiveActivityComponent<ActivityProps> = (p, env) => {
     expandedBottom: (
       <VStack alignment="leading" spacing={6} modifiers={[padding({ horizontal: 6, top: 2 })]}>
         {title(15, i)}
-        {paceLine(13, i)}
+        {paceLine(13, i, p.running ? 1 : 0.7)}
         {controls(36, i)}
       </VStack>
     ),
