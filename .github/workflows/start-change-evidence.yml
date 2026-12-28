@@ -6,17 +6,16 @@ on:
     branches: [overnight/pr-screenshots-start-change-picker-2026-12-28]
     paths: ['evidence/**', '.github/workflows/start-change-evidence.yml']
 permissions: { contents: read }
-concurrency: { group: start-change-evidence, cancel-in-progress: true }
+concurrency: { group: start-change-evidence-after, cancel-in-progress: true }
 jobs:
   simulator:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { which: before, sha: 627f3af84e8088481135c8801ce4864cb78dfa42 }
-          - { which: after, sha: f340dd859ba8a4a91198bc9e719b2bddf8eed261 }
+          - { which: after, sha: 50927ba7dc474aaacdf119dbc757aa519639b363 }
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
@@ -42,12 +41,13 @@ jobs:
       - run: bash evidence/run.sh ${{ matrix.which }} "iPhone 17 Pro" shots
         env: { MAESTRO_CLI_NO_ANALYTICS: 1 }
       - if: ${{ !cancelled() && matrix.which == 'after' }}
+        env: { FLOWS: "after typed" }
         run: bash evidence/run.sh after "iPad (A16)" shots-ipad || true
       - if: always()
         name: Frames for the GIFs
         run: |
           brew install ffmpeg > /dev/null 2>&1 || true
-          for v in shots/*.mp4; do n=$(basename $v .mp4); mkdir -p frames/$n; ffmpeg -loglevel error -i $v -vf "fps=30,scale=402:-2" -q:v 3 frames/$n/%05d.jpg; done
+          for v in shots/*.mp4 shots-ipad/*.mp4; do n=$(echo ${v%.mp4} | tr / -); mkdir -p frames/$n; ffmpeg -loglevel error -i $v -vf "fps=30,scale=402:-2" -q:v 3 frames/$n/%05d.jpg; done
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "evidence-${{ matrix.which }}", path: "shots/\nshots-ipad/\nframes/", retention-days: 14 }

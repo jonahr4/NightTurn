@@ -1,0 +1,9 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Red Rising\\. Read a different book"
+- waitForAnimationToEnd
+- assertVisible: "Which book\\?"
+- assertVisible: "Red Rising by Pierce Brown, current choice"
+- assertVisible: "Close"
+# Only the sheet is offered to VoiceOver while it is up.
+- assertNotVisible: "Pages in your copy"

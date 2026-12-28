@@ -10,7 +10,7 @@ xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShow
 xcrun simctl install "$udid" app-out/NightTurn.app
 # Once through, so the covers are already saved when recording.
 (cd "$out" && maestro --device "$udid" test "$here/flows/setup.yaml" "$here/open.yaml"); sleep 15
-fail=0; flows=$which; [ "$which" = after ] && flows="after dismiss typed"
+fail=0; flows=$which; [ "$which" = after ] && flows="${FLOWS:-after dismiss typed a11y}"
 for f in $flows; do
   (cd "$out" && maestro --device "$udid" test "$here/flows/setup.yaml") || fail=1
   sleep 5
@@ -18,10 +18,7 @@ for f in $flows; do
   (cd "$out" && maestro --device "$udid" test "$here/flows/$f.yaml") || { fail=1; xcrun simctl io "$udid" screenshot "$out/$f-FAILED.png"; }
   kill -INT $rec; wait $rec
 done
-if [ "$which" = after ]; then
-  (cd "$out" && maestro --device "$udid" test "$here/flows/setup.yaml" && maestro --device "$udid" test "$here/open.yaml")
-  maestro --device "$udid" hierarchy > "$out/hierarchy-open.json"
-fi
+mkdir -p "$out/maestro"; find ~/.maestro/tests -name "*.png" -exec cp {} "$out/maestro/" \;; cp ~/.maestro/tests/*/maestro.log "$out/maestro/" 2>/dev/null; rm -rf ~/.maestro/tests/*
 cp ~/Library/Logs/DiagnosticReports/NightTurn* "$out/" 2>/dev/null
 xcrun simctl shutdown "$udid"; xcrun simctl delete "$udid"
 exit $fail
