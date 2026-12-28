@@ -14,13 +14,13 @@ import { COLUMN, Empty, Figures } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useClose, useNow } from '../hooks';
-import { changeLapSize, discardTimer, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
+import { changeLapSize, discardTimer, nudgeLap, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
 import { clock, paceText } from '../lib/format';
 import { useBook, useLive, useStore } from '../lib/store';
 import * as T from '../lib/timer';
 import { lapChoices } from '../lib/types';
-import { CHROME_SCALE, radius, space, useColors } from '../theme';
+import { CHROME_SCALE, radius, space, TARGET, useColors } from '../theme';
 
 const spoken = (seconds: number) => {
   const s = Math.floor(seconds);
@@ -108,17 +108,25 @@ export default function Timer() {
           {lapTitle}
           {target ? `, pages ${page} to ${page + target}` : ''}
         </Text>
-        <Text
-          variant="timer"
-          color={running ? 'ink' : 'dim'}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          accessibilityRole="timer"
-          accessibilityLabel={`${running ? 'Current lap' : 'Paused, current lap'} ${spoken(seconds)}`}
-          style={[{ alignSelf: 'stretch', textAlign: 'center' }, compact && { fontSize: 68, lineHeight: 78 }]}
-        >
-          {clock(seconds)}
-        </Text>
+        <View style={{ alignSelf: 'stretch' }}>
+          <Text
+            variant="timer"
+            color={running ? 'ink' : 'dim'}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            accessibilityRole="timer"
+            accessibilityLabel={`${running ? 'Current lap' : 'Paused, current lap'} ${spoken(seconds)}`}
+            style={[{ alignSelf: 'stretch', textAlign: 'center' }, compact && { fontSize: 68, lineHeight: 78 }]}
+          >
+            {clock(seconds)}
+          </Text>
+          {/* Laid over the row, so the clock keeps its size and place. Past an hour the digits need the
+              whole row on a phone, so the buttons move up to the corners above them. */}
+          <View style={[styles.nudges, seconds >= 3600 && { transform: [{ translateY: compact ? -44 : -54 }] }]}>
+            <Nudge title="-15s" label="Take 15 seconds off this lap" onPress={() => nudgeLap(-T.NUDGE_MS)} />
+            <Nudge title="+15s" label="Add 15 seconds to this lap" onPress={() => nudgeLap(T.NUDGE_MS)} />
+          </View>
+        </View>
         <Text maxFontSizeMultiplier={CHROME_SCALE} variant="label" color={marginTone}>
           {margin}
         </Text>
@@ -243,11 +251,25 @@ function Tool({ icon, label, onPress, disabled }: { icon: IconName; label: strin
   );
 }
 
+function Nudge({ title, label, onPress }: { title: string; label: string; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Press accessibilityLabel={label} onPress={onPress} style={[styles.nudge, { backgroundColor: c.raised }]}>
+      <Text maxFontSizeMultiplier={1.15} variant="label" color="accent" numberOfLines={1}>
+        {title}
+      </Text>
+    </Press>
+  );
+}
+
 const styles = StyleSheet.create({
   // Every part of the screen keeps the same column, so on an iPad the bar, figures, laps and buttons share their edges.
   column: { width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
   stage: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.side, paddingVertical: space.lg },
+  // Capped, so on an iPad the buttons stay beside the clock instead of out at the column's edges.
+  nudges: { position: 'absolute', top: 0, bottom: 0, width: '100%', maxWidth: 360, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'box-none' },
+  nudge: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center' },
   track: { alignSelf: 'stretch', height: 4, borderRadius: 2, overflow: 'hidden', marginTop: space.sm },
   verdict: { position: 'absolute', left: space.side, right: space.side, top: 0, bottom: 0, borderRadius: radius.panel, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: space.md },
   split: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth },
