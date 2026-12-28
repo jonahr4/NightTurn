@@ -40,7 +40,10 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Where did you stop?"
 - assertVisible: "Started on page 286\\. 1 lap recorded\\."
 # The stopping page field has focus when the sheet opens.
-- inputText: "296"
+- runFlow:
+    file: type-page.yaml
+    env:
+      PAGE: "296"
 # Enter puts the number pad away, so the quick picks under the field are in view: where the lap
 # ended, and the end of the next one.
 - pressKey: Enter

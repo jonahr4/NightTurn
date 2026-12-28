@@ -1,0 +1,18 @@
+# Shared: type the page number ${PAGE} into the page field that has just got focus. Page fields
+# select what is in them on focus. On an iPhone that can land after the first digit, and the next
+# digit then replaces it ("300" became "00" in a CI run), so there look at the field, and type the
+# number again if it is not all there.
+appId: com.jonahrothman.nightturn
+---
+- inputText: ${PAGE}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          when:
+            notVisible: ${PAGE}
+          commands:
+            - eraseText
+            - inputText: ${PAGE}
+      - assertVisible: ${PAGE}

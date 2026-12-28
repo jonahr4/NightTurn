@@ -27,7 +27,10 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Lap\\. Tap when you reach page 296"
 - takeScreenshot: 02-running-again
 - tapOn: "Stop and log"
-- inputText: "290"
+- runFlow:
+    file: type-page.yaml
+    env:
+      PAGE: "290"
 - runFlow: log-stop.yaml
 - extendedWaitUntil:
     visible: "Logged"

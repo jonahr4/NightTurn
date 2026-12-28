@@ -18,7 +18,10 @@ appId: com.jonahrothman.nightturn
     file: tap-field.yaml
     env:
       LABEL: "To"
-- inputText: "300"
+- runFlow:
+    file: type-page.yaml
+    env:
+      PAGE: "300"
 - takeScreenshot: 01-log-form
 - runFlow: hide-keyboard.yaml
 - tapOn:
