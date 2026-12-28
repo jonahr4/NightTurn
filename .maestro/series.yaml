@@ -1,5 +1,5 @@
-# The series line on a book's page opens the series: its books from every shelf in order, each
-# opening its own page, and back returns to the book.
+# The series line on a book's page opens the series: every book in it from Open Library, in order,
+# drawn like search results, and back returns to the book. Needs the network.
 appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
@@ -7,14 +7,17 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Want 2"
 - tapOn: "Golden Son by Pierce Brown.*"
 - tapOn: "Red Rising #2\\. See the series"
-- assertVisible: "2 books on your shelves\\. Reading: 1, Want to Read: 1"
+- extendedWaitUntil:
+    visible: ".* on your shelves"
+    timeout: 20000
 - assertVisible:
     text: "Red Rising by Pierce Brown.*"
     above: "Golden Son by Pierce Brown.*"
 - takeScreenshot: 01-series
+# A row opens the book's sheet, like a search result.
 - tapOn: "Red Rising by Pierce Brown.*"
-- assertVisible: "Red Rising #1\\. See the series"
+- assertVisible: "More about this book|Red Rising"
 - back
-- assertVisible: "2 books on your shelves\\. Reading: 1, Want to Read: 1"
+- assertVisible: ".* on your shelves"
 - back
 - assertVisible: "Red Rising #2\\. See the series"

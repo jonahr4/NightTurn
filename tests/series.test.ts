@@ -32,6 +32,10 @@ jest.mock('../components/Icon', () => ({ Icon: mockPart('Icon') }));
 jest.mock('../components/Press', () => ({ Press: mockPart('Press') }));
 jest.mock('../components/SessionPoint', () => ({ SessionPoint: () => null }));
 jest.mock('../components/Text', () => ({ Text: mockPart('Text') }));
+jest.mock('../components/FoundRow', () => ({ FoundRow: mockPart('FoundRow') }));
+jest.mock('../components/states', () => ({ Loading: mockPart('Loading'), Problem: mockPart('Problem') }));
+jest.mock('../lib/discover', () => ({ shelve: (cards: unknown[]) => cards }));
+jest.mock('../lib/library', () => ({ catalog: { series: () => new Promise(() => {}) } }));
 jest.mock('../components/BookActions', () => ({ confirmRemove: () => {}, BookHold: (p: { children: (hold: object) => ReactNode }) => p.children({}) }));
 jest.mock('../hooks', () => ({ useToday: () => '2026-12-28' }));
 jest.mock('../lib/badges', () => ({ badgesOnBook: () => [], badgeTile: () => null }));
@@ -115,21 +119,9 @@ describe('the series screen', () => {
     expect(seriesBooks(same, RR).map((b) => b.id)).toEqual(['a', 'z']);
   });
 
-  test('is titled with the series and lists its books from every shelf, in order', () => {
+  test('is titled with the series and, until Open Library answers, says it is finding the books', () => {
     const find = draw(SeriesScreen, { name: RR });
     expect(find('Text', (p) => p.accessibilityRole === 'header').map((p) => p.children)).toEqual([RR]);
-    expect(find('Text', (p) => p.children === '5 books on your shelves. Reading: 1, Want to Read: 3, Read: 1')).toHaveLength(1);
-    expect(find('Row').map((p) => String(p.label).split(' by ')[0])).toEqual(['Red Rising', 'Novella', 'Golden Son', 'Tenth', 'Companion']);
-  });
-
-  test('each book opens its own page', () => {
-    for (const row of draw(SeriesScreen, { name: RR })('Row')) row.onPress();
-    expect(mockPush.mock.calls.map(([to]) => to)).toEqual(['/book/b1', '/book/half', '/book/b2', '/book/b10', '/book/extra']);
-  });
-
-  test('says so once its last book is gone', () => {
-    const find = draw(SeriesScreen, { name: 'Gone' });
-    expect(find('Row')).toHaveLength(0);
-    expect(find('Empty')).toHaveLength(1);
+    expect(find('Loading')).toHaveLength(1);
   });
 });

@@ -7,6 +7,7 @@ import { Cover } from '../components/Cover';
 import { Editions } from '../components/Editions';
 import { AddButton, readerRating, useTimeToRead } from '../components/FoundRow';
 import { Section, Sheet } from '../components/layout';
+import { SeriesLink } from '../components/SeriesLink';
 import { Ratings } from '../components/Ratings';
 import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
@@ -82,10 +83,8 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
         <Cover book={cover} size="xl" />
         <View style={{ flex: 1, gap: space.sm }}>
           {card.series ? (
-            <Text variant="label" color="accent">
-              {card.series.name}
-              {card.series.position ? ` #${card.series.position}` : ''}
-            </Text>
+            // The sheet closes first, so the series page opens over Discover rather than under the sheet.
+            <SeriesLink name={card.series.name} text={`${card.series.name}${card.series.position ? ` #${card.series.position}` : ''}`} before={() => router.dismissAll()} />
           ) : null}
           <Text variant="caption">{readerRating(card)}</Text>
           {card.year ? <Text variant="caption">First published {card.year}</Text> : null}

@@ -13,6 +13,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
 import { leftRule } from '../components/rule';
+import { SeriesLink } from '../components/SeriesLink';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { SessionPoint } from '../components/SessionPoint';
@@ -125,19 +126,7 @@ export default function BookScreen() {
             <Text variant="label">{book.author}</Text>
           )}
           {book.series ? (
-            // The same words and colour as on a shelf; the arrow says it opens the series. It sits above the page line's touch area, which reaches up over it.
-            <Press
-              onPress={() => router.push({ pathname: '/series', params: { name: book.series!.name } })}
-              accessibilityRole="link"
-              accessibilityLabel={`${seriesText(book)}. See the series`}
-              hitSlop={{ top: 4, bottom: 8, left: 8, right: 8 }}
-              style={{ minHeight: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', zIndex: 1 }}
-            >
-              <Text variant="label" color="accent" style={{ flexShrink: 1 }}>
-                {seriesText(book)}
-              </Text>
-              <Icon name="chevron" size={11} color={c.accent} />
-            </Press>
+            <SeriesLink name={book.series.name} text={seriesText(book)} />
           ) : null}
           {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. Right under a tappable author, its touch area stops short of the name. */}
           <Press

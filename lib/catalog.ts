@@ -554,7 +554,23 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
     });
   }
 
-  return { query, detail, editions, byIsbn, editionByIsbn, covers, bestCover, appleKnown, trending, volumeByIsbn };
+  /**
+   * Every book Open Library files under a series, in series order. The series is found by name, then
+   * every work with that series key is asked for, which leaves out the companions and box sets a plain
+   * search brings. Only books with a plain number stay; box sets ("1-7") are dropped.
+   */
+  async function series(name: string): Promise<Card[]> {
+    const same = (c: Card) => c.series?.name.trim().toLowerCase() === name.trim().toLowerCase();
+    const first = await query({ q: `series:${quote(name)}`, limit: '20' }, 168 * HOUR);
+    const key = first.find((c) => same(c) && c.series_key)?.series_key;
+    const all = key ? await query({ q: `series_key:${key}`, limit: '50' }, 168 * HOUR) : first;
+    const seen = new Set<string>();
+    return all
+      .filter((c) => same(c) && typeof c.series?.position === 'number' && !seen.has(c.work) && seen.add(c.work))
+      .sort((a, b) => a.series!.position! - b.series!.position!);
+  }
+
+  return { query, detail, editions, byIsbn, editionByIsbn, covers, bestCover, appleKnown, trending, volumeByIsbn, series };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;
