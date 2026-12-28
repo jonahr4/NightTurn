@@ -1,6 +1,6 @@
 // The running lap on the timer, in the face picked in Settings, Appearance. Every face is handed
 // the same seconds; only the drawing differs.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Line } from 'react-native-svg';
@@ -47,9 +47,11 @@ type Props = {
   compact: boolean;
   /** The clock's width. Original has none. */
   size: number;
+  /** Buttons laid over the clock's row, at its middle height. */
+  beside?: ReactNode;
 };
 
-export function ClockFace({ face, seconds, label, budget, running, margin, marginTone, compact, size }: Props) {
+export function ClockFace({ face, seconds, label, budget, running, margin, marginTone, compact, size, beside }: Props) {
   const c = useColors();
   const mono = useStore((s) => s.lib.settings.font === 'mono');
   const text = clock(seconds);
@@ -70,9 +72,12 @@ export function ClockFace({ face, seconds, label, budget, running, margin, margi
   if (face === 'original') {
     return (
       <>
-        <Text {...time} style={[{ alignSelf: 'stretch', textAlign: 'center' }, compact && { fontSize: 68, lineHeight: 78 }]}>
-          {text}
-        </Text>
+        <View style={{ alignSelf: 'stretch' }}>
+          <Text {...time} style={[{ alignSelf: 'stretch', textAlign: 'center' }, compact && { fontSize: 68, lineHeight: 78 }]}>
+            {text}
+          </Text>
+          {beside}
+        </View>
         {marginLine}
         <View style={[styles.track, { backgroundColor: c.raised }]} aria-hidden>
           {budget ? <View style={{ height: 4, width: `${Math.min(100, (seconds / budget) * 100)}%`, backgroundColor: seconds > budget ? c.bad : c.good }} /> : null}
@@ -84,17 +89,20 @@ export function ClockFace({ face, seconds, label, budget, running, margin, margi
   const fontSize = Math.floor((size * 0.56) / timeEms(text, mono));
   return (
     <>
-      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} {...(face === 'dial' ? { accessible: true, accessibilityRole: 'timer', accessibilityLabel: label } : null)}>
-        <Hands seconds={seconds} size={size} running={running} />
-        {face === 'hybrid' ? (
-          // On a plate the colour of the page, so the hands pass behind the figures. The clock sets
-          // the room, so larger text cannot push them out of it.
-          <View style={{ backgroundColor: c.bg, borderRadius: size * 0.12, paddingHorizontal: size * 0.03 }}>
-            <Text {...time} maxFontSizeMultiplier={1} style={{ width: size * 0.6, textAlign: 'center', fontSize, lineHeight: Math.round(fontSize * 1.2) }}>
-              {text}
-            </Text>
-          </View>
-        ) : null}
+      <View style={{ alignSelf: 'stretch', alignItems: 'center' }}>
+        <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} {...(face === 'dial' ? { accessible: true, accessibilityRole: 'timer', accessibilityLabel: label } : null)}>
+          <Hands seconds={seconds} size={size} running={running} />
+          {face === 'hybrid' ? (
+            // On a plate the colour of the page, so the hands pass behind the figures. The clock sets
+            // the room, so larger text cannot push them out of it.
+            <View style={{ backgroundColor: c.bg, borderRadius: size * 0.12, paddingHorizontal: size * 0.03 }}>
+              <Text {...time} maxFontSizeMultiplier={1} style={{ width: size * 0.6, textAlign: 'center', fontSize, lineHeight: Math.round(fontSize * 1.2) }}>
+                {text}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        {beside}
       </View>
       {marginLine}
     </>

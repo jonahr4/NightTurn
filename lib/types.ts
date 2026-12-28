@@ -9,12 +9,32 @@ export const LAP_MIN = 1;
 export const LAP_MAX = 100;
 /** The quick choices, plus the current size when it is a custom one, smallest first. */
 export const lapChoices = (current: number) => (LAP_SIZES.includes(current) ? LAP_SIZES : [...LAP_SIZES, current].sort((a, b) => a - b));
+/** Laps by percent, for a Kindle: the choices, and the one offered first. */
+export const LAP_PERCENTS = [1, 3, 5];
+export const DEFAULT_LAP_PERCENT = 3;
+export type LapUnit = 'page' | 'percent';
+/** A percent of the book in whole pages, never less than one. Needs a page count: 0 without one. */
+export const percentPages = (percent: number, totalPages: number) => (totalPages > 0 ? Math.max(1, Math.round((percent / 100) * totalPages)) : 0);
 /** The largest yearly book goal: the Goals pile and the year's shelf both draw one book per goal book. */
 export const BOOKS_GOAL_MAX = 60;
 export const PAGES_GOAL_MAX = 2000;
 const goalNumber = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
+/** A yearly goal and the year it was for. */
+export type PastGoal = { year: number; books: number };
+/**
+ * `year` is the calendar year the books goal was set for. Goals saved before goals carried a year have
+ * none (see goalYear in lib/goals.ts). `last` is the goal before this one, kept when a new year's is set.
+ */
+export type Goals = { books_year: number; pages_day: number; year?: number; last?: PastGoal };
+export const isYear = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1950 && v <= 3000;
 /** Goals as stored, made safe to draw: whole numbers, never negative, never past the caps. */
-export const cleanGoals = (g: any): { books_year: number; pages_day: number } => ({ books_year: goalNumber(g?.books_year, BOOKS_GOAL_MAX), pages_day: goalNumber(g?.pages_day, PAGES_GOAL_MAX) });
+export const cleanGoals = (g: any): Goals => {
+  const out: Goals = { books_year: goalNumber(g?.books_year, BOOKS_GOAL_MAX), pages_day: goalNumber(g?.pages_day, PAGES_GOAL_MAX) };
+  if (out.books_year && isYear(g.year)) out.year = g.year;
+  const last = goalNumber(g?.last?.books, BOOKS_GOAL_MAX);
+  if (last && isYear(g.last.year)) out.last = { year: g.last.year, books: last };
+  return out;
+};
 
 export type Series = { name: string; position: number | null };
 
@@ -93,9 +113,15 @@ export type Note = {
 
 export type Settings = {
   lap_pages: number;
-  goals: { books_year: number; pages_day: number };
-  /** `off` keeps the figures but hides every comparison with them. */
-  benchmark?: { year: number; books: number; off?: boolean };
+  /** How the last timer measured its laps. Missing means pages. */
+  lap_unit?: LapUnit;
+  /** The last percent chosen for a lap. */
+  lap_percent?: number;
+  goals: Goals;
+  /** The year the new-year goal sheet last opened by itself, so it does that once a year. */
+  goal_asked?: number;
+  /** `off` keeps the figures but hides every comparison with them. `auto`: filled in when a new year's goal was set, not typed by the reader. */
+  benchmark?: { year: number; books: number; off?: boolean; auto?: boolean };
   theme: ThemeName;
   /** The typeface. Missing means Classic. */
   font?: FontName;

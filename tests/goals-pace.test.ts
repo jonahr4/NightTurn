@@ -10,9 +10,9 @@ const book = (id: string, over: Partial<Book> = {}): Book => ({
 const session = (date: string, pages: number, i = 0): Session => ({
   id: `s${date}${i}`, date, at: `${date}T03:00:00Z`, book_id: 'r', pages, start_page: null, end_page: null, seconds: pages * 60, pace: 60,
 });
-const lib = (over: { goal?: number; books?: Book[]; sessions?: Session[] } = {}): Library => ({
+const lib = (over: { goal?: number; year?: number; books?: Book[]; sessions?: Session[] } = {}): Library => ({
   books: over.books ?? [], sessions: over.sessions ?? [], notes: [], hidden: [],
-  settings: { ...DEFAULT_SETTINGS, goals: { books_year: over.goal ?? 0, pages_day: 0 } },
+  settings: { ...DEFAULT_SETTINGS, goals: { books_year: over.goal ?? 0, pages_day: 0, year: over.year ?? 2026 } },
 });
 // Every night for the 28 nights up to and including `today`, `pages` pages.
 const nightly = (today: string, pages: number, nights = 28) =>
@@ -86,6 +86,6 @@ describe('yearPace', () => {
   });
 
   test('a leap year has 366 nights', () => {
-    expect(yearPace(lib({ goal: 1 }), '2028-01-01')!.nightsLeft).toBe(366);
+    expect(yearPace(lib({ goal: 1, year: 2028 }), '2028-01-01')!.nightsLeft).toBe(366);
   });
 });

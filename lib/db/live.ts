@@ -4,7 +4,7 @@ import { preview } from '../timer';
 import { one, run, transaction, type Db } from './driver';
 import { logSession } from './write';
 
-type Row = { session_id: string; book_id: string; start_page: number; lap_pages: number; started_at: number; running_since: number | null; accum_ms: number; splits: string; par: number | null; saved_at: number };
+type Row = { session_id: string; book_id: string; start_page: number; lap_pages: number; lap_percent: number | null; started_at: number; running_since: number | null; accum_ms: number; splits: string; par: number | null; saved_at: number };
 
 export function readLive(db: Db): Live | null {
   const r = one<Row>(db, 'SELECT * FROM live_session WHERE id = 1');
@@ -20,6 +20,7 @@ export function readLive(db: Db): Live | null {
     bookId: r.book_id,
     startPage: r.start_page,
     lapPages: r.lap_pages,
+    lapPercent: r.lap_percent,
     startedAt: r.started_at,
     runningSince: r.running_since,
     accumMs: r.accum_ms,
@@ -32,9 +33,9 @@ export function readLive(db: Db): Live | null {
 export function saveLive(db: Db, l: Live) {
   run(
     db,
-    `INSERT OR REPLACE INTO live_session (id, session_id, book_id, start_page, lap_pages, started_at, running_since, accum_ms, splits, par, saved_at)
-     VALUES (1,?,?,?,?,?,?,?,?,?,?)`,
-    [l.sessionId, l.bookId, l.startPage, l.lapPages, l.startedAt, l.runningSince, Math.round(l.accumMs), JSON.stringify(l.splits), l.par, l.savedAt],
+    `INSERT OR REPLACE INTO live_session (id, session_id, book_id, start_page, lap_pages, lap_percent, started_at, running_since, accum_ms, splits, par, saved_at)
+     VALUES (1,?,?,?,?,?,?,?,?,?,?,?)`,
+    [l.sessionId, l.bookId, l.startPage, l.lapPages, l.lapPercent, l.startedAt, l.runningSince, Math.round(l.accumMs), JSON.stringify(l.splits), l.par, l.savedAt],
   );
 }
 

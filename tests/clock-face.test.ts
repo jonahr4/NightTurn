@@ -236,12 +236,34 @@ describe('the faces on the timer', () => {
     expect(new Set(each(() => timer().rest)).size).toBe(1);
   });
 
+  test('the 15 second buttons sit at the middle of the clock on every face; only Original lifts them past an hour', () => {
+    const flat = (style: unknown) => Object.assign({}, ...[style].flat(9).filter(Boolean));
+    const row = () => {
+      const face = elements(Timer()).find((e) => e.type === ClockFace)!;
+      const holder = elements(ClockFace(face.props as never)).find((e) => [e.props.children].flat().includes(face.props.beside))!;
+      // Beside the figures or the clock itself, so its height is theirs and the middle is their middle.
+      expect(elements(holder).some((e) => e.type === Hands || e.props.accessibilityRole === 'timer')).toBe(true);
+      const beside = face.props.beside as El;
+      expect(beside.props.children.map((b: El) => b.props.title)).toEqual(['-15s', '+15s']);
+      return flat(beside.props.style);
+    };
+    for (const r of each(row)) expect(r).toMatchObject({ position: 'absolute', top: 0, bottom: 0, alignItems: 'center', justifyContent: 'space-between' });
+    expect(each(row).map((r) => r.transform)).toEqual([undefined, undefined, undefined]);
+    mockNow = 1 + 61 * MIN;
+    expect(each(row).map((r) => !!r.transform)).toEqual([true, false, false]);
+  });
+
   test('the clock is no wider than 220, and fits small phones and iPads', () => {
     const room = { top: 47, bottom: 34, fontScale: 1, compact: false, height: 844 };
     expect(ringSize(room)).toBe(167);
     expect(ringSize({ ...room, height: 667, top: 20, bottom: 12, compact: true })).toBe(120);
     expect(ringSize({ ...room, fontScale: 3 })).toBeLessThan(167);
     expect(ringSize({ ...room, height: 1366 })).toBe(220);
+    // Room for a 44pt button each side of it, on the narrowest phone and the tallest.
+    for (const [width, height] of [[320, 568], [375, 667], [375, 812], [390, 844], [402, 874], [440, 956]]) {
+      const size = ringSize({ ...room, height, ...(height < 740 && { top: 20, bottom: 12, compact: true }) });
+      expect((Math.min(360, width - 40) - size) / 2 - 44).toBeGreaterThanOrEqual(8);
+    }
   });
 
   test('the figures keep their size from 0:00 to 59:59, and are smaller past an hour or in Typewriter', () => {

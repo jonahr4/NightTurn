@@ -77,6 +77,7 @@ buttons and segmented controls capped at 1.4.
 - Primary button: accent fill, 56pt, one per screen, bottom half (thumb).
 - Secondary: raised fill, 48pt. Text button: accent text, 44pt.
 - Every touchable: 44pt minimum, scale 0.97 spring on press, accessibility role + label.
+- Beside a catalogue book: one 56pt plus that opens Reading, Want to Read, Read. What applies is checked; the book's own shelf opens the book.
 - Segmented control: native UISegmentedControl.
 - Icons: SF Symbols through `expo-symbols` only.
 - Lists: FlashList. Rows are cover or day number, two lines, trailing value.
@@ -102,6 +103,9 @@ Settings, Appearance picks how the timer draws the running lap. All three show t
 When a lap starts over the hands wind back to the top in 850ms, the second hand by an extra turn, and
 the lap result waits for them. Reduce Motion skips the winding. The margin line sits under every face,
 and is what says ahead or behind. The clock is sized from the height left over, 220pt at most.
+
+The 15 second buttons sit left and right of the clock, at its middle height. Past an hour Original's
+figures need the whole row, so there they move up to the corners; on Dial and Hybrid they stay put.
 
 ## Haptics
 
@@ -134,6 +138,7 @@ app/
     progress/                  Habit | Speed | Books segments
     history/                   Sessions | Notes segments
   book/[id]                    push
+  series                       push: a series' books in order, from the series line on a book
   settings                     push (gear on Tonight)
   timer                        full-screen modal, Hide returns; a bar on Tonight reopens it
   start                        sheet: book, start page, lap size

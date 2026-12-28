@@ -134,6 +134,106 @@ describe('laps', () => {
   });
 });
 
+describe('the -15s and +15s buttons', () => {
+  const back = () => A.nudgeLap(-T.NUDGE_MS);
+  const forward = () => A.nudgeLap(T.NUDGE_MS);
+  beforeEach(() => A.startTimer('b1', 286, 10, 380));
+
+  test('while running: 15 seconds either way, and the clock carries on from there', () => {
+    later(60);
+    back();
+    expect(T.lapMs(live(), now)).toBe(45_000);
+    later(10);
+    expect(T.lapMs(live(), now)).toBe(55_000);
+    forward();
+    expect(T.lapMs(live(), now)).toBe(70_000);
+    expect(T.sessionMs(live(), now)).toBe(70_000);
+  });
+
+  test('while paused: the same, and it stays paused', () => {
+    later(60);
+    A.pauseTimer();
+    later(300);
+    back();
+    expect(T.lapMs(live(), now)).toBe(45_000);
+    forward();
+    forward();
+    later(300);
+    expect(T.lapMs(live(), now)).toBe(75_000);
+    expect(live().runningSince).toBeNull();
+    A.resumeTimer();
+    later(5);
+    expect(T.lapMs(live(), now)).toBe(80_000);
+  });
+
+  test('taps stack: three back is 45 seconds', () => {
+    later(100);
+    back();
+    back();
+    back();
+    expect(T.lapMs(live(), now)).toBe(55_000);
+  });
+
+  test.each([true, false])('never goes below 0, and nothing is owed afterwards (running: %s)', (running) => {
+    later(10);
+    if (!running) A.pauseTimer();
+    back();
+    back();
+    expect(T.lapMs(live(), now)).toBe(0);
+    forward();
+    expect(T.lapMs(live(), now)).toBe(15_000);
+  });
+
+  test('a screen drawn from a moment before the tap still never shows a negative time', () => {
+    later(20);
+    back();
+    back();
+    expect(T.lapMs(live(), now - 250)).toBe(0);
+  });
+
+  test('leaves recorded laps, the pages, and the pace to beat alone, even when clamped', () => {
+    later(600);
+    A.recordLap();
+    later(5);
+    const before = live();
+    back();
+    back();
+    expect(live()).toEqual({ ...before, accumMs: 0, runningSince: now, savedAt: now });
+    expect(live().splits).toEqual([{ pages: 10, ms: 600_000 }]);
+    expect(T.livePace(live())).toBe(60);
+  });
+
+  test('a lap recorded afterwards keeps the adjusted time, and so does its verdict', () => {
+    later(600);
+    back();
+    A.recordLap();
+    expect(live().splits).toEqual([{ pages: 10, ms: 585_000 }]);
+    expect(state().verdict!.seconds).toBe(585);
+    expect(state().verdict!.delta).toBeCloseTo(585 - live().par! * 10);
+  });
+
+  test('the Stop sheet and the logged session use the adjusted time', () => {
+    later(600);
+    forward();
+    expect(T.preview(live(), 296, now).seconds).toBe(615);
+    const r = A.stopTimer(296, null, now);
+    expect(state().lib.sessions.find((s) => s.id === r.sessionId)).toMatchObject({ start_page: 286, end_page: 296, seconds: 615 });
+  });
+
+  test('the adjustment is saved, so it survives the app being closed', () => {
+    later(60);
+    back();
+    const { readLive } = require('../lib/db/live') as typeof import('../lib/db/live');
+    expect(T.lapMs(readLive(store.database())!, now)).toBe(45_000);
+  });
+
+  test('with no timer running they do nothing', () => {
+    A.discardTimer();
+    back();
+    expect(state().live).toBeNull();
+  });
+});
+
 describe('a note mid-session', () => {
   beforeEach(() => A.startTimer('b1', 286, 10, 380));
 

@@ -5,13 +5,14 @@ import { Button, Field, Segments, Toggle } from '../components/controls';
 import { readWhole } from '../components/forms';
 import { Row, Screen, Section } from '../components/layout';
 import { Text } from '../components/Text';
-import { useAttempt } from '../hooks';
+import { useAttempt, useToday } from '../hooks';
 import { setBenchmarkOn, setKeepAwake, setLapPages, unhideAll } from '../lib/db/write';
 import { plural } from '../lib/format';
+import { pastGoal } from '../lib/goals';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
 import { benchmarkFigures, benchmarkOff } from '../lib/trends';
-import { lapChoices, LAP_MAX, LAP_MIN } from '../lib/types';
+import { DEFAULT_LAP_PERCENT, lapChoices, LAP_MAX, LAP_MIN } from '../lib/types';
 
 export default function SettingsReading() {
   const lib = useLib();
@@ -19,13 +20,18 @@ export default function SettingsReading() {
   const { goals, lap_pages } = lib.settings;
   const figures = benchmarkFigures(lib);
   const off = benchmarkOff(lib);
+  const past = pastGoal(goals, Number(useToday().slice(0, 4)));
   const [custom, setCustom] = useState('');
   const { error, attempt } = useAttempt();
   const setLap = (n: number) => attempt(() => act((db) => setLapPages(db, n)));
 
   return (
     <Screen>
-      <Section title="Laps" note="The pages per lap a new timer starts with. You can still change it for one sitting from the timer." first>
+      <Section title="Laps" note={
+          lib.settings.lap_unit === 'percent'
+            ? `Your last timer used percent laps, so the next one starts at ${lib.settings.lap_percent ?? DEFAULT_LAP_PERCENT}%. This size is for page laps, and for a book with no page count.`
+            : 'The pages per lap a new timer starts with. You can still change it for one sitting from the timer.'
+        } first>
         <Segments label="Default pages per lap" options={lapChoices(lap_pages).map((n) => [n, String(n)])} value={lap_pages} onChange={setLap} />
         <Field
           label="Another size"
@@ -55,7 +61,7 @@ export default function SettingsReading() {
           <Text>Goals</Text>
           <Text variant="caption">
             {goals.books_year || goals.pages_day
-              ? [goals.books_year ? `${goals.books_year} books a year` : '', goals.pages_day ? `${goals.pages_day} pages a night` : ''].filter(Boolean).join(', ')
+              ? [past ? `${past.year} goal was ${plural(past.books, 'book')}` : goals.books_year ? `${goals.books_year} books a year` : '', goals.pages_day ? `${goals.pages_day} pages a night` : ''].filter(Boolean).join(', ')
               : 'None set'}
           </Text>
         </Row>

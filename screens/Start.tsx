@@ -15,7 +15,7 @@ import { readTotal } from '../lib/pages';
 import { startChoices } from '../lib/start';
 import { useLib, useLive } from '../lib/store';
 import { averagePace, currentBooks } from '../lib/stats';
-import { lapChoices, type Book } from '../lib/types';
+import { DEFAULT_LAP_PERCENT, LAP_PERCENTS, lapChoices, percentPages, type Book, type LapUnit } from '../lib/types';
 import { radius, space, useColors } from '../theme';
 
 export default function Start() {
@@ -55,6 +55,8 @@ function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; o
   const [total, setTotal] = useState(book.total_pages ? String(book.total_pages) : '');
   const [from, setFrom] = useState(pageValue(book.total_pages && book.current_page >= book.total_pages ? 0 : book.current_page));
   const [size, setSize] = useState(lib.settings.lap_pages);
+  const [unit, setUnit] = useState<LapUnit>(lib.settings.lap_unit ?? 'page');
+  const [percent, setPercent] = useState(lib.settings.lap_percent ?? DEFAULT_LAP_PERCENT);
   const [picking, setPicking] = useState(false);
   const { error, attempt } = useAttempt();
   const pace = averagePace(lib.sessions);
@@ -65,11 +67,14 @@ function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; o
       const pages = readTotal(total, book.total_pages);
       const page = readPage(from, pages, 'Starting page');
       if (pages && page >= pages) throw new Error("That's the last page. Start from an earlier one.");
-      startTimer(book.id, page, size, pages);
+      startTimer(book.id, page, size, pages, { unit, percent });
       router.replace('/timer');
     });
 
   const fromPage = parsePage(from.text, from.unit, totalNumber);
+  // A percent of the book is only a number of pages once the page count is known.
+  const byPercent = unit === 'percent' && totalNumber > 0;
+  const lapPages = byPercent ? percentPages(percent, totalNumber) : size;
   const left = totalNumber && fromPage !== null ? Math.max(0, totalNumber - fromPage) : null;
 
   return (
@@ -100,12 +105,23 @@ function StartForm({ book, choices, onChoose }: { book: Book; choices: Book[]; o
       </Section>
 
       <Section title="Laps" note="The timer marks each one as you read.">
-        <Segments label="Pages per lap" options={lapChoices(lib.settings.lap_pages).map((n) => [n, `${n} pages`])} value={size} onChange={setSize} />
+        <Segments label="Measure laps in" options={[['page', 'Pages per lap'], ['percent', 'Percent per lap']]} value={unit} onChange={setUnit} />
+        {byPercent ? (
+          <Segments key="percent" label="Percent per lap" options={LAP_PERCENTS.map((n) => [n, `${n}%`])} value={percent} onChange={setPercent} />
+        ) : (
+          <Segments key="pages" label="Pages per lap" options={lapChoices(lib.settings.lap_pages).map((n) => [n, `${n} pages`])} value={size} onChange={setSize} />
+        )}
+        {byPercent ? <Text variant="caption">{`${percent}% of ${plural(totalNumber, 'page')} is ${plural(lapPages, 'page')} a lap.`}</Text> : null}
+        {unit === 'percent' && !byPercent ? (
+          <Text variant="caption" accessibilityLiveRegion="polite">
+            Percent laps need the number of pages in your copy.{book.total_pages ? '' : ' Add it above, or this session will lap in pages.'}
+          </Text>
+        ) : null}
         {pace ? (
           <Figures
             items={[
-              { label: 'Time to beat each lap', value: clock(pace * size) },
-              ...(left ? [{ label: 'To the last page', value: plural(Math.ceil(left / size), 'lap') }] : []),
+              { label: 'Time to beat each lap', value: clock(pace * lapPages) },
+              ...(left ? [{ label: 'To the last page', value: plural(Math.ceil(left / lapPages), 'lap') }] : []),
             ]}
           />
         ) : (

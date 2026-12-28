@@ -7,6 +7,7 @@ import { space, useColors } from '../theme';
 import { Stars } from './controls';
 import { Cover } from './Cover';
 import { Meter, Row } from './layout';
+import { SeriesLink } from './SeriesLink';
 import type { HoldProps } from './Menu';
 import { Text } from './Text';
 
@@ -45,7 +46,7 @@ export const BookRow = memo(function BookRow({ book, secondsLeft, onPress, hold 
         </Text>
         <Text variant="label" numberOfLines={1}>
           {book.author}
-          {series ? <Text variant="label" color="accent">{`  ${series}`}</Text> : null}
+          {series ? <SeriesLink inline name={book.series!.name} text={series} /> : null}
         </Text>
         <Text variant="caption" numberOfLines={1}>
           {facts.join('  \u00B7  ')}
