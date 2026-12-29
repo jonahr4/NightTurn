@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { radius, space, useColors } from '../theme';
+import type { BookProgress } from '../lib/bookProgress';
+import { shortDate } from '../lib/dates';
 import { Press } from './Press';
 import { Text } from './Text';
 
@@ -65,8 +67,16 @@ export function Bars({ rows }: { rows: Bar[] }) {
 
 export type Point = { id: string; x: number; y: number; label: string };
 
-/** Reading speed as points. Higher is faster. The dashed line is the average. */
-export function LineChart({ points, average, selected, onSelect, edges, label }: { points: Point[]; average: number; selected: string | null; onSelect: (id: string) => void; edges: string[]; label: string }) {
+const TENTHS = Array.from({ length: 11 }, (_, i) => i / 10);
+const TICK = 14;
+/** Small figures on a chart's guide lines. Fixed size, so they stay on their lines. */
+const tickText = { fontSize: 10, lineHeight: TICK } as const;
+
+/**
+ * Reading speed as points. Higher is faster. The dashed line is the average.
+ * `percents` marks every tenth of the way across, for a chart that runs from the start of a book to its end.
+ */
+export function LineChart({ points, average, selected, onSelect, edges, label, percents }: { points: Point[]; average: number; selected: string | null; onSelect: (id: string) => void; edges: string[]; label: string; percents?: boolean }) {
   const c = useColors();
   const [width, setWidth] = useState(0);
   const height = 150;
@@ -77,12 +87,15 @@ export function LineChart({ points, average, selected, onSelect, edges, label }:
   const span = max - min || 1;
   const X = (x: number) => pad + x * (width - pad * 2);
   const Y = (y: number) => height - pad - ((y - min) / span) * (height - pad * 2);
+  // Every tenth has its line; on a narrow screen every other one has its figure.
+  const every = (width - pad * 2) / 10 < 27 ? 2 : 1;
   return (
     <View style={{ gap: space.xs }}>
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height }}>
         {width ? (
           <>
             <Svg width={width} height={height} aria-hidden>
+              {percents ? TENTHS.map((t) => <Line key={t} x1={X(t)} x2={X(t)} y1={pad / 2} y2={height - 2} stroke={c.line} strokeWidth={1} />) : null}
               <Line x1={0} x2={width} y1={Y(average)} y2={Y(average)} stroke={c.dim} strokeWidth={1} strokeDasharray="3 5" />
               {points.length > 1 ? <Polyline points={points.map((p) => `${X(p.x)},${Y(p.y)}`).join(' ')} fill="none" stroke={c.accent} strokeWidth={2} /> : null}
               {points.map((p) => (
@@ -95,12 +108,105 @@ export function LineChart({ points, average, selected, onSelect, edges, label }:
           </>
         ) : null}
       </View>
+      {percents && width ? (
+        <View style={{ height: TICK }} aria-hidden importantForAccessibility="no-hide-descendants">
+          {TENTHS.map((t, i) =>
+            i && i % every === 0 ? (
+              <Text key={t} variant="caption" center allowFontScaling={false} style={[tickText, { position: 'absolute', left: X(t) - 20, width: 40 }]}>
+                {i * 10}%
+              </Text>
+            ) : null,
+          )}
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', justifyContent: edges.length > 1 ? 'space-between' : 'center' }}>
         {edges.map((e, i) => (
           <Text key={i} variant="caption">
             {e}
           </Text>
         ))}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * How far through a book each reading day got: a dot a day, dates across, percent up. Under it, the
+ * book from first page to last with a line for what each day covered. The line between dots stays
+ * level over days without reading and climbs only on a day that has a dot.
+ */
+export function ProgressChart({ progress, selected, onSelect, edges, label }: { progress: BookProgress; selected: string | null; onSelect: (date: string) => void; edges: string[]; label: string }) {
+  const c = useColors();
+  const [width, setWidth] = useState(0);
+  const { days, finishedOn } = progress;
+  const height = 200;
+  const gutter = 34;
+  const pad = 10;
+  const X = (x: number) => gutter + pad + x * (width - gutter - pad * 2);
+  const Y = (at: number) => height - pad - at * (height - pad * 2);
+  const steps = days.flatMap((d, i) => (i ? [`${X(d.x)},${Y(days[i - 1].at)}`, `${X(d.x)},${Y(d.at)}`] : [`${X(d.x)},${Y(d.at)}`]));
+  const picked = days.find((d) => d.date === selected);
+  // Each dot is tapped anywhere nearer to it than to the next, so close days do not cover each other.
+  const mid = (i: number) => (i <= 0 ? gutter : i >= days.length ? width : (X(days[i - 1].x) + X(days[i].x)) / 2);
+  const line = (s: { from: number; to: number }, color: string, key: string) => (
+    <View key={key} style={{ position: 'absolute', left: s.from * width, width: Math.max(2, (s.to - s.from) * width - 1.5), height: 8, borderRadius: radius.spine, backgroundColor: color }} />
+  );
+  return (
+    <View style={{ gap: space.md }}>
+      <View style={{ gap: space.xs }}>
+        <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height }}>
+          {width ? (
+            <>
+              <Svg width={width} height={height} aria-hidden>
+                {TENTHS.map((t) => (
+                  <Line key={t} x1={gutter} x2={width} y1={Y(t)} y2={Y(t)} stroke={c.line} strokeWidth={1} />
+                ))}
+                {steps.length > 1 ? <Polyline points={steps.join(' ')} fill="none" stroke={c.accent} strokeWidth={1.5} strokeOpacity={0.5} /> : null}
+                {finishedOn ? <Circle cx={X(finishedOn.x)} cy={Y(1)} r={5} fill={c.bg} stroke={c.accent} strokeWidth={2} /> : null}
+                {days.map((d) => (
+                  <Circle key={d.date} cx={X(d.x)} cy={Y(d.at)} r={d === picked ? 7 : 4.5} fill={d === picked ? c.ink : c.accent} />
+                ))}
+              </Svg>
+              <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants">
+                {TENTHS.map((t, i) => (
+                  <Text key={t} variant="caption" allowFontScaling={false} style={[tickText, { position: 'absolute', left: 0, width: gutter - 6, top: Y(t) - TICK / 2, textAlign: 'right' }]}>
+                    {i * 10}%
+                  </Text>
+                ))}
+              </View>
+              {days.map((d, i) => (
+                <Press
+                  key={d.date}
+                  accessibilityLabel={`${label}: ${shortDate(d.date)}, ${d.percent}%`}
+                  accessibilityState={{ selected: d === picked }}
+                  onPress={() => onSelect(d.date)}
+                  style={{ position: 'absolute', left: mid(i), width: mid(i + 1) - mid(i), top: 0, height, minWidth: 0 }}
+                />
+              ))}
+            </>
+          ) : null}
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: edges.length > 1 ? 'space-between' : 'center', paddingLeft: gutter }}>
+          {edges.map((e, i) => (
+            <Text key={i} variant="caption">
+              {e}
+            </Text>
+          ))}
+        </View>
+      </View>
+      <View style={{ gap: space.xs }} accessible accessibilityLabel={`Your sessions cover ${progress.covered}% of the book`}>
+        <Text variant="caption">Your sessions cover {progress.covered}% of the book. Each line is a day.</Text>
+        <View style={{ height: 8, borderRadius: radius.spine, backgroundColor: c.raised, overflow: 'hidden' }}>
+          {width ? days.flatMap((d) => d.fresh.map((s, i) => line(s, c.accent, `${d.date}-${i}`))) : null}
+          {width && picked ? picked.read.map((s, i) => line(s, c.ink, `picked-${i}`)) : null}
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {['0%', '50%', '100%'].map((t) => (
+            <Text key={t} variant="caption" allowFontScaling={false} style={tickText}>
+              {t}
+            </Text>
+          ))}
+        </View>
       </View>
     </View>
   );

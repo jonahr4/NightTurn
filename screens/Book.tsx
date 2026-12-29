@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BadgeRow, cellOfEarned, cellOfTile } from '../components/Badges';
 import { bookStatus, seriesText } from '../components/BookRow';
-import { LineChart } from '../components/charts';
+import { BookGraph } from '../components/BookGraph';
 import { Button, Segments, Stars } from '../components/controls';
 import { TagLinks } from '../components/Menu';
 import { Cover } from '../components/Cover';
@@ -16,7 +16,6 @@ import { leftRule } from '../components/rule';
 import { SeriesLink } from '../components/SeriesLink';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
-import { SessionPoint } from '../components/SessionPoint';
 import { Text } from '../components/Text';
 import { useToday } from '../hooks';
 import { badgesOnBook, badgeTile } from '../lib/badges';
@@ -39,7 +38,6 @@ export default function BookScreen() {
   const router = useRouter();
   const c = useColors();
   const today = useToday();
-  const [pick, setPick] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const [more, setMore] = useState(false);
   const book = lib.books.find((b) => b.id === id);
@@ -64,7 +62,6 @@ export default function BookScreen() {
   }
 
   const mine = lib.sessions.filter((s) => s.book_id === book.id);
-  const timed = mine.filter((s) => s.pace);
   const t = totals(mine);
   const pace = averagePace(mine);
   const f = forecast(lib, book, today);
@@ -78,18 +75,6 @@ export default function BookScreen() {
   const won = badgesOnBook(lib, book.id);
   const toCome = book.shelf === 'current' && mine.length ? badgeTile(lib, `finished-${book.id}`, today) : null;
   const badgeCells = [...won.map(cellOfEarned), ...(toCome && !toCome.earned ? [cellOfTile(toCome)] : [])];
-
-  let trend: { words: string; tone: 'good' | 'bad' | 'dim' } | null = null;
-  if (timed.length >= 2) {
-    const half = Math.floor(timed.length / 2);
-    const rate = (list: typeof timed) => totals(list).pages / totals(list).seconds;
-    const change = (rate(timed.slice(half)) / rate(timed.slice(0, half)) - 1) * 100;
-    trend = Math.abs(change) < 2 ? { words: 'Holding steady through this book', tone: 'dim' } : { words: `${Math.abs(change).toFixed(0)}% ${change > 0 ? 'faster' : 'slower'} lately than when you started it`, tone: change > 0 ? 'good' : 'bad' };
-  }
-  const span = book.total_pages || Math.max(1, ...timed.map((s) => s.end_page ?? 0));
-  const points = timed
-    .map((s, i) => ({ id: s.id, x: s.end_page != null ? Math.min(1, s.end_page / span) : i / Math.max(1, timed.length - 1), y: 60 / s.pace!, label: `${shortDate(s.date)}, ${(60 / s.pace!).toFixed(2)} pages a minute` }))
-    .sort((a, b) => a.x - b.x);
 
   const author = book.author.split(',')[0];
   // The author's books, in Discover. Needs their Open Library key, which a book added by hand may not have.
@@ -204,12 +189,7 @@ export default function BookScreen() {
         </Section>
       ) : null}
 
-      {trend ? (
-        <Section title={trend.words} note="Pages a minute, by how far in you were. Higher is faster.">
-          <LineChart points={points} average={totals(timed).pages / (totals(timed).seconds / 60)} selected={pick} onSelect={setPick} edges={['Start', 'Halfway', 'End']} label="Speed through the book" />
-          <SessionPoint id={pick} />
-        </Section>
-      ) : null}
+      <BookGraph key={book.id} book={book} sessions={mine} today={today} />
 
       {mine.length ? (
         <Section title="Sessions">

@@ -92,6 +92,10 @@ Every chart's heading says what it shows, in a sentence. Values are written on c
 so there are no axes to decode. Months before tracking began are marked untracked, not
 zero. With too little data the panel says what is needed instead of drawing.
 
+A book's own graph is the exception, since how far in you were is the point of it: faint lines
+at every 10%, with small figures. Its Speed | Progress control sits under the heading. Progress has one
+dot per day read, from the first session to today (or the finish date), and no dot on other days.
+
 ## Clock faces
 
 Settings, Appearance picks how the timer draws the running lap. All three show the same time.
