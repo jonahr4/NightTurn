@@ -466,6 +466,13 @@ describe('the end-to-end workflow', () => {
     expect(e2e.on.push.branches).toEqual(['main']);
   });
 
+  // A release branch's code runs end to end on its way into main, so PRs into it get Checks only.
+  test('runs for PRs into main and no other branch', () => {
+    expect(e2e.on.pull_request.branches).toEqual(['main']);
+    const checks = yaml.load(read(path.join(root, '.github', 'workflows', 'checks.yml'))) as typeof e2e;
+    expect(checks.on).toHaveProperty('pull_request', null);
+  });
+
   test('skips the emulator for pushes and PRs that only change docs', () => {
     for (const trigger of [e2e.on.push, e2e.on.pull_request]) expect(trigger['paths-ignore']).toEqual(expect.arrayContaining(['**.md', 'docs/**', 'appstore/**']));
   });
@@ -478,13 +485,11 @@ describe('the end-to-end workflow', () => {
     expect(ios.on).toEqual(e2e.on);
     const [android, iphone] = [e2e.jobs.maestro, ios.jobs['maestro-ios']];
     expect(iphone['runs-on']).toMatch(/^macos-/);
-    expect(iphone.if).toBe(android.if);
+    expect([android.if, iphone.if]).toEqual([undefined, undefined]);
     expect(iphone.env.MAESTRO_VERSION).toBe(android.env.MAESTRO_VERSION);
   });
 
-  test('it picks its PRs and says why it ran the same way', () => {
-    const rule = (jobs: Record<string, any>) => jobs.decide.steps[1].run.replace('e2e-ios\\.yml', 'e2e\\.yml');
-    expect(rule(ios.jobs)).toBe(rule(e2e.jobs));
+  test('it says why it ran the same way', () => {
     const name = 'Write the report';
     expect(step(ios.jobs['maestro-ios'], name)).toEqual(step(e2e.jobs.maestro, name));
   });
@@ -492,7 +497,7 @@ describe('the end-to-end workflow', () => {
   test('the two never cancel each other, and a missing Mac cannot fail the Android run', () => {
     const group = (w: unknown) => (w as { concurrency: { group: string } }).concurrency.group;
     expect(group(ios)).not.toBe(group(e2e));
-    expect(Object.values(e2e.jobs).map((j) => j['runs-on'])).toEqual(['ubuntu-latest', 'ubuntu-latest']);
+    expect(Object.values(e2e.jobs).map((j) => j['runs-on'])).toEqual(['ubuntu-latest']);
   });
 
   test('keeps the nightly run and the manual button', () => {

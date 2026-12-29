@@ -155,11 +155,13 @@ A production build starts with an empty library. Import a backup from Settings.
 | Layer | What | When |
 |-------|------|------|
 | **Checks** ([`checks.yml`](.github/workflows/checks.yml)) | Typecheck and the whole Jest suite, about 2 minutes | Every push and pull request |
-| **End to end** ([`e2e.yml`](.github/workflows/e2e.yml)) | The [Maestro flows](.maestro/) on an Android emulator, against a release build with the seed library | Every merge into `main`, PRs into `main`, PRs that change the flows (or carry the `e2e` label), nightly, and by hand |
+| **End to end** ([`e2e.yml`](.github/workflows/e2e.yml)) | The [Maestro flows](.maestro/) on an Android emulator, against a release build with the seed library | Every merge into `main`, PRs into `main`, nightly, and by hand |
 | **End to end (iPhone)** ([`e2e-ios.yml`](.github/workflows/e2e-ios.yml)) | The same flows on an iPhone simulator. Advisory while it is new | The same times |
 | **Release build** ([`release-build.yml`](.github/workflows/release-build.yml)) | An EAS production build for iOS (needs the `EXPO_TOKEN` secret) | A `v*` tag |
 
 **When a release branch is merged into main**, the merge is a push to `main`, and that push runs the whole Maestro suite on the merged code. The run's Summary page says which merge it was, lists every flow with pass or fail and each step, and links the `e2e-report` artifact: a results page (`index.html`) with a video and screenshots of every flow and the logs. Pushes that only change docs (`.md` files, `docs/`, `appstore/`) skip it. Scheduled and push-to-main runs start only once `e2e.yml` is on `main`, because GitHub reads those triggers from the default branch.
+
+**PRs into a release branch** get Checks only, even when they change the flows: the same code runs end to end on its way into `main`. To run the suite on a release branch or any other one, start it by hand: Actions, End to end (or End to end (iPhone)), Run workflow, pick the branch. Or `gh workflow run e2e.yml --ref <branch>` (`e2e-ios.yml` for the iPhone).
 
 **The flows** (`.maestro/config.yaml` has the order): `timer-lap`, `start-change`, `timer-note`, `log-by-hand`, `add-book`, `book-actions`, `finish-book`, `notes-quotes`, `shelf-sort-filter`, `import-backup`, `badges`, `settings`, `discover`. Each starts from a fresh install with the seed library. `discover` needs the network (Open Library, Google Books); the rest do not. Android is only the test harness here; the app ships on iOS.
 
