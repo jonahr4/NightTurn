@@ -1,0 +1,4 @@
+appId: com.jonahrothman.nightturn
+---
+- scrollUntilVisible: { element: "Weeks", centerElement: true }
+- waitForAnimationToEnd

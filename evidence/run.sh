@@ -24,7 +24,7 @@ mode light; xcrun simctl launch "$udid" $app > /dev/null; sleep 4; shot 07-chang
 xcrun simctl terminate "$udid" $app; xcrun simctl launch "$udid" $app > /dev/null; sleep 10; shot 08-restart-device-light
 xcrun simctl terminate "$udid" $app; mode dark; xcrun simctl launch "$udid" $app > /dev/null; sleep 10; shot 09-restart-device-dark
 mode light
-for f in books book progress history discover start-sheet timer stop; do flow $f; shot "paper-$f"; done
+for f in books book progress months speed history discover start-sheet timer stop; do flow $f; shot "paper-$f"; done
 # With the running timer on screen, in both modes.
 flow back-to-timer; mode dark; shot 10-timer-device-turned-dark
 # Paper picked by name stays light on a dark device.
