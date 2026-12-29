@@ -12,7 +12,9 @@ mode light
 xcrun simctl install "$udid" app-out/NightTurn.app
 flow start;            shot 01-first-run-device-light
 flow settings;         shot 02-settings-night
-flow pick-system;      shot 03-system-picked-device-light
+flow pick-system
+[ $fail = 0 ] || { cp ~/.maestro/tests/*/maestro.log "$out/"; exit 1; }
+shot 03-system-picked-device-light
 mode dark;             shot 04-device-turned-dark
 mode light;            shot 05-device-turned-light
 # Changed while the app is out of sight, then opened again without a restart.
@@ -28,7 +30,7 @@ for f in books book progress months speed history discover start-sheet timer sto
 # With the running timer on screen, in both modes.
 flow back-to-timer; mode dark; shot 10-timer-device-turned-dark
 # Paper picked by name stays light on a dark device.
-flow pick-paper; shot 11-paper-device-dark
+flow hide-timer; flow settings; flow pick-paper; shot 11-paper-device-dark
 cp ~/Library/Logs/DiagnosticReports/NightTurn* "$out/" 2>/dev/null
 mkdir -p "$out/maestro"; cp ~/.maestro/tests/*/maestro.log "$out/maestro/" 2>/dev/null
 xcrun simctl shutdown "$udid"; exit $fail

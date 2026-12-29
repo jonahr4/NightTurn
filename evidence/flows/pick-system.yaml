@@ -1,5 +1,9 @@
 appId: com.jonahrothman.nightturn
 ---
-- tapOn: "System"
-- waitForAnimationToEnd
+- repeat:
+    times: 4
+    while: { notVisible: "Follows this device.*" }
+    commands:
+      - tapOn: "System"
+      - waitForAnimationToEnd
 - assertVisible: "Follows this device.*"

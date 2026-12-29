@@ -1,4 +1,8 @@
 appId: com.jonahrothman.nightturn
 ---
-- tapOn: "Close"
-- waitForAnimationToEnd
+- repeat:
+    times: 4
+    while: { visible: "Where did you stop.*" }
+    commands:
+      - tapOn: "Keep reading"
+      - waitForAnimationToEnd

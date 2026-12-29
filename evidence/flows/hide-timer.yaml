@@ -1,0 +1,8 @@
+appId: com.jonahrothman.nightturn
+---
+- repeat:
+    times: 4
+    while: { notVisible: "History" }
+    commands:
+      - tapOn: "Hide the timer.*"
+      - waitForAnimationToEnd

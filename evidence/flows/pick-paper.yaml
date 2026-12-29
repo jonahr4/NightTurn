@@ -1,7 +1,9 @@
 appId: com.jonahrothman.nightturn
 ---
-- tapOn: "Hide.*"
-- waitForAnimationToEnd
-- runFlow: settings.yaml
-- tapOn: "Paper"
-- waitForAnimationToEnd
+- repeat:
+    times: 4
+    while: { notVisible: "The light look.*" }
+    commands:
+      - tapOn: "Paper"
+      - waitForAnimationToEnd
+- assertVisible: "The light look.*"

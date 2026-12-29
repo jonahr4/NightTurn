@@ -1,8 +1,16 @@
 appId: com.jonahrothman.nightturn
 ---
-- tapOn: { text: "Settings", retryTapIfNoChange: true }
-- waitForAnimationToEnd
-- scrollUntilVisible: { element: "Appearance.*" }
-- tapOn: { text: "Appearance.*", retryTapIfNoChange: true }
-- extendedWaitUntil: { visible: "Clock face", timeout: 15000 }
-- waitForAnimationToEnd
+# The first touch after Maestro attaches is sometimes dropped, so each step is repeated until it shows.
+- repeat:
+    times: 4
+    while: { notVisible: "Redo Onboarding|App Store reviews" }
+    commands:
+      - tapOn: "Settings"
+      - waitForAnimationToEnd
+- repeat:
+    times: 4
+    while: { notVisible: "Clock face" }
+    commands:
+      - tapOn: "Appearance.*"
+      - waitForAnimationToEnd
+- assertVisible: "Clock face"
