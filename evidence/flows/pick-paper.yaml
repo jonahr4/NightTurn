@@ -1,0 +1,7 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Hide.*"
+- waitForAnimationToEnd
+- runFlow: settings.yaml
+- tapOn: "Paper"
+- waitForAnimationToEnd

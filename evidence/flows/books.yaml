@@ -1,0 +1,5 @@
+appId: com.jonahrothman.nightturn
+---
+- extendedWaitUntil: { visible: "History", timeout: 60000 }
+- tapOn: "Books"
+- waitForAnimationToEnd

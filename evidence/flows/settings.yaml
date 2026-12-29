@@ -1,0 +1,8 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: { text: "Settings", retryTapIfNoChange: true }
+- waitForAnimationToEnd
+- scrollUntilVisible: { element: "Appearance.*" }
+- tapOn: { text: "Appearance.*", retryTapIfNoChange: true }
+- extendedWaitUntil: { visible: "Clock face", timeout: 15000 }
+- waitForAnimationToEnd

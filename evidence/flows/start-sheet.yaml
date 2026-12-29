@@ -1,0 +1,7 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Tonight"
+- waitForAnimationToEnd
+- tapOn: "Start reading"
+- extendedWaitUntil: { visible: "Start the clock", timeout: 20000 }
+- waitForAnimationToEnd

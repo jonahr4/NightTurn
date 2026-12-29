@@ -1,0 +1,5 @@
+appId: com.jonahrothman.nightturn
+---
+- runFlow: ../../.maestro/to-tabs.yaml
+- tapOn: "Progress"
+- waitForAnimationToEnd

@@ -1,0 +1,4 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "History"
+- waitForAnimationToEnd

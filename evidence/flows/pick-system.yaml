@@ -1,0 +1,5 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "System"
+- waitForAnimationToEnd
+- assertVisible: "Follows this device.*"
