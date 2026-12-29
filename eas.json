@@ -17,7 +17,7 @@
     "production": {
       "autoIncrement": true,
       "environment": "production",
-      "env": { "EXPO_PUBLIC_INCLUDE_SEED": "0" }
+      "env": { "EXPO_PUBLIC_INCLUDE_SEED": "0", "RCT_SYMBOLICATE_PREBUILT_FRAMEWORKS": "1" }
     }
   },
   "submit": { "production": {} }
