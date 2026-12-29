@@ -84,6 +84,7 @@ buttons and segmented controls capped at 1.4.
 - Swipe actions: the Books list only. Left for Edit and Delete; Delete always asks first, and a full swipe never deletes.
 - Forms: label above field, error text below, submit stays above the keyboard.
 - Sheets: native formSheet with grabber; pull down closes. Each has a Close button.
+- A session opens to read, centred, with one pencil opposite Close and no other sign of editing. While editing, Cancel replaces Close, a pull down does nothing, and one Save keeps laps, pages and notes together. With laps, pages and time are the laps added up.
 - Confirmations: system alert, destructive actions only. Success is a state change plus a haptic.
 
 ## Charts
@@ -158,7 +159,7 @@ app/
   found/[work]                 sheet: catalogue book, editions, add
   edit-book/[id]               modal: details form
   edition/[id]                 modal: edition and cover
-  session/[id]                 sheet: detail, edit, delete
+  session/[id]                 sheet: figures, badges, laps, notes to read; the pencil turns it into the edit form
   log                          sheet: log pages by hand
   note                         sheet: new or edit note/quote
   goals                        sheet from Progress (rounded page sheet, X)

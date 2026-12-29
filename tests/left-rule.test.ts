@@ -15,7 +15,7 @@ jest.mock('../components/ThumbBar', () => ({ ThumbBar: () => null, useThumbRoom:
 jest.mock('../lib/store', () => ({ useLib: () => ({}) }));
 jest.mock('../theme', () => ({ space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, side: 20 }, useColors: () => ({ accent: '#f60' }) }));
 /* eslint-disable import/first */
-import { NoteRow } from '../components/NoteRow';
+import { NoteRow, NoteStill } from '../components/NoteRow';
 import { SessionRow } from '../screens/History';
 /* eslint-enable import/first */
 
@@ -30,7 +30,11 @@ const session = { id: 's1', book_id: 'b1', date: '2026-12-05', at: '', start_pag
 
 describe('left rule', () => {
   test.each(['note', 'quote'] as const)('a %s has it', (kind) => {
-    expect(styleOf(draw(NoteRow, { note: note(kind) }).props.children)).toEqual(RULE);
+    // To press (a list) and only to read (a session): both draw the same body.
+    for (const outer of [draw(NoteRow, { note: note(kind) }), NoteStill({ note: note(kind) }) as El]) {
+      const body = outer.props.children as El;
+      expect(styleOf((body.type as (p: object) => El)(body.props))).toEqual(RULE);
+    }
   });
 
   test('a session has the same one, the full height of its row', () => {

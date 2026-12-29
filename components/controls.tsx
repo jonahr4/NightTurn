@@ -109,18 +109,18 @@ export function Toggle({ label, note, value, onChange }: { label: string; note?:
 }
 
 /** A horizontal row of choices when there are too many for a segmented control. */
-export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; labelHidden?: boolean; hint?: string; error?: string; trailing?: ReactNode }>(function Field(
-  { label, labelHidden, hint, error, trailing, style, multiline, ...rest },
+export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { label: string; labelHidden?: boolean; hint?: string; error?: string; trailing?: ReactNode; /** Grow into the height left over, for a long text. */ fill?: boolean }>(function Field(
+  { label, labelHidden, hint, error, trailing, fill, style, multiline, ...rest },
   ref,
 ) {
   const c = useColors();
   const light = useLight();
   const { body } = useFaces();
   return (
-    <View style={{ gap: space.xs }}>
+    <View style={[{ gap: space.xs }, fill && { flexGrow: 1 }]}>
       {/* Hidden, it is still what a screen reader calls the input. */}
       {labelHidden ? null : <Text variant="label">{label}</Text>}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.sm }, fill && { flexGrow: 1, alignItems: 'stretch' }]}>
         <TextInput
           ref={ref}
           accessibilityLabel={label}
@@ -208,5 +208,6 @@ const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.control },
   iconButton: { width: TARGET, height: TARGET, borderRadius: TARGET / 2, alignItems: 'center', justifyContent: 'center' },
   search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
-  input: { flex: 1, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
+  // On web an input is otherwise never narrower than its own default width.
+  input: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: space.md },
 });
