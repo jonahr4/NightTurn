@@ -1,0 +1,56 @@
+# Evidence for PR #50 only: archives the iPhone app unsigned, without and with React Native's symbols,
+# and lists which binaries in it have a matching dSYM. Uploads nothing to Apple.
+name: Symbols evidence
+on:
+  push:
+    branches: [overnight/pr-screenshots-analytics-2026-12-29]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        symbols: ['0', '1']
+    env:
+      RCT_SYMBOLICATE_PREBUILT_FRAMEWORKS: ${{ matrix.symbols }}
+      EXPO_PUBLIC_INCLUDE_SEED: '0'
+    steps:
+      - run: sudo mdutil -a -i off
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+          xcodebuild -help | grep -i -A3 'uploadSymbols'
+      - run: npm ci
+      - run: CI=1 npx expo prebuild --platform ios
+      - name: Archive
+        run: |
+          xcodebuild -workspace ios/NightTurn.xcworkspace -scheme NightTurn -configuration Release -showBuildSettings -sdk iphoneos 2>/dev/null | grep -E ' (DEBUG_INFORMATION_FORMAT|STRIP_INSTALLED_PRODUCT|PRODUCT_BUNDLE_IDENTIFIER) ' | sort | uniq -c
+          xcodebuild archive -workspace ios/NightTurn.xcworkspace -scheme NightTurn -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/NightTurn.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > archive.log 2>&1 || { grep -nE 'error:' archive.log | head -40; tail -40 archive.log; exit 1; }
+      - name: Report
+        run: |
+          a="$RUNNER_TEMP/NightTurn.xcarchive"; app=$(ls -d "$a"/Products/Applications/*.app)
+          echo "RCT_SYMBOLICATE_PREBUILT_FRAMEWORKS=${{ matrix.symbols }}" > report.txt
+          have=$(find "$a/dSYMs" -name '*.dSYM' -exec dwarfdump --uuid {} \; | awk '{print $2}')
+          for b in "$app/NightTurn" "$app"/Frameworks/*.framework; do
+            [ -d "$b" ] && b="$b/$(basename "$b" .framework)"
+            for u in $(dwarfdump --uuid "$b" | awk '{print $2}'); do
+              if echo "$have" | grep -q "$u"; then s=symbols; else s=MISSING; fi
+              echo "$s  $(basename "$b")  $u" >> report.txt
+            done
+          done
+          { echo; echo 'Privacy manifest:'; plutil -p "$app/PrivacyInfo.xcprivacy" | grep -E 'Tracking|Collected' ; find "$app" -name '*.xcprivacy' | wc -l; echo 'Info.plist keys:'; plutil -p "$app/Info.plist" | grep -iE 'BundleIdentifier|ShortVersion|MinimumOS|Bonjour|LocalNetwork|MetricKit'; du -sh "$a/dSYMs"; } >> report.txt
+          cat report.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: symbols-${{ matrix.symbols }}
+          path: report.txt
