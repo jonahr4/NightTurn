@@ -6,7 +6,7 @@ claims were checked against the files named.
 
 ## Checklist: Apple's own analytics
 
-NightTurn has been on the App Store since 2026-12-26, so Apple is already counting. The app has no analytics code and needs none.
+NightTurn has been on the App Store since 2026-12-26, so the checks below can start now. The app has no analytics code and needs none.
 
 ### Done in this repo
 
@@ -18,10 +18,10 @@ NightTurn has been on the App Store since 2026-12-26, so Apple is already counti
 
 ### Checked, nothing to change
 
-- Nothing in the app, its config or its plugins turns crash reports or diagnostics off. Apple documents no Info.plist key or entitlement
-  that an app must add to be counted.
+- Nothing in the app, its config or its plugins turns crash reports or diagnostics off, and none of the
+  Apple pages listed at the end asks an app to add a setting to be counted.
 - App Store builds make symbols for the app's own code. EAS (build tools 28.5.0) doesn't turn off uploading them, and Xcode includes them by default.
-- The privacy manifest and App Store privacy answers have no effect on what Apple measures.
+- The privacy manifest in the archived app still says no tracking and no collected data.
 
 ### What Apple reports with no code
 
@@ -41,11 +41,11 @@ dashboard does not mean zero errors.
 
 ### What you still have to check
 
-- [ ] **Analytics, Metrics:** find the opt-in rate first. Usage, retention and crashes describe only that share of people.
+- [ ] **Analytics:** find the opt-in rate first. Usage, retention and crashes describe only that share of people.
 - [ ] **Analytics, Acquisition, Sources:** Web Referrer should list `nightturn.jonahrothman.com` some days after the site is deployed. Only taps in
   Safari count there on iPhone; Chrome shows as an app referrer. To test it, tap the link in Safari on an iPhone.
 - [ ] **Analytics, Acquisition, Campaigns, +:** make one link per place you post. The button appears once the app has analytics data. A name can
-  have 30 characters, and a campaign shows after a day and five downloads. The link holds your provider token, which only you can see.
+  have 30 characters, and a campaign shows after a day and five downloads. App Store Connect builds the link, including your account's provider token.
 - [ ] **Retention:** cells stay blank until enough people share. Expect gaps for the first weeks.
 - [ ] **Next build:** read Apple's email after the upload. "Upload Symbols Failed" for `React` means the first setting did not work.
   Expect the same warning for nine others, which this setting doesn't cover: `hermesvm` (the JavaScript engine),
