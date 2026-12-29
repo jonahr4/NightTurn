@@ -220,6 +220,12 @@ describe('Settings', () => {
   });
 });
 
+test('chart columns stand off the page on Paper, and are what they were on Night and Ember', () => {
+  expect(contrast(palettes.paper.bar, palettes.paper.bg)).toBeGreaterThanOrEqual(1.5);
+  expect(contrast(palettes.paper.accent, palettes.paper.bar)).toBeGreaterThanOrEqual(3);
+  for (const base of ['night', 'ember'] as const) expect(palettes[base].bar).toBe(palettes[base].raised);
+});
+
 test('words, figures and the faster and slower colours stay readable on every surface of Night and Paper', () => {
   for (const base of ['night', 'paper'] as const) {
     const c = palettes[base];
