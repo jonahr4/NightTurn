@@ -1,7 +1,70 @@
 # Learning how people use NightTurn, without breaking the privacy promise
 
-Ideas for Jonah to choose from. Nothing here is built, and no policy, listing, Settings or App Store answer has changed.
-Written 2026-12-26. Apple pages were read that day; repo claims were checked against the files named.
+Ideas for Jonah to choose from, written 2026-12-26. On 2026-12-29 Jonah chose Apple's own analytics (option 1), and what that needed is
+built: see the checklist next. No policy, listing, Settings or App Store answer has changed. Apple pages were read on those days; repo
+claims were checked against the files named.
+
+## Checklist: Apple's own analytics
+
+NightTurn has been on the App Store since 2026-12-26, so Apple is already counting. The app has no analytics code and needs none.
+
+### Done in this repo
+
+| Piece | What it gets you | What it does not |
+|---|---|---|
+| `eas.json`, production: `RCT_SYMBOLICATE_PREBUILT_FRAMEWORKS=1` | React Native now comes as a ready-made framework without its crash symbols. This has React Native's own install script add them, so its lines in Apple's crash reports show function names instead of bare addresses. Tested by archiving the app both ways on 2026-12-29: `React` had no matching symbols without it, and does with it | No more crash reports than before, only readable ones. JavaScript lines still aren't named. Starts with the next build |
+| `site/index.html`: `referrerpolicy="origin"` on the two App Store links | The site tells browsers never to say where a tap came from (`site/vercel.json`). These two links now pass the site's address, and only that, so Apple can list the site under Web Referrer | *Not certain:* Apple doesn't say how it recognises the website, so this removes a likely obstacle rather than fixing a proven fault. Starts when the site is deployed |
+| `tests/apple-analytics.test.ts` | Fails if either setting is lost, if an analytics or crash-upload package is added, or if the privacy manifest starts declaring collected data | |
+
+### Checked, nothing to change
+
+- Nothing in the app, its config or its plugins turns crash reports or diagnostics off. Apple documents no Info.plist key or entitlement
+  that an app must add to be counted.
+- App Store builds make symbols for the app's own code. EAS (build tools 28.5.0) doesn't turn off uploading them, and Xcode includes them by default.
+- The privacy manifest and App Store privacy answers have no effect on what Apple measures.
+
+### What Apple reports with no code
+
+| Where | What | Who is counted |
+|---|---|---|
+| App Store Connect, Analytics | Impressions, product page views, downloads, sources, territories | Everyone. From five first-time downloads |
+| Same | Installations, deletions, sessions, active devices, retention, crash counts | Only people who share with developers. From five active devices in the dates chosen |
+| Xcode, Organizer, Crashes | Crash reports | People who share, and every TestFlight tester |
+| Xcode, Organizer, Metrics | Launch time, memory, battery, hangs, disk writes | People who share, once there are enough |
+
+"People who share" have **Share With App Developers** on, in iOS Settings, Privacy & Security, Analytics & Improvements. The app can't
+read or change it.
+
+**Crashes Apple never sees:** when a screen fails to draw, `screens/Crash.tsx` catches it and the app keeps running. That is better for the
+reader, but Apple counts no crash. You hear of those only if the reader taps "Tell support what happened". So zero crashes in the
+dashboard does not mean zero errors.
+
+### What you still have to check
+
+- [ ] **Analytics, Metrics:** find the opt-in rate first. Usage, retention and crashes describe only that share of people.
+- [ ] **Analytics, Acquisition, Sources:** Web Referrer should list `nightturn.jonahrothman.com` some days after the site is deployed. Only taps in
+  Safari count there on iPhone; Chrome shows as an app referrer. To test it, tap the link in Safari on an iPhone.
+- [ ] **Analytics, Acquisition, Campaigns, +:** make one link per place you post. The button appears once the app has analytics data. A name can
+  have 30 characters, and a campaign shows after a day and five downloads. The link holds your provider token, which only you can see.
+- [ ] **Retention:** cells stay blank until enough people share. Expect gaps for the first weeks.
+- [ ] **Next build:** read Apple's email after the upload. "Upload Symbols Failed" for `React` means the first setting did not work.
+  Expect the same warning for nine others, which this setting doesn't cover: `hermesvm` (the JavaScript engine),
+  `ReactNativeDependencies`, `ExpoImage`, `ExpoCameraBarcodeScanning`, `libavif`, and four starting `SDWebImage`. Crashes inside those
+  still arrive, with bare addresses on their lines. The app's own code has its symbols.
+- [ ] **Xcode, Window, Organizer:** signed in to your developer account, open Crashes and Metrics for NightTurn.
+- [ ] **Keep each build's archive or `.ipa`.** Apple says to keep the archive of every build you distribute.
+- [ ] **Optional, App Store Connect API:** Apple's downloadable reports include crashes, sessions, installs and the opt-in rate. An Admin has to
+  request each one the first time.
+
+### Left out on purpose
+
+- **MetricKit.** It hands performance and crash reports to the app, on the reader's phone. They reach you only if the app sends them, which
+  would break the promise. Organizer already shows you Apple's own totals.
+- **Campaign tags on the site's links.** They need your provider token, and Web Referrer should already cover the site.
+- **Letting drawing errors crash the app** so Apple counts them. Worse for the reader.
+- **Symbols for those nine frameworks.** No setting does it, so it would take a custom build step to maintain. Worth it only if crash reports
+  start pointing there.
+- **Asking readers to turn sharing on.** It would raise the numbers, but it is new Settings copy beside "no analytics". Your decision.
 
 ## The short version
 
@@ -33,7 +96,7 @@ from those and iCloud, things leave only when the reader acts: a Goodreads or su
 
 ## Option 1: Apple's App Analytics
 
-It is in App Store Connect, under the app's Analytics tab. Usage figures start once the app has users; there are none before launch.
+It is in App Store Connect, under the app's Analytics tab. Usage figures need at least five active devices.
 
 **What it would tell us**
 
@@ -51,7 +114,7 @@ It is in App Store Connect, under the app's Analytics tab. Usage figures start o
 
 **Privacy cost:** none added. Apple gathers this under the choice each person made in iOS Settings, whatever we do. You see totals, never a person.
 
-**Changes needed:** no code, policy or listing change.
+**Changes needed:** no analytics code, policy or listing change. Two build and website settings, now done (see the checklist).
 
 **"Data Not Collected" survives: yes.** Apple's privacy page says "You are not responsible for disclosing data collected by Apple."
 It also says to declare data *you* collect from Apple's services. Reading Apple's totals in the dashboard does not look like that to me,
@@ -176,7 +239,7 @@ None of these could keep "Data Not Collected". All would need the policy, Settin
 
 ## Sources
 
-Apple pages, read 2026-12-26:
+Apple pages, read 2026-12-26 and 2026-12-29:
 
 - [App privacy details](https://developer.apple.com/app-store/app-privacy-details/): "collect", Product Improvement Programs, data types, data collected by Apple
 - [App Analytics](https://developer.apple.com/app-store-connect/analytics/), [app usage](https://developer.apple.com/help/app-store-connect-analytics/engagement/app-usage/), [app retention](https://developer.apple.com/help/app-store-connect-analytics/engagement/app-retention/)
@@ -184,3 +247,6 @@ Apple pages, read 2026-12-26:
 - [Campaign links](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links)
 - TestFlight [tester information](https://developer.apple.com/help/app-store-connect/test-a-beta-version/view-tester-information)
 - [CloudKit Console session, WWDC24](https://developer.apple.com/videos/play/wwdc2024/10122/) and [creatorUserRecordID](https://developer.apple.com/documentation/cloudkit/ckrecord/creatoruserrecordid)
+- [Acquisition sources](https://developer.apple.com/help/app-store-connect-analytics/acquisition/acquisition): Web Referrer, Safari and other browsers
+- [Crash reports](https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs), [debugging information](https://developer.apple.com/documentation/xcode/building-your-app-to-include-debugging-information) and [Organizer metrics](https://developer.apple.com/documentation/xcode/analyzing-the-performance-of-your-shipping-app)
+- [MetricKit](https://developer.apple.com/documentation/metrickit)
