@@ -63,9 +63,11 @@ export function BadgeCell({ cell, size = 84, delay = 0, width }: { cell: Cell; s
         <Text variant="label" color={cell.earned ? 'ink' : 'dim'} center numberOfLines={2} style={{ marginTop: space.xs, maxWidth: size + 24 }}>
           {cell.label}
         </Text>
-        <Text variant="caption" center color={cell.earned ? 'dim' : 'accent'} numberOfLines={1}>
-          {cell.caption}
-        </Text>
+        {cell.caption ? (
+          <Text variant="caption" center color={cell.earned ? 'dim' : 'accent'} numberOfLines={1}>
+            {cell.caption}
+          </Text>
+        ) : null}
       </Press>
     </View>
   );

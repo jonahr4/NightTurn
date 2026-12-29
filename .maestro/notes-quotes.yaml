@@ -12,11 +12,9 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Add a note or quote"
 - assertVisible: "Keep something"
 - tapOn: "Quote"
-- runFlow:
-    file: tap-field.yaml
-    env:
-      # An iPhone adds the hint in an empty box to its name ("Text A line worth keeping...").
-      LABEL: "Text.*"
+# This box has no label written above it, so one thing matches. (An iPhone adds the hint in an empty
+# box to its name: "Text A line worth keeping...".)
+- tapOn: "Text.*"
 - inputText: "Maestro kept this line"
 - takeScreenshot: 01-quote-form
 - runFlow: hide-keyboard.yaml

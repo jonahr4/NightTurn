@@ -79,7 +79,8 @@ export function logSession(db: Db, s: NewSession) {
 
 type SessionRow = { id: string; book_id: string; date: string; at: string; start_page: number | null; end_page: number | null; pages: number; seconds: number | null };
 
-export function editSession(db: Db, id: string, patch: { start_page: number; end_page: number; seconds: number | null }) {
+/** `splits` are the laps as corrected (empty for none), and must add up. Left out, the recorded ones stay while they still fit. */
+export function editSession(db: Db, id: string, patch: { start_page: number; end_page: number; seconds: number | null; splits?: Split[] }) {
   transaction(db, () => {
     const lap = one<SessionRow>(db, 'SELECT * FROM sessions WHERE id = ?', [id]);
     need(lap, 'That session no longer exists.');
@@ -91,8 +92,15 @@ export function editSession(db: Db, id: string, patch: { start_page: number; end
     const pages = end_page - start_page;
     const isLatest = !hasLater(db, lap.book_id, lap.at);
     run(db, 'UPDATE sessions SET start_page=?, end_page=?, pages=?, seconds=? WHERE id=?', [start_page, end_page, pages, secs, id]);
-    // Changing pages or time makes the recorded splits untrue, so they go.
-    if (pages !== lap.pages || secs !== lap.seconds) run(db, 'DELETE FROM laps WHERE session_id = ?', [id]);
+    if (patch.splits) {
+      const splits = cleanSplits(patch.splits, pages, secs);
+      need(splits || !patch.splits.length, 'The laps do not add up to the session.');
+      run(db, 'DELETE FROM laps WHERE session_id = ?', [id]);
+      if (splits) insertSplits(db, id, splits);
+    } else if (pages !== lap.pages || secs !== lap.seconds) {
+      // Changing pages or time makes the recorded splits untrue, so they go.
+      run(db, 'DELETE FROM laps WHERE session_id = ?', [id]);
+    }
     if (isLatest && lap.end_page != null && book.current_page === lap.end_page && lap.end_page !== end_page) {
       book.current_page = end_page;
       if (book.total_pages && end_page >= book.total_pages) markFinished(book, lap.date);

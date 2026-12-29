@@ -1,0 +1,54 @@
+# A session opens to read, with its badges and nothing to edit. The pencil turns it into the form:
+# add a lap, correct it, add a note, and one Save keeps the lot.
+appId: com.jonahrothman.nightturn
+---
+- runFlow: fresh-start.yaml
+- tapOn: "History"
+- tapOn: ".*December 5\\. Red Rising.*"
+- extendedWaitUntil:
+    visible: "Page 246 to 286"
+    timeout: 30000
+- assertVisible: "4 badges earned"
+- assertNotVisible: "Save session"
+- assertNotVisible: "Add a note"
+- takeScreenshot: 01-session
+- tapOn: "Edit session"
+- extendedWaitUntil:
+    visible: "Save session"
+    timeout: 30000
+# The first lap stands for the whole session: 40 pages. Make it 44.
+- tapOn: "Add a lap"
+- tapOn: "Lap 1 pages"
+- runFlow:
+    file: type-page.yaml
+    env:
+      PAGE: "44"
+- runFlow: hide-keyboard.yaml
+- takeScreenshot: 02-lap
+- scrollUntilVisible:
+    element: "With these laps, it ends on page 290\\."
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Add a note"
+    centerElement: true
+    timeout: 60000
+# The new note's box has the keyboard straight away.
+- tapOn: "Add a note"
+- waitForAnimationToEnd
+- inputText: "Maestro was here"
+- takeScreenshot: 03-note
+- runFlow: hide-keyboard.yaml
+- tapOn:
+    text: "Save session"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Page 246 to 290"
+    timeout: 30000
+- assertNotVisible: "Save session"
+- scrollUntilVisible:
+    element: "Lap 1, 44 pages in 42:33"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "note: Maestro was here.*"
+    timeout: 60000
+- takeScreenshot: 04-saved
