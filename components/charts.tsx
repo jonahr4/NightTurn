@@ -24,7 +24,7 @@ export function Columns({ items, label, height = 110 }: { items: Column[]; label
                 { alignSelf: 'stretch', borderRadius: radius.spine },
                 i.untracked
                   ? { height: 2, borderTopWidth: 1, borderColor: c.line, borderStyle: 'dashed' }
-                  : { height: Math.max(2, (i.value / top) * height), backgroundColor: i.outlined ? 'transparent' : i.now ? c.accent : c.raised, borderWidth: i.outlined ? 1 : 0, borderColor: c.dim },
+                  : { height: Math.max(2, (i.value / top) * height), backgroundColor: i.outlined ? 'transparent' : i.now ? c.accent : c.bar, borderWidth: i.outlined ? 1 : 0, borderColor: c.dim },
               ]}
             />
           </View>

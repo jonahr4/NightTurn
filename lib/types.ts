@@ -144,7 +144,11 @@ export type Settings = {
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
 export const FONT_NAMES: FontName[] = ['classic', 'book', 'georgia', 'palatino', 'modern', 'mono'];
 export type BaseTheme = 'night' | 'ember' | 'paper';
-export type ThemeName = BaseTheme | 'custom';
+/** What the device itself is set to. */
+export type Scheme = 'light' | 'dark';
+/** `system` is Paper or Night, whichever matches the device. */
+export type ThemeName = BaseTheme | 'custom' | 'system';
+export const THEMES: ThemeName[] = ['system', 'night', 'ember', 'paper', 'custom'];
 export type AccentName = 'orange' | 'amber' | 'rose' | 'sage' | 'blue' | 'violet';
 export type TextStrength = 'soft' | 'standard' | 'bright';
 export type CustomLook = { base: BaseTheme; accent: AccentName; text: TextStrength };

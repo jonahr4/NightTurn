@@ -40,6 +40,14 @@ and are always paired with a word or sign.
 | onAccent | #1C1004 | #140800 | #FFF8EC |
 | good | #7CCF95 | #A6B95C | #17693A |
 | bad | #FF8670 | #E5654F | #AD3020 |
+| bar | #2A2621 | #1B120A | #CFC1A5 |
+
+`bar` is a chart column that is not picked out in the accent. On Paper `raised` is too close to the
+page for that, so it has its own, darker colour; on Night and Ember it is `raised`.
+
+Settings, Appearance also has System: Paper while the device is in Light Mode, Night while it is in
+Dark Mode, changing with it. Night stays the default. `theme/index.ts` turns System into one of the two
+before any screen sees it, so screens only ever ask for colours and never look at the device themselves.
 
 Heat ramp (calendar, spines): accent at 0.28 / 0.5 / 0.75 / 1.0 over raised.
 
