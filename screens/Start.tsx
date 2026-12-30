@@ -30,7 +30,7 @@ export default function Start() {
   const book = lib.books.find((b) => b.id === params.book) ?? currentBooks(lib)[0] ?? lib.books[0];
   const choices = startChoices(lib.books, book?.id);
 
-  // The countdown stays up, its ring full, while the timer it started slides over it.
+  // The countdown stays up, its ring full, as this sheet slides away for the timer it started.
   if (live && !ready) {
     return (
       <Sheet title="A timer is already running">
