@@ -15,7 +15,7 @@ A 3, 2, 1 in a filling ring, with haptics, between Start the clock and the timer
 - Resuming a paused timer does not count down.
 
 ## Open items
-- The haptics need a real phone.
+- The haptics need a real phone. Everything else was seen on the iPhone simulator (iOS 26.5), Night and Paper.
 
 ## Pointers
 - Pictures: `overnight/pr-screenshots-countdown-start-timer-2026-12-30`.
