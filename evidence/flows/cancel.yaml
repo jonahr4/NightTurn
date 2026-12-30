@@ -1,0 +1,6 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: { text: "Start the clock", retryTapIfNoChange: false, waitToSettleTimeoutMs: 50 }
+- tapOn: { point: "9%,13%", retryTapIfNoChange: false, waitToSettleTimeoutMs: 50 }
+- waitForAnimationToEnd
+- assertVisible: "Start the clock"

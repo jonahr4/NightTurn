@@ -1,0 +1,41 @@
+# Only on the evidence branch, never in the PR: builds the PR's app and films the countdown on an
+# iPhone simulator. No secrets, no signing, nothing published.
+name: Countdown evidence
+on:
+  push:
+    branches: [overnight/pr-screenshots-countdown-start-timer-2026-12-30]
+    paths: ['evidence/**', '.github/workflows/countdown-evidence.yml']
+permissions: { contents: read }
+concurrency: { group: countdown-evidence, cancel-in-progress: true }
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env: { SHA: 1fb6fa701c7bd37eb1523e7a815b4836de09a774, MAESTRO_CLI_NO_ANALYTICS: 1, MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000 }
+    steps:
+      - run: sudo mdutil -a -i off
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - id: app
+        uses: actions/cache/restore@v4
+        with: { path: app-out, key: "cd-${{ env.SHA }}-${{ '1' }}" }
+      - if: steps.app.outputs.cache-hit != 'true'
+        name: Build the app
+        run: |
+          git worktree add ../src $SHA
+          out=$PWD/app-out
+          cd ../src && npm ci && bash .maestro/build-ios.sh "$out"
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: app-out, key: "${{ steps.app.outputs.cache-primary-key }}" }
+      - run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - run: command -v ffmpeg || brew install ffmpeg
+      - run: bash evidence/run.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: evidence, path: shots/, retention-days: 14 }

@@ -1,0 +1,9 @@
+appId: com.jonahrothman.nightturn
+---
+- repeat:
+    times: 4
+    while: { notVisible: "The light look.*" }
+    commands:
+      - tapOn: "Paper"
+      - waitForAnimationToEnd
+- assertVisible: "The light look.*"

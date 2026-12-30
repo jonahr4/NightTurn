@@ -1,0 +1,4 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: { text: "Start the clock", retryTapIfNoChange: false, waitToSettleTimeoutMs: 50 }
+- pressKey: Home

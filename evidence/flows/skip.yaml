@@ -1,0 +1,5 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: { text: "Start the clock", retryTapIfNoChange: false, waitToSettleTimeoutMs: 50 }
+- tapOn: { point: "50%,50%", retryTapIfNoChange: false, waitToSettleTimeoutMs: 50 }
+- extendedWaitUntil: { visible: "Stop and log", timeout: 30000 }

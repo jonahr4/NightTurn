@@ -1,0 +1,4 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: "Start the clock"
+- extendedWaitUntil: { visible: "Stop and log", timeout: 30000 }

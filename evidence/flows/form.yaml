@@ -1,0 +1,8 @@
+appId: com.jonahrothman.nightturn
+---
+- repeat:
+    times: 4
+    while: { notVisible: "Start the clock" }
+    commands:
+      - tapOn: "Start reading"
+      - waitForAnimationToEnd
