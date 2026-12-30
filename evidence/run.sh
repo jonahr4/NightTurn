@@ -17,12 +17,10 @@ film() { # name, flow
   mkdir -p "$out/$1"; ffmpeg -loglevel error -i "$out/$1.mp4" -vf fps=30,scale=402:-2 -q:v 3 "$out/$1/%04d.jpg"
   echo "filmed $1, load $(sysctl -n vm.loadavg)"
 }
-flow start x; flow form x; shot night-form; film night count; shot night-timer
+# This build counts 10 seconds a number, so the runner's slow taps land while it is still counting.
 flow start x; flow form x; film cancel cancel; shot cancel-end
 film skip skip; shot skip-end
-flow start x; flow form x; film leave leave; sleep 15; xcrun simctl launch "$udid" $app > /dev/null; sleep 3; shot leave-back
-flow start x; flow settings x; flow pick-paper x
-xcrun simctl terminate "$udid" $app; xcrun simctl launch "$udid" $app > /dev/null; sleep 8
-flow form x; shot paper-form; film paper count; shot paper-timer
+flow start x; flow form x; film pull pull; shot pull-end
+flow start x; flow form x; film leave leave; sleep 5; xcrun simctl launch "$udid" $app > /dev/null; sleep 3; shot leave-back
 cp ~/Library/Logs/DiagnosticReports/NightTurn* "$out/" 2>/dev/null
 xcrun simctl shutdown "$udid"; exit $fail

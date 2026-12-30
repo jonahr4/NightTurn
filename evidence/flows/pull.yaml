@@ -1,0 +1,7 @@
+appId: com.jonahrothman.nightturn
+---
+- tapOn: { text: "Start the clock", retryTapIfNoChange: false, waitToSettleTimeoutMs: 50 }
+- swipe: { start: "50%,12%", end: "50%,90%", duration: 400 }
+- waitForAnimationToEnd
+- extendedWaitUntil: { visible: "Start reading", timeout: 30000 }
+- assertNotVisible: "Start now"

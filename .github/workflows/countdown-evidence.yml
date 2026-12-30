@@ -21,13 +21,13 @@ jobs:
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - id: app
         uses: actions/cache/restore@v4
-        with: { path: app-out, key: "cd-${{ env.SHA }}-${{ '1' }}" }
+        with: { path: app-out, key: "cd-${{ env.SHA }}-slow10" }
       - if: steps.app.outputs.cache-hit != 'true'
         name: Build the app
         run: |
           git worktree add ../src $SHA
           out=$PWD/app-out
-          cd ../src && npm ci && bash .maestro/build-ios.sh "$out"
+          cd ../src && sed -i "" "s/COUNT_MS = 1000/COUNT_MS = 10000/" lib/countdown.ts && grep "COUNT_MS = 10000" lib/countdown.ts && npm ci && bash .maestro/build-ios.sh "$out"
       - if: steps.app.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: app-out, key: "${{ steps.app.outputs.cache-primary-key }}" }

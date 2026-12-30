@@ -4,3 +4,5 @@ appId: com.jonahrothman.nightturn
 - tapOn: { point: "9%,13%", retryTapIfNoChange: false, waitToSettleTimeoutMs: 50 }
 - waitForAnimationToEnd
 - assertVisible: "Start the clock"
+- extendedWaitUntil: { visible: "Stop and log", timeout: 35000, optional: true }
+- assertVisible: "Start the clock"
