@@ -53,7 +53,7 @@ import { infoOfBook, infoOfCard } from '../lib/bookInfo';
 import { cards } from '../lib/cards';
 import { googleCard, toCard } from '../lib/catalog';
 import { readLibrary } from '../lib/db/read';
-import { addFromCatalog } from '../lib/library';
+import { addFromCatalog, catalog } from '../lib/library';
 import BookScreen from '../screens/Book';
 import Found from '../screens/Found';
 import { draw, forget, type El } from './helpers/draw';
@@ -95,7 +95,8 @@ beforeEach(() => {
   mockAnswers.clear();
   cards.clear();
   forget();
-  globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+  // Adding asks for full details first. The card is enough here, and no test waits on the network.
+  jest.spyOn(catalog, 'detail').mockResolvedValue(null);
 });
 
 describe('the author', () => {

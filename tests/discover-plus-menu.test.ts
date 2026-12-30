@@ -35,6 +35,7 @@ import { dayOf } from '../lib/dates';
 import { exportLibrary, importLibrary } from '../lib/db/import';
 import { readLibrary } from '../lib/db/read';
 import * as W from '../lib/db/write';
+import { catalog } from '../lib/library';
 import { applyRecord, readRecord } from '../lib/sync/records';
 import { draw, forget } from './helpers/draw';
 /* eslint-enable import/first */
@@ -69,7 +70,8 @@ beforeEach(() => {
   mockState.db = memoryDb();
   forget();
   jest.clearAllMocks();
-  globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+  // The catalogue keeps the fetch it was loaded with, so replacing the global one would still ask the real Open Library.
+  jest.spyOn(catalog, 'detail').mockResolvedValue(null);
 });
 
 describe('opening and closing', () => {
