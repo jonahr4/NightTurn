@@ -219,3 +219,26 @@ describe('subjectsOf and coverUrl', () => {
     expect(coverUrl('1', 'L')).toMatch(/1-L\.jpg/);
   });
 });
+
+describe('authorKey', () => {
+  const ask = (docs: object[], name = 'Neil Gaiman') => {
+    const { fetcher, seen } = server([[/search\.json/, { docs }]]);
+    return { key: createCatalog({ cache: memory(), fetcher }).authorKey(name), seen };
+  };
+
+  test('finds an author by name, whichever place they have on the book', async () => {
+    const { key, seen } = ask([doc(1), doc(2, { author_name: ['Terry Pratchett', 'Neil  Gaiman'], author_key: ['OL25712A', 'OL53305A'] })]);
+    expect(await key).toBe('OL53305A');
+    expect(decodeURIComponent(seen[0])).toContain('author:"Neil Gaiman"');
+  });
+
+  test('never settles for a different name', async () => {
+    expect(await ask([doc(1), doc(2, { author_name: ['Neil Gaiman Fan Club'], author_key: ['OL1A'] })]).key).toBe('');
+  });
+
+  test('asks nothing without a name', async () => {
+    const { key, seen } = ask([doc(1)], ' ');
+    expect(await key).toBe('');
+    expect(seen).toEqual([]);
+  });
+});

@@ -1,6 +1,6 @@
 # Discover, which needs the network (Open Library, Google Books): find a book by ISBN, open its
-# page, put it on Want to Read, and see it on the shelf. Tap the author on a book's page for that
-# author's books. Then hide a pick by pressing and holding it, and bring it back. A failure here can be the catalogue being down; the video shows which.
+# page, put it on Want to Read, and see it on the shelf. Tap the author on a book's page, and on a
+# book opened from Discover, for that author's books. Then hide a pick by pressing and holding it, and bring it back. A failure here can be the catalogue being down; the video shows which.
 appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
@@ -62,6 +62,22 @@ appId: com.jonahrothman.nightturn
     visible: ".* by Pierce Brown.*More about this book"
     timeout: 45000
 - takeScreenshot: 03c-by-the-author
+# A book opened from Discover has the same link: its sheet closes, and the author's books are there again.
+- tapOn:
+    text: ".* by Pierce Brown.*More about this book"
+    point: "12%, 50%"
+- extendedWaitUntil:
+    visible: "More books by Pierce Brown"
+    timeout: 45000
+- takeScreenshot: 03d-discover-book-author
+- tapOn: "More books by Pierce Brown"
+- extendedWaitUntil:
+    notVisible: "Close"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "By Pierce Brown"
+    timeout: 30000
+- takeScreenshot: 03e-by-the-author-again
 # The shelves: press and hold a pick to hide it.
 - tapOn: "Discover"
 - runFlow:

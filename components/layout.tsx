@@ -46,7 +46,7 @@ export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollVie
  * `closable` off it is the only way out, for a form that has its own Cancel. `fill` lets the content
  * stretch to the foot of the sheet. The footer stays above the keyboard.
  */
-export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close', hero, center, leading, closable = true, fill, onTitle }: { title: string; subtitle?: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; hero?: boolean; center?: boolean; leading?: ReactNode; closable?: boolean; fill?: boolean; onTitle?: () => void }) {
+export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close', hero, center, leading, closable = true, fill, onTitle }: { title?: string; subtitle?: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; hero?: boolean; center?: boolean; leading?: ReactNode; closable?: boolean; fill?: boolean; onTitle?: () => void }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -65,25 +65,28 @@ export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close',
             {leading}
             {closable ? <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
           </View>
-          <View style={{ gap: center ? space.xs : 2 }}>
-            {onTitle ? (
-              // The title opens what it names (a session's book); it looks the same as any other title.
-              <Press accessibilityRole="link" accessibilityLabel={`${title}. Open the book`} onPress={onTitle} hitSlop={{ top: 6, bottom: 6, left: 4, right: 8 }} style={{ minHeight: 0, minWidth: 0, alignSelf: center ? 'center' : 'flex-start' }}>
+          {/* No title: the page's own first lines carry it (a book found in Discover). */}
+          {title ? (
+            <View style={{ gap: center ? space.xs : 2 }}>
+              {onTitle ? (
+                // The title opens what it names (a session's book); it looks the same as any other title.
+                <Press accessibilityRole="link" accessibilityLabel={`${title}. Open the book`} onPress={onTitle} hitSlop={{ top: 6, bottom: 6, left: 4, right: 8 }} style={{ minHeight: 0, minWidth: 0, alignSelf: center ? 'center' : 'flex-start' }}>
+                  <Text variant="title" accessibilityRole="header" center={center}>
+                    {title}
+                  </Text>
+                </Press>
+              ) : (
                 <Text variant="title" accessibilityRole="header" center={center}>
                   {title}
                 </Text>
-              </Press>
-            ) : (
-              <Text variant="title" accessibilityRole="header" center={center}>
-                {title}
-              </Text>
-            )}
-            {subtitle ? (
-              <Text variant="caption" center={center}>
-                {subtitle}
-              </Text>
-            ) : null}
-          </View>
+              )}
+              {subtitle ? (
+                <Text variant="caption" center={center}>
+                  {subtitle}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       )}
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, fill && { flexGrow: 1 }, styles.column]}>

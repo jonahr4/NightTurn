@@ -570,7 +570,22 @@ export function createCatalog({ cache, fetcher = fetch, now = Date.now }: { cach
       .sort((a, b) => a.series!.position! - b.series!.position!);
   }
 
-  return { query, detail, editions, byIsbn, editionByIsbn, covers, bestCover, appleKnown, trending, volumeByIsbn, series };
+  /**
+   * The Open Library key of an author known only by name, as Google's books are. The name has to match in full; of
+   * two authors who share it, the more widely read one is meant. '' when Open Library has nobody by that name.
+   */
+  async function authorKey(name: string): Promise<string> {
+    const wanted = bookKey(name, '');
+    if (wanted === '|') return '';
+    const found = await query({ q: `author:${quote(name)}`, sort: 'readinglog', limit: '10' }, 168 * HOUR);
+    for (const c of found) {
+      const at = c.author.split(', ').findIndex((a) => bookKey(a, '') === wanted);
+      if (at >= 0 && c.author_keys[at]) return c.author_keys[at];
+    }
+    return '';
+  }
+
+  return { query, authorKey, detail, editions, byIsbn, editionByIsbn, covers, bestCover, appleKnown, trending, volumeByIsbn, series };
 }
 
 export type Catalog = ReturnType<typeof createCatalog>;

@@ -154,7 +154,7 @@ app/
     discover/                  Discover       -> sheet found/[work]
     progress/                  Habit | Speed | Books segments
     history/                   Sessions | Notes segments
-  book/[id]                    push
+  book/[id]                    push; its header and About are shared with found (components/BookInfo)
   series                       push: a series' books in order, from the series line on a book
   settings                     push (gear on Tonight)
   timer                        full-screen modal, Hide returns; a bar on Tonight reopens it
@@ -164,7 +164,7 @@ app/
   recap/[id]                   sheet: what this session changed
   finished/[id]                sheet: rate it, next book
   add                          sheet: search or by hand
-  found/[work]                 sheet: catalogue book, editions, add
+  found/[work]                 sheet: catalogue book, the same header and About as book, then editions, add
   edit-book/[id]               modal: details form
   edition/[id]                 modal: edition and cover
   session/[id]                 sheet: figures, badges, laps, notes to read; the pencil turns it into the edit form
