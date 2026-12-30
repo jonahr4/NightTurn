@@ -40,6 +40,7 @@ jest.mock('react-native-web/dist/exports/Keyboard', () => ({ __esModule: true, d
 jest.mock('react-native-web/dist/exports/useWindowDimensions', () => ({ __esModule: true, default: () => ({ width: 390, height: 844 }) }));
 jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/forms', () => ({ PageField: () => null, pageValue: (p: number) => ({ text: String(p), unit: 'page' }), readPage: (v: { text: string }) => Number(v.text) }));
+jest.mock('../components/Countdown', () => ({ Countdown: () => null }));
 jest.mock('../components/Cover', () => ({ Cover: () => null }));
 jest.mock('../components/CoverChoice', () => ({ CoverChoice: () => null }));
 jest.mock('../components/Icon', () => ({ Icon: () => null }));
@@ -166,6 +167,7 @@ describe('choosing a book', () => {
     expect(typed('Pages in your copy')).toBe('464');
     expect(typed('Pages per lap')).toBe(10);
     form().els.find((e) => e.props.title === 'Start the clock')!.props.onPress();
+    form().els.find((e) => e.props.onDone)!.props.onDone(); // the countdown running out
     expect(mockStart).toHaveBeenCalledWith('b', 12, 10, 464, { unit: 'page', percent: 3 });
   });
 

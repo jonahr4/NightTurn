@@ -25,6 +25,8 @@ const mockBook = () => ({ id: 'b1', title: 'Middlemarch', author: 'George Eliot'
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: () => {} }), useLocalSearchParams: () => ({}) }));
 jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/forms', () => ({ PageField: () => null, pageValue: (p: number) => ({ text: String(p), unit: 'page' }), readPage: (v: { text: string }) => Number(v.text) }));
+jest.mock('react-native-web/dist/exports/Keyboard', () => ({ __esModule: true, default: { dismiss: () => {} } }));
+jest.mock('../components/Countdown', () => ({ Countdown: () => null }));
 jest.mock('../components/Cover', () => ({ Cover: () => null }));
 jest.mock('../components/CoverChoice', () => ({ CoverChoice: () => null }));
 jest.mock('../components/Icon', () => ({ Icon: () => null }));
@@ -87,6 +89,7 @@ describe('Start', () => {
     s = start();
     expect(words(s)).toContain('5% of 380 pages is 19 pages a lap.');
     s.find((e) => e.props.title === 'Start the clock')!.props.onPress();
+    start().find((e) => e.props.onDone)!.props.onDone(); // the countdown running out
     expect(mockStart).toHaveBeenCalledWith('b1', 0, 10, 380, { unit: 'percent', percent: 5 });
   });
 

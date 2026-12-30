@@ -14,7 +14,7 @@ offline: the app is local-first; only Discover and book lookup need a network
 ## Dials
 
 - DESIGN_EXPRESSION 6: own palette and serif display type; tab bar, headers, sheets stay native.
-- MOTION_INTENSITY 4: press feedback, lap verdict, spine lighting, recap reveal. Nothing loops except the paused/running dot.
+- MOTION_INTENSITY 4: press feedback, countdown, lap verdict, spine lighting, recap reveal. Nothing loops except the paused/running dot.
 - VISUAL_DENSITY 4: generous on Tonight and Timer, tighter in History and shelves.
 
 ## The one idea: notes in a margin
@@ -117,14 +117,22 @@ and is what says ahead or behind. The clock is sized from the height left over, 
 The 15 second buttons sit left and right of the clock, at its middle height. Past an hour Original's
 figures need the whole row, so there they move up to the corners; on Dial and Hybrid they stay put.
 
+## Countdown
+
+Start the clock counts 3, 2, 1 over the Start sheet before the timer starts. A ring fills a third on each
+count, clockwise from the top, and each count lasts a second. A tap anywhere starts at once; Cancel, opposite
+where Close was, goes back to the form as it was left. Leaving the app mid count starts the clock, so locking the
+phone never loses the reading. Resuming a paused timer does not count down. The rules are in `lib/countdown.ts`.
+
 ## Haptics
 
 Lap: medium impact. Record lap: success notification. Start, pause, stop: light impact.
+Countdown: light impact on 3 and 2, medium on 1, then the start's own light impact.
 Pickers and stars: selection. Destructive confirm: warning. Never on navigation.
 
 ## Motion
 
-Springs for press; 220ms fade and 8pt rise for the lap verdict and recap lines; spines
+Springs for press; on the countdown a 700ms ring sweep and a 320ms change of number; 220ms fade and 8pt rise for the lap verdict and recap lines; spines
 light in sequence once when the Books view first appears. All collapse to instant under
 Reduce Motion.
 

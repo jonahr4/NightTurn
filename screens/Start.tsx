@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, Field, Segments } from '../components/controls';
 import { PageField, pageValue, readPage, type PageValue } from '../components/forms';
 import { Keyboard, View } from 'react-native';
+import { Countdown } from '../components/Countdown';
 import { Cover } from '../components/Cover';
 import { Empty, Figures, Meter, Section, Sheet } from '../components/layout';
 import { Press } from '../components/Press';
@@ -24,10 +25,13 @@ export default function Start() {
   const params = useLocalSearchParams<{ book?: string }>();
   // What is typed, kept for each book, so changing the book and back loses nothing.
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  // Set once the form is accepted: the countdown is up, and the clock starts from this when it ends.
+  const [ready, setReady] = useState<Ready | null>(null);
   const book = lib.books.find((b) => b.id === params.book) ?? currentBooks(lib)[0] ?? lib.books[0];
   const choices = startChoices(lib.books, book?.id);
 
-  if (live) {
+  // The countdown stays up, its ring full, while the timer it started slides over it.
+  if (live && !ready) {
     return (
       <Sheet title="A timer is already running">
         <Button kind="primary" title="Return to it" onPress={() => router.replace('/timer')} />
@@ -50,6 +54,8 @@ export default function Start() {
     <StartForm
       book={book}
       draft={draft}
+      ready={ready}
+      onReady={setReady}
       onEdit={(d) => setDrafts({ ...drafts, [book.id]: { ...draft, ...d } })}
       onChange={
         choices.length > 1
@@ -67,6 +73,9 @@ export default function Start() {
 /** What the form holds for one book until the clock starts. */
 type Draft = { total: string; from: PageValue; size: number; unit: LapUnit; percent: number };
 
+/** The checked starting page and page count the countdown is holding. */
+type Ready = { page: number; pages: number };
+
 /** A book's own starting point: its page count and bookmark, and your usual laps. */
 const freshDraft = (book: Book, settings: Settings): Draft => ({
   total: book.total_pages ? String(book.total_pages) : '',
@@ -76,7 +85,7 @@ const freshDraft = (book: Book, settings: Settings): Draft => ({
   percent: settings.lap_percent ?? DEFAULT_LAP_PERCENT,
 });
 
-function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft; onEdit: (d: Partial<Draft>) => void; onChange?: () => void }) {
+function StartForm({ book, draft, ready, onReady, onEdit, onChange }: { book: Book; draft: Draft; ready: Ready | null; onReady: (r: Ready | null) => void; onEdit: (d: Partial<Draft>) => void; onChange?: () => void }) {
   const lib = useLib();
   const router = useRouter();
   const estimated = !!book.meta?.pages_estimated;
@@ -93,10 +102,21 @@ function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft
       const pages = readTotal(total, book.total_pages);
       const page = readPage(from, pages, 'Starting page');
       if (pages && page >= pages) throw new Error("That's the last page. Start from an earlier one.");
-      startTimer(book.id, page, size, pages, { unit, percent });
-      router.replace('/timer');
+      Keyboard.dismiss();
+      onReady({ page, pages });
     });
   };
+  /** The countdown is over: start the clock. If that fails, the form comes back with the reason. */
+  const go = ({ page, pages }: Ready) =>
+    attempt(() => {
+      try {
+        startTimer(book.id, page, size, pages, { unit, percent });
+      } catch (e) {
+        onReady(null);
+        throw e;
+      }
+      router.replace('/timer');
+    });
 
   const fromPage = parsePage(from.text, from.unit, totalNumber);
   // A percent of the book is only a number of pages once the page count is known.
@@ -104,7 +124,7 @@ function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft
   const lapPages = byPercent ? percentPages(percent, totalNumber) : size;
   const left = totalNumber && fromPage !== null ? Math.max(0, totalNumber - fromPage) : null;
 
-  return (
+  const form = (
     <Sheet
       title="Start reading"
       footer={
@@ -156,6 +176,15 @@ function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft
         )}
       </Section>
     </Sheet>
+  );
+  return (
+    <View style={{ flex: 1 }}>
+      {/* The form stays as it was under the countdown, for Cancel, but out of a screen reader's way. */}
+      <View style={{ flex: 1 }} aria-hidden={!!ready}>
+        {form}
+      </View>
+      {ready ? <Countdown title={book.title} onDone={() => go(ready)} onCancel={() => onReady(null)} /> : null}
+    </View>
   );
 }
 
