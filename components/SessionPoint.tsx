@@ -12,7 +12,7 @@ import { Text } from './Text';
 
 /**
  * Detail under a chart for the tapped point, leading to the session. `cover` is for charts on a page
- * that does not already show which book it is.
+ * that does not already show which book it is: the cover then stands in for the accent bar.
  */
 export function SessionPoint({ id, cover = true }: { id: string | null; cover?: boolean }) {
   const c = useColors();
@@ -32,9 +32,11 @@ export function SessionPoint({ id, cover = true }: { id: string | null; cover?: 
         .filter(Boolean)
         .join(' ')
     : '';
+  const showCover = cover && !!book;
   return (
-    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}. ${more}`} leading={cover && book ? <Cover book={book} size="m" /> : undefined} chevron>
-      <View style={[leftRule(c), { gap: 2 }]}>
+    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}. ${more}`} leading={showCover ? <Cover book={book} size="m" /> : undefined} chevron>
+      {/* On Progress the cover stands in for the accent bar; on a book's own page the bar stays. */}
+      <View style={showCover ? { gap: 2 } : [leftRule(c), { gap: 2 }]}>
         <Text variant="label" color="ink">
           {longDate(s.date)}, {book?.title}
           {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : ''}

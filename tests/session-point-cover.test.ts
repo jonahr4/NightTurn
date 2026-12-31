@@ -55,12 +55,13 @@ describe('Session under a Speed chart', () => {
     expect(here[0].props.book).toBe(book);
   });
 
-  test('has the accent bar beside its words, with or without the cover', () => {
-    for (const cover of [true, false]) {
-      const row = SessionPoint({ id: 's1', cover }) as El;
-      expect(elements(row.props.children as ReactNode)[0].props.style).toContainEqual(expect.objectContaining({ borderLeftWidth: 2, borderColor: 'orange' }));
-      expect(covers(row)).toHaveLength(cover ? 1 : 0);
-    }
+  test('the cover stands in for the accent bar; without a cover the bar stays', () => {
+    const withCover = SessionPoint({ id: 's1' }) as El;
+    expect(covers(withCover)).toHaveLength(1);
+    expect(elements(withCover.props.children as ReactNode)[0].props.style).not.toEqual(expect.objectContaining({ borderLeftWidth: 2 }));
+    const noCover = SessionPoint({ id: 's1', cover: false }) as El;
+    expect(covers(noCover)).toHaveLength(0);
+    expect(elements(noCover.props.children as ReactNode)[0].props.style).toContainEqual(expect.objectContaining({ borderLeftWidth: 2, borderColor: 'orange' }));
   });
 
   test('keeps its label and still opens the session', () => {
