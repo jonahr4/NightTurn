@@ -22,7 +22,7 @@ import {
   type BadgeKind,
   type Earned,
 } from './trends';
-import type { Book, Library } from './types';
+import type { Book, Library, Session } from './types';
 
 /** One ladder of badges. `first` and `finished` are ladders of their own kind: one mark, or one per book. */
 export type Family = { key: string; title: string; blurb: string; kinds: BadgeKind[] };
@@ -340,6 +340,19 @@ export function badgeTile(lib: Library, id: string, today: string): Tile | null 
 /** The badges a book earned, newest first. Streak and nights badges belong to no single book, so never appear here. */
 export function badgesOnBook(lib: Library, bookId: string): Earned[] {
   return earned(lib).filter((e) => e.book_id === bookId && !isGlobal(e.kind));
+}
+
+/**
+ * The badges one session earned, by the rules in `earned`. Most name their session. Finishing a book
+ * does not, so those go to the session that read its last page on the day it was finished.
+ */
+export function badgesOnSession(lib: Library, sessionId: string): Earned[] {
+  const s = lib.sessions.find((x) => x.id === sessionId);
+  if (!s) return [];
+  const book = lib.books.find((b) => b.id === s.book_id);
+  const toTheEnd = (x: Session) => !!book?.total_pages && x.book_id === s.book_id && x.end_page != null && x.end_page >= book.total_pages;
+  const finishedIt = toTheEnd(s) && !lib.sessions.some((x) => x.date === s.date && x.at > s.at && toTheEnd(x));
+  return earned(lib).filter((e) => (e.session_id ? e.session_id === s.id : finishedIt && e.book_id === s.book_id && e.date === s.date));
 }
 
 /** Badges a change to the library earned: in `after` but not in `before`. For the moment right after Stop. */

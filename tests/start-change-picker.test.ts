@@ -58,7 +58,7 @@ jest.mock('../lib/store', () => ({
   boot: () => {}, setLive: () => {},
   useLib: () => ({ books: mockBooks, sessions: [], notes: [], hidden: [], settings: { lap_pages: 10 } }),
   useLive: () => null,
-  useStore: (pick: (s: object) => unknown) => pick({ ready: true, failed: '' }),
+  useStore: (pick: (s: object) => unknown) => pick({ ready: true, failed: '', lib: { settings: { theme: 'night' } } }),
 }));
 jest.mock('../theme', () => ({ palettes: { night: {} }, radius: {}, space: {}, useColors: () => ({}), useFaces: () => ({}), useLight: () => false }));
 /* eslint-disable import/first */

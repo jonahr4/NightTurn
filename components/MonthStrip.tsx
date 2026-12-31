@@ -65,7 +65,7 @@ export function MonthStrip({ months, measure, start, onStart, range }: Props) {
                     <View
                       style={
                         m.tracked
-                          ? { alignSelf: 'stretch', borderRadius: radius.spine, height: Math.max(2, (m.value / top) * BAR), backgroundColor: m.current ? c.accent : c.raised }
+                          ? { alignSelf: 'stretch', borderRadius: radius.spine, height: Math.max(2, (m.value / top) * BAR), backgroundColor: m.current ? c.accent : c.bar }
                           : { alignSelf: 'stretch', height: 2, borderTopWidth: 1, borderColor: c.line, borderStyle: 'dashed' }
                       }
                     />

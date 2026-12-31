@@ -7,13 +7,21 @@ import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { setClockFace, setFont, setSetting } from '../lib/db/write';
 import type { ClockFaceName } from '../lib/clockFace';
-import { act, useLib } from '../lib/store';
-import { FONT_NAMES, type FontName, type Settings, type ThemeName } from '../lib/types';
-import { radius, space, TARGET, useColors } from '../theme';
+import { act, useLib, useStore } from '../lib/store';
+import { FONT_NAMES, THEMES, type FontName, type Settings, type ThemeName } from '../lib/types';
+import { radius, space, TARGET, themeFor, useColors } from '../theme';
 import { DEFAULT_LOOK } from '../theme/custom';
 import { facesFor, FONT_INFO } from '../theme/fonts';
 
-const THEME_NAMES: Record<ThemeName, string> = { night: 'Night', ember: 'Ember', paper: 'Paper', custom: 'Custom' };
+const THEME_NAMES: Record<ThemeName, string> = { system: 'System', night: 'Night', ember: 'Ember', paper: 'Paper', custom: 'Custom' };
+
+const THEME_NOTES: Record<ThemeName, string> = {
+  system: 'Follows this device: Paper in Light Mode, Night in Dark Mode.',
+  night: 'The dark look: cream text on warm black. The default.',
+  ember: 'Ember is true black with little blue light, for a dark room.',
+  paper: 'The light look: dark ink on a warm, off-white page.',
+  custom: 'Start from a base, then pick the accent and how bright the text is.',
+};
 
 const FACE_NOTES: Record<ClockFaceName, string> = {
   original: 'On the timer: the lap time in large figures.',
@@ -27,20 +35,22 @@ export const appearanceLine = (s: Pick<Settings, 'theme' | 'font'>) => `${THEME_
 export default function SettingsAppearance() {
   const lib = useLib();
   const c = useColors();
+  const theme = lib.settings.theme;
+  const drawn = useStore((s) => themeFor(s.lib.settings.theme, s.scheme));
   const font = lib.settings.font ?? 'classic';
   const clockFace = lib.settings.clock_face ?? 'original';
   return (
     <Screen>
-      <Section title="Theme" note={lib.settings.theme === 'custom' ? 'Start from a base, then pick the accent and how bright the text is.' : 'Ember is true black with little blue light, for a dark room.'} first>
-        <Segments<ThemeName> label="Appearance" options={[['night', 'Night'], ['ember', 'Ember'], ['paper', 'Paper'], ['custom', 'Custom']]} value={lib.settings.theme} onChange={(theme) =>
+      <Section title="Theme" note={THEME_NOTES[theme] ?? THEME_NOTES.night} first>
+        <Segments<ThemeName> label="Appearance" options={THEMES.map((t) => [t, THEME_NAMES[t]])} value={THEMES.includes(theme) ? theme : 'night'} onChange={(next) =>
             act((db) => {
-              // The first time, Custom starts from the base you were on.
-              if (theme === 'custom' && !lib.settings.custom && lib.settings.theme !== 'custom') setSetting(db, 'custom', { ...DEFAULT_LOOK, base: lib.settings.theme });
-              setSetting(db, 'theme', theme);
+              // The first time, Custom starts from the base you were on: the one showing, if that was System.
+              if (next === 'custom' && !lib.settings.custom && drawn !== 'custom') setSetting(db, 'custom', { ...DEFAULT_LOOK, base: drawn });
+              setSetting(db, 'theme', next);
             })
           }
         />
-        {lib.settings.theme === 'custom' ? <CustomLook look={lib.settings.custom ?? DEFAULT_LOOK} /> : null}
+        {theme === 'custom' ? <CustomLook look={lib.settings.custom ?? DEFAULT_LOOK} /> : null}
       </Section>
 
       <Section title="Clock face" note={FACE_NOTES[clockFace]}>

@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments }
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
-import { Appearance, AppState, Platform, View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Button } from '../components/controls';
 import { Empty } from '../components/layout';
@@ -14,6 +14,7 @@ import { act, boot, setLive, useStore } from '../lib/store';
 import { startCloudSync } from '../lib/sync/live';
 import { shouldWelcome } from '../lib/welcome';
 import { palettes, space, useColors, useFaces, useLight } from '../theme';
+import { holdScheme, watchScheme } from '../theme/system';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -23,15 +24,16 @@ export default function RootLayout() {
   const c = useColors();
   const { display } = useFaces();
   const paper = useLight();
+  const theme = useStore((s) => s.lib.settings.theme);
 
   useEffect(() => {
     boot();
   }, []);
 
-  // Native controls (tab bar, pickers, alerts) follow the appearance chosen in the app.
+  useEffect(watchScheme, []);
   useEffect(() => {
-    if (ready && Platform.OS !== 'web') Appearance.setColorScheme(paper ? 'light' : 'dark');
-  }, [ready, paper]);
+    if (ready) holdScheme(theme, paper);
+  }, [ready, theme, paper]);
 
   useEffect(() => {
     if (ready || failed) SplashScreen.hideAsync().catch(() => {});

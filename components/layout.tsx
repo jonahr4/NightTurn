@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewProps, type ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
-import { radius, space, useColors } from '../theme';
+import { radius, space, TARGET, useColors } from '../theme';
 import { IconButton } from './controls';
 import { Icon } from './Icon';
 import type { HoldProps } from './Menu';
@@ -40,14 +40,13 @@ export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollVie
 }
 
 /**
- * The body of a sheet or modal: title, Close, scrolling content, and an optional
- * footer that stays above the keyboard.
- */
-/**
  * A sheet: title, close button, scrolling body, optional footer. `hero` is for the moments after a
  * session (Logged, You finished it): the title sits lower and centred, over centred figures.
+ * `center` centres an ordinary title. `leading` is a control opposite the close button; with
+ * `closable` off it is the only way out, for a form that has its own Cancel. `fill` lets the content
+ * stretch to the foot of the sheet. The footer stays above the keyboard.
  */
-export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close', hero, onTitle }: { title: string; subtitle?: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; hero?: boolean; onTitle?: () => void }) {
+export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close', hero, center, leading, closable = true, fill, onTitle }: { title: string; subtitle?: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; hero?: boolean; center?: boolean; leading?: ReactNode; closable?: boolean; fill?: boolean; onTitle?: () => void }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -62,27 +61,32 @@ export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close',
         // The close button has the top row to itself; the title starts below it, so a long title
         // never runs up beside the button.
         <View style={[styles.sheetHead, styles.column]}>
-          <View style={{ alignItems: 'flex-end' }}>
-            <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <View style={{ flexDirection: 'row', justifyContent: leading ? 'space-between' : 'flex-end', minHeight: TARGET }}>
+            {leading}
+            {closable ? <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
           </View>
-          <View style={{ gap: 2 }}>
+          <View style={{ gap: center ? space.xs : 2 }}>
             {onTitle ? (
               // The title opens what it names (a session's book); it looks the same as any other title.
-              <Press accessibilityRole="link" accessibilityLabel={`${title}. Open the book`} onPress={onTitle} hitSlop={{ top: 6, bottom: 6, left: 4, right: 8 }} style={{ minHeight: 0, minWidth: 0, alignSelf: 'flex-start' }}>
-                <Text variant="title" accessibilityRole="header">
+              <Press accessibilityRole="link" accessibilityLabel={`${title}. Open the book`} onPress={onTitle} hitSlop={{ top: 6, bottom: 6, left: 4, right: 8 }} style={{ minHeight: 0, minWidth: 0, alignSelf: center ? 'center' : 'flex-start' }}>
+                <Text variant="title" accessibilityRole="header" center={center}>
                   {title}
                 </Text>
               </Press>
             ) : (
-              <Text variant="title" accessibilityRole="header">
+              <Text variant="title" accessibilityRole="header" center={center}>
                 {title}
               </Text>
             )}
-            {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
+            {subtitle ? (
+              <Text variant="caption" center={center}>
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
         </View>
       )}
-      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, styles.column]}>
+      <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={[{ paddingHorizontal: space.side, paddingBottom: footer ? space.lg : insets.bottom + space.xl, gap: space.lg }, fill && { flexGrow: 1 }, styles.column]}>
         {hero ? (
           // Lower and centred, and it scrolls away with the page so the figures and lines get the room.
           <View style={{ alignItems: 'center', gap: space.xs, paddingTop: space.xs }}>

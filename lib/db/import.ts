@@ -3,7 +3,7 @@
 import { cleanCover, cleanHistory, cleanMeta, cleanSeries, cleanSplits, isInt, need, olKey, round2, text, uid } from '../clean';
 import { bookKey, goodreadsBooks } from '../csv';
 import { dayOf, isDay } from '../dates';
-import { BOOKS_GOAL_MAX, FONT_NAMES, isYear, LAP_MAX, LAP_MIN, LAP_PERCENTS, SHELVES, type Book, type Library } from '../types';
+import { BOOKS_GOAL_MAX, FONT_NAMES, isYear, LAP_MAX, LAP_MIN, LAP_PERCENTS, SHELVES, THEMES, type Book, type Library } from '../types';
 import { one, run, transaction, type Db } from './driver';
 import { readLibrary } from './read';
 import { addBook, addNote, insertBook, insertSplits, setSetting } from './write';
@@ -146,10 +146,11 @@ export function importLibrary(db: Db, data: any, saveCover?: (name: string, base
     if (!has('lap_percent') && LAP_PERCENTS.includes(s.lap_percent)) setSetting(db, 'lap_percent', s.lap_percent);
     if (!has('goals') && (s.goals?.books_year || s.goals?.pages_day)) setSetting(db, 'goals', { books_year: s.goals.books_year || 0, pages_day: s.goals.pages_day || 0 });
     if (!has('benchmark') && isInt(s.benchmark?.year, 1950, 3000) && isInt(s.benchmark?.books, 0, 1000)) setSetting(db, 'benchmark', { year: s.benchmark.year, books: s.benchmark.books, ...(s.benchmark.off === true ? { off: true } : {}) });
-    if (!has('theme') && ['night', 'ember', 'paper', 'custom'].includes(s.theme)) setSetting(db, 'theme', s.theme);
+    if (!has('theme') && THEMES.includes(s.theme)) setSetting(db, 'theme', s.theme);
     if (!has('font') && FONT_NAMES.includes(s.font)) setSetting(db, 'font', s.font);
     if (!has('clock_face') && CLOCK_FACES.includes(s.clock_face)) setSetting(db, 'clock_face', s.clock_face);
     if (!has('awake') && typeof s.awake === 'boolean') setSetting(db, 'awake', s.awake);
+    if (!has('live_activity') && typeof s.live_activity === 'boolean') setSetting(db, 'live_activity', s.live_activity);
     if (!has('custom') && isLook(s.custom)) setSetting(db, 'custom', { base: s.custom.base, accent: s.custom.accent, text: s.custom.text });
   });
   return result;

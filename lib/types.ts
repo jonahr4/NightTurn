@@ -129,6 +129,8 @@ export type Settings = {
   clock_face?: ClockFaceName;
   /** Keep the screen on while the timer runs. Missing means yes. */
   awake?: boolean;
+  /** Show the running lap as a Live Activity on iPhone and iPad. Missing means yes. */
+  live_activity?: boolean;
   /** Only used when theme is 'custom'. */
   custom?: CustomLook;
   /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */
@@ -144,7 +146,11 @@ export type Settings = {
 export type FontName = 'classic' | 'book' | 'georgia' | 'palatino' | 'modern' | 'mono';
 export const FONT_NAMES: FontName[] = ['classic', 'book', 'georgia', 'palatino', 'modern', 'mono'];
 export type BaseTheme = 'night' | 'ember' | 'paper';
-export type ThemeName = BaseTheme | 'custom';
+/** What the device itself is set to. */
+export type Scheme = 'light' | 'dark';
+/** `system` is Paper or Night, whichever matches the device. */
+export type ThemeName = BaseTheme | 'custom' | 'system';
+export const THEMES: ThemeName[] = ['system', 'night', 'ember', 'paper', 'custom'];
 export type AccentName = 'orange' | 'amber' | 'rose' | 'sage' | 'blue' | 'violet';
 export type TextStrength = 'soft' | 'standard' | 'bright';
 export type CustomLook = { base: BaseTheme; accent: AccentName; text: TextStrength };

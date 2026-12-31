@@ -46,6 +46,7 @@
 | **Real Pace** | Seconds a page from timed laps only, measured against your usual pace, with a quiet note when you read your fastest 10 pages yet. |
 | **Finish Date** | How long the rest of the book will take you, worked out from how you actually read, with the reasoning shown. |
 | **Tonight** | Your current book, pages and time today, your night streak, and a progress bar drawn as the book's fore-edge. |
+| **Live Activity** | The running lap on the Lock Screen and in the Dynamic Island, with Pause and Lap buttons that work without opening the app. Optional, in Settings. |
 | **Notes & Quotes** | Jot a note or save a quote without leaving the timer. The timer pauses while you write. |
 | **Progress** | A calendar of the nights you read, pace then and now, records, goals, and a year in review. |
 | **The Shelf** | A row of spines that fills as you finish books, measured against a past year of your choosing. |
@@ -67,6 +68,7 @@
 | **Storage** | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/), with versioned migrations |
 | **State** | [Zustand](https://zustand.docs.pmnd.rs/) |
 | **Sync** | CloudKit private database, via a local Expo module in Swift (`modules/marginalia-sync`) |
+| **Live Activity** | [expo-widgets](https://docs.expo.dev/versions/latest/sdk/widgets/), plus a small Swift module for its buttons (`modules/live-taps`). See [`docs/live-activity.md`](docs/live-activity.md) |
 | **Book Data** | [Open Library](https://openlibrary.org/developers/api), plus the [Google Books API](https://developers.google.com/books/docs/v1/using). Optional `EXPO_PUBLIC_GOOGLE_BOOKS_KEY` at build time: without it the Volumes API shares a public daily quota and the app falls back to Open Library when that runs out. Covers by ISBN need no key. A book's default cover is the publisher's artwork from the [iTunes Search API](https://performance-partners.apple.com/search-api) (no key), then Google's, then Open Library's. Goodreads closed its API in 2020, so the app links out for reviews. |
 | **Charts** | [react-native-svg](https://github.com/software-mansion/react-native-svg) |
 | **Testing** | [Jest](https://jestjs.io/) with jest-expo |
@@ -88,10 +90,12 @@
 ├── hooks/                  # useAsync, useKeyboardHeight
 ├── theme/                  # Design tokens: ink, cream type, the orange accent
 ├── lib/                    # Reading logic (timer, stats, trends, insights, imports)
+│   ├── activity/           # The Live Activity: state, layout, buttons
 │   ├── db/                 # SQLite schema, migrations, reads and writes
 │   ├── sync/               # iCloud sync engine: outbox, clock, merge, resolve
 │   └── store.ts            # Zustand store
 ├── modules/
+│   ├── live-taps/          # Keeps taps on the Live Activity's buttons (Swift)
 │   └── marginalia-sync/    # Native CloudKit transport (Swift)
 ├── web/                    # The public website: landing, privacy, support
 ├── seed/                   # First-run library, left out of production builds
@@ -161,7 +165,7 @@ A production build starts with an empty library. Import a backup from Settings.
 
 **When a release branch is merged into main**, the merge is a push to `main`, and that push runs the whole Maestro suite on the merged code. The run's Summary page says which merge it was, lists every flow with pass or fail and each step, and links the `e2e-report` artifact: a results page (`index.html`) with a video and screenshots of every flow and the logs. Pushes that only change docs (`.md` files, `docs/`, `appstore/`) skip it. Scheduled and push-to-main runs start only once `e2e.yml` is on `main`, because GitHub reads those triggers from the default branch.
 
-**The flows** (`.maestro/config.yaml` has the order): `timer-lap`, `start-change`, `timer-note`, `log-by-hand`, `add-book`, `book-actions`, `finish-book`, `notes-quotes`, `shelf-sort-filter`, `import-backup`, `badges`, `settings`, `discover`. Each starts from a fresh install with the seed library. `discover` needs the network (Open Library, Google Books); the rest do not. Android is only the test harness here; the app ships on iOS.
+**The flows** (`.maestro/config.yaml` has the order): `timer-lap`, `start-change`, `timer-note`, `log-by-hand`, `session-edit`, `add-book`, `book-actions`, `finish-book`, `notes-quotes`, `shelf-sort-filter`, `import-backup`, `badges`, `settings`, `discover`. Each starts from a fresh install with the seed library. `discover` needs the network (Open Library, Google Books); the rest do not. Android is only the test harness here; the app ships on iOS.
 
 **On an iPhone too.** `End to end (iPhone)` runs the same flows on an iPhone simulator and leaves its own report, `e2e-report-ios`. It is new and advisory: Android stays the one to go by until the iPhone run has proven steady. A red run with no steps means GitHub had no Mac free; re-run it. Where the two phones differ (Back, the keyboard, the file picker, finding and filling a text field), the difference sits in a shared step: `go-back`, `hide-keyboard`, `pick-file`, `tap-field`, `type-page`. The built iPhone app is kept between runs and used again when nothing it is made from has changed.
 

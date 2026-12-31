@@ -9,7 +9,7 @@ import { stampChanges } from './sync/clock';
 import type { CloudBuild } from './sync/build';
 import type { SyncReport } from './sync/types';
 import type { Live, Verdict } from './timer';
-import { DEFAULT_SETTINGS, type Library } from './types';
+import { DEFAULT_SETTINGS, type Library, type Scheme } from './types';
 
 type State = {
   ready: boolean;
@@ -30,11 +30,13 @@ type State = {
   build: CloudBuild;
   /** When a sync round last finished (ms), from the engine. Null before the first. */
   syncedAt: number | null;
+  /** Light or dark, as the device reports it (theme/system.ts). Only the System theme looks at it. */
+  scheme: Scheme;
 };
 
 const empty: Library = { books: [], sessions: [], notes: [], hidden: [], settings: DEFAULT_SETTINGS };
 
-export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null, cloud: false, build: 'otherPlatform', syncedAt: null }));
+export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null, cloud: false, build: 'otherPlatform', syncedAt: null, scheme: 'dark' }));
 
 let db: Db | null = null;
 export function database(): Db {

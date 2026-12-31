@@ -28,7 +28,10 @@ export const hooks = {
   useEffect: () => {},
 };
 
-export const forget = () => slots.clear();
+/** Start over. Given a component's name, only what is kept inside it goes, as when React unmounts it. */
+export const forget = (inside = '') => {
+  for (const place of [...slots.keys()]) if (place.includes(inside)) slots.delete(place);
+};
 
 /** Every element drawn, outermost first, with function components opened up. `onRef` gives each ref its view. */
 export function draw(node: ReactNode, onRef: (ref: { current: unknown }) => void = () => {}, path = 'top'): El[] {

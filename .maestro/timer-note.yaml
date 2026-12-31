@@ -8,11 +8,9 @@ appId: com.jonahrothman.nightturn
 - assertVisible: "Stop and log"
 - tapOn: "Note"
 - assertVisible: "Red Rising\\. The timer is paused while you write\\."
-- runFlow:
-    file: tap-field.yaml
-    env:
-      # An iPhone adds the hint in an empty box to its name ("Text A line worth keeping...").
-      LABEL: "Text.*"
+# This box has no label written above it, so one thing matches. (An iPhone adds the hint in an empty
+# box to its name: "Text A line worth keeping...".)
+- tapOn: "Text.*"
 - inputText: "Written with the clock held"
 - takeScreenshot: 01-note-on-timer
 - runFlow: hide-keyboard.yaml
