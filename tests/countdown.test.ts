@@ -31,7 +31,7 @@ const mockStart = jest.fn();
 let mockFail = false;
 let mockLive: object | null = null;
 const mockApp: { heard: ((s: string) => void) | null } = { heard: null };
-const mockBook = { id: 'b1', title: 'Red Rising', author: 'Pierce Brown', total_pages: 380, current_page: 286, shelf: 'current' };
+const mockBook = { id: 'b1', title: 'Red Rising', author: 'Pierce Brown', cover: 'ol:8407136', total_pages: 380, current_page: 286, shelf: 'current' };
 
 jest.mock('@shopify/flash-list', () => ({ FlashList: () => null }));
 jest.mock('expo-keep-awake', () => ({ activateKeepAwakeAsync: () => Promise.resolve(), deactivateKeepAwake: () => Promise.resolve() }));
