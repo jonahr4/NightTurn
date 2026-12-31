@@ -16,7 +16,7 @@ jest.mock('../components/NoteRow', () => ({ NoteRow: () => null }));
 jest.mock('../components/Text', () => ({ Text: () => null }));
 jest.mock('../components/ThumbBar', () => ({ ThumbBar: () => null, useThumbRoom: () => 0 }));
 jest.mock('../lib/store', () => ({ useLib: () => mockLib }));
-jest.mock('../theme', () => ({ space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, side: 20 }, useColors: () => ({ line: '#ccc' }) }));
+jest.mock('../theme', () => ({ space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, side: 20 }, useColors: () => ({ line: '#ccc', accent: 'orange' }) }));
 /* eslint-disable import/first */
 import { Cover } from '../components/Cover';
 import { Row } from '../components/layout';
@@ -53,6 +53,14 @@ describe('Session under a Speed chart', () => {
     expect(inHistory).toHaveLength(1);
     expect(here[0].props).toEqual(inHistory[0].props);
     expect(here[0].props.book).toBe(book);
+  });
+
+  test('has the accent bar beside its words, with or without the cover', () => {
+    for (const cover of [true, false]) {
+      const row = SessionPoint({ id: 's1', cover }) as El;
+      expect(elements(row.props.children as ReactNode)[0].props.style).toContainEqual(expect.objectContaining({ borderLeftWidth: 2, borderColor: 'orange' }));
+      expect(covers(row)).toHaveLength(cover ? 1 : 0);
+    }
   });
 
   test('keeps its label and still opens the session', () => {

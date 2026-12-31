@@ -1,6 +1,6 @@
-// The progress graph's numbers: which days get a dot, where, and what each day covered of the book.
+// The progress graph's numbers: which days get a dot and where, and where the graph starts and ends.
 import { describe, expect, test } from '@jest/globals';
-import { bookProgress, joined, placeSessions } from '../lib/bookProgress';
+import { bookProgress, placeSessions, speedPoints } from '../lib/bookProgress';
 import type { Book, Session } from '../lib/types';
 
 let n = 0;
@@ -11,10 +11,10 @@ const book = (more: Partial<Book> = {}) => ({ total_pages: 200, shelf: 'current'
 const TODAY = '2026-12-29';
 
 describe('dates', () => {
-  test('run from the first session to today, with a dot only on days read', () => {
-    const p = bookProgress(book(), [read('2026-12-19', 0, 20), read('2026-12-24', 20, 50)], TODAY)!;
-    expect([p.start, p.end]).toEqual(['2026-12-19', TODAY]);
-    expect(p.days.map((d) => [d.date, d.x])).toEqual([['2026-12-19', 0], ['2026-12-24', 0.5]]);
+  test('start the day before the first session, which sits one day in', () => {
+    const p = bookProgress(book(), [read('2026-12-20', 0, 20), read('2026-12-24', 20, 50)], TODAY)!;
+    expect([p.start, p.end, p.span]).toEqual(['2026-12-19', TODAY, 10]);
+    expect(p.days.map((d) => [d.date, d.x])).toEqual([['2026-12-20', 0.1], ['2026-12-24', 0.5]]);
   });
 
   test('sessions logged out of order still go in date order', () => {
@@ -28,9 +28,8 @@ describe('dates', () => {
     expect(p.days[1].x).toBe(1);
   });
 
-  test('one day read: at the left edge, or in the middle when it is today', () => {
-    expect(bookProgress(book(), [read('2026-12-20', 0, 10)], TODAY)!.days.map((d) => d.x)).toEqual([0]);
-    expect(bookProgress(book(), [read(TODAY, 0, 10)], TODAY)!.days.map((d) => d.x)).toEqual([0.5]);
+  test('one day read, today: a day in from the start, at the right edge', () => {
+    expect(bookProgress(book(), [read(TODAY, 0, 10)], TODAY)).toMatchObject({ start: '2026-12-28', span: 1, days: [{ x: 1 }] });
   });
 });
 
@@ -44,7 +43,6 @@ describe('percent for a day', () => {
   test('a book already under way starts partway up', () => {
     const p = bookProgress(book(), [read('2026-12-20', 100, 120)], TODAY)!;
     expect(p.days[0]).toMatchObject({ fromPercent: 50, percent: 60 });
-    expect(p.covered).toBe(10);
   });
 
   test('never passes 100%', () => {
@@ -58,27 +56,38 @@ describe('percent for a day', () => {
   });
 });
 
-describe('coverage', () => {
-  test('each day is as long as what it read, and unread pages stay empty', () => {
-    const p = bookProgress(book(), [read('2026-12-20', 0, 20), read('2026-12-22', 60, 100)], TODAY)!;
-    expect(p.days.map((d) => d.fresh)).toEqual([[{ from: 0, to: 0.1 }], [{ from: 0.3, to: 0.5 }]]);
-    expect(p.covered).toBe(30);
+describe('the expected finish', () => {
+  const list = [read('2026-12-20', 0, 50)];
+
+  test('is the right edge while the book is being read, past today', () => {
+    const p = bookProgress(book(), list, TODAY, '2027-01-08')!;
+    expect(p).toMatchObject({ end: '2027-01-08', expected: '2027-01-08', span: 20 });
+    // The days between have no dots: nothing was logged on them.
+    expect(p.days).toHaveLength(1);
   });
 
-  test('pages read twice count once, on the day they were first read', () => {
-    const p = bookProgress(book(), [read('2026-12-20', 50, 100), read('2026-12-22', 0, 150)], TODAY)!;
-    expect(p.days[1].fresh).toEqual([{ from: 0, to: 0.25 }, { from: 0.5, to: 0.75 }]);
-    expect(p.days[1].read).toEqual([{ from: 0, to: 0.75 }]);
-    expect(p.covered).toBe(75);
+  test('is not drawn for a finished book, or when it is no later than the last session', () => {
+    expect(bookProgress(book({ shelf: 'read', finished: '2026-12-22' }), list, TODAY, '2027-01-08')).toMatchObject({ end: '2026-12-22', expected: null });
+    expect(bookProgress(book(), list, '2026-12-20', '2026-12-20')).toMatchObject({ end: '2026-12-20', expected: null });
+    expect(bookProgress(book(), list, TODAY)).toMatchObject({ end: TODAY, expected: null });
+  });
+});
+
+describe('the speed graph', () => {
+  const timed = { seconds: 600, pace: 60 };
+
+  test('a session sits where it began, so one from the first page is at exactly 0%', () => {
+    const list = [read('2026-12-20', 0, 40, timed), read('2026-12-21', 40, 100, timed)];
+    expect(speedPoints(book(), list).map((p) => p.x)).toEqual([0, 0.2]);
   });
 
-  test('a full read in small pieces reaches 100%', () => {
-    const list = Array.from({ length: 7 }, (_, i) => read(`2026-12-${10 + i}`, i, i + 1));
-    expect(bookProgress(book({ total_pages: 7 }), list, TODAY)!.covered).toBe(100);
+  test('sessions without a time are left out but still count as pages read', () => {
+    const list = [read('2026-12-20', null, null, { pages: 50 }), read('2026-12-21', null, null, { pages: 20, ...timed })];
+    expect(speedPoints(book(), list).map((p) => p.x)).toEqual([0.25]);
   });
 
-  test('joined drops empty stretches and merges touching ones', () => {
-    expect(joined([{ from: 5, to: 9 }, { from: 3, to: 3 }, { from: 0, to: 5 }])).toEqual([{ from: 0, to: 9 }]);
+  test('without a page count the furthest page stands in for the end', () => {
+    expect(speedPoints(book({ total_pages: 0 }), [read('2026-12-20', 0, 40, timed), read('2026-12-21', 40, 80, timed)]).map((p) => p.x)).toEqual([0, 0.5]);
   });
 });
 
@@ -92,10 +101,9 @@ describe('a finished book', () => {
     expect(p.finishedOn).toBeNull();
   });
 
-  test('marked read a few pages early: 100% that day, but the pages covered stay as logged', () => {
+  test('marked read a few pages early: 100% that day, whatever page it stopped on', () => {
     const p = bookProgress(book(done), [read('2026-12-22', 0, 190)], TODAY)!;
     expect(p.days[0].percent).toBe(100);
-    expect(p.covered).toBe(95);
   });
 
   test('finished on a day with no session: a mark, not a dot', () => {

@@ -1,6 +1,7 @@
 // The Speed | Progress control on a book's page: which graph shows, and what stands in when there is none.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { createElement } from 'react';
+import type { Forecast } from '../lib/insights';
 import type { Book, Session } from '../lib/types';
 import { draw, forget } from './helpers/draw';
 
@@ -13,7 +14,7 @@ jest.mock('../components/controls', () => ({ Button: 'Button', Segments: 'Segmen
 jest.mock('../components/layout', () => ({ Section: 'Section' }));
 jest.mock('../components/SessionPoint', () => ({ SessionPoint: 'SessionPoint' }));
 jest.mock('../components/Text', () => ({ Text: 'Text' }));
-jest.mock('../theme', () => ({ space: { xs: 4 } }));
+jest.mock('../theme', () => ({ space: { xs: 4, md: 12 }, useColors: () => ({ accent: 'orange' }) }));
 /* eslint-disable import/first */
 import { BookGraph } from '../components/BookGraph';
 /* eslint-enable import/first */
@@ -24,11 +25,15 @@ const session = (date: string, start_page: number, end_page: number, seconds: nu
 });
 const two = [session('2026-12-20', 0, 20), session('2026-12-22', 20, 50)];
 
-function show(b: Book, sessions: Session[]) {
-  const all = draw(createElement(BookGraph, { book: b, sessions, today: '2026-12-29' }));
+const rhythm: Forecast = { left: 150, seconds: 9000, date: '2027-01-09', nights: 6, perNight: 25, basis: 'rhythm' };
+
+function show(b: Book, sessions: Session[], forecast: Forecast | null = null) {
+  const all = draw(createElement(BookGraph, { book: b, sessions, today: '2026-12-29', forecast }));
   const one = (type: string) => all.find((e) => (e.type as unknown) === type)?.props;
   const words = all.filter((e) => (e.type as unknown) === 'Text').map((e) => [e.props.children].flat().join('')).join(' | ');
-  return { one, words };
+  // The accent bar beside the detail.
+  const ruled = all.some((e) => [e.props.style].flat().some((x) => x?.borderLeftWidth && x.borderColor === 'orange'));
+  return { one, words, ruled };
 }
 
 beforeEach(() => {
@@ -44,15 +49,31 @@ describe('the graph on a book page', () => {
     s.one('Segments')!.onChange('progress');
     s = show(book(), two);
     expect(s.one('LineChart')).toBeUndefined();
-    expect(s.one('ProgressChart')).toMatchObject({ edges: ['Dec 20', 'Today, Dec 29'] });
+    expect(s.one('ProgressChart')).toMatchObject({ edges: ['Start', 'Today'] });
     s.one('Segments')!.onChange('speed');
     expect(show(book(), two).one('LineChart')).toBeDefined();
   });
 
-  test('a tapped dot says what that day read', () => {
+  test('a tapped dot says what that day read, beside the accent bar', () => {
     show(book(), two).one('Segments')!.onChange('progress');
+    // Nothing tapped, nothing said: no hint and no coverage bar.
+    expect(show(book(), two)).toMatchObject({ words: '', ruled: false });
     show(book(), two).one('ProgressChart')!.onSelect('2026-12-22');
-    expect(show(book(), two).words).toBe('Dec 22, 2026: 10% to 25% | 30 pages in 1 session');
+    expect(show(book(), two)).toMatchObject({ words: 'Dec 22, 2026: 10% to 25% | 30 pages in 1 session', ruled: true });
+  });
+
+  test('a book being read runs to its expected finish, and the dotted line says why', () => {
+    show(book(), two, rhythm).one('Segments')!.onChange('progress');
+    const chart = show(book(), two, rhythm).one('ProgressChart')!;
+    expect(chart).toMatchObject({ edges: ['Start', 'Finish'], finish: 'Expected finish January 9', progress: { expected: '2027-01-09' } });
+    chart.onSelect('finish');
+    expect(show(book(), two, rhythm)).toMatchObject({ words: 'Expected finish January 9 | Based on the 150 pages left and how much you have read, in any book, over the last two weeks.', ruled: true });
+    const nightly = { ...rhythm, basis: 'nightly' as const, date: '2028-01-09' };
+    expect(show(book(), two, nightly).words).toBe('Expected finish January 9, 2028 | Based on the 150 pages left at your usual 25 pages a night, reading every night from now.');
+  });
+
+  test('the session under Speed has no cover here', () => {
+    expect(show(book(), two).one('SessionPoint')).toMatchObject({ cover: false });
   });
 
   test('opens on Progress when there is no speed to draw, and Speed says what it needs', () => {
@@ -88,6 +109,6 @@ describe('the graph on a book page', () => {
   test('a finished book ends on its finish date', () => {
     const b = book({ shelf: 'read', finished: '2026-12-22' });
     show(b, two).one('Segments')!.onChange('progress');
-    expect(show(b, two).one('ProgressChart')!.edges).toEqual(['Dec 20', 'Dec 22']);
+    expect(show(b, two).one('ProgressChart')!.edges).toEqual(['Start', 'Finish']);
   });
 });

@@ -1,14 +1,21 @@
 import { useRouter } from 'expo-router';
+import { View } from 'react-native';
 import { longDate } from '../lib/dates';
 import { clock } from '../lib/format';
 import { sessionDetail, ordinal } from '../lib/speedWords';
 import { useLib } from '../lib/store';
+import { useColors } from '../theme';
 import { Cover } from './Cover';
 import { Row } from './layout';
+import { leftRule } from './rule';
 import { Text } from './Text';
 
-/** Detail under a chart for the tapped point, leading to the session. */
-export function SessionPoint({ id }: { id: string | null }) {
+/**
+ * Detail under a chart for the tapped point, leading to the session. `cover` is for charts on a page
+ * that does not already show which book it is.
+ */
+export function SessionPoint({ id, cover = true }: { id: string | null; cover?: boolean }) {
+  const c = useColors();
   const lib = useLib();
   const router = useRouter();
   const s = lib.sessions.find((x) => x.id === id);
@@ -26,13 +33,15 @@ export function SessionPoint({ id }: { id: string | null }) {
         .join(' ')
     : '';
   return (
-    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}. ${more}`} leading={book ? <Cover book={book} size="m" /> : undefined} chevron>
-      <Text variant="label" color="ink">
-        {longDate(s.date)}, {book?.title}
-        {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : ''}
-      </Text>
-      <Text variant="caption">{rate}</Text>
-      {more ? <Text variant="caption">{more}</Text> : null}
+    <Row onPress={() => router.push(`/session/${s.id}`)} label={`${longDate(s.date)}, ${book?.title}, ${rate}. ${more}`} leading={cover && book ? <Cover book={book} size="m" /> : undefined} chevron>
+      <View style={[leftRule(c), { gap: 2 }]}>
+        <Text variant="label" color="ink">
+          {longDate(s.date)}, {book?.title}
+          {s.start_page != null ? `, p. ${s.start_page} to ${s.end_page}` : ''}
+        </Text>
+        <Text variant="caption">{rate}</Text>
+        {more ? <Text variant="caption">{more}</Text> : null}
+      </View>
     </Row>
   );
 }

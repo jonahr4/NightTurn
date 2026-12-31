@@ -97,13 +97,19 @@ buttons and segmented controls capped at 1.4.
 
 ## Charts
 
-Every chart's heading says what it shows, in a sentence. Values are written on columns,
-so there are no axes to decode. Months before tracking began are marked untracked, not
+Every chart's heading says what it shows, in a sentence. Values are written on columns and
+bars, so those have no axes to decode. Months before tracking began are marked untracked, not
 zero. With too little data the panel says what is needed instead of drawing.
 
-A book's own graph is the exception, since how far in you were is the point of it: faint lines
-at every 10%, with small figures. Its Speed | Progress control sits under the heading. Progress has one
-dot per day read, from the first session to today (or the finish date), and no dot on other days.
+Line graphs have axes, in 10pt figures on faint lines, with the axis name running up the side.
+
+- Speed, on a book's page and on Progress: `pages/min` in round steps taken from the data. Through one
+  book, a line at every 10% and a figure at every 20%; a session sits where it began.
+- A book's Progress: `Percent complete`. Starts at 0% the day before the first session, one dot per day
+  read, joined by straight lines. A tick for every day, taller for a day read. No dates on the axis.
+  While a book is being read, a dotted line runs to its expected finish, the same date as Finish line.
+- What a tap picks is told under the graph beside the accent rule. The cover goes with it only where
+  the page does not already say which book it is.
 
 ## Clock faces
 

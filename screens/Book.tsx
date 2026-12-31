@@ -189,7 +189,7 @@ export default function BookScreen() {
         </Section>
       ) : null}
 
-      <BookGraph key={book.id} book={book} sessions={mine} today={today} />
+      <BookGraph key={book.id} book={book} sessions={mine} today={today} forecast={f} />
 
       {mine.length ? (
         <Section title="Sessions">

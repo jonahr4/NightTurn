@@ -9,6 +9,7 @@ import { Figures, Row, Section } from '../../components/layout';
 import { Press } from '../../components/Press';
 import { SessionPoint } from '../../components/SessionPoint';
 import { Text } from '../../components/Text';
+import { speedPoints } from '../../lib/bookProgress';
 import { monthName, monthShort, shortDate } from '../../lib/dates';
 import { clock, duration, PACE_UNIT, paceText, paceWithUnit, plural } from '../../lib/format';
 import { timeOfDay } from '../../lib/insights';
@@ -59,13 +60,11 @@ export function Speed({ today }: { today: string }) {
   let through = null;
   if (book) {
     const mine = timed.filter((l) => l.book_id === book.id);
-    const total = book.total_pages || Math.max(1, ...mine.map((l) => l.end_page || 0));
-    let run = 0;
-    const points = mine.map((l) => point(l, Math.min(1, (l.end_page ?? (run += l.pages)) / total))).sort((a, b) => a.x - b.x);
+    const points = speedPoints(book, lib.sessions.filter((l) => l.book_id === book.id)).map(({ session, x }) => point(session, x));
     through = (
-      <Section title={`Speed through ${book.title}`} note="Pages a minute, by how far in you were.">
+      <Section title={`Speed through ${book.title}`} note="Pages a minute, by where each session began.">
         {withData.length > 1 ? <MenuPicker label="Book" options={withData.map((b) => [b.id, b.title])} value={book.id} onChange={(id) => { setChartBook(id); setPickBook(null); }} /> : null}
-        <LineChart points={points} average={rate(mine)} selected={pickBook} onSelect={setPickBook} edges={['Start', 'Halfway', 'End']} label={`Speed through ${book.title}`} />
+        <LineChart points={points} average={rate(mine)} selected={pickBook} onSelect={setPickBook} edges={['Start', 'Halfway', 'End']} label={`Speed through ${book.title}`} percents={book.total_pages > 0} />
         <SessionPoint id={mine.some((l) => l.id === pickBook) ? pickBook : null} />
       </Section>
     );
