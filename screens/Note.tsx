@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Button, Field, Segments } from '../components/controls';
+import { Button } from '../components/controls';
 import { BookPicker, readWhole } from '../components/forms';
 import { Empty, Sheet } from '../components/layout';
+import { NoteFields, type NoteValue } from '../components/NoteFields';
 import { Text } from '../components/Text';
 import { useAttempt, useClose } from '../hooks';
 import { resumeAfterNote } from '../lib/actions';
@@ -13,7 +14,6 @@ import { addNote, deleteNote, editNote } from '../lib/db/write';
 import { haptic } from '../lib/haptics';
 import { act, useLib } from '../lib/store';
 import { currentBooks } from '../lib/stats';
-import type { NoteKind } from '../lib/types';
 
 export default function Note() {
   const params = useLocalSearchParams<{ id?: string; book?: string; session?: string; page?: string; held?: string }>();
@@ -23,9 +23,11 @@ export default function Note() {
   const [existing] = useState(() => lib.notes.find((n) => n.id === params.id));
   const [bookId, setBookId] = useState(existing?.book_id ?? params.book ?? currentBooks(lib)[0]?.id ?? lib.books[0]?.id);
   const book = lib.books.find((b) => b.id === bookId);
-  const [kind, setKind] = useState<NoteKind>(existing?.kind ?? 'note');
-  const [body, setBody] = useState(existing?.text ?? '');
-  const [page, setPage] = useState(existing ? String(existing.page ?? '') : (params.page ?? (book?.current_page ? String(book.current_page) : '')));
+  const [note, setNote] = useState<NoteValue>({
+    kind: existing?.kind ?? 'note',
+    text: existing?.text ?? '',
+    page: existing ? String(existing.page ?? '') : (params.page ?? (book?.current_page ? String(book.current_page) : '')),
+  });
 
   // Opened from a running timer: it was held for the note, so pick it up again on the way
   // out, whether the note was saved or not.
@@ -42,11 +44,12 @@ export default function Note() {
 
   const save = () =>
     attempt(() => {
-      const number = page.trim() ? readWhole(page, 'Page') : null;
+      const { kind, text } = note;
+      const page = note.page.trim() ? readWhole(note.page, 'Page') : null;
       act((db) =>
         existing
-          ? editNote(db, existing.id, { kind, text: body, page: number })
-          : addNote(db, { id: uid('n'), book_id: book.id, kind, text: body, page: number, at: new Date().toISOString(), date: dayOf(), session_id: params.session }),
+          ? editNote(db, existing.id, { kind, text, page })
+          : addNote(db, { id: uid('n'), book_id: book.id, kind, text, page, at: new Date().toISOString(), date: dayOf(), session_id: params.session }),
       );
       haptic.tap();
       close();
@@ -54,6 +57,8 @@ export default function Note() {
 
   return (
     <Sheet
+      center
+      fill
       title={existing ? (existing.kind === 'quote' ? 'Edit quote' : 'Edit note') : 'Keep something'}
       subtitle={held ? `${book.title}. The timer is paused while you write.` : book.title}
       footer={
@@ -63,10 +68,8 @@ export default function Note() {
         </>
       }
     >
-      <Segments label="Kind" options={[['note', 'Note'], ['quote', 'Quote']]} value={kind} onChange={setKind} />
-      {!existing && !params.book ? <BookPicker books={lib.books} value={book.id} onChange={(id) => { setBookId(id); setPage(String(lib.books.find((b) => b.id === id)?.current_page || '')); }} /> : null}
-      <Field label="Text" value={body} onChangeText={setBody} multiline autoFocus={!existing} maxLength={4000} placeholder="A line worth keeping, or what you thought" />
-      <Field label="Page (optional)" value={page} onChangeText={setPage} keyboardType="number-pad" />
+      {!existing && !params.book ? <BookPicker books={lib.books} value={book.id} onChange={(id) => { setBookId(id); setNote({ ...note, page: String(lib.books.find((b) => b.id === id)?.current_page || '') }); }} /> : null}
+      <NoteFields value={note} onChange={setNote} autoFocus={!existing} fill />
       {existing ? (
         <Button kind="danger" title="Delete" onPress={() => confirmDestructive(`Delete this ${existing.kind}?`, 'It cannot be brought back from here.', 'Delete', () => { close(); act((db) => deleteNote(db, existing.id)); })} />
       ) : null}

@@ -8,6 +8,7 @@ flows:
   - start-change.yaml
   - timer-note.yaml
   - log-by-hand.yaml
+  - session-edit.yaml
   - add-book.yaml
   - book-actions.yaml
   - series.yaml

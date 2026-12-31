@@ -40,6 +40,14 @@ and are always paired with a word or sign.
 | onAccent | #1C1004 | #140800 | #FFF8EC |
 | good | #7CCF95 | #A6B95C | #17693A |
 | bad | #FF8670 | #E5654F | #AD3020 |
+| bar | #2A2621 | #1B120A | #CFC1A5 |
+
+`bar` is a chart column that is not picked out in the accent. On Paper `raised` is too close to the
+page for that, so it has its own, darker colour; on Night and Ember it is `raised`.
+
+Settings, Appearance also has System: Paper while the device is in Light Mode, Night while it is in
+Dark Mode, changing with it. Night stays the default. `theme/index.ts` turns System into one of the two
+before any screen sees it, so screens only ever ask for colours and never look at the device themselves.
 
 Heat ramp (calendar, spines): accent at 0.28 / 0.5 / 0.75 / 1.0 over raised.
 
@@ -84,6 +92,7 @@ buttons and segmented controls capped at 1.4.
 - Swipe actions: the Books list only. Left for Edit and Delete; Delete always asks first, and a full swipe never deletes.
 - Forms: label above field, error text below, submit stays above the keyboard.
 - Sheets: native formSheet with grabber; pull down closes. Each has a Close button.
+- A session opens to read, centred, with one pencil opposite Close and no other sign of editing. While editing, Cancel replaces Close, a pull down does nothing, and one Save keeps laps, pages and notes together. With laps, pages and time are the laps added up.
 - Confirmations: system alert, destructive actions only. Success is a state change plus a haptic.
 
 ## Charts
@@ -158,7 +167,7 @@ app/
   found/[work]                 sheet: catalogue book, editions, add
   edit-book/[id]               modal: details form
   edition/[id]                 modal: edition and cover
-  session/[id]                 sheet: detail, edit, delete
+  session/[id]                 sheet: figures, badges, laps, notes to read; the pencil turns it into the edit form
   log                          sheet: log pages by hand
   note                         sheet: new or edit note/quote
   goals                        sheet from Progress (rounded page sheet, X)
