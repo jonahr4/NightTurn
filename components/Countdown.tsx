@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { COUNT_MS, COUNTS, ringFill, startCountdown, WAIT_MS } from '../lib/countdown';
 import { CHROME_SCALE, space, useColors } from '../theme';
+import { Cover, type CoverBook } from './Cover';
 import { Press } from './Press';
 import { Text } from './Text';
 
@@ -18,7 +19,7 @@ const AROUND = 2 * Math.PI * RADIUS;
 const ArcCircle = Animated.createAnimatedComponent(Circle);
 
 /** `onDone` starts the timer; it is called once. Unmounting, as when the sheet is pulled down, cancels. */
-export function Countdown({ title, onDone }: { title: string; onDone: () => void }) {
+export function Countdown({ title, book, onDone }: { title: string; book?: CoverBook | null; onDone: () => void }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const shown = useSharedValue(0);
@@ -66,9 +67,17 @@ export function Countdown({ title, onDone }: { title: string; onDone: () => void
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface }, cover]} accessibilityViewIsModal>
       <Press accessibilityLabel="Start now" accessibilityHint="Skips the countdown" scale={1} onPress={() => (run.current ? run.current.skip() : done.current())} style={[StyleSheet.absoluteFill, styles.middle, { paddingBottom: insets.bottom }]}>
-        <Text variant="heading" center numberOfLines={2} style={styles.title}>
-          {title}
-        </Text>
+        <View style={styles.book}>
+          {book ? <Cover book={book} size="l" /> : null}
+          <Text variant="heading" center numberOfLines={2} style={styles.title}>
+            {title}
+          </Text>
+          {book?.author ? (
+            <Text variant="caption" center numberOfLines={1}>
+              {book.author}
+            </Text>
+          ) : null}
+        </View>
         <View style={styles.ring}>
           {/* Turned so the ring fills clockwise from the top. */}
           <View style={[StyleSheet.absoluteFill, { transform: [{ rotate: '-90deg' }] }]}>
@@ -106,7 +115,8 @@ function Digit({ count, at, turn }: { count: number; at: number; turn: SharedVal
 
 const styles = StyleSheet.create({
   middle: { alignItems: 'center', justifyContent: 'center' },
-  title: { maxWidth: 320, paddingHorizontal: space.side },
-  ring: { width: SIZE, height: SIZE, marginVertical: space.xxl },
+  book: { alignItems: 'center', gap: space.sm, paddingHorizontal: space.side },
+  title: { maxWidth: 320 },
+  ring: { width: SIZE, height: SIZE, marginTop: space.xl, marginBottom: space.lg },
   digit: { fontSize: 120, lineHeight: 140 },
 });

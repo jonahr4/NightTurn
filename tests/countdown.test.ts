@@ -200,7 +200,7 @@ function countdown() {
   const draw = () => {
     mockHooks.at = 0;
     mockHooks.effects = [];
-    return elements(Countdown({ title: 'Red Rising', onDone }));
+    return elements(Countdown({ title: 'Red Rising', book: mockBook, onDone }));
   };
   draw();
   const unmount = mockHooks.effects[0]() as () => void;
@@ -294,7 +294,7 @@ describe('Start reading', () => {
 
   test('the countdown is on the timer screen, and the clock starts only when it ends', () => {
     press();
-    expect(counting()!.props.title).toBe('Red Rising');
+    expect(counting()!.props).toMatchObject({ title: 'Red Rising', book: mockBook });
     counting()!.props.onDone();
     expect(mockLog).toEqual(['go /timer', 'start']);
     expect(mockStart).toHaveBeenCalledWith('b1', 286, 10, 380, { unit: 'page', percent: 3 });

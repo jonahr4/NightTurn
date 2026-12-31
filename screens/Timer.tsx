@@ -89,7 +89,7 @@ export default function Timer() {
       });
     return (
       <View style={{ flex: 1, backgroundColor: c.bg }}>
-        <Countdown title={pendingBook?.title ?? 'Reading'} onDone={begin} />
+        <Countdown title={pendingBook?.title ?? 'Reading'} book={pendingBook} onDone={begin} />
       </View>
     );
   }
