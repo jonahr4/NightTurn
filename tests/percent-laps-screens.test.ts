@@ -22,7 +22,8 @@ let mockTotal = 0;
 const mockChangePercent = jest.fn();
 const mockStart = jest.fn();
 const mockBook = () => ({ id: 'b1', title: 'Middlemarch', author: 'George Eliot', total_pages: mockTotal, current_page: 0, shelf: 'current' });
-jest.mock('expo-router', () => ({ useRouter: () => ({ replace: () => {} }), useLocalSearchParams: () => ({}) }));
+const mockReplace = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }), useLocalSearchParams: () => ({}) }));
 jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/forms', () => ({ PageField: () => null, pageValue: (p: number) => ({ text: String(p), unit: 'page' }), readPage: (v: { text: string }) => Number(v.text) }));
 jest.mock('react-native-web/dist/exports/Keyboard', () => ({ __esModule: true, default: { dismiss: () => {} } }));
@@ -38,7 +39,7 @@ jest.mock('../lib/actions', () => ({ changeLapPercent: (n: unknown) => mockChang
 jest.mock('../lib/store', () => ({
   useLib: () => ({ books: [mockBook()], sessions: [], notes: [], hidden: [], settings: mockSettings }),
   useLive: () => null,
-  useStore: (pick: (s: object) => unknown) => pick({ lib: { settings: mockSettings } }),
+  useStore: Object.assign((pick: (s: object) => unknown) => pick({ lib: { settings: mockSettings } }), { setState: jest.fn() }),
 }));
 jest.mock('../theme', () => ({ radius: {}, space: {}, useColors: () => ({}) }));
 /* eslint-disable import/first */
@@ -73,6 +74,7 @@ beforeEach(() => {
   mockTotal = 380;
   mockChangePercent.mockClear();
   mockStart.mockClear();
+  mockReplace.mockClear();
 });
 
 describe('Start', () => {
@@ -89,8 +91,8 @@ describe('Start', () => {
     s = start();
     expect(words(s)).toContain('5% of 380 pages is 19 pages a lap.');
     s.find((e) => e.props.title === 'Start the clock')!.props.onPress();
-    start().find((e) => e.props.onDone)!.props.onDone(); // the countdown running out
-    expect(mockStart).toHaveBeenCalledWith('b1', 0, 10, 380, { unit: 'percent', percent: 5 });
+    expect(mockStart).not.toHaveBeenCalled();
+    expect(mockReplace).toHaveBeenCalledWith('/timer');
   });
 
   test('opens on percent when that was the last choice', () => {

@@ -25,14 +25,18 @@ jest.mock('react', () => {
 });
 
 const mockLog: string[] = [];
-const mockRouter = { replace: (to: string) => void mockLog.push(`go ${to}`), navigate: () => {} };
+const mockRouter = { replace: (to: string | { pathname: string }) => void mockLog.push(`go ${typeof to === 'string' ? to : to.pathname}`), navigate: () => {} };
+const mockPending: { current: null | { bookId: string; page: number; pages: number; size: number; unit: string; percent: number } } = { current: null };
 const mockStart = jest.fn();
 let mockFail = false;
 let mockLive: object | null = null;
 const mockApp: { heard: ((s: string) => void) | null } = { heard: null };
 const mockBook = { id: 'b1', title: 'Red Rising', author: 'Pierce Brown', total_pages: 380, current_page: 286, shelf: 'current' };
 
+jest.mock('@shopify/flash-list', () => ({ FlashList: () => null }));
+jest.mock('expo-keep-awake', () => ({ activateKeepAwakeAsync: () => Promise.resolve(), deactivateKeepAwake: () => Promise.resolve() }));
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
+jest.mock('react-native-web/dist/exports/useWindowDimensions', () => ({ __esModule: true, default: () => ({ width: 390, height: 844, fontScale: 1 }) }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View: () => null, createAnimatedComponent: (C: unknown) => C },
@@ -51,19 +55,34 @@ jest.mock('react-native-web/dist/exports/AppState', () => ({
   __esModule: true,
   default: { addEventListener: (_: string, f: (s: string) => void) => { mockApp.heard = f; return { remove: () => { mockApp.heard = null; } }; } },
 }));
-jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, Segments: () => null }));
+jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/forms', () => ({ PageField: () => null, pageValue: (p: number) => ({ text: String(p), unit: 'page' }), readPage: (v: { text: string }) => Number(v.text) }));
 jest.mock('../components/Cover', () => ({ Cover: () => null }));
+jest.mock('../components/ClockFace', () => ({ ClockFace: () => null, ringSize: () => 0 }));
+jest.mock('../components/Icon', () => ({ Icon: () => null }));
+jest.mock('../components/LapSize', () => ({ LapSize: () => null }));
 jest.mock('../components/layout', () => ({ COLUMN: 640, Empty: () => null, Figures: () => null, Meter: () => null, Section: () => null, Sheet: () => null }));
 jest.mock('../components/Press', () => ({ Press: () => null }));
 jest.mock('../components/Text', () => ({ Text: () => null }));
 jest.mock('../hooks', () => ({
+  useClose: () => () => {},
+  useNow: () => 0,
   useAttempt: () => {
     const [error, setError] = jest.requireMock<{ useState: (x: string) => [string, (v: string) => void] }>('react').useState('');
     return { error, attempt: (f: () => void) => { try { setError(''); f(); } catch (e) { setError((e as Error).message); } } };
   },
 }));
 jest.mock('../lib/actions', () => ({
+  changeLapSize: () => {},
+  discardTimer: () => {},
+  nudgeLap: () => {},
+  pauseForNote: () => false,
+  pauseTimer: () => {},
+  recordLap: () => {},
+  restartLap: () => {},
+  resumeTimer: () => {},
+  undoLap: () => {},
+  verdictWords: () => '',
   startTimer: (...a: unknown[]) => {
     if (mockFail) throw new Error('The library is locked.');
     mockLog.push('start');
@@ -71,17 +90,25 @@ jest.mock('../lib/actions', () => ({
     mockLive = {};
   },
 }));
+jest.mock('../lib/confirm', () => ({ confirmDestructive: () => {} }));
 jest.mock('../lib/haptics', () => ({ haptic: { tap: () => void mockLog.push('light'), lap: () => void mockLog.push('medium') } }));
 jest.mock('../lib/store', () => ({
   useLib: () => ({ books: [mockBook], sessions: [], notes: [], hidden: [], settings: { lap_pages: 10 } }),
   useLive: () => mockLive,
+  useBook: (id: string | undefined) => (id === mockBook.id ? mockBook : undefined),
+  useStore: Object.assign((pick: (s: object) => unknown) => pick({ pending: mockPending.current, verdict: null, lib: { settings: {} } }), {
+    setState: (s: { pending: typeof mockPending.current }) => {
+      mockPending.current = s.pending;
+    },
+  }),
 }));
 jest.mock('../theme', () => ({ CHROME_SCALE: 1.4, TARGET: 44, radius: {}, space: {}, useColors: () => ({}) }));
 /* eslint-disable import/first */
 import { Circle } from 'react-native-svg';
 import { Countdown } from '../components/Countdown';
-import { COUNT_MS, ringFill, SKIP_AFTER_MS, startCountdown } from '../lib/countdown';
+import { COUNT_MS, ringFill, SKIP_AFTER_MS, startCountdown, WAIT_MS } from '../lib/countdown';
 import Start from '../screens/Start';
+import Timer from '../screens/Timer';
 /* eslint-enable import/first */
 
 function elements(node: ReactNode): El[] {
@@ -98,6 +125,7 @@ beforeEach(() => {
   mockStart.mockClear();
   mockFail = false;
   mockLive = null;
+  mockPending.current = null;
   mockApp.heard = null;
 });
 afterEach(() => {
@@ -126,6 +154,14 @@ describe('the count', () => {
 
   test('fills the ring by a third a count, and all of it on the last', () => {
     expect([ringFill(3), ringFill(2), ringFill(1)]).toEqual([1 / 3, 2 / 3, 1]);
+  });
+
+  test('holds each count for a full second, so 3, 2, 1 is three seconds', () => {
+    begin();
+    jest.advanceTimersByTime(COUNT_MS * 3 - 1);
+    expect(mockLog).not.toContain('done');
+    jest.advanceTimersByTime(1);
+    expect(mockLog.at(-1)).toBe('done');
   });
 
   test('a skip is done at once, once, with no counts after it', () => {
@@ -161,17 +197,15 @@ describe('the count', () => {
 /** The countdown on its own, mounted, and what it draws at any moment. */
 function countdown() {
   const onDone = jest.fn();
-  const onCancel = jest.fn();
   const draw = () => {
     mockHooks.at = 0;
     mockHooks.effects = [];
-    return elements(Countdown({ title: 'Red Rising', onDone, onCancel }));
+    return elements(Countdown({ title: 'Red Rising', onDone }));
   };
   draw();
   const unmount = mockHooks.effects[0]() as () => void;
   return {
     onDone,
-    onCancel,
     unmount,
     ring: () => {
       const arc = draw().filter((e) => e.type === Circle)[1].props;
@@ -189,8 +223,18 @@ function countdown() {
 }
 
 describe('what is drawn', () => {
+  test('waits for the screen to come up, then counts', () => {
+    const d = countdown();
+    expect(d.numbers()).toEqual([]);
+    jest.advanceTimersByTime(WAIT_MS - 1);
+    expect(d.numbers()).toEqual([]);
+    jest.advanceTimersByTime(1);
+    expect(d.numbers()).toEqual([{ n: 3, seen: 1 }]);
+  });
+
   test('one number at a time in a ring a third, two thirds, then all full, each number read out', () => {
     const d = countdown();
+    jest.advanceTimersByTime(WAIT_MS);
     for (const n of [3, 2, 1] as const) {
       expect(d.numbers()).toEqual([{ n, seen: 1 }]);
       expect(d.ring()).toBeCloseTo(ringFill(n));
@@ -202,7 +246,7 @@ describe('what is drawn', () => {
 
   test('a tap anywhere starts now', () => {
     const d = countdown();
-    jest.advanceTimersByTime(500);
+    jest.advanceTimersByTime(WAIT_MS + 500);
     d.press('Start now');
     expect(d.onDone).toHaveBeenCalledTimes(1);
   });
@@ -218,7 +262,7 @@ describe('what is drawn', () => {
 
   test('pulling the sheet down stops it for good', () => {
     const d = countdown();
-    jest.advanceTimersByTime(1500);
+    jest.advanceTimersByTime(WAIT_MS + 1500);
     d.unmount();
     jest.advanceTimersByTime(60_000);
     expect(d.onDone).not.toHaveBeenCalled();
@@ -232,39 +276,36 @@ describe('Start reading', () => {
     const form = Start() as El;
     return elements((form.type as (p: object) => ReactNode)(form.props));
   };
-  const counting = () => screen().find((e) => e.type === Countdown);
   const press = () => screen().find((e) => e.props.title === 'Start the clock')!.props.onPress();
-  const hidden = () => screen().find((e) => 'aria-hidden' in e.props)!.props['aria-hidden'];
+  const timer = () => {
+    mockHooks.at = 0;
+    mockHooks.slots = [];
+    mockHooks.effects = [];
+    return elements(Timer() as ReactNode);
+  };
+  const counting = () => timer().find((e) => e.type === Countdown);
 
-  test('Start the clock puts the countdown up and starts nothing yet', () => {
-    expect(counting()).toBeUndefined();
+  test('Start the clock opens the timer screen and starts nothing yet', () => {
+    press();
+    expect(mockPending.current).toMatchObject({ bookId: 'b1', page: 286, pages: 380, size: 10 });
+    expect(mockLog).toEqual(['go /timer']);
+    expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  test('the countdown is on the timer screen, and the clock starts only when it ends', () => {
     press();
     expect(counting()!.props.title).toBe('Red Rising');
-    expect(hidden()).toBe(true);
-    expect(mockLog).toEqual([]);
-  });
-
-  test('when it ends the timer starts as it always has, then the timer screen opens', () => {
-    press();
     counting()!.props.onDone();
-    expect(mockLog).toEqual(['start', 'go /timer']);
+    expect(mockLog).toEqual(['go /timer', 'start']);
     expect(mockStart).toHaveBeenCalledWith('b1', 286, 10, 380, { unit: 'page', percent: 3 });
-    // The form is not swapped for "A timer is already running" while the timer slides in.
-    expect(counting()).toBeDefined();
-  });
-
-  test('Cancel goes back to the form and starts nothing', () => {
-    press();
-    counting()!.props.onCancel();
-    expect(counting()).toBeUndefined();
-    expect(hidden()).toBe(false);
-    expect(mockLog).toEqual([]);
+    expect(mockPending.current).toBeNull();
   });
 
   test('a page that cannot be started from is refused before any countdown', () => {
     screen().find((e) => e.props.label === 'Starting from')!.props.onChange({ text: '380', unit: 'page' });
     press();
-    expect(counting()).toBeUndefined();
+    expect(mockPending.current).toBeNull();
+    expect(mockLog).toEqual([]);
     expect(screen().find((e) => e.props.color === 'bad')!.props.children).toBe("That's the last page. Start from an earlier one.");
   });
 
@@ -272,8 +313,8 @@ describe('Start reading', () => {
     press();
     mockFail = true;
     counting()!.props.onDone();
-    expect(counting()).toBeUndefined();
-    expect(mockLog).toEqual([]);
-    expect(screen().find((e) => e.props.color === 'bad')!.props.children).toBe('The library is locked.');
+    expect(mockPending.current).toBeNull();
+    expect(mockLog).toEqual(['go /timer', 'go /start']);
+    expect(mockStart).not.toHaveBeenCalled();
   });
 });

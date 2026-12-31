@@ -59,7 +59,7 @@ jest.mock('../lib/store', () => ({
   boot: () => {}, setLive: () => {},
   useLib: () => ({ books: mockBooks, sessions: [], notes: [], hidden: [], settings: { lap_pages: 10 } }),
   useLive: () => null,
-  useStore: (pick: (s: object) => unknown) => pick({ ready: true, failed: '', lib: { settings: { theme: 'night' } } }),
+  useStore: Object.assign((pick: (s: object) => unknown) => pick({ ready: true, failed: '', lib: { settings: { theme: 'night' } } }), { setState: jest.fn() }),
 }));
 jest.mock('../theme', () => ({ palettes: { night: {} }, radius: {}, space: {}, useColors: () => ({}), useFaces: () => ({}), useLight: () => false }));
 /* eslint-disable import/first */
@@ -167,8 +167,8 @@ describe('choosing a book', () => {
     expect(typed('Pages in your copy')).toBe('464');
     expect(typed('Pages per lap')).toBe(10);
     form().els.find((e) => e.props.title === 'Start the clock')!.props.onPress();
-    form().els.find((e) => e.props.onDone)!.props.onDone(); // the countdown running out
-    expect(mockStart).toHaveBeenCalledWith('b', 12, 10, 464, { unit: 'page', percent: 3 });
+    expect(mockStart).not.toHaveBeenCalled();
+    expect(mockRouter.replace).toHaveBeenCalledWith('/timer');
   });
 
   test('keeps what was typed for each book, there and back', () => {

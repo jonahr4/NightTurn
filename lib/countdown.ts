@@ -4,11 +4,14 @@ import { haptic } from './haptics';
 
 export const COUNTS = [3, 2, 1] as const;
 export type Count = (typeof COUNTS)[number];
-export const COUNT_MS = 1000;
+/** Each count lasts a little over a second: 15% slower than a straight 3, 2, 1. */
+export const COUNT_MS = 1150;
+/** Let the timer screen finish coming up before 3, so the first second is seen in full. */
+export const WAIT_MS = 900;
 /** A second tap this soon is still the tap that pressed Start, not a wish to skip. */
 export const SKIP_AFTER_MS = 350;
 
-/** How much of the ring is filled on a count: a third on 3, two thirds on 2, all of it on 1. */
+/** How much of the ring is filled by the end of a count: a third after 3, two thirds after 2, all of it after 1. */
 export const ringFill = (count: Count) => (COUNTS.length + 1 - count) / COUNTS.length;
 
 /**

@@ -1,14 +1,12 @@
-// 3, 2, 1 before the timer starts. It covers the sheet it was started from: a ring fills by a third on
-// each count while the number changes inside it. A tap anywhere starts at once, Cancel goes back.
+// 3, 2, 1 before the timer starts. It covers the timer screen: a ring fills by a third on
+// each count while the number changes inside it. A tap anywhere starts at once.
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
-import { COUNTS, ringFill, startCountdown } from '../lib/countdown';
-import { CHROME_SCALE, space, TARGET, useColors } from '../theme';
-import { Button } from './controls';
-import { COLUMN } from './layout';
+import { COUNT_MS, COUNTS, ringFill, startCountdown, WAIT_MS } from '../lib/countdown';
+import { CHROME_SCALE, space, useColors } from '../theme';
 import { Press } from './Press';
 import { Text } from './Text';
 
@@ -20,7 +18,7 @@ const AROUND = 2 * Math.PI * RADIUS;
 const ArcCircle = Animated.createAnimatedComponent(Circle);
 
 /** `onDone` starts the timer; it is called once. Unmounting, as when the sheet is pulled down, cancels. */
-export function Countdown({ title, onDone, onCancel }: { title: string; onDone: () => void; onCancel: () => void }) {
+export function Countdown({ title, onDone }: { title: string; onDone: () => void }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const shown = useSharedValue(0);
@@ -33,23 +31,31 @@ export function Countdown({ title, onDone, onCancel }: { title: string; onDone: 
 
   useEffect(() => {
     shown.value = withTiming(1, { duration: 220, reduceMotion: ReduceMotion.System });
-    const counting = startCountdown({
-      onCount: (count) => {
-        // The sweep ends well inside the second, so each third is seen to land before the next.
-        fill.value = withTiming(ringFill(count), { duration: 700, easing: Easing.inOut(Easing.cubic), reduceMotion: ReduceMotion.System });
-        turn.value = withTiming(COUNTS.indexOf(count), { duration: 320, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
-        AccessibilityInfo.announceForAccessibility(String(count));
-      },
-      onDone: () => done.current(),
-    });
-    run.current = counting;
+    let counting: ReturnType<typeof startCountdown> | null = null;
+    const begin = () => {
+      counting = startCountdown({
+        onCount: (count) => {
+          fill.value = withTiming(ringFill(count), { duration: COUNT_MS, easing: Easing.inOut(Easing.cubic), reduceMotion: ReduceMotion.System });
+          turn.value = withTiming(COUNTS.indexOf(count), { duration: 320, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
+          AccessibilityInfo.announceForAccessibility(String(count));
+        },
+        onDone: () => done.current(),
+      });
+      run.current = counting;
+    };
+    // The screen is still sliding up: wait, then count a full 3, 2, 1.
+    const wait = setTimeout(begin, WAIT_MS);
     // Locking the phone or leaving the app stops the count from running, and the reading has begun: start now.
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'background') counting.finish();
+      if (state !== 'background') return;
+      clearTimeout(wait);
+      if (counting) counting.finish();
+      else done.current();
     });
     return () => {
       sub.remove();
-      counting.cancel();
+      clearTimeout(wait);
+      counting?.cancel();
     };
   }, [shown, fill, turn]);
 
@@ -59,7 +65,7 @@ export function Countdown({ title, onDone, onCancel }: { title: string; onDone: 
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface }, cover]} accessibilityViewIsModal>
-      <Press accessibilityLabel="Start now" accessibilityHint="Skips the countdown" scale={1} onPress={() => run.current?.skip()} style={[StyleSheet.absoluteFill, styles.middle, { paddingBottom: insets.bottom }]}>
+      <Press accessibilityLabel="Start now" accessibilityHint="Skips the countdown" scale={1} onPress={() => (run.current ? run.current.skip() : done.current())} style={[StyleSheet.absoluteFill, styles.middle, { paddingBottom: insets.bottom }]}>
         <Text variant="heading" center numberOfLines={2} style={styles.title}>
           {title}
         </Text>
@@ -79,9 +85,6 @@ export function Countdown({ title, onDone, onCancel }: { title: string; onDone: 
           Tap to start now
         </Text>
       </Press>
-      <View style={styles.head}>
-        <Button kind="text" title="Cancel" onPress={onCancel} style={styles.cancel} />
-      </View>
     </Animated.View>
   );
 }
@@ -106,7 +109,4 @@ const styles = StyleSheet.create({
   title: { maxWidth: 320, paddingHorizontal: space.side },
   ring: { width: SIZE, height: SIZE, marginVertical: space.xxl },
   digit: { fontSize: 120, lineHeight: 140 },
-  // Where the form's own top row is, so Cancel is level with the Close button it stands in for. Only the button takes touches.
-  head: { position: 'absolute', top: 0, left: 0, right: 0, width: '100%', maxWidth: COLUMN, marginHorizontal: 'auto', flexDirection: 'row', paddingHorizontal: space.side, paddingTop: space.lg, pointerEvents: 'box-none' },
-  cancel: { minHeight: TARGET, paddingHorizontal: 0 },
 });
