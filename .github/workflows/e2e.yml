@@ -6,11 +6,11 @@
 #   Merge into main   Every push to main, so every merge of a release branch (release/1.0.0 or any
 #                     release/*) runs all the flows on the merged code. The run's Summary page says
 #                     which merge it was.
-#   Pull requests     PRs into main (a release about to merge) always. Other PRs only when they
-#                     change the flows or this workflow, or carry the `e2e` label (add the label to
-#                     run it on any PR).
+#   Pull requests     Only PRs into main (a release about to merge). PRs into a release branch get
+#                     Checks only, whatever they change: the same code runs here on its way to main.
 #   Nightly           3:17 AM Eastern, on main.
-#   On demand         Actions, End to end, Run workflow (any branch).
+#   On demand         Actions, End to end, Run workflow, pick any branch. Or:
+#                     gh workflow run e2e.yml --ref release/1.0.2
 # Pushes and PRs that only change docs (.md files, docs/, appstore/) skip it: nothing the app runs
 # changed. Scheduled and push-to-main runs only start once this file is on main, because GitHub
 # reads those triggers from the default branch.
@@ -32,7 +32,7 @@ on:
       - 'appstore/**'
       - 'docs/**'
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    branches: [main]
     paths-ignore:
       - '**.md'
       - 'appstore/**'
@@ -51,40 +51,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Which PRs run the emulator (see the top of this file). Other events always do.
-  decide:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.pick.outputs.run }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - id: pick
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
-          ACTION: ${{ github.event.action }}
-          NEW_LABEL: ${{ github.event.label.name }}
-        run: |
-          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -E '^(\.maestro/|\.github/workflows/e2e\.yml$|\.github/scripts/e2e-report\.mjs$)' || true)
-          run=false
-          if [ "$ACTION" = labeled ] && [ "$NEW_LABEL" != e2e ]; then
-            echo "A label other than e2e was added: no new run."
-          elif [ "$BASE_REF" = main ]; then run=true; echo "Into main: a release about to merge."
-          elif [ "$LABELLED" = true ]; then run=true; echo "Has the e2e label."
-          elif [ -n "$changed" ]; then run=true; echo "Changes the flows or the workflow:"; echo "$changed"
-          else echo "Into $BASE_REF without flow changes or the e2e label: Checks only."
-          fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-
   maestro:
-    needs: decide
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.decide.outputs.run == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
