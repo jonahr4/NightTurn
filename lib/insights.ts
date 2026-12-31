@@ -1,5 +1,5 @@
 // Everything the app works out from the log: forecasts, goals, milestones, recaps.
-import { addDays, dayOf, daysBetween, longDate, shortDate, weekdayName } from './dates';
+import { addDays, dayOf, daysBetween, longDate, monthName, shortDate, weekdayName } from './dates';
 import { clock, count, duration, paceWithUnit, percentOf, plural } from './format';
 import { pastGoal, pastGoalLine, readIn } from './goals';
 import { averagePace, isTimed, records, streaks, totals } from './stats';
@@ -81,6 +81,19 @@ export function finishEstimate(f: Forecast | null): { when: string; why: string[
       : `${plural(f.nights, 'more night')} at your usual ${plural(Math.round(f.perNight!), 'page')} a night.`,
   );
   return { when: `Around ${weekdayName(f.date)}, ${shortDate(f.date)}`, why };
+}
+
+/** The expected finish on a book's progress graph, once its line is tapped: the day, and what the day comes from. */
+export function finishBasis(f: Forecast | null, today: string): { when: string; why: string } | null {
+  if (!f || !f.nights || !f.date) return null;
+  const far = daysBetween(today, f.date) > 300 ? `, ${f.date.slice(0, 4)}` : '';
+  return {
+    when: `Expected finish ${monthName(f.date)} ${Number(f.date.slice(8, 10))}${far}`,
+    why:
+      f.basis === 'rhythm'
+        ? `Based on the ${plural(f.left, 'page')} left and how much you have read, in any book, over the last two weeks.`
+        : `Based on the ${plural(f.left, 'page')} left at your usual ${plural(Math.round(f.perNight!), 'page')} a night, reading every night from now.`,
+  };
 }
 
 const BUCKETS: [string, string, (h: number) => boolean][] = [

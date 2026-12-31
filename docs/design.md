@@ -14,7 +14,7 @@ offline: the app is local-first; only Discover and book lookup need a network
 ## Dials
 
 - DESIGN_EXPRESSION 6: own palette and serif display type; tab bar, headers, sheets stay native.
-- MOTION_INTENSITY 4: press feedback, lap verdict, spine lighting, recap reveal. Nothing loops except the paused/running dot.
+- MOTION_INTENSITY 4: press feedback, countdown, lap verdict, spine lighting, recap reveal. Nothing loops except the paused/running dot.
 - VISUAL_DENSITY 4: generous on Tonight and Timer, tighter in History and shelves.
 
 ## The one idea: notes in a margin
@@ -97,9 +97,19 @@ buttons and segmented controls capped at 1.4.
 
 ## Charts
 
-Every chart's heading says what it shows, in a sentence. Values are written on columns,
-so there are no axes to decode. Months before tracking began are marked untracked, not
+Every chart's heading says what it shows, in a sentence. Values are written on columns and
+bars, so those have no axes to decode. Months before tracking began are marked untracked, not
 zero. With too little data the panel says what is needed instead of drawing.
+
+Line graphs have axes, in 10pt figures on faint lines, with the axis name running up the side.
+
+- Speed, on a book's page and on Progress: `pages/min` in round steps taken from the data. Through one
+  book, a line at every 10% and a figure at every 20%; a session sits where it began.
+- A book's Progress: `Percent complete`. Starts at 0% the day before the first session, one dot per day
+  read, joined by straight lines. A tick for every day, taller for a day read. No dates on the axis.
+  While a book is being read, a dotted line runs to its expected finish, the same date as Finish line.
+- What a tap picks is told under the graph beside the accent rule. The cover goes with it only where
+  the page does not already say which book it is.
 
 ## Clock faces
 
@@ -117,14 +127,22 @@ and is what says ahead or behind. The clock is sized from the height left over, 
 The 15 second buttons sit left and right of the clock, at its middle height. Past an hour Original's
 figures need the whole row, so there they move up to the corners; on Dial and Hybrid they stay put.
 
+## Countdown
+
+Start the clock counts 3, 2, 1 over the Start sheet before the timer starts. A ring fills a third on each
+count, clockwise from the top, and each count lasts a second. A tap anywhere starts at once; Cancel, opposite
+where Close was, goes back to the form as it was left. Leaving the app mid count starts the clock, so locking the
+phone never loses the reading. Resuming a paused timer does not count down. The rules are in `lib/countdown.ts`.
+
 ## Haptics
 
 Lap: medium impact. Record lap: success notification. Start, pause, stop: light impact.
+Countdown: light impact on 3 and 2, medium on 1, then the start's own light impact.
 Pickers and stars: selection. Destructive confirm: warning. Never on navigation.
 
 ## Motion
 
-Springs for press; 220ms fade and 8pt rise for the lap verdict and recap lines; spines
+Springs for press; on the countdown a 700ms ring sweep and a 320ms change of number; 220ms fade and 8pt rise for the lap verdict and recap lines; spines
 light in sequence once when the Books view first appears. All collapse to instant under
 Reduce Motion.
 

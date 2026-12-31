@@ -129,6 +129,8 @@ export type Settings = {
   clock_face?: ClockFaceName;
   /** Keep the screen on while the timer runs. Missing means yes. */
   awake?: boolean;
+  /** Show the running lap as a Live Activity on iPhone and iPad. Missing means yes. */
+  live_activity?: boolean;
   /** Only used when theme is 'custom'. */
   custom?: CustomLook;
   /** When the last full backup was exported (ISO), and a reminder snoozed until (day). */

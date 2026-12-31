@@ -26,7 +26,7 @@ on:
       - 'appstore/**'
       - 'docs/**'
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    branches: [main]
     paths-ignore:
       - '**.md'
       - 'appstore/**'
@@ -44,41 +44,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Which PRs run it: the same rule as e2e.yml. Other events always do.
-  decide:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.pick.outputs.run }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - id: pick
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
-          ACTION: ${{ github.event.action }}
-          NEW_LABEL: ${{ github.event.label.name }}
-        run: |
-          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -E '^(\.maestro/|\.github/workflows/e2e-ios\.yml$|\.github/scripts/e2e-report\.mjs$)' || true)
-          run=false
-          if [ "$ACTION" = labeled ] && [ "$NEW_LABEL" != e2e ]; then
-            echo "A label other than e2e was added: no new run."
-          elif [ "$BASE_REF" = main ]; then run=true; echo "Into main: a release about to merge."
-          elif [ "$LABELLED" = true ]; then run=true; echo "Has the e2e label."
-          elif [ -n "$changed" ]; then run=true; echo "Changes the flows or the workflow:"; echo "$changed"
-          else echo "Into $BASE_REF without flow changes or the e2e label: Checks only."
-          fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-
   maestro-ios:
     name: maestro (iPhone)
-    needs: decide
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.decide.outputs.run == 'true') }}
     runs-on: macos-26
     timeout-minutes: 100
     env:

@@ -409,6 +409,10 @@ export function setKeepAwake(db: Db, on: boolean) {
   setSetting(db, 'awake', !!on);
 }
 
+export function setLiveActivity(db: Db, on: boolean) {
+  setSetting(db, 'live_activity', !!on);
+}
+
 export function setFont(db: Db, font: FontName) {
   need(FONT_NAMES.includes(font), 'Pick one of the listed fonts.');
   setSetting(db, 'font', font);

@@ -27,12 +27,13 @@ jest.mock('expo-router', () => ({ useRouter: () => ({}) }));
 jest.mock('react-native-web/dist/exports/useWindowDimensions', () => ({ __esModule: true, default: () => ({ width: 390, height: 844 }) }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: () => null }, ReduceMotion: {} }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
+jest.mock('../components/Countdown', () => ({ Countdown: () => null }));
 jest.mock('../components/controls', () => ({ Button: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/Icon', () => ({ Icon: () => null }));
 jest.mock('../components/layout', () => ({ COLUMN: 600, Empty: () => null, Figures: () => null }));
 jest.mock('../components/Press', () => ({ Press: () => null }));
 jest.mock('../components/Text', () => ({ Text: () => null }));
-jest.mock('../hooks', () => ({ useClose: () => () => {}, useNow: () => 0 }));
+jest.mock('../hooks', () => ({ useAttempt: () => ({ error: '', attempt: (f: () => void) => f() }), useClose: () => () => {}, useNow: () => 0 }));
 jest.mock('../lib/actions', () => ({}));
 jest.mock('../lib/confirm', () => ({}));
 jest.mock('../lib/store', () => ({
