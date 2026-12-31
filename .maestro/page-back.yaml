@@ -1,0 +1,18 @@
+# Shared: back one page inside a sheet. go-back.yaml would tap Close there, which shuts the whole sheet;
+# this swipes in from the left edge on an iPhone, and presses Back on Android.
+appId: com.jonahrothman.nightturn
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: "0%, 50%"
+          end: "90%, 50%"
+          duration: 400
+- waitForAnimationToEnd

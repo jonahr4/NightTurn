@@ -1,5 +1,5 @@
-// The author's name on a book's page opens that author's books in Discover, the same place as the
-// "Find more by" button. Without an Open Library author key it is plain text.
+// The author's name on a book's page opens that author's books on a page of their own, the same place
+// as the "Find more by" button. Without an Open Library author key it is plain text.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { createElement, type ReactNode } from 'react';
 import type { Book } from '../lib/types';
@@ -63,7 +63,7 @@ beforeEach(() => {
 });
 
 describe('the author on a book page', () => {
-  test('is a link to the same Discover list as the "Find more by" button', () => {
+  test('is a link to the same page as the "Find more by" button', () => {
     const { link, button, name } = draw({ meta: { author_keys: ['OL25712A'] } });
     expect(link).toMatchObject({ accessibilityRole: 'link', accessibilityLabel: 'More books by Terry Pratchett' });
     expect(name).toHaveLength(1);
@@ -71,7 +71,7 @@ describe('the author on a book page', () => {
     expect(name[0].color).toBeUndefined();
     (link.onPress as () => void)();
     (button.onPress as () => void)();
-    expect(mockPush.mock.calls[0]).toEqual([{ pathname: '/discover', params: { author: 'OL25712A', name: 'Terry Pratchett' } }]);
+    expect(mockPush.mock.calls[0]).toEqual([{ pathname: '/by', params: { author: 'OL25712A', name: 'Terry Pratchett' } }]);
     expect(mockPush.mock.calls[1]).toEqual(mockPush.mock.calls[0]);
   });
 
@@ -80,7 +80,7 @@ describe('the author on a book page', () => {
     expect(name).toHaveLength(1);
     expect(link.accessibilityLabel).toBe('More books by Terry Pratchett');
     (link.onPress as () => void)();
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/discover', params: { author: 'OL25712A', name: 'Terry Pratchett' } });
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/by', params: { author: 'OL25712A', name: 'Terry Pratchett' } });
   });
 
   test.each([['no details', undefined], ['no author keys', {}], ['an empty list of keys', { author_keys: [] }]])('stays plain text with %s', (_, meta) => {

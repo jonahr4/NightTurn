@@ -1,8 +1,8 @@
 // A series line ("Harry Potter #1") that opens the series page. Shown the same way everywhere a
 // book's series appears: the book page, a shelf row, a Discover row and the Discover book sheet.
-import { useRouter } from 'expo-router';
 import { space, useColors } from '../theme';
 import { Icon } from './Icon';
+import { usePlaces } from './places';
 import { Press } from './Press';
 import { Text } from './Text';
 
@@ -10,15 +10,15 @@ type Variant = 'label' | 'caption';
 
 /**
  * `inline` sits inside another line of text (after the author on a shelf row), so the words stay
- * text and only the tap is added. `before` runs first, for a sheet that must close before the page opens;
- * if it returns false the page does not open (the tap was the end of a swipe on Books).
+ * text and only the tap is added. `before` runs first; if it returns false the page does not open (the
+ * tap was the end of a swipe on Books).
  */
 export function SeriesLink({ name, text, variant = 'label', inline, before }: { name: string; text: string; variant?: Variant; inline?: boolean; before?: () => void | boolean }) {
-  const router = useRouter();
+  const places = usePlaces();
   const c = useColors();
   const open = () => {
     if (before?.() === false) return;
-    router.push({ pathname: '/series', params: { name } });
+    places.series(name);
   };
   if (inline) {
     return (

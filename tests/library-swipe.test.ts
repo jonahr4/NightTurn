@@ -29,6 +29,7 @@ jest.mock('react', () => ({
     return list[i].value;
   },
   useCallback: (f: unknown) => f,
+  useContext: (context: { _currentValue: unknown }) => context._currentValue,
   useEffect: (effect: () => void | (() => void), deps: unknown[]) => {
     const [list, i] = mockSlot(() => ({ deps: null as unknown[] | null, undo: undefined as void | (() => void) }));
     const slot = list[i];

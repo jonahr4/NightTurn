@@ -169,11 +169,12 @@ app/
   (tabs)/_layout               NativeTabs
     (tonight)/index            Tonight        -> push book/[id], settings
     books/                     Shelves        -> push book/[id]
-    discover/                  Discover       -> sheet found/[work]
+    discover/                  Discover       -> sheet found/, push series
     progress/                  Habit | Speed | Books segments
     history/                   Sessions | Notes segments
-  book/[id]                    push
+  book/[id]                    push; its header and About are shared with found (components/BookInfo)
   series                       push: a series' books in order, from the series line on a book
+  by                           push: an author's or a subject's books, from a book
   settings                     push (gear on Tonight)
   timer                        full-screen modal, Hide returns; a bar on Tonight reopens it
   start                        sheet: book, start page, lap size
@@ -182,7 +183,9 @@ app/
   recap/[id]                   sheet: what this session changed
   finished/[id]                sheet: rate it, next book
   add                          sheet: search or by hand
-  found/[work]                 sheet: catalogue book, editions, add
+  found/                       sheet with its own stack; everything opened from the book pushes inside it, so back finds the book
+    [work]                     catalogue book, the same header and About as book, then editions, add
+    by, series, book/[id], badges   the same screens as outside; components/places picks which copy a link opens
   edit-book/[id]               modal: details form
   edition/[id]                 modal: edition and cover
   session/[id]                 sheet: figures, badges, laps, notes to read; the pencil turns it into the edit form

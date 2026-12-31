@@ -26,6 +26,8 @@ export const hooks = {
     return list[i];
   },
   useEffect: () => {},
+  /** What the nearest provider passes down, as `draw` sets it; the default outside one. */
+  useContext: (context: { _currentValue: unknown }) => context._currentValue,
 };
 
 /** Start over. Given a component's name, only what is kept inside it goes, as when React unmounts it. */

@@ -89,6 +89,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
           <Stack.Screen name="book/[id]" options={{ title: '' }} />
           <Stack.Screen name="series" options={{ title: '' }} />
+          <Stack.Screen name="by" options={{ title: '' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="settings-appearance" options={{ title: 'Appearance' }} />
           <Stack.Screen name="settings-reading" options={{ title: 'Reading' }} />
@@ -100,7 +101,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings-goals" options={{ title: 'Goals' }} />
           <Stack.Screen name="benchmark" options={{ title: 'Benchmark' }} />
           <Stack.Screen name="timer" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'slide_from_bottom' }} />
-          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'scan', 'found/[work]', 'session/[id]', 'log', 'note', 'goals', 'audit', 'edit-book/[id]', 'edition/[id]', 'covers/[id]', 'badge/[id]'].map((name) => (
+          {['start', 'stop', 'recap/[id]', 'finished/[id]', 'recover', 'add', 'scan', 'found', 'session/[id]', 'log', 'note', 'goals', 'audit', 'edit-book/[id]', 'edition/[id]', 'covers/[id]', 'badge/[id]'].map((name) => (
             <Stack.Screen key={name} name={name} options={sheet} />
           ))}
           <Stack.Screen name="pages/[id]" options={sheet} />

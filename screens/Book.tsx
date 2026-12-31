@@ -2,10 +2,10 @@ import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-rou
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { BadgeRow, cellOfEarned, cellOfTile } from '../components/Badges';
-import { bookStatus, seriesText } from '../components/BookRow';
+import { AboutBook, BookHead, MoreByAuthor } from '../components/BookInfo';
 import { BookGraph } from '../components/BookGraph';
+import { bookStatus } from '../components/BookRow';
 import { Button, Segments, Stars } from '../components/controls';
-import { TagLinks } from '../components/Menu';
 import { Cover } from '../components/Cover';
 import { PageEdge } from '../components/PageEdge';
 import { Empty, Figures, Row, Screen, Section } from '../components/layout';
@@ -13,12 +13,13 @@ import { openBrowserAsync } from 'expo-web-browser';
 import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
 import { leftRule } from '../components/rule';
-import { SeriesLink } from '../components/SeriesLink';
 import { Icon } from '../components/Icon';
+import { usePlaces } from '../components/places';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useToday } from '../hooks';
 import { badgesOnBook, badgeTile } from '../lib/badges';
+import { infoOfBook } from '../lib/bookInfo';
 import { bookKey } from '../lib/csv';
 import { longDate, shortDate } from '../lib/dates';
 import { moveBook, updateBook } from '../lib/db/write';
@@ -36,10 +37,10 @@ export default function BookScreen() {
   const lib = useLib();
   const live = useLive();
   const router = useRouter();
+  const places = usePlaces();
   const c = useColors();
   const today = useToday();
   const [all, setAll] = useState(false);
-  const [more, setMore] = useState(false);
   const book = lib.books.find((b) => b.id === id);
   // Removed (here, from Edit details on top of this page, or on another device): leave the page
   // once it is in front, instead of showing an empty one.
@@ -77,9 +78,7 @@ export default function BookScreen() {
   const badgeCells = [...won.map(cellOfEarned), ...(toCome && !toCome.earned ? [cellOfTile(toCome)] : [])];
 
   const author = book.author.split(',')[0];
-  // The author's books, in Discover. Needs their Open Library key, which a book added by hand may not have.
-  const authorKey = meta.author_keys?.[0];
-  const openAuthor = () => router.push({ pathname: '/discover', params: { author: authorKey, name: author } });
+  const info = infoOfBook(book);
   const pagesLine = !book.total_pages
     ? 'Add the page count'
     : book.shelf === 'current'
@@ -90,51 +89,22 @@ export default function BookScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: '' }} />
-      <View style={{ flexDirection: 'row', gap: space.lg }}>
-        <Cover book={book} size="xl" />
-        <View style={{ flex: 1, gap: space.xs }}>
-          <Text variant="title" accessibilityRole="header">
-            {book.title}
+      <BookHead info={info} cover={book}>
+        {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. Right under a tappable author, its touch area stops short of the name. */}
+        <Press
+          onPress={() => router.push(`/pages/${book.id}`)}
+          accessibilityLabel={`${pagesLine}. Edit the page count or choose your edition`}
+          hitSlop={{ top: info.authorKey && !book.series ? space.xs : 12, bottom: 12, left: 8, right: 8 }}
+          style={{ minHeight: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', marginTop: space.xs }}
+        >
+          <Text variant="label" color={book.total_pages ? 'ink' : 'accent'}>
+            {pagesLine}
           </Text>
-          {authorKey ? (
-            <Press
-              accessibilityRole="link"
-              accessibilityLabel={`More books by ${author}`}
-              onPress={openAuthor}
-              hitSlop={{ top: 12, bottom: 4, left: 8, right: 8 }}
-              style={{ minHeight: 0, minWidth: 0, alignSelf: 'flex-start' }}
-            >
-              {/* The same colour as before; the tap is the only change. */}
-              <Text variant="label">{book.author}</Text>
-            </Press>
-          ) : (
-            <Text variant="label">{book.author}</Text>
-          )}
-          {book.series ? (
-            <SeriesLink name={book.series.name} text={seriesText(book)} />
-          ) : null}
-          {/* The page line is the way in to your copy's pages and edition. It sits in the header's spare room, so nothing below moves. Right under a tappable author, its touch area stops short of the name. */}
-          <Press
-            onPress={() => router.push(`/pages/${book.id}`)}
-            accessibilityLabel={`${pagesLine}. Edit the page count or choose your edition`}
-            hitSlop={{ top: authorKey && !book.series ? space.xs : 12, bottom: 12, left: 8, right: 8 }}
-            style={{ minHeight: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', marginTop: space.xs }}
-          >
-            <Text variant="label" color={book.total_pages ? 'ink' : 'accent'}>
-              {pagesLine}
-            </Text>
-            <Icon name="pencil" size={12} color={c.accent} />
-          </Press>
-          {statusLine ? <Text variant="caption">{statusLine}</Text> : null}
-          {meta.pages_estimated ? <Text variant="caption">Page count is the catalogue's guess.</Text> : null}
-          {meta.rating ? (
-            <Text variant="caption">
-              Readers rate it {meta.rating.toFixed(1)}
-              {meta.ratings_count ? ` (${plural(meta.ratings_count, 'rating')} on ${meta.rating_source ?? 'Open Library'})` : ''}
-            </Text>
-          ) : null}
-        </View>
-      </View>
+          <Icon name="pencil" size={12} color={c.accent} />
+        </Press>
+        {statusLine ? <Text variant="caption">{statusLine}</Text> : null}
+        {meta.pages_estimated ? <Text variant="caption">Page count is the catalogue's guess.</Text> : null}
+      </BookHead>
 
       {book.total_pages ? <PageEdge page={book.current_page} total={book.total_pages} label={`${book.title}: page ${book.current_page} of ${book.total_pages}`} /> : null}
 
@@ -173,7 +143,7 @@ export default function BookScreen() {
         <Section
           title={won.length ? `${plural(won.length, 'badge')} earned on this book` : 'Badges'}
           note={won.length ? 'Tap one for the night and the story.' : 'None from this book yet. Finishing it earns its own page.'}
-          action={<Button kind="text" title="All" accessibilityLabel="All badges" onPress={() => router.push('/badges')} />}
+          action={<Button kind="text" title="All" accessibilityLabel="All badges" onPress={places.badges} />}
         >
           <BadgeRow cells={badgeCells} size={70} />
         </Section>
@@ -226,18 +196,7 @@ export default function BookScreen() {
         )}
       </Section>
 
-      {meta.description || meta.subjects?.length ? (
-        <Section title="About">
-          {meta.description ? (
-            <>
-              <Text numberOfLines={more ? undefined : 6}>{meta.description}</Text>
-              {meta.description.length > 260 ? <Button kind="text" title={more ? 'Show less' : 'Read more'} onPress={() => setMore(!more)} style={{ alignSelf: 'flex-start' }} /> : null}
-            </>
-          ) : null}
-          <Text variant="caption">{[meta.year ? `First published ${meta.year}` : '', meta.publisher, meta.isbn ? `ISBN ${meta.isbn}` : ''].filter(Boolean).join(', ')}</Text>
-          {meta.subjects?.length ? <TagLinks label="Subjects" tags={meta.subjects.slice(0, 8)} onPress={(subject) => router.push({ pathname: '/discover', params: { subject } })} /> : null}
-        </Section>
-      ) : null}
+      <AboutBook info={info} />
 
       <View>
         <Row onPress={() => openBrowserAsync(goodreadsUrl({ isbn: meta.isbn, title: book.title, author: book.author }))} label="Read reviews on Goodreads, opens in the browser" chevron>
@@ -250,7 +209,7 @@ export default function BookScreen() {
         <Section title={book.series && related.some((x) => x.series?.name === book.series!.name) ? `More of ${book.series.name} on your shelves` : `More by ${author} on your shelves`}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }}>
             {related.map((x) => (
-              <Press key={x.id} accessibilityLabel={`${x.title}${x.series?.position ? `, book ${x.series.position}` : ''}`} onPress={() => router.push(`/book/${x.id}`)} style={{ width: 96, gap: space.xs, alignItems: 'center' }}>
+              <Press key={x.id} accessibilityLabel={`${x.title}${x.series?.position ? `, book ${x.series.position}` : ''}`} onPress={() => places.book(x.id)} style={{ width: 96, gap: space.xs, alignItems: 'center' }}>
                 <Cover book={x} size="l" />
                 <Text variant="caption" numberOfLines={2} center>
                   {x.series?.position ? `#${x.series.position} ` : ''}
@@ -263,7 +222,7 @@ export default function BookScreen() {
       ) : null}
 
       <Section>
-        {authorKey ? <Button icon="search" title={`Find more by ${author}`} onPress={openAuthor} /> : null}
+        <MoreByAuthor info={info} />
         <Button title="Edit details" onPress={() => router.push(`/edit-book/${book.id}`)} />
         <Button title={meta.work ? 'Change edition and cover' : 'Find cover and details'} onPress={() => router.push(`/edition/${book.id}`)} />
         {/* The same remove as Edit details and the long press on Books: it works on a book you have read too, and says what goes with it. */}
