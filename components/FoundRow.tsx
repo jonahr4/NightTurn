@@ -17,6 +17,7 @@ import { Button } from './controls';
 import { Cover } from './Cover';
 import { Icon, type IconName } from './Icon';
 import { ActionMenu, type MenuItem } from './Menu';
+import { usePlaces } from './places';
 import { Press } from './Press';
 import { SeriesLink } from './SeriesLink';
 import { ratingLine } from './Ratings';
@@ -55,18 +56,13 @@ function useAdd(card: Card) {
   return { busy, add };
 }
 
-function openBook(router: ReturnType<typeof useRouter>, id: string) {
-  router.dismissAll();
-  router.push(`/book/${id}`);
-}
-
 /** Wide buttons for a footer: Want to read, or Start reading (the book goes on Reading now). */
 export function AddButton({ card }: { card: Card }) {
   const lib = useLib();
-  const router = useRouter();
+  const places = usePlaces();
   const { busy, add } = useAdd(card);
   const mine = ownedBook(lib.books, card);
-  if (mine) return <Button title={ON_SHELF[mine.shelf]} accessibilityLabel={`${card.title}: ${ON_SHELF[mine.shelf]}. Open`} onPress={() => openBook(router, mine.id)} />;
+  if (mine) return <Button title={ON_SHELF[mine.shelf]} accessibilityLabel={`${card.title}: ${ON_SHELF[mine.shelf]}. Open`} onPress={() => places.book(mine.id)} />;
   return (
     <View style={{ flexDirection: 'row', gap: space.sm }}>
       {ADDS.map((a) => (
@@ -107,20 +103,26 @@ function Plus({ open, shelf, label, disabled, onPress }: { open: boolean; shelf?
 
 /**
  * Beside the cover: one plus that opens Reading, Want to Read and Read. The shelf the book is on
- * has a checkmark and opens the book; another shelf moves it there.
+ * has a checkmark and opens the book; another shelf moves it there. `leave` closes the sheet the row is
+ * in first, so the book's page is not under it (Add a book).
  */
-export function RowActions({ card }: { card: Card }) {
+export function RowActions({ card, leave }: { card: Card; leave?: boolean }) {
   const lib = useLib();
   const router = useRouter();
+  const places = usePlaces();
   const { busy, add } = useAdd(card);
   const mine = ownedBook(lib.books, card);
+  const open = (id: string) => {
+    if (leave) router.dismissAll();
+    places.book(id);
+  };
   const change = (f: Parameters<typeof act>[0]) => {
     act(f);
     haptic.tap();
   };
   const shelfItem = (shelf: Shelf, label: string, says: string): MenuItem =>
     mine?.shelf === shelf
-      ? { label, says: `${card.title}: ${ON_SHELF[shelf]}. Open`, on: true, opens: true, onPress: () => openBook(router, mine.id) }
+      ? { label, says: `${card.title}: ${ON_SHELF[shelf]}. Open`, on: true, opens: true, onPress: () => open(mine.id) }
       : { label, says, on: false, onPress: () => (mine ? change((db) => moveBook(db, mine.id, shelf, dayOf())) : add(shelf)) };
   const items: MenuItem[] = [
     shelfItem('current', 'Reading', mine ? `Move ${card.title} to Reading` : `Add ${card.title} to Reading`),
@@ -136,7 +138,7 @@ export function RowActions({ card }: { card: Card }) {
 
 const SHORT_SHELF: Record<Shelf, string> = { want: 'On list', current: 'Reading', read: 'Read' };
 
-export function FoundRow({ card, onHide }: { card: Card; onHide?: () => void }) {
+export function FoundRow({ card, onHide, leave }: { card: Card; onHide?: () => void; leave?: boolean }) {
   const router = useRouter();
   const time = useTimeToRead(card.pages);
   const series = card.series ? `${card.series.name}${card.series.position ? ` #${card.series.position}` : ''}` : '';
@@ -172,7 +174,7 @@ export function FoundRow({ card, onHide }: { card: Card; onHide?: () => void }) 
         </View>
       </Press>
       <View style={{ alignItems: 'center', gap: space.sm }}>
-        <RowActions card={card} />
+        <RowActions card={card} leave={leave} />
         {onHide ? <Button kind="text" title="Hide" accessibilityLabel={`Not for me: hide ${card.title}`} onPress={onHide} /> : null}
       </View>
     </View>

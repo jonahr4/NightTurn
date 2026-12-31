@@ -79,7 +79,7 @@ export default function Add() {
           {results.data?.length === 0 ? <Text color="dim">No match. Try the author's name or the ISBN, or add it by hand.</Text> : null}
           <View>
             {results.data?.slice(0, 12).map((c) => (
-              <FoundRow key={c.work} card={c} />
+              <FoundRow key={c.work} card={c} leave />
             ))}
           </View>
         </>

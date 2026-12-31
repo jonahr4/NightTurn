@@ -138,9 +138,21 @@ describe('a book you have', () => {
     expect(menu().map((m) => m.label)).toEqual(OPTIONS);
     const before = books();
     await choose(label);
-    expect(mockRouter.dismissAll).toHaveBeenCalled();
+    // Nothing is closed on the way, so back returns to the list the row is in.
+    expect(mockRouter.dismissAll).not.toHaveBeenCalled();
     expect(mockRouter.push).toHaveBeenCalledWith('/book/mine');
     expect(books()).toEqual(before);
+  });
+
+  test('in the Add a book sheet, the sheet closes before the book opens', () => {
+    own('want');
+    const order: string[] = [];
+    mockRouter.dismissAll.mockImplementationOnce(() => { order.push('close'); });
+    mockRouter.push.mockImplementationOnce(() => { order.push('open'); });
+    const drawn = () => draw(createElement(FoundRow, { card, leave: true }), (ref) => { ref.current = measured; }).filter((e) => e.type === 'Press');
+    drawn().find((e) => String(e.props.accessibilityLabel).endsWith('Change'))!.props.onPress();
+    drawn().find((e) => e.props.accessibilityState?.selected)!.props.onPress();
+    expect(order).toEqual(['close', 'open']);
   });
 
   test('another shelf moves it there, and Read is finished today', async () => {

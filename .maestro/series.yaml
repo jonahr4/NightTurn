@@ -22,8 +22,19 @@ appId: com.jonahrothman.nightturn
     text: "Red Rising by Pierce Brown.*"
     point: "12%, 50%"
 - extendedWaitUntil:
-    visible: "Close"
+    visible: "Ratings and reviews"
+    timeout: 45000
+# The series opened from there is inside the sheet, and back finds the book still open.
+- tapOn: "Red Rising #1\\. See the series"
+- extendedWaitUntil:
+    visible: ".* on your shelves"
+    timeout: 45000
+- takeScreenshot: 02-series-in-the-sheet
+- runFlow: page-back.yaml
+- extendedWaitUntil:
+    visible: "Ratings and reviews"
     timeout: 30000
+- takeScreenshot: 03-back-on-the-book
 - runFlow: go-back.yaml
 - assertVisible: ".* on your shelves"
 - runFlow: go-back.yaml

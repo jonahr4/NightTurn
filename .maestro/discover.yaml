@@ -1,6 +1,6 @@
 # Discover, which needs the network (Open Library, Google Books): find a book by ISBN, open its
 # page, put it on Want to Read, and see it on the shelf. Tap the author on a book's page, and on a
-# book opened from Discover, for that author's books. Then hide a pick by pressing and holding it, and bring it back. A failure here can be the catalogue being down; the video shows which.
+# book opened from there, for that author's books, and go back to the book each time. Then hide a pick by pressing and holding it, and bring it back. A failure here can be the catalogue being down; the video shows which.
 appId: com.jonahrothman.nightturn
 ---
 - runFlow: fresh-start.yaml
@@ -41,7 +41,7 @@ appId: com.jonahrothman.nightturn
 - tapOn: "Want 3"
 - assertVisible: "Dune.* by .*"
 - takeScreenshot: 03-on-want-to-read
-# The author's name under the title on a book's page opens that author's books, here in Discover.
+# The author's name under the title on a book's page opens that author's books, on a page of their own.
 - scrollUntilVisible:
     element: "Golden Son by Pierce Brown.*"
     centerElement: true
@@ -61,23 +61,32 @@ appId: com.jonahrothman.nightturn
 - extendedWaitUntil:
     visible: ".* by Pierce Brown.*More about this book"
     timeout: 45000
+- assertNotVisible: "Back to Discover"
 - takeScreenshot: 03c-by-the-author
-# A book opened from Discover has the same link: its sheet closes, and the author's books are there again.
+# A book opened from there comes up in a sheet, and has the same link. The author's books open inside
+# the sheet, and back finds the book still open.
 - tapOn:
     text: ".* by Pierce Brown.*More about this book"
     point: "12%, 50%"
 - extendedWaitUntil:
-    visible: "More books by Pierce Brown"
+    visible: "Ratings and reviews"
     timeout: 45000
 - takeScreenshot: 03d-discover-book-author
 - tapOn: "More books by Pierce Brown"
 - extendedWaitUntil:
-    notVisible: "Close"
-    timeout: 30000
-- extendedWaitUntil:
     visible: "By Pierce Brown"
     timeout: 30000
+- extendedWaitUntil:
+    notVisible: "Ratings and reviews"
+    timeout: 30000
 - takeScreenshot: 03e-by-the-author-again
+- runFlow: page-back.yaml
+- extendedWaitUntil:
+    visible: "Ratings and reviews"
+    timeout: 30000
+- takeScreenshot: 03f-back-on-the-book
+# Close, then back twice: the author's books, the library book, the tabs.
+- runFlow: to-tabs.yaml
 # The shelves: press and hold a pick to hide it.
 - tapOn: "Discover"
 - runFlow:

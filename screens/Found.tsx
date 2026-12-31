@@ -1,10 +1,11 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Button } from '../components/controls';
 import { AboutBook, BookHead, MoreByAuthor } from '../components/BookInfo';
 import { Editions } from '../components/Editions';
 import { AddButton, useTimeToRead } from '../components/FoundRow';
 import { Section, Sheet } from '../components/layout';
+import { useDeeper } from '../components/places';
 import { Ratings } from '../components/Ratings';
 import { Loading, Problem } from '../components/states';
 import { Text } from '../components/Text';
@@ -18,6 +19,7 @@ import { addFromCatalog, catalog } from '../lib/library';
 import { useLib } from '../lib/store';
 
 export default function Found() {
+  const deeper = useDeeper();
   const { work } = useLocalSearchParams<{ work: string }>();
   const full = useAsync(() => catalog.detail(work), work);
   const seen = cards.get(work);
@@ -42,17 +44,16 @@ export default function Found() {
     : full.data;
   if (!card) {
     return (
-      <Sheet title="Looking it up">
+      <Sheet title="Looking it up" closable={!deeper}>
         {full.error ? <Problem message={full.error} onRetry={full.reload} /> : <Loading label="Looking up the book" rows={1} />}
       </Sheet>
     );
   }
-  return <Detail card={card} loading={full.loading} failed={!!full.error} />;
+  return <Detail card={card} deeper={deeper} loading={full.loading} failed={!!full.error} />;
 }
 
-function Detail({ card, loading, failed }: { card: Card; loading: boolean; failed: boolean }) {
+function Detail({ card, deeper, loading, failed }: { card: Card; deeper: boolean; loading: boolean; failed: boolean }) {
   const lib = useLib();
-  const router = useRouter();
   const [picked, setPicked] = useState<Edition | null>(null);
   // Found by ISBN, that printing is the one shown and added until another is picked.
   const shown = picked ?? card.exact ?? null;
@@ -75,8 +76,6 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   const nameless = !loading && !facts.authorKey ? facts.author.split(',')[0] : '';
   const looked = useAsync(nameless ? () => catalog.authorKey(nameless) : null, nameless);
   const info = { ...facts, authorKey: facts.authorKey || looked.data || '' };
-  // Every link out closes the sheet first, so its page opens over Discover rather than under the sheet.
-  const close = () => router.dismissAll();
 
   const addPicked = async () => {
     setBusy(true);
@@ -85,8 +84,8 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
   };
 
   return (
-    <Sheet footer={picked && picked.key !== card.exact?.key && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
-      <BookHead info={info} cover={cover} before={close}>
+    <Sheet closable={!deeper} footer={picked && picked.key !== card.exact?.key && !owned ? <Button kind="primary" title={busy ? 'Adding' : 'Add this edition to Want to Read'} disabled={busy} onPress={addPicked} /> : <AddButton card={card} />}>
+      <BookHead info={info} cover={cover}>
         {pages ? (
           <Text variant="label" color="ink">
             {shown?.pages ? `${pages} pages in this edition` : `About ${pages} pages`}
@@ -94,11 +93,11 @@ function Detail({ card, loading, failed }: { card: Card; loading: boolean; faile
         ) : null}
         {time ? <Text variant="caption">{time}</Text> : null}
       </BookHead>
-      <AboutBook info={info} before={close} missing={loading ? 'Fetching the description.' : failed ? 'Description unavailable right now.' : 'The catalogue has no description for this one.'} />
+      <AboutBook info={info} missing={loading ? 'Fetching the description.' : failed ? 'Description unavailable right now.' : 'The catalogue has no description for this one.'} />
       <Section title="Ratings and reviews">
         {loading && !card.ratings?.length ? <Loading label="Asking for ratings" rows={1} /> : <Ratings book={card} ratings={card.ratings} stars={card.stars} />}
       </Section>
-      <MoreByAuthor info={info} before={close} />
+      <MoreByAuthor info={info} />
       {!owned ? (
         <Section title="Editions" note={card.exact ? 'The edition that ISBN belongs to. Pick another if yours is different.' : 'Pick yours to get its cover and page count.'}>
           {!showEditions ? (

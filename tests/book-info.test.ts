@@ -14,7 +14,7 @@ const mockAsked: string[] = [];
 
 jest.mock('react', () => ({ ...(jest.requireActual('react') as object), ...(jest.requireActual('./helpers/draw') as { hooks: object }).hooks, useCallback: (f: unknown) => f }));
 jest.mock('react-native', () => ({ ScrollView: 'ScrollView', View: 'View', StyleSheet: { hairlineWidth: 1, create: (s: object) => s } }));
-jest.mock('expo-router', () => ({ Stack: { Screen: 'StackScreen' }, useFocusEffect: () => {}, useLocalSearchParams: () => mockState.params, useRouter: () => mockRouter }));
+jest.mock('expo-router', () => ({ Stack: { Screen: 'StackScreen' }, useFocusEffect: () => {}, useLocalSearchParams: () => mockState.params, useNavigation: () => ({ getState: () => ({ routes: [{ key: 'only' }] }) }), useRoute: () => ({ key: 'only' }), useRouter: () => mockRouter }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: () => {} }));
 jest.mock('../components/Press', () => ({ Press: 'Press' }));
 jest.mock('../components/Text', () => ({ Text: 'Text' }));
@@ -87,7 +87,7 @@ const said = (drawn: El[]) => {
   const parts = [...draw(createElement(BookHead, { ...head.props, children: null } as never)), ...draw(createElement(AboutBook, about.props as never))];
   return parts.flatMap((e) => (e.type === 'Text' ? [words(e.props.children)] : e.type === 'TagLinks' ? [e.props.tags.join()] : []));
 };
-const authorPage = ['push', { pathname: '/discover', params: { author: 'OL25712A', name: 'Terry Pratchett' } }];
+const authorPage = ['push', { pathname: '/by', params: { author: 'OL25712A', name: 'Terry Pratchett' } }];
 
 beforeEach(() => {
   mockState.db = memoryDb();
@@ -100,11 +100,11 @@ beforeEach(() => {
 });
 
 describe('the author', () => {
-  test('on a Discover book opens their books, once the sheet is closed', () => {
+  test('on a Discover book opens their books, and leaves the book open', () => {
     const link = authorLink(discover(omens))!;
     expect(link.props).toMatchObject({ accessibilityRole: 'link', accessibilityLabel: 'More books by Terry Pratchett' });
     link.props.onPress();
-    expect(mockCalls).toEqual([['dismissAll'], authorPage]);
+    expect(mockCalls).toEqual([authorPage]);
     // The key came with the book: nothing had to be looked up.
     expect(mockAsked).toEqual(['OL60W']);
   });
@@ -120,7 +120,7 @@ describe('the author', () => {
     more(discover(omens)).props.onPress();
     await addFromCatalog(omens);
     more(library()).props.onPress();
-    expect(mockCalls).toEqual([['dismissAll'], authorPage, authorPage]);
+    expect(mockCalls).toEqual([authorPage, authorPage]);
   });
 
   const google = googleCard({ id: 'v1', title: 'Good Omens', authors: ['Terry Pratchett'], publisher: '', year: '', pages: 0, isbn: '', hasCover: false, english: true, categories: [], description: '', rating: 0, ratings_count: 0, link: '' } as never);
@@ -128,7 +128,7 @@ describe('the author', () => {
   test('of a book only Google lists is looked up by name', () => {
     mockAnswers.set('Terry Pratchett', 'OL25712A');
     authorLink(discover(google))!.props.onPress();
-    expect(mockCalls).toEqual([['dismissAll'], authorPage]);
+    expect(mockCalls).toEqual([authorPage]);
   });
 
   test('stays plain text when Open Library has nobody by that name', () => {

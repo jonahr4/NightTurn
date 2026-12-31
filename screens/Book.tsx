@@ -14,6 +14,7 @@ import { goodreadsUrl } from '../lib/google';
 import { NoteRow } from '../components/NoteRow';
 import { leftRule } from '../components/rule';
 import { Icon } from '../components/Icon';
+import { usePlaces } from '../components/places';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useToday } from '../hooks';
@@ -36,6 +37,7 @@ export default function BookScreen() {
   const lib = useLib();
   const live = useLive();
   const router = useRouter();
+  const places = usePlaces();
   const c = useColors();
   const today = useToday();
   const [all, setAll] = useState(false);
@@ -141,7 +143,7 @@ export default function BookScreen() {
         <Section
           title={won.length ? `${plural(won.length, 'badge')} earned on this book` : 'Badges'}
           note={won.length ? 'Tap one for the night and the story.' : 'None from this book yet. Finishing it earns its own page.'}
-          action={<Button kind="text" title="All" accessibilityLabel="All badges" onPress={() => router.push('/badges')} />}
+          action={<Button kind="text" title="All" accessibilityLabel="All badges" onPress={places.badges} />}
         >
           <BadgeRow cells={badgeCells} size={70} />
         </Section>
@@ -207,7 +209,7 @@ export default function BookScreen() {
         <Section title={book.series && related.some((x) => x.series?.name === book.series!.name) ? `More of ${book.series.name} on your shelves` : `More by ${author} on your shelves`}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }}>
             {related.map((x) => (
-              <Press key={x.id} accessibilityLabel={`${x.title}${x.series?.position ? `, book ${x.series.position}` : ''}`} onPress={() => router.push(`/book/${x.id}`)} style={{ width: 96, gap: space.xs, alignItems: 'center' }}>
+              <Press key={x.id} accessibilityLabel={`${x.title}${x.series?.position ? `, book ${x.series.position}` : ''}`} onPress={() => places.book(x.id)} style={{ width: 96, gap: space.xs, alignItems: 'center' }}>
                 <Cover book={x} size="l" />
                 <Text variant="caption" numberOfLines={2} center>
                   {x.series?.position ? `#${x.series.position} ` : ''}

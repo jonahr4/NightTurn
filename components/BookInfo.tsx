@@ -1,6 +1,5 @@
 // The parts every book page shares, whether the book is on a shelf (screens/Book) or was found in
 // Discover (screens/Found): the header with its links, the author's books, and what the book is about.
-import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import type { BookInfo } from '../lib/bookInfo';
@@ -11,27 +10,24 @@ import { Button } from './controls';
 import { Cover, type CoverBook } from './Cover';
 import { Section } from './layout';
 import { TagLinks } from './Menu';
+import { usePlaces } from './places';
 import { Press } from './Press';
 import { SeriesLink } from './SeriesLink';
 import { Text } from './Text';
 
-/** `before` runs ahead of a link that leaves the page: a sheet closes itself there, so the next page is not under it. */
-type Links = { info: BookInfo; before?: () => void };
+type Links = { info: BookInfo };
 
-/** The first author's name, and what opens their books in Discover. No `open` without their Open Library key. */
-function useAuthor({ info, before }: Links) {
-  const router = useRouter();
+/** The first author's name, and what opens their books. No `open` without their Open Library key. */
+function useAuthor({ info }: Links) {
+  const places = usePlaces();
   const name = info.author.split(',')[0];
-  const open = () => {
-    before?.();
-    router.push({ pathname: '/discover', params: { author: info.authorKey, name } });
-  };
+  const open = () => places.author(info.authorKey, name);
   return { name, open: info.authorKey ? open : undefined };
 }
 
 /** Cover, title, author, series and readers' rating. `children` (pages, progress) go between the series and the rating. */
-export function BookHead({ info, before, cover, children }: Links & { cover: CoverBook; children?: ReactNode }) {
-  const author = useAuthor({ info, before });
+export function BookHead({ info, cover, children }: Links & { cover: CoverBook; children?: ReactNode }) {
+  const author = useAuthor({ info });
   return (
     <View style={{ flexDirection: 'row', gap: space.lg }}>
       <Cover book={cover} size="xl" />
@@ -53,7 +49,7 @@ export function BookHead({ info, before, cover, children }: Links & { cover: Cov
         ) : info.author ? (
           <Text variant="label">{info.author}</Text>
         ) : null}
-        {info.series ? <SeriesLink name={info.series.name} text={seriesText({ series: info.series })} before={before} /> : null}
+        {info.series ? <SeriesLink name={info.series.name} text={seriesText({ series: info.series })} /> : null}
         {children}
         {info.rating ? (
           <Text variant="caption">
@@ -73,15 +69,11 @@ export function MoreByAuthor(links: Links) {
 }
 
 /** The description, the printing's facts and the subjects. `missing` stands in for a description; without it a book with nothing to say has no section. */
-export function AboutBook({ info, before, missing }: Links & { missing?: string }) {
-  const router = useRouter();
+export function AboutBook({ info, missing }: Links & { missing?: string }) {
+  const places = usePlaces();
   const [more, setMore] = useState(false);
   if (!info.description && !info.subjects.length && !missing) return null;
   const facts = [info.year ? `First published ${info.year}` : '', info.publisher, info.isbn ? `ISBN ${info.isbn}` : ''].filter(Boolean).join(', ');
-  const openSubject = (subject: string) => {
-    before?.();
-    router.push({ pathname: '/discover', params: { subject } });
-  };
   return (
     <Section title="About">
       {info.description ? (
@@ -93,7 +85,7 @@ export function AboutBook({ info, before, missing }: Links & { missing?: string 
         <Text color="dim">{missing}</Text>
       ) : null}
       {facts ? <Text variant="caption">{facts}</Text> : null}
-      {info.subjects.length ? <TagLinks label="Subjects" tags={info.subjects.slice(0, 8)} onPress={openSubject} /> : null}
+      {info.subjects.length ? <TagLinks label="Subjects" tags={info.subjects.slice(0, 8)} onPress={places.subject} /> : null}
     </Section>
   );
 }

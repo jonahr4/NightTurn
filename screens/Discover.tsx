@@ -1,14 +1,13 @@
 // Discover, laid out like a store front: search on top, then shelves that scroll sideways. Popular right
 // now, the next book in a series you are reading, more by authors you like, and books like ones you read.
-// Searching, or arriving from a book page for its author or subject, shows a list instead.
-import { FlashList } from '@shopify/flash-list';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+// Searching shows a list instead. An author's or a subject's books have a page of their own (screens/By).
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Field, IconButton, Segments } from '../components/controls';
+import { Button, Field, IconButton } from '../components/controls';
 import { Cover } from '../components/Cover';
-import { FoundRow } from '../components/FoundRow';
+import { FoundList } from '../components/FoundList';
 import { GLASS } from '../components/glass';
 import { Icon } from '../components/Icon';
 import { Empty, useSidePad } from '../components/layout';
@@ -21,14 +20,14 @@ import { useAsync } from '../hooks/useAsync';
 import { remember } from '../lib/cards';
 import { cardCover } from '../lib/catalog';
 import { hideRec, unhideAll } from '../lib/db/write';
-import { browse, forYou, popularNow, search, shelfSignature, type PickSection, type Shown, type Sort } from '../lib/discover';
+import { forYou, popularNow, search, shelfSignature, type PickSection, type Shown } from '../lib/discover';
 import { haptic } from '../lib/haptics';
 import { catalog } from '../lib/library';
 import { takeScanned } from '../lib/scanned';
 import { act, useLib, useStore } from '../lib/store';
 import { radius, space, useColors } from '../theme';
 
-type Mode = { kind: 'shelves' } | { kind: 'search'; q: string } | { kind: 'genre'; subject: string; name: string } | { kind: 'author'; key: string; name: string };
+type Mode = { kind: 'shelves' } | { kind: 'search'; q: string };
 const KICKER: Record<PickSection['kind'], string> = { popular: 'This week', series: 'Your series', author: 'Authors you like', subject: 'Like what you read' };
 const CARD = 112;
 
@@ -40,21 +39,8 @@ export default function Discover() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const params = useLocalSearchParams<{ subject?: string; author?: string; name?: string }>();
   const [mode, setMode] = useState<Mode>({ kind: 'shelves' });
   const [text, setText] = useState('');
-  const [sort, setSort] = useState<Sort>('popular');
-  const [page, setPage] = useState(1);
-  const [extra, setExtra] = useState<Shown[]>([]);
-  const [moreState, setMoreState] = useState<'idle' | 'busy' | 'failed'>('idle');
-
-  // Arriving from a book page: its author or a subject, as a list.
-  useEffect(() => {
-    if (params.author) setMode({ kind: 'author', key: params.author, name: params.name ?? 'this author' });
-    else if (params.subject) setMode({ kind: 'genre', subject: params.subject, name: params.subject });
-    else return;
-    router.setParams({ author: undefined, subject: undefined, name: undefined });
-  }, [params.author, params.subject, params.name, router]);
 
   // Back from the scanner: look the ISBN up like a typed one.
   useFocusEffect(
@@ -67,18 +53,9 @@ export default function Discover() {
     }, []),
   );
 
-  const load = (n: number) => {
-    const now = useStore.getState().lib;
-    if (mode.kind === 'search') return search(catalog, now, mode.q, n);
-    if (mode.kind === 'genre') return browse(catalog, now, { subject: mode.subject, sort, page: n });
-    if (mode.kind === 'author') return browse(catalog, now, { author: mode.key, sort, page: n });
-    return Promise.resolve([] as Shown[]);
-  };
-
   const signature = shelfSignature(lib);
-  const key = mode.kind === 'shelves' ? `shelves:${signature}` : `${JSON.stringify(mode)}:${sort}`;
-  const result = useAsync<{ sections?: PickSection[]; partial?: boolean; books?: Shown[] }>(async () => {
-    if (mode.kind !== 'shelves') return { books: remember(await load(1)) };
+  const shelving = mode.kind === 'shelves';
+  const fill = async (): Promise<{ sections: PickSection[]; partial: boolean }> => {
     if (shelvesCache?.sig !== signature) {
       const now = useStore.getState().lib;
       const [popular, mine] = await Promise.allSettled([popularNow(catalog, now), forYou(catalog, now)]);
@@ -89,37 +66,11 @@ export default function Discover() {
       shelvesCache = { sig: partial ? '' : signature, data: { sections, partial } };
     }
     return shelvesCache.data;
-  }, key);
-
-  useEffect(() => {
-    setPage(1);
-    setExtra([]);
-    setMoreState('idle');
-  }, [key]);
+  };
+  const result = useAsync(shelving ? fill : null, shelving ? `shelves:${signature}` : 'search');
 
   const hidden = new Set(lib.hidden);
   const shelves = (result.data?.sections ?? []).map((s) => ({ ...s, cards: s.cards.filter((x) => !hidden.has(x.work)) })).filter((s) => s.cards.length);
-  const list: Shown[] = [];
-  if (mode.kind !== 'shelves') {
-    const seen = new Set<string>();
-    for (const card of [...(result.data?.books ?? []), ...extra]) {
-      if (seen.has(card.work)) continue;
-      seen.add(card.work);
-      list.push(card);
-    }
-  }
-
-  const more = async () => {
-    setMoreState('busy');
-    try {
-      const next = remember(await load(page + 1));
-      setExtra((x) => [...x, ...next]);
-      setPage(page + 1);
-      setMoreState('idle');
-    } catch {
-      setMoreState('failed');
-    }
-  };
 
   const submit = () => {
     const q = text.trim();
@@ -129,15 +80,13 @@ export default function Discover() {
     setMode({ kind: 'shelves' });
     setText('');
   };
-  const title = mode.kind === 'search' ? `Results for "${mode.q}"` : mode.kind === 'genre' ? mode.name : mode.kind === 'author' ? `By ${mode.name}` : '';
-  const canMore = mode.kind !== 'shelves' && page < 8 && (result.data?.books?.length ?? 0) >= 8;
   const hide = (work: string) => {
     haptic.tap();
     act((db) => hideRec(db, work));
   };
 
   const header = (
-    <View style={{ gap: space.md, paddingBottom: space.sm }}>
+    <>
       <PageTitle label="From Open Library" title="Discover" />
       <Field
         label="Search Open Library"
@@ -157,20 +106,15 @@ export default function Discover() {
           </View>
         }
       />
-      {mode.kind !== 'shelves' ? (
-        <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.md }}>
-            <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">
-              {title}
-            </Text>
-            <Button kind="text" title="Back to Discover" onPress={home} />
-          </View>
-          {mode.kind !== 'search' ? <Segments label="Sort" options={[['popular', 'Most read'], ['rated', 'Top rated'], ['new', 'Newest']]} value={sort} onChange={setSort} /> : null}
-        </>
+      {mode.kind === 'search' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.md }}>
+          <Text variant="title" style={{ flex: 1 }} accessibilityRole="header">
+            {`Results for "${mode.q}"`}
+          </Text>
+          <Button kind="text" title="Back to Discover" onPress={home} />
+        </View>
       ) : null}
-      {result.loading ? <Loading label={mode.kind === 'shelves' ? 'Filling the shelves' : 'Asking Open Library'} /> : null}
-      {result.error ? <Problem message={`${result.error} Everything else in the app works offline.`} onRetry={result.reload} /> : null}
-    </View>
+    </>
   );
 
   const bottom = space.xxl + (GLASS ? insets.bottom + FLOOR : 0);
@@ -181,7 +125,11 @@ export default function Discover() {
       <TopBar />
       {mode.kind === 'shelves' ? (
         <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: side, paddingTop: space.xl, paddingBottom: bottom }}>
-          {header}
+          <View style={{ gap: space.md, paddingBottom: space.sm }}>
+            {header}
+            {result.loading ? <Loading label="Filling the shelves" /> : null}
+            {result.error ? <Problem message={`${result.error} Everything else in the app works offline.`} onRetry={result.reload} /> : null}
+          </View>
           {!result.loading && !result.error && !shelves.length ? <Empty title="No shelves yet" body="Add or rate a few books and shelves picked from them appear here. Search for anything meanwhile." /> : null}
           {shelves.map((s, i) => (
             <View key={s.title} style={[{ gap: space.md, paddingTop: space.xl }, i > 0 && { marginTop: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }]}>
@@ -216,25 +164,7 @@ export default function Discover() {
           ) : null}
         </ScrollView>
       ) : (
-        <FlashList
-          data={result.loading || result.error ? [] : list}
-          keyExtractor={(card, n) => `${card.work}:${n}`}
-          contentInsetAdjustmentBehavior="never"
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          contentContainerStyle={{ paddingHorizontal: side, paddingTop: space.xl, paddingBottom: bottom }}
-          extraData={lib}
-          ListHeaderComponent={header}
-          renderItem={({ item }) => <FoundRow card={item} />}
-          ListEmptyComponent={result.loading || result.error ? null : <Empty title="Nothing found" body="Try fewer words, the author's name, or an ISBN." />}
-          ListFooterComponent={
-            canMore && !result.loading && !result.error ? (
-              <View style={{ paddingTop: space.lg }}>
-                <Button title={moreState === 'busy' ? 'Loading' : moreState === 'failed' ? 'That did not load. Try again' : 'Show more'} disabled={moreState === 'busy'} onPress={more} />
-              </View>
-            ) : null
-          }
-        />
+        <FoundList id={mode.q} load={(page) => search(catalog, useStore.getState().lib, mode.q, page)} head={header} top={space.xl} bottom={bottom} />
       )}
       {GLASS ? <TabFloor /> : null}
     </SafeAreaView>

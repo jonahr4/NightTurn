@@ -44,7 +44,8 @@ export function Screen({ children, safeTop, gap = space.xl, ...rest }: ScrollVie
  * session (Logged, You finished it): the title sits lower and centred, over centred figures.
  * `center` centres an ordinary title. `leading` is a control opposite the close button; with
  * `closable` off it is the only way out, for a form that has its own Cancel. `fill` lets the content
- * stretch to the foot of the sheet. The footer stays above the keyboard.
+ * stretch to the foot of the sheet. With neither a close button nor a `leading` control the row they sit
+ * in is left out, for a page whose header has them. The footer stays above the keyboard.
  */
 export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close', hero, center, leading, closable = true, fill, onTitle }: { title?: string; subtitle?: ReactNode; children?: ReactNode; footer?: ReactNode; closeLabel?: string; hero?: boolean; center?: boolean; leading?: ReactNode; closable?: boolean; fill?: boolean; onTitle?: () => void }) {
   const c = useColors();
@@ -61,10 +62,12 @@ export function Sheet({ title, subtitle, children, footer, closeLabel = 'Close',
         // The close button has the top row to itself; the title starts below it, so a long title
         // never runs up beside the button.
         <View style={[styles.sheetHead, styles.column]}>
-          <View style={{ flexDirection: 'row', justifyContent: leading ? 'space-between' : 'flex-end', minHeight: TARGET }}>
-            {leading}
-            {closable ? <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
-          </View>
+          {leading || closable ? (
+            <View style={{ flexDirection: 'row', justifyContent: leading ? 'space-between' : 'flex-end', minHeight: TARGET }}>
+              {leading}
+              {closable ? <IconButton icon="close" label={closeLabel} filled onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
+            </View>
+          ) : null}
           {/* No title: the page's own first lines carry it (a book found in Discover). */}
           {title ? (
             <View style={{ gap: center ? space.xs : 2 }}>
