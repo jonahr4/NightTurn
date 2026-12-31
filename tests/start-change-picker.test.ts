@@ -40,6 +40,7 @@ jest.mock('react-native-web/dist/exports/Keyboard', () => ({ __esModule: true, d
 jest.mock('react-native-web/dist/exports/useWindowDimensions', () => ({ __esModule: true, default: () => ({ width: 390, height: 844 }) }));
 jest.mock('../components/controls', () => ({ Button: () => null, Field: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/forms', () => ({ PageField: () => null, pageValue: (p: number) => ({ text: String(p), unit: 'page' }), readPage: (v: { text: string }) => Number(v.text) }));
+jest.mock('../components/Countdown', () => ({ Countdown: () => null }));
 jest.mock('../components/Cover', () => ({ Cover: () => null }));
 jest.mock('../components/CoverChoice', () => ({ CoverChoice: () => null }));
 jest.mock('../components/Icon', () => ({ Icon: () => null }));
@@ -58,7 +59,7 @@ jest.mock('../lib/store', () => ({
   boot: () => {}, setLive: () => {},
   useLib: () => ({ books: mockBooks, sessions: [], notes: [], hidden: [], settings: { lap_pages: 10 } }),
   useLive: () => null,
-  useStore: (pick: (s: object) => unknown) => pick({ ready: true, failed: '', lib: { settings: { theme: 'night' } } }),
+  useStore: Object.assign((pick: (s: object) => unknown) => pick({ ready: true, failed: '', lib: { settings: { theme: 'night' } } }), { setState: jest.fn() }),
 }));
 jest.mock('../theme', () => ({ palettes: { night: {} }, radius: {}, space: {}, useColors: () => ({}), useFaces: () => ({}), useLight: () => false }));
 /* eslint-disable import/first */
@@ -166,7 +167,8 @@ describe('choosing a book', () => {
     expect(typed('Pages in your copy')).toBe('464');
     expect(typed('Pages per lap')).toBe(10);
     form().els.find((e) => e.props.title === 'Start the clock')!.props.onPress();
-    expect(mockStart).toHaveBeenCalledWith('b', 12, 10, 464, { unit: 'page', percent: 3 });
+    expect(mockStart).not.toHaveBeenCalled();
+    expect(mockRouter.replace).toHaveBeenCalledWith('/timer');
   });
 
   test('keeps what was typed for each book, there and back', () => {

@@ -9,13 +9,18 @@ import { stampChanges } from './sync/clock';
 import type { CloudBuild } from './sync/build';
 import type { SyncReport } from './sync/types';
 import type { Live, Verdict } from './timer';
-import { DEFAULT_SETTINGS, type Library, type Scheme } from './types';
+import { DEFAULT_SETTINGS, type LapUnit, type Library, type Scheme } from './types';
+
+/** The checked Start form, held while the timer screen comes up and the countdown runs. */
+export type PendingStart = { bookId: string; page: number; pages: number; size: number; unit: LapUnit; percent: number };
 
 type State = {
   ready: boolean;
   failed: string;
   lib: Library;
   live: Live | null;
+  /** Set when Start the clock is pressed: the timer screen opens, and the clock starts when the countdown ends. */
+  pending: PendingStart | null;
   /** A timer found on disk at launch, waiting for a decision. */
   recovered: boolean;
   /** The lap just recorded, shown briefly on the timer. */
@@ -36,7 +41,7 @@ type State = {
 
 const empty: Library = { books: [], sessions: [], notes: [], hidden: [], settings: DEFAULT_SETTINGS };
 
-export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, recovered: false, verdict: null, before: null, sync: null, cloud: false, build: 'otherPlatform', syncedAt: null, scheme: 'dark' }));
+export const useStore = create<State>(() => ({ ready: false, failed: '', lib: empty, live: null, pending: null, recovered: false, verdict: null, before: null, sync: null, cloud: false, build: 'otherPlatform', syncedAt: null, scheme: 'dark' }));
 
 let db: Db | null = null;
 export function database(): Db {

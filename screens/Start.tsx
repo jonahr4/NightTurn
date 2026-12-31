@@ -8,11 +8,10 @@ import { Empty, Figures, Meter, Section, Sheet } from '../components/layout';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
 import { useAttempt } from '../hooks';
-import { startTimer } from '../lib/actions';
 import { clock, parsePage, plural } from '../lib/format';
 import { readTotal } from '../lib/pages';
 import { startChoices } from '../lib/start';
-import { useLib, useLive } from '../lib/store';
+import { useLib, useLive, useStore } from '../lib/store';
 import { averagePace, currentBooks } from '../lib/stats';
 import { DEFAULT_LAP_PERCENT, LAP_PERCENTS, lapChoices, percentPages, type Book, type LapUnit, type Settings } from '../lib/types';
 import { radius, space, useColors } from '../theme';
@@ -93,7 +92,9 @@ function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft
       const pages = readTotal(total, book.total_pages);
       const page = readPage(from, pages, 'Starting page');
       if (pages && page >= pages) throw new Error("That's the last page. Start from an earlier one.");
-      startTimer(book.id, page, size, pages, { unit, percent });
+      Keyboard.dismiss();
+      // The timer screen goes up now, with the countdown on it. The clock starts when the count ends.
+      useStore.setState({ pending: { bookId: book.id, page, pages, size, unit, percent } });
       router.replace('/timer');
     });
   };
@@ -104,7 +105,7 @@ function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft
   const lapPages = byPercent ? percentPages(percent, totalNumber) : size;
   const left = totalNumber && fromPage !== null ? Math.max(0, totalNumber - fromPage) : null;
 
-  return (
+  const form = (
     <Sheet
       title="Start reading"
       footer={
@@ -157,6 +158,7 @@ function StartForm({ book, draft, onEdit, onChange }: { book: Book; draft: Draft
       </Section>
     </Sheet>
   );
+  return form;
 }
 
 /** The book you're about to read, as the object it is. */

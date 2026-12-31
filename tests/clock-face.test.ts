@@ -43,13 +43,14 @@ jest.mock('react-native-reanimated', () => ({
   withTiming: (to: number, { duration }: { duration: number }) => (mockHands.moves.push({ to, duration }), to),
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 34 }) }));
+jest.mock('../components/Countdown', () => ({ Countdown: () => null }));
 jest.mock('../components/controls', () => ({ Button: () => null, IconButton: () => null, Segments: () => null }));
 jest.mock('../components/CustomLook', () => ({ CustomLook: () => null }));
 jest.mock('../components/Icon', () => ({ Icon: () => null }));
 jest.mock('../components/layout', () => ({ COLUMN: 640, Empty: () => null, Figures: () => null, Panel: () => null, Screen: () => null, Section: () => null }));
 jest.mock('../components/Press', () => ({ Press: () => null }));
 jest.mock('../components/Text', () => ({ Text: () => null }));
-jest.mock('../hooks', () => ({ useClose: () => () => {}, useNow: () => mockNow }));
+jest.mock('../hooks', () => ({ useAttempt: () => ({ error: '', attempt: (f: () => void) => f() }), useClose: () => () => {}, useNow: () => mockNow }));
 jest.mock('../lib/actions', () => ({}));
 jest.mock('../lib/confirm', () => ({}));
 jest.mock('../lib/store', () => {

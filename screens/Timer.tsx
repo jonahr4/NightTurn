@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Countdown } from '../components/Countdown';
 import { Button, IconButton } from '../components/controls';
 import { Icon, type IconName } from '../components/Icon';
 import { LapSize } from '../components/LapSize';
@@ -15,8 +16,8 @@ import { COLUMN, Empty, Figures } from '../components/layout';
 import { ClockFace, ringSize } from '../components/ClockFace';
 import { Press } from '../components/Press';
 import { Text } from '../components/Text';
-import { useClose, useNow } from '../hooks';
-import { changeLapSize, discardTimer, nudgeLap, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, undoLap, verdictWords } from '../lib/actions';
+import { useAttempt, useClose, useNow } from '../hooks';
+import { changeLapSize, discardTimer, nudgeLap, pauseForNote, pauseTimer, recordLap, restartLap, resumeTimer, startTimer, undoLap, verdictWords } from '../lib/actions';
 import { confirmDestructive } from '../lib/confirm';
 import { clock, paceText } from '../lib/format';
 import { lapWords, splitWords } from '../lib/laps';
@@ -65,10 +66,33 @@ export default function Timer() {
   const list = useRef<FlashListRef<T.Live['splits'][number] & { n: number }>>(null);
   const laps = live?.splits.length ?? 0;
   const lapsBefore = useRef(laps);
+  const pending = useStore((s) => s.pending);
+  const pendingBook = useBook(pending?.bookId);
+  const { attempt } = useAttempt();
   useEffect(() => {
     if (laps > lapsBefore.current) list.current?.scrollToOffset({ offset: 0, animated: false });
     lapsBefore.current = laps;
   }, [laps]);
+
+  // The screen is already up: count down here, and start the clock only when the count ends.
+  if (!live && pending) {
+    const begin = () =>
+      attempt(() => {
+        try {
+          startTimer(pending.bookId, pending.page, pending.size, pending.pages, { unit: pending.unit, percent: pending.percent });
+        } catch (e) {
+          useStore.setState({ pending: null });
+          router.replace({ pathname: '/start', params: { book: pending.bookId } });
+          throw e;
+        }
+        useStore.setState({ pending: null });
+      });
+    return (
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+        <Countdown title={pendingBook?.title ?? 'Reading'} book={pendingBook} onDone={begin} />
+      </View>
+    );
+  }
 
   if (!live) {
     return (
