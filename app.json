@@ -2,7 +2,7 @@
   "expo": {
     "name": "NightTurn",
     "slug": "nightturn",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "scheme": "nightturn",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
