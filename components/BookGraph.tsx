@@ -17,10 +17,8 @@ import { SessionPoint } from './SessionPoint';
 import { Text } from './Text';
 
 type GraphView = 'speed' | 'progress';
-const VIEWS: [GraphView, string][] = [
-  ['speed', 'Speed'],
-  ['progress', 'Progress'],
-];
+const SPEED: [GraphView, string] = ['speed', 'Speed'];
+const PROGRESS: [GraphView, string] = ['progress', 'Progress'];
 
 /** Under the progress graph, once something on it is tapped: a day read, or the line to the finish. */
 function Detail({ title, text }: { title: string; text: string }) {
@@ -43,9 +41,10 @@ export function BookGraph({ book, sessions, today, forecast }: { book: Book; ses
   const [day, setDay] = useState<string | null>(null);
 
   const timed = sessions.filter((s) => s.pace);
-  // Speed needs two timed sessions. Until then the page opens on Progress, which needs one of any kind.
-  const view = chosen ?? (timed.length >= 2 ? 'speed' : 'progress');
-  const picker = <Segments label="Graph" options={VIEWS} value={view} onChange={setChosen} />;
+  // A book being read puts Progress first and opens on it. Any other book opens on Speed once it has the two timed sessions Speed needs.
+  const reading = book.shelf === 'current';
+  const view = chosen ?? (!reading && timed.length >= 2 ? 'speed' : 'progress');
+  const picker = <Segments label="Graph" options={reading ? [PROGRESS, SPEED] : [SPEED, PROGRESS]} value={view} onChange={setChosen} />;
 
   if (view === 'speed') {
     if (timed.length < 2) {

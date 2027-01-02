@@ -1,4 +1,4 @@
-// The Speed | Progress control on a book's page: which graph shows, and what stands in when there is none.
+// The Progress | Speed control on a book's page: which graph shows, and what stands in when there is none.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { createElement } from 'react';
 import type { Forecast } from '../lib/insights';
@@ -42,20 +42,26 @@ beforeEach(() => {
 });
 
 describe('the graph on a book page', () => {
-  test('opens on Speed, marked in percents, and switches to Progress and back', () => {
+  test('a book being read opens on Progress, on the left, and switches to Speed and back', () => {
     let s = show(book(), two);
-    expect(s.one('Segments')).toMatchObject({ value: 'speed', options: [['speed', 'Speed'], ['progress', 'Progress']] });
-    expect(s.one('LineChart')).toMatchObject({ percents: true, edges: ['Start', 'Halfway', 'End'] });
-    s.one('Segments')!.onChange('progress');
-    s = show(book(), two);
+    expect(s.one('Segments')).toMatchObject({ value: 'progress', options: [['progress', 'Progress'], ['speed', 'Speed']] });
     expect(s.one('LineChart')).toBeUndefined();
     expect(s.one('ProgressChart')).toMatchObject({ edges: ['Start', 'Today'] });
     s.one('Segments')!.onChange('speed');
-    expect(show(book(), two).one('LineChart')).toBeDefined();
+    s = show(book(), two);
+    expect(s.one('ProgressChart')).toBeUndefined();
+    expect(s.one('LineChart')).toMatchObject({ percents: true, edges: ['Start', 'Halfway', 'End'] });
+    s.one('Segments')!.onChange('progress');
+    expect(show(book(), two).one('ProgressChart')).toBeDefined();
+  });
+
+  test('a finished book still opens on Speed, on the left', () => {
+    const s = show(book({ shelf: 'read', finished: '2026-12-22' }), two);
+    expect(s.one('Segments')).toMatchObject({ value: 'speed', options: [['speed', 'Speed'], ['progress', 'Progress']] });
+    expect(s.one('LineChart')).toBeDefined();
   });
 
   test('a tapped dot says what that day read, beside the accent bar', () => {
-    show(book(), two).one('Segments')!.onChange('progress');
     // Nothing tapped, nothing said: no hint and no coverage bar.
     expect(show(book(), two)).toMatchObject({ words: '', ruled: false });
     show(book(), two).one('ProgressChart')!.onSelect('2026-12-22');
@@ -63,7 +69,6 @@ describe('the graph on a book page', () => {
   });
 
   test('a book being read runs to its expected finish, and the dotted line says why', () => {
-    show(book(), two, rhythm).one('Segments')!.onChange('progress');
     const chart = show(book(), two, rhythm).one('ProgressChart')!;
     expect(chart).toMatchObject({ edges: ['Start', 'Finish'], finish: 'Expected finish January 9', progress: { expected: '2027-01-09' } });
     chart.onSelect('finish');
@@ -73,11 +78,13 @@ describe('the graph on a book page', () => {
   });
 
   test('the session under Speed has no cover here', () => {
+    show(book(), two).one('Segments')!.onChange('speed');
     expect(show(book(), two).one('SessionPoint')).toMatchObject({ cover: false });
   });
 
-  test('opens on Progress when there is no speed to draw, and Speed says what it needs', () => {
+  test('with no speed to draw, every book opens on Progress, and Speed says what it needs', () => {
     const byHand = [session('2026-12-20', 0, 20, null)];
+    expect(show(book({ shelf: 'read', finished: '2026-12-20' }), byHand).one('ProgressChart')).toBeDefined();
     const s = show(book(), byHand);
     expect(s.one('ProgressChart')).toBeDefined();
     s.one('Segments')!.onChange('speed');
@@ -96,14 +103,13 @@ describe('the graph on a book page', () => {
 
   test('no page count: no percents on Speed, and Progress asks for the pages', () => {
     const b = book({ total_pages: 0 });
-    const s = show(b, two);
-    expect(s.one('LineChart')!.percents).toBe(false);
-    s.one('Segments')!.onChange('progress');
     const p = show(b, two);
     expect(p.one('ProgressChart')).toBeUndefined();
     expect(p.words).toMatch(/needs the page count/);
     p.one('Button')!.onPress();
     expect(mockPush).toHaveBeenCalledWith('/pages/b1');
+    p.one('Segments')!.onChange('speed');
+    expect(show(b, two).one('LineChart')!.percents).toBe(false);
   });
 
   test('a finished book ends on its finish date', () => {
