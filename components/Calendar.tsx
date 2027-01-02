@@ -278,7 +278,10 @@ function Year({ lens, perDay, today, first, selected, onSelect, onWeek, width }:
           accessibilityActions={[...(before !== null ? [{ name: 'before', label: `Show ${before}` }] : []), ...(after !== null ? [{ name: 'after', label: `Show ${after}` }] : [])]}
           onAccessibilityAction={(e) => turn(e.nativeEvent.actionName === 'before' ? -1 : 1)}
         >
-          <Text variant="caption">{yearHint(shown, before, after)}</Text>
+          <Text variant="caption">
+            <Text variant="caption" color="ink" style={{ fontWeight: '600' }}>{year}</Text>
+            {`, ${yearHint(before, after)}`}
+          </Text>
         </View>
         <Legend lens={lens} />
       </View>

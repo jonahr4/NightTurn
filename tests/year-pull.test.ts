@@ -92,11 +92,11 @@ describe('the rules', () => {
     expect(yearsBeside(2027, '', '2027-01-02')).toEqual({ before: null, after: null });
   });
 
-  test('the line under the grid names the year and the way out of it', () => {
-    expect(yearHint(2027, 2026, null)).toBe('2027, pull past January for 2026');
-    expect(yearHint(2026, null, 2027)).toBe('2026, pull past December for 2027');
-    expect(yearHint(2026, 2025, 2027)).toBe('2026, pull past either end for more');
-    expect(yearHint(2027, null, null)).toBe('2027, swipe to look back');
+  test('the line under the grid says how to leave the year', () => {
+    expect(yearHint(2026, null)).toBe('pull for 2026');
+    expect(yearHint(null, 2027)).toBe('pull for 2027');
+    expect(yearHint(2025, 2027)).toBe('pull either way');
+    expect(yearHint(null, null)).toBe('swipe to look back');
   });
 });
 

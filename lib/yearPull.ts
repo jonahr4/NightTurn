@@ -51,10 +51,8 @@ export function turnOn(past: number, before: boolean, after: boolean): Side | 0 
   return 0;
 }
 
-/** The line under the grid: which year this is, and how to reach the others. */
-export function yearHint(year: number, before: number | null, after: number | null) {
-  if (before && after) return `${year}, pull past either end for more`;
-  if (before) return `${year}, pull past January for ${before}`;
-  if (after) return `${year}, pull past December for ${after}`;
-  return `${year}, swipe to look back`;
+/** What follows the year on the line under the grid: how to reach the others. Short, to share the line with the legend. */
+export function yearHint(before: number | null, after: number | null) {
+  if (before && after) return 'pull either way';
+  return before || after ? `pull for ${before ?? after}` : 'swipe to look back';
 }
