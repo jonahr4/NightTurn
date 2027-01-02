@@ -134,11 +134,20 @@ count, clockwise from the top, and each count lasts a second. A tap anywhere sta
 where Close was, goes back to the form as it was left. Leaving the app mid count starts the clock, so locking the
 phone never loses the reading. Resuming a paused timer does not count down. The rules are in `lib/countdown.ts`.
 
+## Year calendar
+
+Habit's year grid scrolls within one year and stops at its ends. Pulled past January, the year before
+appears in the gap with a ring round it; past December, the year after. The ring is full at 64pt of gap,
+and letting go then goes to that year, opening at the end it was pulled from. Let go sooner and it springs
+back. Past the first year read, or this year, there is no badge and the grid just springs back. VoiceOver
+has the same turns as actions on the year under the grid. The rules are in `lib/yearPull.ts`.
+
 ## Haptics
 
 Lap: medium impact. Record lap: success notification. Start, pause, stop: light impact.
 Countdown: light impact on 3 and 2, medium on 1, then the start's own light impact.
 Pickers and stars: selection. Destructive confirm: warning. Never on navigation.
+The year pull: medium impact once, as the ring fills. Nothing while pulling or on the turn itself.
 
 ## Motion
 
